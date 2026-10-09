@@ -17,7 +17,12 @@ for(const [w,h]of[[430,820],[360,740],[820,430]]){
  for(let k=0;k<6;k++)g.fireHostile(g.player.x-105+k*39,g.player.y-210,Math.PI/2+.2,150,k%3===0?6:5,k%3===0?'missile':'bullet');
  g.explode(g.player.x-80,g.player.y-100,30,'#ff9f62');g.pickups.push({x:g.player.x+80,y:g.player.y-40,type:'core',r:8,life:10});g.player.targetId=g.enemies[0].id;
  r.draw(g,1/60);writeFileSync(resolve(destination,`combat-${w}x${h}.png`),canvas.toBuffer('image/png'));
+ g.activateOverload();g.player.shieldTime=3;g.player.reserveUsed=true;g.player.reserveFlash=1.1;g.player.muzzle=.08;
+ g.pickups.push({x:g.player.x-70,y:g.player.y-85,type:'overload',r:13,life:10},{x:g.player.x+65,y:g.player.y+20,type:'guard',r:10,life:10},{x:g.player.x-80,y:g.player.y+55,type:'repair',r:10,life:10});
+ for(const offset of [-12,0,12])g.bullets.push({x:g.player.x+offset,y:g.player.y-95,vx:0,vy:-950,overload:true,r:4,life:1});
+ g.chainLinks.push({x:g.player.x-100,y:g.player.y-220,tx:g.player.x+50,ty:g.player.y-140,life:.18,total:.22});
+ r.floating(g.player.x,g.player.y-65,'REAÇÃO EM CADEIA ×8','#ffd087');r.draw(g,1/60);writeFileSync(resolve(destination,`overload-${w}x${h}.png`),canvas.toBuffer('image/png'));
  if(w===430){r.effects=false;r.draw(g,1/60);writeFileSync(resolve(destination,'combat-light.png'),canvas.toBuffer('image/png'));r.effects=true;const boss=new Game({stage:4});boss.boss.warning=0;boss.boss.y=-180;r.camera={x:0,y:0};r.draw(boss,1/60);writeFileSync(resolve(destination,'boss.png'),canvas.toBuffer('image/png'));}
  const pixels=r.c.getImageData(0,0,w,h).data;assert.ok(pixels.some((value,i)=>i%4!==3&&value>120),'artwork reaches the canvas');
 }
-console.log('Canvas QA passed: original sprite atlas, portrait 430×820 and 360×740, landscape 820×430, boss and reduced effects.');
+console.log('Canvas QA passed: original sprite atlas, portrait 430×820 and 360×740, landscape 820×430, overload, shield, reserve, supply pickups, chains, boss and reduced effects.');
