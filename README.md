@@ -1,79 +1,62 @@
 # DEFCON-1 · Edição 2016
 
-Recriação jogável de DEFCON-1, baseada nas decisões de Daniel Xavier: voo contínuo com direção manual, fundo inverso à nave, rastros de cometa afilados e marcadores vermelhos individuais por proximidade. A nave não escolhe sua orientação: dispara somente quando um inimigo está à frente, e os tiros seguem seu nariz.
+Jogo estático em Canvas/Web Audio, com campanha de cinco setores, modo infinito, três dificuldades, hangar, checkpoint e perfis locais. O jogador pilota em voo contínuo; os canhões da nave principal só disparam quando há alvo à frente. Não há SDK de IA, API externa, servidor de jogo ou assinatura.
 
-Jogo estático sem dependências, imagens externas, contas ou APIs. Abra `dist/index.html` por um servidor HTTP. Campanha com cinco setores e chefe de três fases; modo infinito, três dificuldades, melhorias e recordes locais. Áudio sintetizado com Web Audio após interação; suporte a toque, mouse e teclado. Não contém o código do jogo original.
+## Desenvolvimento
 
-## Controles
+O código publicado está em `dist/`. Os seis agentes têm fontes independentes em `agents/` e uma camada comum em `agents/shared/`. Após editar agentes, execute `node scripts/sync-agents.mjs`: o script copia os módulos para `dist/agents/` e gera o manifesto do cache offline. A hospedagem serve `dist/`.
 
-- Toque e arraste em qualquer espaço livre: joystick de 64 px, curso máximo de 22 px e zona morta de 3 px. O arrasto escolhe a direção da curva; soltar mantém o rumo e o avanço.
-- Ajustes → Forma de pilotar: escolha joystick ou lados da tela. Neste segundo modo, segure à esquerda ou à direita para curvar. A preferência fica salva.
-- A/D ou setas esquerda/direita: curvar. Mouse pressionado: o mesmo controle selecionado para toque.
-- Espaço: impulso para a frente com invulnerabilidade breve. E: pulso defensivo.
-- Escape/P: pausa. Canhões automáticos somente com alvo frontal, sem giro ou mira independente.
-- Alvos em vermelho; tiros hostis em coral. Reparo verde, energia ciano, núcleos dourados.
+```sh
+node scripts/sync-agents.mjs
+node --test tests/*.test.mjs
+node tests/app-smoke.mjs
+node tests/render-qa.mjs
+```
 
-## Combate e recompensas — versão 3
+A última verificação de renderização usa `@napi-rs/canvas` do runtime, localizado por `CODEX_PRIMARY_RUNTIME_NODE_MODULES`. O jogo não depende dessa biblioteca. Os testes de interface simulam DOM e eventos; não substituem navegador real.
 
-A nave conserva o voo contínuo, a direção manual e o disparo exclusivamente frontal. A primeira formação chega aos 0,65 s, com aviso de entrada de 0,72 s. Grupos de dois interceptadores alternam entradas frontais e laterais; cercos chegam a quatro inimigos por formação nos setores avançados. O limite simultâneo vai de 12 a 22 inimigos, conforme setor e tempo de voo.
+## Agentes conectados
 
-| Sistema | Responsabilidade | Limite explícito |
-| --- | --- | --- |
-| `CombatDirector` em `dist/director.mjs` | Mede integridade, projéteis próximos, inimigos, bombas e dano recente; regula formações e cadência hostil. | Contato de 7–9 s, cerco de 7–9 s e recuperação de 3,4 s. Perigo alto pode antecipar a recuperação, com intervalo de 14 s. |
-| `RewardController` em `dist/director.mjs` | Distribui núcleos, reparos, energia, escudo e sobrecarga; impede sequências indefinidas sem oportunidade de reparo. | Reparo de 30 após no máximo oito abates elegíveis, quando a integridade está abaixo de 90% e não há reparo acessível. |
-| Reserva emergencial em `Game` | Intercepta um dano fatal, recupera 10% da integridade e limpa ameaças próximas. | Um uso por partida, 2 s de proteção. O consumo persiste no checkpoint e entre setores. |
-| Sobrecarga em `Game` | Ativa três canhões paralelos, projéteis dourados, explosões em cadeia e coleta ampliada. | Exatamente 6 s de simulação; oito abates garantem a primeira oportunidade, doze as seguintes, respeitando 24 s entre drops. Pausa congela o tempo. |
-| Suprimentos | Reparação de 40, energia e escudo de 3 s; podem incluir sobrecarga quando disponível. | Recuperação crítica com intervalo de 20 s entre pacotes. Os itens precisam ser coletados. |
-| Hangar e resultado | Mostram saldo real, preço e quantidade restante para a próxima melhoria. | Não alteram preços ou saldos para fabricar proximidade; a pilotagem básica continua disponível desde o início. |
+| Agente | Entrada, decisão e integração |
+| --- | --- |
+| Maestro | Recebe eventos do motor, coordena mensagens, valida propostas, aplica políticas a novas formações e inimigos e congela junto com a partida. |
+| Observador | A cada 0,5 s analisa sobrevivência, tiros/acertos, esquivas, dano por origem, movimento, uso de habilidades, abates e desempenho recente. |
+| Inventor | A cada 8 s combina cascos, trajetórias, armas, características e geometria; cria também uma combinação validada quando a estratégia precisa dela. Catálogo de até 24 variações. |
+| Estrategista | A cada 2 s responde a voo reto, preferência de curva, precisão e dificuldade com projéteis. Seleciona cunha, arco ou pinça, arma e movimento; usa histórico individual. |
+| Diretor | A cada 1 s conecta essas decisões ao CombatDirector, às recompensas e aos marcos de XP existentes. Ajusta cadência de novas formações e crescimento proporcional de resistência/dano. |
+| Memória | A cada 5 s e ao encerrar registra perfil, análises, linhagens de inimigos, estratégias, variações, habilidades, recompensas, inventário e histórico. O resultado é idempotente por missão. |
 
-O diretor é um controlador local por regras, sem IA remota ou API. A dificuldade continua determinando velocidade e dano: o ritmo muda, mas os acertos não têm resistência secreta. O HUD mostra fase, pressão, estado da reserva, duração do escudo e os seis segundos de sobrecarga.
+As decisões alteram sistemas reais do motor: posição e formação de entrada, trajetória, arma, rajada, resistência, dano, oportunidades de recuperação e progressão. Um inimigo em tela não ganha integridade retroativamente. Novos ataques respeitam aviso de pelo menos 0,8 s, intervalos mínimos de 1,8 s e limites de velocidade e dano; a nave permanece mais veloz que os mísseis. Não há morte agendada nem aumento obrigatório de dano para encerrar partidas.
 
-As cadeias processam no máximo oito explosões por frame; inimigos em aviso não recebem dano. Cada inimigo só entrega pontuação e núcleos uma vez. Efeitos são limitados a 320 partículas, 48 ondas e 64 ligações; há limites de 120 projéteis aliados, 160 hostis e 128 itens. O modo de efeitos leves preserva os sinais de combate. Eventos de abate e coleta usam campos separados para o tipo de inimigo/item, corrigindo os sons e a identificação de recompensas.
+## Combate e progressão
 
-## Persistência
+- Primeira formação aos 0,65 s, com aviso; a nave começa com 180 de integridade. A reserva emergencial conserva seu uso único.
+- Canhões lineares, mísseis com curva limitada e granadas que flutuam. Um tiro arma a granada e inicia aviso de 0,85 s. Explosões também atingem inimigos; Pulso II desarma granadas próximas.
+- Casco não causa dano por contato. Inimigos e Vórtex evitam naves e asteroides no plano de voo. Obstáculos afastam o jogador sem causar dano automático.
+- Vórtex luta dentro de alcance limitado, desvia, retorna ao acompanhar uma fuga, possui integridade visível e pode absorver um acerto pelo jogador. Se destruída, fica inativa e reconstrói em 22 s, com aviso.
+- Prisma é módulo acoplado: intercepta até 2/3/4 projéteis a cada 0,73/0,61/0,49 s. Égide é escudo acoplado, com 1/2/3 cargas que recarregam em 12/10/8 s.
+- Descarga Capacitiva: um em cada cinco inimigos recebe marca amarela. Ao ser destruído, deixa energia de 25% que precisa ser coletada. 100% ativa seis segundos de canhões mais fortes e rápidos, com timer, sem pulso automático. A coleta durante a descarga prepara a próxima carga.
+- Abates dão 4 XP, blindados 6, esquivas próximas 2; dez esquivas também rendem bônus anunciado de 3 XP. Tempo sozinho não concede evolução.
+- Primeiros marcos: canhões aos 30 s/18 XP; Vórtex aos 105 s/42 XP; Prisma aos 165 s/68 XP; Pulso II aos 210 s/100 XP; Égide aos 270 s/138 XP; canhões IV aos 330 s/180 XP. Há 14 marcos até 1080 s/800 XP.
+- Os quatro setores iniciais exigem abates e pelo menos 65/80/95/110 segundos de combate. O chefe não surge antes de 350 s de voo em uma campanha nova, além do tempo de escolha. A campanha pode durar mais conforme a pilotagem.
+- Reparo conserva proteção contra azar: no máximo oito abates elegíveis sem oportunidade de reparo. Suprimentos de recuperação, escudo temporário, magnetismo, cadeias, combo, pontuação e compras do hangar permanecem conectados.
 
-Recordes separados por modo e dificuldade; núcleos, melhorias, conquistas e preferências no armazenamento local. Há retomada do último setor concluído, mantendo a mesma dificuldade, quando uma campanha foi interrompida. Sem ranking compartilhado ou sincronização entre aparelhos. O cache offline depende de um primeiro carregamento completo com acesso ao site.
+## Visual e interface
 
-## Verificação
+Cascos pequenos, feitos de trilhos, placas e luzes em Canvas, com silhuetas diferentes. O fundo é quase preto, com violeta suave, estrelas distantes e asteroides em camadas; pedras do plano de combate são nítidas. Efeitos de explosão, fragmentos, fumaça, ondas, rastros e feixes de interceptação continuam ativos, com modo leve. Os atlases antigos são preservados como arquivos de projeto e não são carregados.
 
-`node --test tests/engine.test.mjs tests/flight.test.mjs tests/combat.test.mjs` executa 35 testes: resistência, colisões, projéteis, mísseis, bombas, desvios, progressão, chefe, pausa, habilidades, voo contínuo, direção manual, disparo frontal, joystick curto, curvas laterais, formações, diretor, limites de azar, reserva, escudo, seis segundos de potência, cadeias e coleta com velocidade aumentada. `node --check` verifica a sintaxe dos módulos. No modo Piloto, 12 disparos comuns separados deixam 12 de integridade; o 13º usa a reserva, recuperando 18. Após seu consumo, novos danos fatais encerram a partida. Colisões e mísseis causam dano maior. A proteção após o acerto impede dano acumulado por projéteis simultâneos.
+Os avisos de primeiro uso são curtos, transparentes e destacam o sistema na cena. Evoluções seguintes usam mensagem breve. Armas procedurais novas recebem explicação própria. O manual **?** contém demonstrações animadas e pausa a missão enquanto está aberto. Avisos durante o voo não pausam o combate.
 
-`node tests/app-smoke.mjs` verifica início, joystick e toque lateral, HUD de poderes, pausa, habilidades, escolha de reforço, reserva consumida, retomada da campanha, progresso real da próxima melhoria, compra, configurações, infinito, morte e reinício usando um DOM simulado. `node tests/render-qa.mjs` renderiza a arte original em 430 × 820, 360 × 740 e 820 × 430, incluindo sobrecarga, escudo, reserva, suprimentos, cadeias, chefe e efeitos reduzidos. O navegador e o dispositivo físico não estavam disponíveis para verificar a composição DOM/CSS, toque real, áudio ou desempenho do aparelho.
+Ao terminar um setor, o motor pausa antes de abrir a escolha. Os botões aguardam 1,8 s; selecionar destaca a opção e um botão OK separado confirma. Não há limite para decidir. Pulso e impulso ficam em lados opostos, em alvos de toque de 94 px, com círculos visuais de 48 px e espaço livre na base da tela.
 
-## Evolução e ensino — versão 4
+## Persistência e offline
 
-O combate preserva o voo contínuo, direção manual, canhões frontais, resistência inicial de 180 e as regras de recompensa anteriores. A nova progressão da missão exige **XP de combate e tempo mínimo de voo ativo**, ambos fixos e visíveis. Cada abate comum rende 4 XP, bombardeiros rendem 6, e cada projétil desviado por pouco rende 2 XP uma única vez. Não há evolução por integridade baixa, mudança secreta de dano ou tempo de leitura. A missão seguinte começa na base; a retomada do checkpoint restaura XP, tempo de voo e níveis do início do setor.
+Até oito pilotos locais independentes, selecionados no menu e criados nos ajustes. Cada perfil conserva hangar, saldo, compras, recordes, checkpoint, explicações vistas e histórico de até 40 partidas. Perfis antigos migram para Piloto 1; checkpoints antigos preservam as habilidades já conquistadas. Preferências de som, controles e efeitos continuam no aparelho. Dados inválidos e armazenamento bloqueado não interrompem o motor; os ajustes informam quando o navegador não permite persistência.
 
-| Primeira conquista | Voo ativo mínimo | XP mínimo | Resultado |
-| --- | ---: | ---: | --- |
-| Canhões III | 25 s | 18 | Três canhões frontais, dano e cadência maiores |
-| Escolta Vórtex | 55 s | 42 | Drone que ataca alvos próximos, inclusive laterais, sem virar a nave principal |
-| Escolta Prisma | 85 s | 68 | Intercepta um projétil a cada 2,4 s, alcance inicial de 140 |
-| Pulso II | 115 s | 100 | Alcance 280, dano 165, bombas desarmadas e 2 s de desaceleração |
-| Escolta Égide | 150 s | 138 | Bloqueia um acerto; a carga retorna em 12 s |
+O service worker instala o manifesto completo, incluindo os sete módulos de agentes e toda a árvore de imports. Após um carregamento completo com conexão, fornece jogo e módulos pelo cache sem rede. Os agentes funcionam localmente também sem service worker. Não há sincronização de perfis entre aparelhos.
 
-Os tempos são requisitos mínimos, não promessas de entrega automática: sem XP, a conquista aguarda. Há 14 marcos até 540 s e 800 XP. Vórtex evolui até três projéteis por ataque, Prisma até três interceptações, e Égide até três cargas, com recarga de 8 s. O pulso alcança raio 380 e dano 235. O HUD mostra a próxima evolução, XP, voo restante, níveis das escoltas e cargas de Égide. Avisos posteriores entram em fila para que conquistas simultâneas não apaguem umas às outras.
+## Verificação realizada
 
-A primeira apresentação de cada sistema congela a simulação, mostra sua nave ou ameaça, explica em duas frases e reproduz uma demonstração independente. O botão de confirmação retoma sem acumular frames atrasados. Pulso II recebe uma apresentação própria por acrescentar desarme de bombas. Evoluções de sistemas já conhecidos usam avisos curtos. O manual visual reúne pilotagem, habilidades, escoltas, armas, evolução, suprimentos e ameaças; funciona pelo botão **?**, pela pausa e pelo menu inicial. Ler o manual durante uma missão também congela o combate. As explicações vistas ficam salvas neste aparelho e podem ser reativadas nos ajustes.
+63 testes automatizados de motor, voo, evolução, agentes e cache offline; smoke test de eventos da interface, compras, checkpoints, perfis e confirmação de melhoria; renderização Canvas em 430×820, 360×740 e 820×430, incluindo efeitos leves, chefe, carga, módulos e escolta. A simulação de seis minutos verifica limites de entidades e frequência dos agentes; é medida de CPU sem renderização.
 
-`dist/progression.mjs`, `dist/escorts.mjs` e `dist/guide.mjs` isolam progressão, funções das escoltas e demonstrações. O cache offline foi atualizado para incluir os novos módulos e imagens.
-
-### Validação da versão 4
-
-47 testes do motor, voo, combate e evolução: `node --test tests/engine.test.mjs tests/flight.test.mjs tests/combat.test.mjs tests/evolution.test.mjs`. O smoke test da interface confirma onboarding, explicações com combate congelado, bloqueio do Escape durante apresentações obrigatórias, avisos posteriores, manual e retorno à pausa, XP do checkpoint, compras, morte e reinício. O renderizador Canvas foi inspecionado em 430 × 820, 360 × 740 e 820 × 430, incluindo as três escoltas, chefe, escudo e efeitos leves. As demonstrações foram renderizadas e revisadas separadamente.
-
-Uma simulação de piloto com mira perfeita e invulnerabilidade de teste alcançou os primeiros cinco marcos aos 25, 55, 85, 115 e 150 s. Projéteis hostis permaneceram presentes em aproximadamente 71% dos frames desse ensaio de 180 s. Isso verifica o espaçamento; não equivale a teste de dificuldade com uma pessoa. Browser QA não estava disponível nesta sessão. Composição DOM/CSS completa, toque físico, áudio e performance do celular ainda não foram verificados.
-
-## Arte e renderização
-
-O atlas ativo é `dist/assets/ships-v4.png`, RGBA transparente de 1254 × 1254, produzido com **ImageGen integrado**, sem API externa do jogo. São nove cascos com materiais metálicos, painéis facetados, núcleos e módulos separados. O interceptador principal tem quatro pods magnéticos; scout, hunter, gunner, tank, chefe e as três escoltas têm silhuetas próprias. Os recortes do atlas são explícitos, para preservar todas as peças. A arte anterior permanece no repositório, mas não é carregada pelo jogo. Interface, cartões e botões usam a mesma direção tecnológica em `dist/evolution.css`.
-
-Prompt final de geração:
-
-> Atlas transparente quadrado com nove espaçonaves separadas em grade invisível 3 × 3; câmera ortográfica de cima e nariz para cima. Materiais 3D: titânio, cerâmica de grafite, painéis e reatores. Sem aviões de asas triangulares, bolhas de cabine ou estilo retrô. Linha 1: nave principal prateada com casco central facetado e quatro módulos magnéticos ciano; sonda quadrada vermelha; caçador de casco dividido e canisters de mísseis. Linha 2: plataforma hexagonal de três armas vermelhas; bombardeiro octogonal com núcleo laranja; chefe radial de anel segmentado com reator vermelho. Linha 3: escolta de ataque com dois emissores ciano; escolta interceptora hexagonal com núcleo violeta; guardião circular segmentado com núcleo verde-azulado e placas flutuantes. Silhuetas claras para mobile, iluminação de materiais da esquerda superior, alpha limpo. Sem texto, grade, estrelas, cenário, rastros longos ou fundo sólido.
-
-### Arte anterior (versão 3)
-
-`dist/assets/ships-v2.png` é um atlas RGBA de 1536 × 1024 gerado com a ferramenta de imagens integrada. Contém interceptador branco e ciano, quatro classes de inimigos e o Núcleo, todos em vista superior, com materiais metálicos e iluminação. O atlas é local e incluído no cache offline. A renderização adiciona propulsores duplos, brilho dos projéteis, fragmentos, fumaça, ondas de explosão, céu em camadas e planeta com textura e iluminação esférica. Texturas e brilhos do cenário são calculados uma vez, fora do loop de frames.
-
-Direção do prompt: atlas transparente em grade 3 × 2, seis naves separadas e centralizadas, vista superior ortográfica, nariz para cima; arte de jogo em 3D com painéis metálicos e silhuetas claras. Jogador prateado/grafite com cabine ciano; inimigos scout, hunter e gunner grafite/vermelho; tank bronze/grafite com núcleo laranja; chefe radial de três braços com reator vermelho. Sem texto, estrelas, ambiente ou grade visível.
+Navegador real, toque físico, áudio e desempenho em um celular real não foram medidos nesta execução. Não se presume que o resultado do simulador garanta FPS em todos os aparelhos.

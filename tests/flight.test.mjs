@@ -16,7 +16,7 @@ test('inimigos de lado ou atrás não viram a nave nem acionam os canhões',()=>
   assert.equal(g.player.angle,heading);assert.equal(g.bullets.length,0);assert.equal(g.player.targetId,null);
 });
 test('um inimigo à frente recebe fogo paralelo ao nariz da nave',()=>{
-  const g=new Game();g.spawnTimer=100;foe(g,0,-260);g.update(1/60);
+  const g=new Game();g.spawnTimer=100;const front=foe(g,0,-260);front.speed=0;g.update(1/60);
   assert.equal(g.bullets.length,2);assert.ok(g.bullets.every(s=>s.vy<0&&Math.abs(s.vx)<.0001));
   const heading=g.player.angle;step(g,45);assert.equal(g.player.angle,heading);assert.equal(g.kills,1);
 });

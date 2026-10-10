@@ -1,7 +1,7 @@
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 
-export const PHASE_LABELS={assault:'CONTATO INTENSO',siege:'CERCO',recovery:'JANELA DE RECUPERAÇÃO',overload:'SOBRECARGA'};
+export const PHASE_LABELS={assault:'CONTATO INTENSO',siege:'CERCO',recovery:'JANELA DE RECUPERAÇÃO',overload:'DESCARGA CAPACITIVA'};
 
 // A bounded, local controller. Difficulty still determines damage and speed;
 // the director changes formations and pacing in response to actual danger.
@@ -36,37 +36,29 @@ export class CombatDirector{
 }
 
 export class RewardController{
-  constructor(){this.repairMisses=0;this.overloadKills=0;this.overloadsDropped=0;this.nextOverloadAt=0;this.lastRepairAt=-20;this.nextSupplyAt=0;this.criticalTime=0;}
+  constructor(){this.repairMisses=0;this.lastRepairAt=-20;this.nextSupplyAt=0;this.criticalTime=0;}
   pending(game,type){return game.pickups.some(p=>p.type===type&&p.life>3&&distance(game.player,p)<420);}
-  drop(game,x,y,type,value){const loot={x,y,type,value,life:type==='core'?25:18,r:type==='overload'?13:10};game.pickups.push(loot);return loot;}
-  overloadReady(game){return game.time>=this.nextOverloadAt&&game.player.overloadTime<=0&&!this.pending(game,'overload');}
-  dropOverload(game,x,y){this.drop(game,x,y,'overload',6);this.overloadsDropped++;this.overloadKills=0;this.nextOverloadAt=game.time+24;game.emit('powerDrop',{x,y});}
-  pack(game,x,y,{overload=false}={}){
+  drop(game,x,y,type,value){const loot={x,y,type,value,life:type==='core'?25:18,r:type==='capacitor'?8:10};game.pickups.push(loot);return loot;}
+  pack(game,x,y){
     this.drop(game,x-20,y,'repair',40);this.drop(game,x+20,y,'guard',3);this.drop(game,x,y+24,'energy',1);this.lastRepairAt=game.time;this.repairMisses=0;this.nextSupplyAt=game.time+20;
-    if(overload&&this.overloadReady(game))this.dropOverload(game,x,y-24);
     game.emit('supply',{x,y});
   }
   onKill(game,e){
     this.drop(game,e.x,e.y,'core',e.type==='tank'?3:1);
-    this.overloadKills++;
+    if(e.carrier){this.drop(game,e.x,e.y-14,'capacitor',25);game.emit('powerDrop',{x:e.x,y:e.y,value:25});}
     const ratio=game.player.hp/game.player.maxHp,danger=game.director.pressure,roll=game.random();
-    const threshold=this.overloadsDropped===0?8:12;
-    if(this.overloadReady(game)&&(this.overloadKills>=threshold||(this.overloadKills>=4&&roll<.09+danger*.13))){
-      if(ratio<.45&&game.time>=this.nextSupplyAt)this.pack(game,e.x,e.y,{overload:true});
-      else this.dropOverload(game,e.x,e.y-14);
-    }
     if(ratio<.9&&!this.pending(game,'repair')){
       this.repairMisses++;
       if(this.repairMisses>=8||roll<.12+(1-ratio)*.2+danger*.08){this.drop(game,e.x+22,e.y,'repair',30);this.repairMisses=0;this.lastRepairAt=game.time;}
       else if(roll<.3)this.drop(game,e.x-22,e.y,'energy',1);
     }else{if(ratio>=.9)this.repairMisses=0;if(roll<.13)this.drop(game,e.x-22,e.y,'energy',1);}
   }
-  emergency(game){const p=game.player;this.pack(game,p.x+Math.cos(p.angle)*95,p.y+Math.sin(p.angle)*95,{overload:true});}
+  emergency(game){const p=game.player;this.pack(game,p.x+Math.cos(p.angle)*95,p.y+Math.sin(p.angle)*95);}
   update(dt,game){
     const p=game.player,critical=p.hp/p.maxHp<.35;
     this.criticalTime=critical?this.criticalTime+dt:0;
     if(game.time<this.nextSupplyAt||this.pending(game,'repair'))return;
     const window=game.director.phase==='recovery'&&p.hp/p.maxHp<.6&&game.time-this.lastRepairAt>9;
-    if(window||this.criticalTime>=9){this.pack(game,p.x+Math.cos(p.angle)*115,p.y+Math.sin(p.angle)*115,{overload:critical});this.criticalTime=0;}
+    if(window||this.criticalTime>=9){this.pack(game,p.x+Math.cos(p.angle)*115,p.y+Math.sin(p.angle)*115);this.criticalTime=0;}
   }
 }
