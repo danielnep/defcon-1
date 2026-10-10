@@ -1,0 +1,37 @@
+/* Flight telemetry has one hierarchy; the bottom half remains a steering surface. */
+#hud{padding:calc(14px + var(--safe-top)) 16px 12px}
+.hud-top{align-items:flex-start;gap:12px;padding-bottom:9px}
+.hud-left{width:116px;flex-shrink:0;font-size:0}#hp-num,#shield-num{display:block;line-height:10px}.hud-left .label{line-height:1.2}.hp-track{margin:4px 0 3px;height:3px}
+.hud-score{padding-top:2px}.hud-score strong{font-size:21px}.hud-score small{font-size:7px}
+.pause-btn{width:34px;height:34px;flex-shrink:0;margin-top:5px;font-size:18px}
+#hp-num,#shield-num{font:8px monospace;color:#a8b5c8}
+#shield-field{margin-top:7px}#shield-field .label{color:#88e8ff;font:6px monospace;letter-spacing:1px}
+.shield-track{height:5px;border:1px solid #80e8ff29;background:#80e8ff0c;margin:4px 0 3px;border-radius:4px;overflow:hidden}
+.shield-track i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#408eae,#b4fcff);box-shadow:0 0 9px #88e8ff80;transition:width .12s}
+#shield-field.low .label,#shield-field.low #shield-num{color:#ffbd93}#shield-field.low .shield-track i{background:#ffae7e}
+.hud-mission{margin-top:8px;gap:9px}.hud-mission .defcon{padding:6px;font-size:8px}.hud-mission strong{font-size:8px}.hud-mission div>span{font-size:8px;margin-top:3px}#timer{font-size:10px}
+.kill-readout{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px;padding-bottom:7px;border-bottom:1px solid #badfff14}
+.kill-readout>div:first-child{display:flex;align-items:center;gap:8px}.kill-readout strong{font:25px monospace;color:#fff;text-shadow:0 0 15px #99eaff33}.kill-readout>div>span{font:7px monospace;letter-spacing:1px;color:#c1d8e9}
+.kill-readout small{display:block;font:7px monospace;color:#b1a1cd;margin-top:3px}
+.tier-kills{display:flex;gap:10px;font:9px monospace;color:#9eb3c9}.tier-kills span:nth-child(2){color:#d4b7f7}.tier-kills span:nth-child(3){color:#ffcda5}
+.combat-strip{margin-top:6px;gap:10px;min-height:11px;font:6px monospace}#reserve-status{font-size:6px}#shield-status{font-size:6px}
+.evolution-hud,.capacitor-hud{top:calc(195px + var(--safe-top))}.evolution-hud{width:205px}.capacitor-hud{width:104px}.evolution-hud strong{font-size:7px}.evolution-hud small{font-size:6px}#escort-status{display:none}
+.overload-hud{top:calc(227px + var(--safe-top))}
+#banner,.boss-active #banner{top:calc(239px + var(--safe-top));font-size:9px;color:#b9d9e9}
+#boss-hud{top:calc(239px + var(--safe-top));width:min(220px,60vw)}#boss-hud>div:first-child{font-size:6px;letter-spacing:.2px}.boss-track{height:3px;margin-top:4px}.boss-active #banner{display:none}
+.evolution-toast,.boss-active .evolution-toast{top:calc(258px + var(--safe-top));width:min(260px,calc(100vw - 204px));max-width:none;display:grid;gap:4px}
+.evolution-toast>.award-icon{font:18px monospace;color:#b7f5ff}.evolution-toast>strong{font-size:16px;line-height:1.15}.evolution-toast>small{font-size:11px;line-height:1.35;max-width:31ch}
+.boss-active .evolution-toast{top:calc(271px + var(--safe-top))}
+#shield-alert{position:absolute;left:50%;transform:translateX(-50%);top:calc(227px + var(--safe-top));font:8px monospace;letter-spacing:.1px;width:calc(100% - 40px);text-align:center;color:#ffc49e;text-shadow:0 1px 4px #000;opacity:0;pointer-events:none;transition:opacity .15s}#shield-alert.show{opacity:1}
+.ability,.ability.dash{top:calc(50% - 96px);bottom:auto;transform:translateY(-50%);width:94px;height:94px}.ability{left:4px}.ability.dash{right:4px}.ability i{background:#08122165;box-shadow:0 0 20px #80e8ff12}.ability strong,.ability small{text-shadow:0 1px 4px #000}
+#hint{bottom:calc(105px + var(--safe-bottom));font-size:10px;left:35px;right:35px}.bottom-status{font-size:6px;letter-spacing:.5px}
+.modal[data-kind="hangar"] .panel{width:580px;padding:20px}.modal[data-kind="hangar"] h2{font-size:26px;margin:12px 0 8px}
+.modal[data-kind="hangar"] .balance{font:23px monospace;color:#d4adff;margin:8px 0 12px}.balance small{font:8px monospace;letter-spacing:1px}
+.fleet-view{position:relative;border:1px solid #9caee724;border-radius:6px;overflow:hidden;background:#090914}#hangar-preview{display:block;width:100%;height:auto;aspect-ratio:640/290}
+.fleet-arrow{position:absolute;top:35%;width:44px;height:64px;background:#0b142665;border:1px solid #9adfff28;border-radius:4px;font-size:38px;color:#c9f4ff}.fleet-arrow.prev{left:6px}.fleet-arrow.next{right:6px}
+.fleet-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0 18px}.fleet-tabs button{border:1px solid #adc5df20;min-height:44px;font:9px monospace;color:#8296b1;border-radius:3px}.fleet-tabs span{display:block;font:10px Arial;margin-top:4px;color:#bdc9d9}.fleet-tabs .selected{border-color:#bde6ff85;background:#7dd4ff10;color:#d2f5ff}
+.ship-heading{display:flex;justify-content:space-between;align-items:center;gap:15px}.ship-heading small{font:7px monospace;color:#9eaec3}.ship-heading h3{font-size:24px;letter-spacing:.4px;margin:5px 0 0}.ship-heading>span{font:8px monospace;color:#a5efff}
+.ship-copy{font-size:12px;line-height:1.6;color:#bccddd;margin:9px 0}.ship-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}.ship-stats span{font:6px monospace;color:#9aacc0;letter-spacing:.7px}.ship-stats i{display:block;height:3px;background:#daeaff13;margin-top:7px}.ship-stats b{display:block;height:100%}.engineering-label{font:8px monospace;letter-spacing:.7px;color:#b3cae1;margin:24px 0 10px}.modal[data-kind="hangar"] .upgrade{padding:13px 0}.modal[data-kind="hangar"] .buy{min-width:85px;font:10px monospace}.installed-upgrade{font-size:10px;color:#a8f3ff;padding:9px 0}
+@media(max-width:390px){.hud-top{gap:8px}.hud-left{width:105px}.hud-score strong{font-size:18px}.pause-btn{width:31px;height:31px}.tier-kills{gap:7px;font-size:8px}.evolution-hud{width:180px}.evolution-toast>strong{font-size:14px}.evolution-toast>small{font-size:10px}.modal[data-kind="hangar"] .panel{padding:15px}.fleet-tabs span{font-size:9px}.ship-heading h3{font-size:23px}}
+@media(max-height:650px) and (orientation:portrait){.ability,.ability.dash{top:calc(50% - 50px)}.evolution-toast,.boss-active .evolution-toast{top:250px}.evolution-toast>.award-icon{display:none}.evolution-toast>strong{font-size:13px}.evolution-toast>small{font-size:10px}}
+@media(orientation:landscape) and (max-height:480px){#hud{padding-top:9px}.hud-top{max-width:460px}.hud-left{display:flex;gap:12px;width:190px;align-items:flex-start}.hud-left>#hull-field{width:78px}#shield-field{width:100px;margin-top:0}.hud-mission{max-width:460px;margin-top:2px}.kill-readout{max-width:460px;margin-top:6px}.kill-readout strong{font-size:19px}.combat-strip{display:none}.evolution-hud,.capacitor-hud{top:132px}.capacitor-hud{right:16px}.overload-hud{top:166px}.evolution-toast,.boss-active .evolution-toast{left:50%;top:159px;width:220px;transform:translateX(-50%)}.evolution-toast>.award-icon{display:none}.evolution-toast>strong{font-size:14px}.evolution-toast>small{font-size:11px}#boss-hud{top:22px;left:auto;right:20px;transform:none;width:240px}.ability,.ability.dash{top:calc(50% - 15px)}#shield-alert{top:130px;width:300px;left:70%}#banner{top:110px;left:55%;right:16px}#hint{bottom:40px;font-size:8px}.bottom-status{bottom:8px}}

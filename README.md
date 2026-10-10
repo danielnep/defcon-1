@@ -1,10 +1,10 @@
 # DEFCON-1 · Edição 2016
 
-Jogo estático em Canvas/Web Audio, com campanha de cinco setores, modo infinito, três dificuldades, hangar, checkpoint e perfis locais. O jogador pilota em voo contínuo; os canhões da nave principal só disparam quando há alvo à frente. Não há SDK de IA, API externa, servidor de jogo ou assinatura.
+Jogo estático em Canvas/Web Audio: campanha de cinco setores, espaço infinito, três dificuldades, hangar visual, perfis locais e seis agentes autônomos. O jogador pilota; os canhões disparam automaticamente apenas com alvo à frente. Não há API de IA, assinatura, amostras de áudio remotas ou servidor de jogo.
 
 ## Desenvolvimento
 
-O código publicado está em `dist/`. Os seis agentes têm fontes independentes em `agents/` e uma camada comum em `agents/shared/`. Após editar agentes, execute `node scripts/sync-agents.mjs`: o script copia os módulos para `dist/agents/` e gera o manifesto do cache offline. A hospedagem serve `dist/`.
+A hospedagem serve `dist/`. Os seis agentes têm fontes independentes em `agents/`, com contratos em `agents/shared/`. O script copia as fontes para `dist/agents/` e gera o cache de toda a árvore de imports.
 
 ```sh
 node scripts/sync-agents.mjs
@@ -13,50 +13,60 @@ node tests/app-smoke.mjs
 node tests/render-qa.mjs
 ```
 
-A última verificação de renderização usa `@napi-rs/canvas` do runtime, localizado por `CODEX_PRIMARY_RUNTIME_NODE_MODULES`. O jogo não depende dessa biblioteca. Os testes de interface simulam DOM e eventos; não substituem navegador real.
+A renderização de teste usa `@napi-rs/canvas` do runtime por `CODEX_PRIMARY_RUNTIME_NODE_MODULES`; essa dependência não vai para o jogo. Os testes de interface simulam DOM e eventos.
 
-## Agentes conectados
+## Agentes ativos
 
-| Agente | Entrada, decisão e integração |
+| Agente | Integração real |
 | --- | --- |
-| Maestro | Recebe eventos do motor, coordena mensagens, valida propostas, aplica políticas a novas formações e inimigos e congela junto com a partida. |
-| Observador | A cada 0,5 s analisa sobrevivência, tiros/acertos, esquivas, dano por origem, movimento, uso de habilidades, abates e desempenho recente. |
-| Inventor | A cada 8 s combina cascos, trajetórias, armas, características e geometria; cria também uma combinação validada quando a estratégia precisa dela. Catálogo de até 24 variações. |
-| Estrategista | A cada 2 s responde a voo reto, preferência de curva, precisão e dificuldade com projéteis. Seleciona cunha, arco ou pinça, arma e movimento; usa histórico individual. |
-| Diretor | A cada 1 s conecta essas decisões ao CombatDirector, às recompensas e aos marcos de XP existentes. Ajusta cadência de novas formações e crescimento proporcional de resistência/dano. |
-| Memória | A cada 5 s e ao encerrar registra perfil, análises, linhagens de inimigos, estratégias, variações, habilidades, recompensas, inventário e histórico. O resultado é idempotente por missão. |
+| Maestro | Eventos, mensagens, validação, conflitos, períodos e aplicação de políticas ao motor. |
+| Observador | Análise a cada 0,5 s: tiros, precisão, esquiva, movimento, habilidades, dano ao casco e ao campo, abates e histórico individual. |
+| Inventor | Combina componentes a cada 8 s e sob demanda. Até 24 variações validadas de armas, movimentos, cascos e características. Também influencia resistência, táticas e combinações do chefe. |
+| Estrategista | A cada 2 s seleciona armas, trajetórias e formações conforme os hábitos e dificuldades do piloto. |
+| Diretor | A cada 1 s conecta políticas ao ritmo, crescimento proporcional, recompensas e evolução por XP. O controlador de combate alterna pressão e recuperação sem anunciar ondas na interface. |
+| Memória | A cada 5 s e ao encerrar registra perfil, análises, linhagens, variações, estratégias, conquistas e resultados sem duplicação. Compras e seleção de nave são salvas imediatamente. |
 
-As decisões alteram sistemas reais do motor: posição e formação de entrada, trajetória, arma, rajada, resistência, dano, oportunidades de recuperação e progressão. Um inimigo em tela não ganha integridade retroativamente. Novos ataques respeitam aviso de pelo menos 0,8 s, intervalos mínimos de 1,8 s e limites de velocidade e dano; a nave permanece mais veloz que os mísseis. Não há morte agendada nem aumento obrigatório de dano para encerrar partidas.
+Um inimigo em combate não recebe aumento oculto de integridade. Variações têm limites de velocidade, dano, aviso e intervalo entre ataques. Não há derrota agendada.
 
-## Combate e progressão
+## Frota e escudo
 
-- Primeira formação aos 0,65 s, com aviso; a nave começa com 180 de integridade. A reserva emergencial conserva seu uso único.
-- Canhões lineares, mísseis com curva limitada e granadas que flutuam. Um tiro arma a granada e inicia aviso de 0,85 s. Explosões também atingem inimigos; Pulso II desarma granadas próximas.
-- Casco não causa dano por contato. Inimigos e Vórtex evitam naves e asteroides no plano de voo. Obstáculos afastam o jogador sem causar dano automático.
-- Vórtex luta dentro de alcance limitado, desvia, retorna ao acompanhar uma fuga, possui integridade visível e pode absorver um acerto pelo jogador. Se destruída, fica inativa e reconstrói em 22 s, com aviso.
-- Prisma é módulo acoplado: intercepta até 2/3/4 projéteis a cada 0,73/0,61/0,49 s. Égide é escudo acoplado, com 1/2/3 cargas que recarregam em 12/10/8 s.
-- Descarga Capacitiva: um em cada cinco inimigos recebe marca amarela. Ao ser destruído, deixa energia de 25% que precisa ser coletada. 100% ativa seis segundos de canhões mais fortes e rápidos, com timer, sem pulso automático. A coleta durante a descarga prepara a próxima carga.
-- Abates dão 4 XP, blindados 6, esquivas próximas 2; dez esquivas também rendem bônus anunciado de 3 XP. Tempo sozinho não concede evolução.
-- Primeiros marcos: canhões aos 30 s/18 XP; Vórtex aos 105 s/42 XP; Prisma aos 165 s/68 XP; Pulso II aos 210 s/100 XP; Égide aos 270 s/138 XP; canhões IV aos 330 s/180 XP. Há 14 marcos até 1080 s/800 XP.
-- Os quatro setores iniciais exigem abates e pelo menos 65/80/95/110 segundos de combate. O chefe não surge antes de 350 s de voo em uma campanha nova, além do tempo de escolha. A campanha pode durar mais conforme a pilotagem.
-- Reparo conserva proteção contra azar: no máximo oito abates elegíveis sem oportunidade de reparo. Suprimentos de recuperação, escudo temporário, magnetismo, cadeias, combo, pontuação e compras do hangar permanecem conectados.
+Todas as quatro naves começam no nível base 1. Escolher ou inspecionar outro modelo no hangar não remove compras existentes.
 
-## Visual e interface
+| Nave | Armamento inicial | Campo |
+| --- | --- | --- |
+| Vanguarda | Canhões duplos equilibrados | 110 |
+| Lança | Íons pesados; um disparo atravessa dois alvos | 100 |
+| Ciclone | Três feixes em leque estreito | 95 |
+| Bastião | Dois canhões de impacto, menor velocidade | 150 |
 
-Cascos pequenos, feitos de trilhos, placas e luzes em Canvas, com silhuetas diferentes. O fundo é quase preto, com violeta suave, estrelas distantes e asteroides em camadas; pedras do plano de combate são nítidas. Efeitos de explosão, fragmentos, fumaça, ondas, rastros e feixes de interceptação continuam ativos, com modo leve. Os atlases antigos são preservados como arquivos de projeto e não são carregados.
+O casco começa com 78 de integridade. A compra de blindagem soma 15 de integridade e 20 de escudo por nível. O campo absorve o dano primeiro; dano excedente chega ao casco multiplicado por 1,65. Um projétil básico sem campo tira 23 pontos no modo Piloto. Há um curto intervalo de proteção contra impactos simultâneos, impulso defensivo e uma reserva emergencial de uso único.
 
-Os avisos de primeiro uso são curtos, transparentes e destacam o sistema na cena. Evoluções seguintes usam mensagem breve. Armas procedurais novas recebem explicação própria. O manual **?** contém demonstrações animadas e pausa a missão enquanto está aberto. Avisos durante o voo não pausam o combate.
+A barra de escudo fica junto da integridade. O campo parcial estabiliza a 7 pontos/s após 4,5 s sem acerto; campo quebrado exige coleta. Avisos discretos de campo baixo ou esgotado apontam células azuis. As oportunidades emergenciais ficam ao lado do rumo atual: é preciso manobrar, aproximar ou usar impulso, e não apenas receber energia automaticamente. Reposição, reparo e Égide são sistemas diferentes.
 
-Ao terminar um setor, o motor pausa antes de abrir a escolha. Os botões aguardam 1,8 s; selecionar destaca a opção e um botão OK separado confirma. Não há limite para decidir. Pulso e impulso ficam em lados opostos, em alvos de toque de 94 px, com círculos visuais de 48 px e espaço livre na base da tela.
+## Espaço, inimigos e evolução
+
+- Espaço contínuo sem limite de mapa, com estrelas e asteroides em paralaxe. Formações e salvamento entram além das bordas do campo visível.
+- Cristais de plasma violetas aparecem no espaço sem exigir abates e também são deixados pelos inimigos. Indicadores na borda distinguem escudo, plasma e energia. O saldo é preservado periodicamente e ao sair.
+- Níveis 2 e 3 têm resistência, valor, tamanho e identificação superiores. O topo mostra eliminados, recorde geral e contagem N1/N2/N3; os resultados incluem recordes por nível.
+- Nêmesis é um casco de comando próprio com reator, torres independentes, mísseis e lasers. Acompanha a área de combate sem virar o casco para mirar. Há encontro a partir de 70 s em ambos os modos; a campanha conserva o confronto final após os quatro setores.
+- O corredor do laser trava a direção, avisa por 1,05 s e dispara por 0,36 s. Cada feixe pode causar apenas um impacto. Mísseis têm curva limitada; a geração procedural influencia as manobras, resistência, cadência e ataques combinados.
+- Abates, esquivas e tempo ativo continuam necessários para evolução. Vórtex tem integridade própria e reconstrução em 22 s; Prisma remove projéteis; Égide bloqueia impactos com cargas finitas. Pulso evolui em alcance, dano, recarga, desaceleração e desarme de bombas.
+- Energia amarela de portadores fornece 25% de carga. 100% ativa seis segundos de Descarga Capacitiva. Cadeias, combos, pontuação, campanha e escolhas de melhoria foram preservados.
+
+## Visual, explicações e áudio
+
+Cascos têm materiais, placas, conectores, cockpit, motores e emissores próprios. O hangar mostra uma inspeção rotativa, quatro modelos, atributos e compras por nave. Disparos usam núcleo claro e brilho aditivo; escudos têm volume, células e energia visível. Há modo de efeitos leves e limites de entidades.
+
+Cada avanço recebe nome, ícone, efeito concreto e destaque no combate. Evoluções simultâneas entram em fila e são mostradas individualmente; explicações iniciais não escondem recompensas. O manual **?** tem demonstrações animadas e pausa o jogo para leitura. Avisos durante o voo não pausam. Escolhas de setor conservam espera de 1,8 s, seleção e confirmação OK separada.
+
+Pulso e impulso ficam em lados opostos, aproximadamente dois dedos acima do meio da tela em retrato. A parte inferior fica disponível para pilotagem. A trilha original é sintetizada offline com percussão, baixo, harmonia e arpejos; tensão e recuperação mudam ritmo e instrumentação. Efeitos usam ruído filtrado, transientes e ressonâncias. O agendamento tem limite e os nós de áudio são liberados.
 
 ## Persistência e offline
 
-Até oito pilotos locais independentes, selecionados no menu e criados nos ajustes. Cada perfil conserva hangar, saldo, compras, recordes, checkpoint, explicações vistas e histórico de até 40 partidas. Perfis antigos migram para Piloto 1; checkpoints antigos preservam as habilidades já conquistadas. Preferências de som, controles e efeitos continuam no aparelho. Dados inválidos e armazenamento bloqueado não interrompem o motor; os ajustes informam quando o navegador não permite persistência.
+Até oito pilotos locais. Cada um conserva saldo, frota, melhorias por nave, nave selecionada, recordes, checkpoint, explicações e histórico de até 40 partidas. Compras anteriores migram para Vanguarda. Checkpoints antigos mantêm conquistas de missão e recebem o novo campo de energia. Preferências continuam no aparelho.
 
-O service worker instala o manifesto completo, incluindo os sete módulos de agentes e toda a árvore de imports. Após um carregamento completo com conexão, fornece jogo e módulos pelo cache sem rede. Os agentes funcionam localmente também sem service worker. Não há sincronização de perfis entre aparelhos.
+Após a instalação do cache com conexão, o service worker entrega todos os arquivos sem rede. Os agentes e a geração procedural são locais. Armazenamento bloqueado não interrompe o motor, mas impede persistência; os ajustes informam essa condição. Não há sincronização entre aparelhos.
 
-## Verificação realizada
+## Validação
 
-63 testes automatizados de motor, voo, evolução, agentes e cache offline; smoke test de eventos da interface, compras, checkpoints, perfis e confirmação de melhoria; renderização Canvas em 430×820, 360×740 e 820×430, incluindo efeitos leves, chefe, carga, módulos e escolta. A simulação de seis minutos verifica limites de entidades e frequência dos agentes; é medida de CPU sem renderização.
-
-Navegador real, toque físico, áudio e desempenho em um celular real não foram medidos nesta execução. Não se presume que o resultado do simulador garanta FPS em todos os aparelhos.
+Consulte `IMPLEMENTACAO.md` para arquivos e comandos efetivamente executados. Testes de CPU, DOM simulado, Canvas e agendamento de áudio não equivalem a um teste de FPS, toque, layout completo ou audição em celular físico.

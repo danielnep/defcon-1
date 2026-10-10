@@ -31,7 +31,7 @@ export class Progression {
   get fraction(){return this.next?Math.max(0,Math.min(1,(this.xp-this.previousXP)/(this.next.xp-this.previousXP),this.flightTime/this.next.flightTime)):1;}
   earn(amount,game){this.xp+=Math.max(0,Number(amount)||0);this.check(game);}
   tick(dt,game){this.flightTime+=dt;this.check(game);}
-  check(game){while(this.next&&this.xp>=this.next.xp&&this.flightTime+1e-8>=this.next.flightTime){const m=this.next;this.levels[m.key]=m.level;this.index++;game.syncEscorts();game.emit('evolution',{...m});}}
+  check(game){while(this.next&&this.xp>=this.next.xp&&this.flightTime+1e-8>=this.next.flightTime){const m=this.next;this.levels[m.key]=m.level;this.index++;game.syncEscorts();const weaponName=m.key==='weapon'?`Armamento nível ${m.level}`:m.name;const weaponCopy=m.key==='weapon'?game.ship?.weapon==='rail'?'Mais lanças de íons. Perfura alvos alinhados.':game.ship?.weapon==='fan'?'Leque ampliado e maior cadência. Cobre mais trajetórias.':m.copy:m.copy;game.emit('evolution',{...m,name:weaponName,copy:weaponCopy});}}
   restore(snapshot){this.xp=Math.max(0,Math.min(1000000,Number(snapshot?.xp)||0));this.flightTime=Math.max(0,Math.min(1000000,Number(snapshot?.flightTime)||0));this.index=0;this.levels={weapon:1,pulse:1,assault:0,interceptor:0,guardian:0};while(this.next&&this.xp>=this.next.xp&&this.flightTime+1e-8>=this.next.flightTime){this.levels[this.next.key]=this.next.level;this.index++;}}
   snapshot(){return {xp:this.xp,flightTime:this.flightTime,version:5};}
 }

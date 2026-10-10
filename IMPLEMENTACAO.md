@@ -1,40 +1,46 @@
-# Implementação DEFCON-1 — 10/10/2026
+# DEFCON-1 — implementação e integração, 10/10/2026
 
-## Arquivos criados
+## Arquivos criados nesta atualização
 
-| Arquivo | Código funcional |
+| Arquivo | Implementação |
 | --- | --- |
-| `agents/maestro/index.mjs` | Coordenação, filas, períodos, validação, aplicação de decisões e encerramento. |
-| `agents/observador/index.mjs` | Métricas e análise individual durante a partida e entre partidas. |
-| `agents/inventor/index.mjs` | Variações procedurais validadas, com armas e movimentos reais. |
-| `agents/estrategista/index.mjs` | Táticas, formações e respostas aos hábitos do piloto. |
-| `agents/diretor/index.mjs` | Progressão proporcional, ritmo e bônus conquistados por esquiva. |
-| `agents/memoria/index.mjs` | Perfis locais, inventário, histórico, linhagens e resultados sem duplicação. |
-| `agents/shared/index.mjs` | Contratos, limites, validação, cópia e geração determinística. |
-| `dist/agents/*/index.mjs` | Sete cópias executadas pelo navegador, sincronizadas e testadas contra as fontes. |
-| `dist/craft.mjs` | Cascos tecnológicos pequenos em Canvas e componentes de variação. |
-| `dist/navigation.mjs` | Desvio, separação de cascos e asteroides determinísticos no plano de voo. |
-| `dist/weaponry.mjs` | Movimentos táticos, feixes, mísseis, leques, granadas e detonação por tiro. |
-| `dist/offline-manifest.json` | Todos os recursos necessários ao jogo offline. |
-| `scripts/sync-agents.mjs` | Sincroniza agentes e gera o manifesto offline. |
-| `tests/agents.test.mjs` | Integração, adaptação, persistência, energia, navegação e simulação prolongada. |
-| `tests/offline.test.mjs` | Árvore de imports, ausência de serviços externos e service worker sem rede. |
-| `IMPLEMENTACAO.md` | Registro desta entrega. |
+| `dist/fleet.mjs` | Quatro modelos, estatísticas, padrões de armamento, perfuração e migração do inventário por nave. |
+| `dist/shield.mjs` | Absorção, esgotamento, alertas, estabilização e reposição física do campo. |
+| `dist/boss.mjs` | Nêmesis, torres direcionadas, mísseis, variação procedural, acompanhamento e lasers com aviso e colisão. |
+| `dist/audio.mjs` | Trilha original offline, percussão, baixo, acordes, arpejos, dinâmica, efeitos e liberação de nós. |
+| `dist/combat.css` | Hierarquia do painel, barras, abates, avisos discretos, controles acima do centro e hangar visual responsivo. |
+| `tests/field.test.mjs` | Integração do campo, frota, salvamento, níveis, chefe, manobras, persistência e Observador. |
+| `tests/audio.test.mjs` | Agendamento, instrumentação, limites de nós, pausa, silêncio e ausência de AudioContext. |
 
-## Arquivos atualizados e sistemas conectados
+## Agentes funcionais preservados
 
-`dist/engine.mjs` conecta o Maestro aos eventos, ao ciclo ativo, às formações, inimigos, armas, dano, recompensas, marcos, obstáculos e fim da partida. O agente Diretor reutiliza `dist/director.mjs`, `dist/progression.mjs` e o sistema de compras existente. `dist/escorts.mjs` mantém ataque/interceptação/proteção, com Vórtex independente e Prisma/Égide acoplados.
+As pastas existentes contêm código real: `agents/maestro/index.mjs`, `agents/observador/index.mjs`, `agents/inventor/index.mjs`, `agents/estrategista/index.mjs`, `agents/diretor/index.mjs`, `agents/memoria/index.mjs` e `agents/shared/index.mjs`. Todos permanecem ligados ao Maestro e influenciam o motor. As cópias publicadas estão em `dist/agents/` e são verificadas contra as fontes.
 
-`dist/app.mjs`, `dist/index.html` e `dist/evolution.css` conectam perfis, saldo, compras, checkpoints, histórico, carga, timer, controles em lados opostos, avisos transparentes e confirmação de melhoria após espera. `dist/guide.mjs` conecta explicações às variações e mostra demonstrações do manual. `dist/render.mjs` liga cascos pequenos, feixes lineares, camadas de espaço, asteroides, cargas amarelas, integridade da escolta, escudos e efeitos. `dist/sw.js` usa o manifesto completo para instalação e entrega offline.
+Observador foi atualizado para analisar impactos absorvidos pelo campo, sem tratar ausência de dano ao casco como ausência de pressão. Memória e contratos compartilhados foram atualizados para frota, compras independentes, nave escolhida e recordes por nível, com migração das compras anteriores. Inventor continua fornecendo combinações de inimigos e características funcionais da Nêmesis; Estrategista e Diretor continuam selecionando táticas e aplicando progressão proporcional.
 
-Os cinco arquivos de testes existentes do motor/voo/combate/evolução/interface e `tests/render-qa.mjs` foram atualizados para as novas regras. `README.md` descreve a arquitetura e a configuração atual.
+## Sistemas conectados e arquivos atualizados
 
-## Testes efetivamente executados
+| Arquivos | Integração |
+| --- | --- |
+| `dist/engine.mjs` | Campo/casco, padrões de tiro por nave, perfuração, eventos, chefe nos dois modos, lasers, níveis de inimigos, entradas distantes e recompensa existente. |
+| `dist/director.mjs` | Ritmo sem anúncio de ondas, pressão do campo, células alcançáveis, salvamento e plasma sem abates; mantém reparo, reserva e recompensas. |
+| `dist/weaponry.mjs` | Níveis superiores, atributos reais e mira com previsão limitada de movimento; preserva variações e granadas. |
+| `dist/app.mjs` | Hangar rotativo, escolha/compra por modelo, perfis, migração, barras, alerta, abates/recordes, fila de avanços, áudio e checkpoints com nave/campo. |
+| `dist/index.html`, `dist/combat.css` | Controles elevados, painel de integridade/campo, eliminados/níveis, chefe, hangar e avisos. |
+| `dist/craft.mjs`, `dist/render.mjs` | Cascos distintos, ferragens, brilho, campo de energia, reator/torres, corredores de laser, cristais e indicadores na borda. |
+| `dist/progression.mjs`, `dist/guide.mjs` | Evoluções coerentes com cada armamento e manual atualizado de campo, plasma, superiores e Nêmesis. |
+| `dist/sw.js`, `dist/offline-manifest.json` | Cache atualizado, incluindo todos os novos módulos e estilos. |
+| `README.md` e testes existentes | Regras finais, cenários preservados e novas expectativas de campo/casco. |
 
-- `node --test tests/*.test.mjs`: 63 testes. Inclui métricas, mensagens, todos os agentes, variações de comportamento, táticas conforme hábitos, linhagens por piloto, perfis separados, armazenamento bloqueado, recompensa idempotente, progresso, carga de 25%, seis segundos de descarga, tiro que arma granada, explosão, desvio, integridade e reconstrução de Vórtex, módulos, campanha, chefe, pausa e cache offline.
-- `node tests/app-smoke.mjs`: simulação de DOM/eventos, início imediato, avisos sem pausa, manual, pausa/retomada, toque, HUD, espera de escolha, seleção e confirmação separadas, reserva, checkpoint, morte, saldo, compra, configurações, criação e troca de perfil e reinício.
-- `node tests/render-qa.mjs`: Canvas em 430×820, 360×740 e 820×430; cascos, asteroides, tiros, escolta/módulos, chefe, escudo, descarga, cadeias e efeitos leves. Imagens inspecionadas visualmente.
-- `node --check`: módulos alterados validados sintaticamente.
-- Simulações de quatro e seis minutos com eventos e agentes ativos. O ensaio de seis minutos cobre 21.600 frames e verifica listas limitadas, 720 análises, 180 decisões táticas e até 80 gravações, sem renderização.
+## Testes efetivamente realizados
 
-O teste do service worker usa rede simulada indisponível após instalar o cache, verificando arquivos do jogo e agentes. O teste de persistência recria a Memória sobre o mesmo armazenamento e verifica a próxima missão. Não houve teste em navegador real ou celular físico. Layout DOM/CSS completo, áudio e FPS de aparelho continuam sem medição de campo.
+- `node --test tests/*.test.mjs`: 79 testes automatizados. Motor, pilotagem, progressão, seis agentes, geração procedural, táticas individuais, memória por perfil, migração, campo, alertas, reposição que exige aproximação, quatro armamentos, perfuração, plasma sem abates, níveis/recordes, Nêmesis, aviso/colisão/esquiva do laser, pausa, campanha e service worker offline.
+- `node tests/app-smoke.mjs`: DOM e eventos simulados. Início, controles, fila de avanços, manual/pausa, seleção de nave, compra independente, troca/restauração de modelo, perfil, checkpoint, campo, reserva, chefe no HUD, abates de nível 3, recorde, resultado e reinício.
+- `node tests/render-qa.mjs`: renderização Canvas em 430×820, 360×740 e 820×430; quatro modelos do hangar, combate, campo, íons luminosos, chefe/torres, laser ativo, indicadores de escudo/plasma, efeitos leves e demonstrações do manual. Imagens inspecionadas visualmente.
+- `node --check`: validação sintática dos módulos JavaScript do jogo, fontes dos agentes e testes.
+- Simulações de quatro e seis minutos verificam números finitos, limites de entidades e períodos dos agentes. O cenário de seis minutos cobre 21.600 frames, 720 análises, 180 decisões táticas e até 80 gravações. Trata-se de CPU sem renderização.
+- Ensaios adicionais de três minutos em múltiplas sementes verificaram encontros, tiros, dano e economia durante voo contínuo. Não são avaliação humana de dificuldade.
+- Áudio foi testado com um contexto simulado: verifica sequenciamento, instrumentos, liberação e limites de nós, silêncio e pausa. Não houve audição em aparelho real.
+- Persistência foi testada recriando a Memória sobre o mesmo armazenamento e trocando perfis/modelos. Offline foi testado instalando o cache e tornando a rede simulada indisponível.
+
+Não houve navegador real ou celular físico nesta execução. Layout DOM/CSS completo, toque físico, qualidade percebida do áudio e FPS de celular permanecem sem medição de campo. Não foi iniciado servidor de preview nem usado navegador alternativo, conforme o fluxo de Sites nesta infraestrutura.
