@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Game} from '../dist/engine.mjs';
+const step=(g,seconds)=>{for(let i=0;i<Math.ceil(seconds*60);i++)g.update(1/60);};
+const safe=g=>{g.spawnTimer=999;g.player.invul=999;};
+const target=(g,type,x,y)=>{const e=g.spawnEnemy(type,x,y);e.warning=0;e.fire=999;return e;};
+
+test('progression is earned from kills and near misses, never from idle flight or low HP',()=>{
+ const g=new Game();safe(g);step(g,30);assert.equal(g.progression.xp,0);g.player.hp=1;step(g,10);assert.equal(g.progression.xp,0);
+ const e=target(g,'scout',g.player.x+100,g.player.y);g.damageEnemy(e,1000);assert.equal(g.progression.xp,4);g.killEnemy(e);assert.equal(g.progression.xp,4);
+ const bomber=target(g,'tank',g.player.x+100,g.player.y);g.damageEnemy(bomber,1000);assert.equal(g.progression.xp,10);
+});
+test('fixed thresholds unlock visible upgrades in order and do not emit duplicates',()=>{
+ const g=new Game();g.drain();g.progression.flightTime=600;g.progression.earn(138,g);assert.deepEqual(g.escorts.map(e=>e.role),['assault','interceptor','guardian']);
+ assert.deepEqual(g.drain().filter(e=>e.type==='evolution').map(e=>e.key),['weapon','assault','interceptor','pulse','guardian']);
+ g.progression.earn(0,g);assert.equal(g.drain().length,0);assert.equal(g.progression.levels.pulse,2);assert.equal(g.progression.next.xp,180);
+});
+test('minimum active flight keeps early upgrades spaced, freezes in pause and still requires XP',()=>{
+ const g=new Game();safe(g);g.progression.earn(1000,g);assert.equal(g.progression.index,0);step(g,24);assert.equal(g.progression.index,0);g.pause();step(g,30);assert.equal(Math.round(g.progression.flightTime),24);g.resume();step(g,1.1);assert.equal(g.progression.levels.weapon,2);assert.equal(g.escorts.length,0);step(g,30);assert.equal(g.escorts.length,1);assert.equal(g.escorts[0].role,'assault');
+ const noCombat=new Game();safe(noCombat);step(noCombat,180);assert.equal(noCombat.progression.index,0);
+});
+test('weapon evolution changes the frontal volley while leaving manual orientation intact',()=>{
+ for(const [xp,count]of[[0,2],[18,3],[180,4]]){const g=new Game({progression:{xp,flightTime:600}});safe(g);g.escorts=[];target(g,'tank',0,-260);const heading=g.player.angle;g.update(1/60);assert.equal(g.bullets.length,count);assert.equal(g.player.angle,heading);assert.ok(g.bullets.every(s=>s.vy<0&&Math.abs(s.vx)<.001));}
+});
+test('assault escort can attack a side target without turning or firing the main ship',()=>{
+ const g=new Game({progression:{xp:42,flightTime:600}});safe(g);target(g,'tank',150,0);const heading=g.player.angle;g.update(1/60);
+ assert.equal(g.player.angle,heading);assert.equal(g.player.muzzle,0);assert.ok(g.bullets.some(s=>s.escort));assert.equal(g.player.targetId,null);
+});
+test('assault escort respects warning, range and an explicit maximum of three projectiles',()=>{
+ const g=new Game({progression:{xp:500,flightTime:600}});safe(g);g.escorts=g.escorts.filter(e=>e.role==='assault');const e=target(g,'tank',150,0);e.warning=2;g.update(1/60);assert.equal(g.bullets.length,0);e.warning=0;e.x=900;g.update(1/60);assert.equal(g.bullets.length,0);e.x=150;g.update(1/60);assert.equal(g.bullets.filter(s=>s.escort).length,3);
+});
+test('Prisma intercepts only its allowed count, with cooldown and visible beams',()=>{
+ const g=new Game({progression:{xp:286,flightTime:600}});safe(g);for(let i=0;i<4;i++)g.fireHostile(35+i*8,-50,0,1);g.fireHostile(500,-50,0,1);g.update(1/60);
+ const e=g.escorts.find(e=>e.role==='interceptor');assert.equal(g.hostile.length,3);assert.equal(e.beams.length,2);assert.ok(e.cooldown>1.9);g.update(1/60);assert.equal(g.hostile.length,3);
+});
+test('Égide blocks finite charges then real damage; pause cannot replenish a charge',()=>{
+ const g=new Game({progression:{xp:350,flightTime:600}});g.spawnTimer=999;const guardian=g.escorts.find(e=>e.role==='guardian');
+ for(let i=0;i<2;i++){g.player.invul=0;assert.equal(g.hurt(14),false);assert.equal(g.player.hp,180);}assert.equal(guardian.charges,0);
+ g.player.invul=0;g.hurt(14);assert.equal(g.player.hp,166);g.pause();step(g,12);assert.equal(guardian.charges,0);g.resume();g.player.invul=999;step(g,10.1);assert.equal(guardian.charges,1);
+});
+test('Égide upgrade adds capacity without restoring all spent charges',()=>{
+ const g=new Game({progression:{xp:138,flightTime:600}}),e=g.escorts.find(e=>e.role==='guardian');e.charges=0;g.progression.earn(212,g);assert.equal(e.chargeMax,2);assert.equal(e.charges,1);
+});
+test('advanced pulse increases actual radius/damage, disarms in-range bombs and slows survivors',()=>{
+ const g=new Game({progression:{xp:100,flightTime:600}});safe(g);g.escorts=[];const e=target(g,'tank',270,0);g.bombs=[{x:260,y:0,r:50,fuse:2,total:2},{x:600,y:0,r:50,fuse:2,total:2}];g.fireHostile(270,0,0,1);g.pulse();assert.equal(g.pulseRadius,280);assert.equal(g.pulseDamage,165);assert.equal(e.hp,10);assert.equal(e.slow,2);assert.equal(g.bombs.length,1);assert.equal(g.hostile.length,0);assert.ok(g.pulseMax<13);
+});
+test('pause freezes all escort actions, charges, XP, bombs and temporary powers',()=>{
+ const g=new Game({progression:{xp:590,flightTime:600}});safe(g);g.activateOverload();g.player.shieldTime=3;g.escorts.find(e=>e.role==='guardian').charges=0;g.fireHostile(0,-70,0);g.pause();const before=JSON.stringify({escorts:g.escorts,progress:g.progression,p:g.player,hostile:g.hostile,time:g.time});step(g,20);assert.equal(JSON.stringify({escorts:g.escorts,progress:g.progression,p:g.player,hostile:g.hostile,time:g.time}),before);
+});
+test('checkpoint restores mission power and escorts; a fresh run starts from the base',()=>{
+ const original=new Game();original.progression.flightTime=600;original.progression.earn(420,original);const restored=new Game({stage:3,progression:original.progression.snapshot()});assert.deepEqual(restored.progression.levels,original.progression.levels);assert.equal(restored.escorts.length,3);assert.equal(restored.pulseRadius,330);const fresh=new Game();assert.equal(fresh.escorts.length,0);assert.equal(fresh.progression.xp,0);const invalid=new Game({progression:{xp:'oops',levels:{weapon:100,flightTime:600}}});assert.equal(invalid.progression.levels.weapon,1);
+});

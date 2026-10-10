@@ -6,11 +6,11 @@ import {Game} from '../dist/engine.mjs';
 import {Renderer} from '../dist/render.mjs';
 const require=createRequire(import.meta.url),{createCanvas,loadImage}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/@napi-rs/canvas');
 const destination=process.env.DEFCON_QA_DIR||resolve('..','defcon-qa');mkdirSync(destination,{recursive:true});
-const atlas=await loadImage(new URL('../dist/assets/ships-v2.png',import.meta.url).pathname);assert.equal(atlas.width,1536);assert.equal(atlas.height,1024);
+const atlas=await loadImage(new URL('../dist/assets/ships-v4.png',import.meta.url).pathname);assert.equal(atlas.width,1254);assert.equal(atlas.height,1254);
 for(const [w,h]of[[430,820],[360,740],[820,430]]){
  const canvas=createCanvas(w,h),r=new Renderer(canvas,{createCanvas});r.atlas=atlas;r.resize(w,h,1);r.draw(null,1/60);
  writeFileSync(resolve(destination,`menu-${w}x${h}.png`),canvas.toBuffer('image/png'));
- const g=new Game({stage:3,random:()=>.66});g.spawnTimer=100;g.player.invul=0;
+ const g=new Game({stage:3,random:()=>.66,progression:{xp:590,flightTime:600}});g.spawnTimer=100;g.player.invul=0;
  for(let i=0;i<65;i++){g.setInput(-.45,-1);g.update(1/60);r.draw(g,1/60);}
  for(const [kind,x,y]of[['scout',0,-185],['hunter',135,-120],['gunner',-100,-250],['tank',-110,45]]){const e=g.spawnEnemy(kind,g.player.x+x,g.player.y+y);e.warning=0;e.angle=Math.atan2(-y,-x);e.trail=[{x:e.x,y:e.y},{x:e.x-8,y:e.y-8},{x:e.x-16,y:e.y-18}];}
  g.bombs.push({x:g.player.x+100,y:g.player.y+40,r:88,fuse:1.1,total:2.2});
@@ -25,4 +25,4 @@ for(const [w,h]of[[430,820],[360,740],[820,430]]){
  if(w===430){r.effects=false;r.draw(g,1/60);writeFileSync(resolve(destination,'combat-light.png'),canvas.toBuffer('image/png'));r.effects=true;const boss=new Game({stage:4});boss.boss.warning=0;boss.boss.y=-180;r.camera={x:0,y:0};r.draw(boss,1/60);writeFileSync(resolve(destination,'boss.png'),canvas.toBuffer('image/png'));}
  const pixels=r.c.getImageData(0,0,w,h).data;assert.ok(pixels.some((value,i)=>i%4!==3&&value>120),'artwork reaches the canvas');
 }
-console.log('Canvas QA passed: original sprite atlas, portrait 430×820 and 360×740, landscape 820×430, overload, shield, reserve, supply pickups, chains, boss and reduced effects.');
+console.log('Canvas QA passed: modular technological sprite atlas and all three escorts, portrait 430×820 and 360×740, landscape 820×430, overload, shield, reserve, supply pickups, chains, boss and reduced effects.');
