@@ -26,8 +26,8 @@ test('sem escudo um tiro tira integridade significativa e ainda deixa chance de 
 test('plasma surge sem abates, pode ser coletado e não é creditado duas vezes',()=>{
  const g=quiet();g.player.invul=999;step(g,9);assert.equal(g.kills,0);assert.ok(g.cores>0);const wallet=g.cores;g.pickups=[];g.rewards.nextSalvageAt=999;step(g,1);assert.equal(g.cores,wallet);
 });
-test('inimigos e salvamento entram além da borda em retrato e paisagem',()=>{
- for(const [w,h]of [[360,740],[430,820],[820,430]]){const g=quiet();g.resize(w,h);for(let i=0;i<16;i++){g.player.angle=i*Math.PI/8;const e=g.spawnEnemy('scout');const x=e.x-g.player.x+w*.5,y=e.y-g.player.y+h*.56;assert.ok(x<-65||x>w+65||y<-65||y>h+65);}g.rewards.salvage(g);const e=g.pickups.find(l=>l.type==='core'),x=e.x-g.player.x+w*.5,y=e.y-g.player.y+h*.56;assert.ok(x<0||x>w||y<0||y>h);}
+test('portais surgem na tela e salvamento além da borda em retrato e paisagem',()=>{
+ for(const [w,h]of [[360,740],[430,820],[820,430]]){const g=quiet();g.resize(w,h);for(let i=0;i<16;i++){g.player.angle=i*Math.PI/8;const e=g.spawnEnemy('scout');const x=e.x-g.player.x+w*.5,y=e.y-g.player.y+h*.56;assert.ok(x>10&&x<w-10&&y>10&&y<h-10);}g.rewards.salvage(g);const e=g.pickups.find(l=>l.type==='core'),x=e.x-g.player.x+w*.5,y=e.y-g.player.y+h*.56;assert.ok(x<0||x>w||y<0||y>h);}
 });
 test('eliminação por nível conta comportamento superior e chefe sem duplicar',()=>{
  const g=quiet();g.stage=2;for(const type of ['scout','gunner','tank']){const e=g.spawnEnemy(type,200,0);e.warning=0;g.damageEnemy(e,999);g.damageEnemy(e,999);}assert.deepEqual(g.killsByTier,{1:1,2:1,3:1});g.spawnBoss(false);g.boss.warning=0;g.damageBoss(10000);g.damageBoss(10000);assert.equal(g.state,'playing');assert.equal(g.kills,4);assert.equal(g.killsByTier[3],2);assert.ok(g.pickups.some(p=>p.type==='guard'));

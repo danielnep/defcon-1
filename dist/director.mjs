@@ -6,12 +6,13 @@ export const PHASE_LABELS={assault:'CONTATO INTENSO',siege:'CERCO',recovery:'JAN
 // A bounded, local controller. Difficulty still determines damage and speed;
 // the director changes formations and pacing in response to actual danger.
 export class CombatDirector{
-  constructor(){this.phase='assault';this.phaseTime=0;this.duration=9;this.pressure=0;this.recentDamage=0;this.momentum=0;this.reliefCooldown=0;this.waves=0;}
+  constructor(){this.phase='assault';this.phaseTime=0;this.duration=9;this.pressure=0;this.recentDamage=0;this.momentum=0;this.reliefCooldown=0;this.waves=0;this.intensity=0;}
   get label(){return PHASE_LABELS[this.phase];}
-  get spawnScale(){return {assault:.82,siege:.61,recovery:1.65,overload:.68}[this.phase];}
+  get spawnScale(){return (2.3-1.3*this.intensity)*{assault:.82,siege:.61,recovery:1.65,overload:.68}[this.phase];}
   get fireScale(){return {assault:.94,siege:.82,recovery:1.3,overload:1.05}[this.phase];}
-  get formationSize(){return this.phase==='recovery'?1:this.phase==='siege'?3:2;}
-  cap(stage,time){return (this.phase==='recovery'?9:12)+stage*2+Math.min(4,Math.floor(time/80));}
+  get formationSize(){if(this.intensity<.35)return 1;return this.phase==='recovery'?1:this.phase==='siege'?3:2;}
+  cap(stage,time){const full=(this.phase==='recovery'?9:12)+stage*2+Math.min(4,Math.floor(time/80));
+    return 1+Math.floor((full-1)*this.intensity);}
   setPhase(phase,duration,game){const changed=phase!==this.phase;this.phase=phase;this.phaseTime=0;this.duration=duration;if(changed)game?.emit('combatPhase',{phase,label:this.label});}
   noteHurt(){this.recentDamage=1;}
   noteKill(){this.momentum=clamp(this.momentum+.13,0,1);}
@@ -24,6 +25,10 @@ export class CombatDirector{
     for(const b of game.bombs)if(distance(p,b)<b.r+90)bombs+=.15+.12*(1-b.fuse/b.total);
     const sensed=clamp((1-p.hp/p.maxHp)*.22+(1-p.shield/p.maxShield)*.2+Math.min(.36,shots*.085)+Math.min(.22,foes*.07)+bombs+this.recentDamage*.23,0,1);
     this.pressure+=(sensed-this.pressure)*(1-Math.exp(-dt*3));
+    const opening=clamp((game.time-6)/26,0,1);
+    const target=opening*clamp(.32+.9*this.momentum-.72*this.pressure,0,1);
+    const response=target<this.intensity?2:5;
+    this.intensity+=(target-this.intensity)*(1-Math.exp(-dt/response));
     this.recentDamage*=Math.exp(-dt*.65);this.momentum*=Math.exp(-dt*.09);this.reliefCooldown=Math.max(0,this.reliefCooldown-dt);this.phaseTime+=dt;
     if(p.overloadTime>0){if(this.phase!=='overload')this.setPhase('overload',6,game);return;}
     if(this.phase==='overload'){this.recover(game,2.8);return;}

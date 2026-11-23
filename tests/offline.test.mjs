@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {resolve,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
-const dist=new URL('../dist/',import.meta.url).pathname,origin='https://defcon.test/',files=JSON.parse(readFileSync(resolve(dist,'offline-manifest.json'),'utf8'));
+const dist=fileURLToPath(new URL('../dist/',import.meta.url)),origin='https://defcon.test/',files=JSON.parse(readFileSync(resolve(dist,'offline-manifest.json'),'utf8'));
 test('o manifesto offline contém toda a árvore de imports e não há SDK ou serviço externo',()=>{
- const visited=new Set();const walk=file=>{if(visited.has(file))return;visited.add(file);const source=readFileSync(file,'utf8');for(const m of source.matchAll(/(?:from\s+|import\s*)['"]([^'"]+)['"]/g)){assert.ok(m[1].startsWith('.'),'all runtime imports must be local');const child=resolve(dirname(file),m[1]);assert.ok(existsSync(child));assert.ok(files.includes('./'+child.slice(dist.length)),`offline cache covers ${child}`);walk(child);}assert.doesNotMatch(source,/api\.openai|https:\/\/|WebSocket|XMLHttpRequest|sendBeacon/);};walk(resolve(dist,'app.mjs'));assert.ok(visited.size>=18);for(const file of files)assert.ok(file==='./'||existsSync(resolve(dist,file)));assert.ok(files.includes('./agents/maestro/index.mjs'));assert.ok(files.includes('./craft.mjs'));
+ const visited=new Set();const walk=file=>{if(visited.has(file))return;visited.add(file);const source=readFileSync(file,'utf8');for(const m of source.matchAll(/(?:from\s+|import\s*)['"]([^'"]+)['"]/g)){assert.ok(m[1].startsWith('.'),'all runtime imports must be local');const child=resolve(dirname(file),m[1]);assert.ok(existsSync(child));assert.ok(files.includes('./'+child.slice(dist.length).split('\\').join('/')),`offline cache covers ${child}`);walk(child);}assert.doesNotMatch(source,/api\.openai|https:\/\/|WebSocket|XMLHttpRequest|sendBeacon/);};walk(resolve(dist,'app.mjs'));assert.ok(visited.size>=18);for(const file of files)assert.ok(file==='./'||existsSync(resolve(dist,file)));assert.ok(files.includes('./agents/maestro/index.mjs'));assert.ok(files.includes('./craft.mjs'));
 });
 test('service worker instala todos os arquivos e entrega jogo e agentes sem rede',async()=>{
  const cached=new Map(),listeners={},key=request=>new URL(typeof request==='string'?request:request.url,origin).href;let offline=false,skip=0,claim=0;const names=new Map();

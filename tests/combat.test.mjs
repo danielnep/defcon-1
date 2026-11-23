@@ -5,9 +5,11 @@ const step=(g,seconds)=>{for(let i=0;i<Math.ceil(seconds*60);i++)g.update(1/60);
 const foe=(g,x,y,kind='scout')=>{const e=g.spawnEnemy(kind,x,y);e.warning=0;e.fire=100;return e;};
 const isolated=options=>{const g=new Game({random:()=>.99,...options});g.spawnTimer=999;return g;};
 
-test('a primeira formação chega em menos de um segundo e conserva o aviso de entrada',()=>{
-  const g=new Game({random:()=>.5});step(g,.7);assert.equal(g.enemies.length,2);assert.ok(g.enemies.every(e=>e.warning>0));assert.ok(g.drain().some(e=>e.type==='formation'&&e.count===2));
-  step(g,1.3);assert.ok(g.drain().some(e=>e.type==='shot'));assert.equal(g.player.angle,-Math.PI/2);
+test('voo livre seguido de um contato sinalizado',()=>{
+  const g=new Game({random:()=>.5});
+  step(g,3.4);assert.equal(g.enemies.length,0);assert.equal(g.hostile.length,0);
+  step(g,.2);assert.equal(g.enemies.length,1);assert.ok(g.enemies[0].warning>0);
+  assert.ok(g.drain().some(e=>e.type==='formation'&&e.count===1));
 });
 test('formações de cerco respeitam o limite mesmo quando sobra uma única vaga',()=>{
   const g=isolated({stage:2});g.director.setPhase('siege',8,g);const cap=g.director.cap(2,0);

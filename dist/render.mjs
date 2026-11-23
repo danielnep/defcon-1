@@ -53,8 +53,27 @@ export class Renderer{
  exhaust(s=22,power=1,kind='player'){const c=this.c,color=kind==='overload'?'#ffd087':kind==='player'?'#78e6ff':'#ff7951',length=s*(1.15+power*.7)+(this.effects?Math.sin(this.time*51)*s*.15:0),rear=-s*.99;for(const y of [-s*.27,s*.27]){const g=c.createLinearGradient(rear,0,rear-length,0);g.addColorStop(0,'#effbffdf');g.addColorStop(.13,color+'ba');g.addColorStop(.5,color+'36');g.addColorStop(1,color+'00');polygon(c,[[rear,y-s*.1],[rear-length,y],[rear,y+s*.1]],g);}}
  trail(points,color,width){if(points.length<2)return;const c=this.c;c.lineCap='round';for(let i=1;i<points.length;i++){const a=this.pos(points[i-1].x,points[i-1].y),b=this.pos(points[i].x,points[i].y),t=1-i/points.length;c.globalAlpha=t*.45;c.strokeStyle=color;c.lineWidth=Math.max(.3,width*t*t);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();if(this.effects&&i<8){c.strokeStyle='#e0faff';c.lineWidth=Math.max(.3,width*.14*t);c.globalAlpha=t*.28;c.stroke();}}c.globalAlpha=1;c.lineCap='butt';}
  enemy(e){
-  const c=this.c,p=this.pos(e.x,e.y);if(!this.visible(p))return;if(e.warning>0){const r=e.r+18;this.glow(p.x,p.y,r*1.8,'enemy',.35);c.save();c.translate(p.x,p.y);c.lineWidth=1;c.setLineDash([3,6]);circle(c,0,0,r*(1+e.warning*.25),null,'#ff6b6477');c.setLineDash([]);c.fillStyle='#ff8271';c.font='12px monospace';c.textAlign='center';c.fillText('!',0,4);c.restore();return;}
-  this.glow(p.x,p.y,e.r*2,'enemy',.11);c.save();c.translate(p.x,p.y);c.rotate(e.angle);this.exhaust(e.r*.75,.5,e.type);this.ship(c,e.r*(e.tier===3?.95:e.tier===2?.88:.8),e.type,e.hit,e.geometry);if(e.fire<.38&&e.type!=='tank'){c.strokeStyle='#ff92624f';c.lineWidth=.9;c.setLineDash([4,8]);c.beginPath();c.moveTo(e.r+4,0);c.lineTo(e.r+155,0);c.stroke();c.setLineDash([]);}c.restore();if(e.tier>1){c.fillStyle=e.tier===3?'#ffc28f':'#efb2ff';c.font='8px monospace';c.textAlign='center';c.fillText('N'+e.tier,p.x,p.y+e.r+14);}if(e.carrier){c.save();c.translate(p.x,p.y);c.strokeStyle='#f1d26f';c.lineWidth=1.5;c.beginPath();c.moveTo(-5,-e.r-8);c.lineTo(0,-e.r-13);c.lineTo(5,-e.r-8);c.stroke();c.restore();}if(e.hp<e.maxHp){c.fillStyle='#0009';c.fillRect(p.x-e.r,p.y-e.r-16,e.r*2,3);c.fillStyle='#ff775a';c.fillRect(p.x-e.r,p.y-e.r-16,e.r*2*(e.hp/e.maxHp),2);}
+  const c=this.c,p=this.pos(e.x,e.y);if(!this.visible(p))return;let scale=1;
+  if(e.warning>0){
+    const duration=e.entryDuration||1.2;
+    const elapsed=duration-e.warning;
+    const progress=clamp(1-e.warning/.8,0,1);
+    scale=progress*progress*(3-2*progress);
+    c.save();c.translate(p.x,p.y);c.globalCompositeOperation='lighter';
+    for(let wave=0;wave<3;wave++){
+      const t=(elapsed-wave*.16)/(duration-wave*.16);
+      if(t<=0||t>=1)continue;
+      const radius=(e.r+26)*t;
+      c.globalAlpha=Math.sin(Math.PI*t);
+      c.beginPath();c.ellipse(0,14-20*t,radius,radius*(.33+.25*t),0,0,TAU);
+      c.strokeStyle='#ff103b';c.lineWidth=5;c.shadowBlur=this.effects?12:0;c.shadowColor='#ff003c';c.stroke();
+      c.shadowBlur=0;c.strokeStyle='#ffabb3';c.lineWidth=1.3;c.stroke();
+    }
+    c.restore();
+    if(scale<=0)return;
+    p.y+=14*(1-scale);
+  }
+  this.glow(p.x,p.y,e.r*2*scale,'enemy',.11*scale);c.save();c.translate(p.x,p.y);c.scale(scale,scale);c.rotate(e.angle);this.exhaust(e.r*.75,.5,e.type);this.ship(c,e.r*(e.tier===3?.95:e.tier===2?.88:.8),e.type,e.hit,e.geometry);if(e.fire<.38&&e.type!=='tank'){c.strokeStyle='#ff92624f';c.lineWidth=.9;c.setLineDash([4,8]);c.beginPath();c.moveTo(e.r+4,0);c.lineTo(e.r+155,0);c.stroke();c.setLineDash([]);}c.restore();if(e.warning>0)return;if(e.tier>1){c.fillStyle=e.tier===3?'#ffc28f':'#efb2ff';c.font='8px monospace';c.textAlign='center';c.fillText('N'+e.tier,p.x,p.y+e.r+14);}if(e.carrier){c.save();c.translate(p.x,p.y);c.strokeStyle='#f1d26f';c.lineWidth=1.5;c.beginPath();c.moveTo(-5,-e.r-8);c.lineTo(0,-e.r-13);c.lineTo(5,-e.r-8);c.stroke();c.restore();}if(e.hp<e.maxHp){c.fillStyle='#0009';c.fillRect(p.x-e.r,p.y-e.r-16,e.r*2,3);c.fillStyle='#ff775a';c.fillRect(p.x-e.r,p.y-e.r-16,e.r*2*(e.hp/e.maxHp),2);}
  }
  threat(e,p){
   const c=this.c,d=dist(e,p);if(e.warning>0||d>620)return;const s=this.pos(e.x,e.y),center=this.pos(p.x,p.y),on=s.x>20&&s.x<this.w-20&&s.y>125&&s.y<this.h-115,a=Math.atan2(s.y-center.y,s.x-center.x),danger=clamp(1-d/620,.1,1);c.save();c.globalAlpha=.32+danger*.62;c.strokeStyle='#ff665d';c.fillStyle='#ff665d';c.lineWidth=danger>.6?1.8:1;
