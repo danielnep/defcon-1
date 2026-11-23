@@ -1,0 +1,44 @@
+export class Encounters {
+ constructor(){this.size=1;this.rank=0;this.samples=[];this.active=null;this.ready=0;this.round=0;}
+ update(g,stage){
+  const live=g.enemies.filter(e=>!e.dead);
+  if(this.active){
+   if(live.length)return;
+   const a=this.active,seconds=g.time-a.time,shield=g.player.shield/g.player.maxShield;
+   const clean=g.kills-a.kills>=a.size&&seconds<20&&shield>.65&&(g.nearMisses>a.dodges||a.hits/Math.max(1,a.shots)>=.24);
+   this.samples.push(clean);this.active=null;this.ready=g.time+(clean?2.8:4.2);
+   if(this.samples.length===3){
+    if(this.samples.every(Boolean)){if(this.round%2===0)this.rank++;else this.size=Math.min(5,this.size+1);this.round++;}
+    else if(shield<.45)this.size=Math.max(1,this.size-1);
+    this.samples=[];
+   }
+   return;
+  }
+  if(g.boss||live.length||g.time<this.ready)return;
+  this.active={time:g.time,kills:g.kills,dodges:g.nearMisses,shots:0,hits:0,size:this.size};
+  g.spawnFormation(stage,this.size,this.size);
+  for(const e of g.enemies.filter(e=>!e.dead)){
+   e.speed*=1+.08*Math.min(5,this.rank);
+   if(!this.round&&stage===0){e.duelist=true;e.weapon='bolt';e.movement='pursuit';}
+  }
+ }
+}
+export const powers=[
+ ['isca','Isca','Desvie os perseguidores com uma cópia da nave.'],
+ ['lateral','Salto lateral','Atravesse a linha de tiro de lado.'],
+ ['campo','Captura','Traga os recursos próximos para a nave.'],
+ ['escudo','Escudo frontal','Intercepte os disparos à sua frente.'],
+ ['repulsao','Repulsão','Afaste as naves que estão fechando o cerco.'],
+ ['ricochete','Ricochete','Rebata seus tiros nos asteroides.'],
+ ['cadeia','Arco','Conecte inimigos próximos a cada acerto.']
+];
+export function powerCount(g){return Math.min(powers.length,g.unlockedPowers);}
+export function activatePower(g){
+ if(g.state!=='playing'||!powerCount(g)||g.time<g.powerReady)return false;
+ const p=g.player,key=powers[g.powerSlot%powerCount(g)][0];
+ g.powerReady=g.time+8;g.powerMode=key;g.powerEnd=g.time+3.5;
+ if(key==='isca')g.decoy={x:p.x+Math.cos(p.angle)*80,y:p.y+Math.sin(p.angle)*80,vx:p.vx*.7,vy:p.vy*.7};
+ if(key==='lateral'){const s=g.steering<0?-1:1;p.vx-=Math.sin(p.angle)*s*520;p.vy+=Math.cos(p.angle)*s*520;p.invul=Math.max(.35,p.invul);}
+ if(key==='repulsao')for(const e of g.enemies){const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);if(d>0&&d<330){e.vx+=dx/d*440;e.vy+=dy/d*440;}}
+ g.rings.push({x:p.x,y:p.y,r:0,max:key==='repulsao'?330:55,life:.35,total:.35,color:'#1F98FF'});return true;
+}
