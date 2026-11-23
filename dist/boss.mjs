@@ -1,3 +1,4 @@
+import {thrust,separate} from './navigation.mjs';
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function createBoss(game,final=true){
  const p=game.player,variant=game.maestro?.variant('gunner'),position=game.entryPoint(p.angle,180),maxHp=(final?4000:1550)*game.rules.boss*(game.agentPolicy?.healthScale||1)*(variant?.hp||1);
@@ -7,7 +8,7 @@ export function updateBoss(game,b,dt){
  const p=game.player;b.t+=dt;b.hit=Math.max(0,b.hit-dt);b.warning-=dt;if(b.warning>0)return;
  // A command hull stays level. Its independent gimbals aim at the pilot.
  const dx=p.x-b.x,dy=p.y-b.y,d=Math.hypot(dx,dy)||1,a=Math.atan2(dy,dx),side=Math.sin(b.t*.35)*(b.variant?.movement==='flank'?.7:b.variant?.movement==='sine'?.45:.2);
- const approach=d>300?140:d<210?-85:0;b.vx=p.vx+dx/d*approach-Math.sin(a)*side*80;b.vy=p.vy+dy/d*approach+Math.cos(a)*side*80;b.x+=b.vx*dt;b.y+=b.vy*dt;
+ const approach=d>300?140:d<210?-85:0;thrust(b,p.vx+dx/d*approach-Math.sin(a)*side*80,p.vy+dy/d*approach+Math.cos(a)*side*80,330,dt);separate(b,game);
  b.turretAngle=a;const pace=game.director.phase==='recovery'?.35:1;b.fire-=dt*pace;b.missile-=dt*pace;b.laser-=dt*pace;b.summon-=dt;
  if(d>760)return;
  if(b.fire<=0){const spread=b.variant?.weapon==='fan'&&b.phase>=2?2:1;for(let i=-spread;i<=spread;i++)game.fireHostile(b.x,b.y,a+i*.22,170,4,'bullet',b.projectileDamage);b.fire=(b.phase===3?1.7:2.25)*b.fireScale;game.emit('enemyShot');}

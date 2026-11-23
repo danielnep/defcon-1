@@ -1,5 +1,35 @@
 import {hash,seeded} from './agents/shared/index.mjs';
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export function avoidance(ship,game,{includePlayer=true}={}){let x=0,y=0;const obstacles=[...game.asteroids,...game.enemies.filter(e=>!e.dead),...game.escorts.filter(e=>e.role==='assault'&&e.hp>0)];if(includePlayer)obstacles.push(game.player);if(game.boss)obstacles.push(game.boss);for(const o of obstacles){if(o===ship)continue;const dx=ship.x-o.x,dy=ship.y-o.y,d=Math.hypot(dx,dy),safe=(ship.r||9)+(o.r||12)+34;if(d<safe){const force=(1-d/safe)*3.4,a=d>.01?Math.atan2(dy,dx):((ship.id||1)*2.4);x+=Math.cos(a)*force;y+=Math.sin(a)*force;}}return {x,y};}
-export function separate(ship,game,{player=false}={}){for(const o of [game.player,...game.enemies,...game.asteroids,...game.escorts.filter(e=>e.role==='assault'&&e.hp>0),...(game.boss?[game.boss]:[])]){if(o===ship||o.dead)continue;const safe=(ship.r||9)+(o.r||12)+5,d=distance(ship,o);if(d<safe){const a=d>.01?Math.atan2(ship.y-o.y,ship.x-o.x):ship.angle+Math.PI/2;ship.x=o.x+Math.cos(a)*safe;ship.y=o.y+Math.sin(a)*safe;}}}
+
+export function thrust(body,vx,vy,acceleration,dt){
+ const dx=vx-(body.vx||0),dy=vy-(body.vy||0);
+ const fraction=Math.min(1,acceleration*dt/(Math.hypot(dx,dy)||1));
+ body.vx=(body.vx||0)+dx*fraction;body.vy=(body.vy||0)+dy*fraction;
+ body.x+=body.vx*dt;body.y+=body.vy*dt;
+}
+// Circles exchange normal momentum. Massive field rocks act as fixed terrain.
+export function contact(a,b,fixed=false){
+ const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy),ra=a.bodyR||a.r,rb=b.bodyR||b.r,depth=ra+rb-d;
+ if(depth<=0)return false;
+ const nx=d?dx/d:1,ny=d?dy/d:0;
+ const wa=1/(ra*ra),wb=fixed?0:1/(rb*rb),sum=wa+wb;
+ const offset=(depth+.01)/sum;
+ a.x+=nx*offset*wa;a.y+=ny*offset*wa;
+ if(!fixed){b.x-=nx*offset*wb;b.y-=ny*offset*wb;}
+ const approach=((a.vx||0)-(b.vx||0))*nx+((a.vy||0)-(b.vy||0))*ny;
+ if(approach<0){
+  const impulse=-1.48*approach/sum;
+  a.vx=(a.vx||0)+nx*impulse*wa;a.vy=(a.vy||0)+ny*impulse*wa;
+  if(!fixed){b.vx=(b.vx||0)-nx*impulse*wb;b.vy=(b.vy||0)-ny*impulse*wb;}
+ }
+ return true;
+}
+export function separate(ship,game){
+ for(const rock of game.asteroids)contact(ship,rock,true);
+ for(const other of [game.player,...game.enemies,...game.escorts,game.boss]){
+  if(!other||other===ship||other.dead||other.hp<=0||other.warning>0||other.role&&other.role!=='assault')continue;
+  contact(ship,other);
+ }
+}
 export function refreshAsteroids(game){const p=game.player,cx=Math.floor(p.x/700),cy=Math.floor(p.y/700),key=cx+':'+cy;if(game.asteroidCell===key)return;game.asteroidCell=key;const rocks=[];for(let x=cx-1;x<=cx+1;x++)for(let y=cy-1;y<=cy+1;y++){const random=seeded(hash('d1-rock:'+x+':'+y));const rock={x:x*700+100+random()*500,y:y*700+100+random()*500,r:22+random()*18,seed:hash(x+':'+y),layer:1};if(distance(p,rock)>125)rocks.push(rock);}game.asteroids=rocks;}

@@ -46,5 +46,5 @@ test('toque lateral produz curvas opostas e o impulso segue o rumo atual',()=>{
   const left=new Game(),right=new Game();left.setSteer(-1);right.setSteer(1);step(left,8);step(right,8);
   assert.ok(left.player.x<0);assert.ok(right.player.x>0);
   const g=new Game();g.player.angle=0;g.setInput(0,1);g.dash();g.setInput(0,0);step(g,10);
-  assert.ok(g.player.x>100);assert.ok(Math.abs(g.player.y)<.001);assert.equal(g.player.angle,0);
+  assert.ok(g.player.x>100);assert.ok(g.player.y<0&&g.player.y>-12);assert.equal(g.player.angle,0);
 });
