@@ -9,8 +9,8 @@ test('regular turn preserves sideways drift but dash damps it faster',()=>{
  assert.ok(p.vx>0 && p.vy<-200 && p.y<0);
  assert.ok(Math.abs(d.vy)<Math.abs(p.vy));
  for(let i=0;i<17;i++) flightThrust(p,0,230,false,1/60);
- assert.ok(Math.abs(p.vy)>15);
- for(let i=0;i<38;i++) flightThrust(p,0,230,false,1/60);
+ assert.ok(Math.abs(p.vy)>150);
+ for(let i=0;i<48;i++) flightThrust(p,0,230,false,1/60);
  assert.ok(Math.abs(p.vy)<.001);
 });
 test('enemy hull cannot snap directly to a new course',()=>{

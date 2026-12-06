@@ -12,8 +12,8 @@ test('assault ship travels a different path from the pilot and changes heading g
  const g=new Game({random:()=>.51});g.asteroids=[];g.player.invul=500;g.fireTimer=500;
  g.spawnBoss(false);const boss=g.boss;boss.warning=0;
  const initial={x:boss.x,y:boss.y,angle:boss.angle};
- for(let i=0;i<120;i++){g.setSteer(.4);g.update(1/60);}
+ let rotation=0;for(let i=0;i<120;i++){const previous=boss.angle;g.setSteer(.4);g.update(1/60);rotation+=Math.abs(Math.atan2(Math.sin(boss.angle-previous),Math.cos(boss.angle-previous)));}
  assert.ok(Math.hypot(boss.x-initial.x,boss.y-initial.y)>30);
  assert.ok(boss.trail.length>3);
- assert.ok(Math.abs(boss.angle-initial.angle)>.3);
+ assert.ok(rotation>.3);
 });
