@@ -1,0 +1,28 @@
+name: Private DEFCON1 backup transfer
+on:
+  push:
+    branches: ['backup/drive-transfer-20261206']
+permissions:
+  contents: read
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone and verify original refs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          git clone --mirror https://github.com/${{ github.repository }}.git repo.git
+          cd repo.git
+          git update-ref -d refs/heads/backup/drive-transfer-20261206
+          test "$(git rev-parse refs/heads/main)" = 740b948c3a884cea44a447f98ab6343d66185eab
+          git bundle create ../DEFCON1-backup-20261206.bundle --branches --tags HEAD
+          git bundle verify ../DEFCON1-backup-20261206.bundle
+          sha256sum ../DEFCON1-backup-20261206.bundle
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DEFCON1-private-backup-20261206
+          path: DEFCON1-backup-20261206.bundle
+          retention-days: 1
+          compression-level: 0
