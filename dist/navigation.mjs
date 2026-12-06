@@ -2,12 +2,12 @@ import {hash,seeded} from './agents/shared/index.mjs';
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export function avoidance(ship,game,{includePlayer=true}={}){let x=0,y=0;const obstacles=[...game.asteroids,...game.enemies.filter(e=>!e.dead),...game.escorts.filter(e=>e.role==='assault'&&e.hp>0)];if(includePlayer)obstacles.push(game.player);if(game.boss)obstacles.push(game.boss);for(const o of obstacles){if(o===ship)continue;const dx=ship.x-o.x,dy=ship.y-o.y,d=Math.hypot(dx,dy),safe=(ship.r||9)+(o.r||12)+34;if(d<safe){const force=(1-d/safe)*3.4,a=d>.01?Math.atan2(dy,dx):((ship.id||1)*2.4);x+=Math.cos(a)*force;y+=Math.sin(a)*force;}}return {x,y};}
 
-export function flightThrust(body,heading,speed,dashing,dt){
+export function flightThrust(body,heading,speed,dashing,dt,grip=1){
  const cx=Math.cos(heading),sy=Math.sin(heading),vx=body.vx||0,vy=body.vy||0;
  const forward=vx*cx+vy*sy, lateral=-vx*sy+vy*cx;
  const limit=(x,max)=>Math.max(-max,Math.min(max,x));
  const drive=forward+limit(speed-forward,(dashing?8500:2050)*dt);
- const drift=lateral-limit(lateral,(dashing?8500:660)*dt);
+ const drift=lateral-limit(lateral,(dashing?8500:660*grip)*dt);
  body.vx=cx*drive-sy*drift;body.vy=sy*drive+cx*drift;
  body.x+=body.vx*dt;body.y+=body.vy*dt;
 }

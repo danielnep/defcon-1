@@ -61,6 +61,17 @@ export class Renderer{
   for(const rock of this.decorativeRocks){const factor=ROCK_PLANES[rock.layer],x=wrap(rock.x*(w+150)-this.camera.x*factor,w+150)-75,y=wrap(rock.y*(h+150)-this.camera.y*factor,h+150)-75;this.rock(x,y,rock.r,rock.sprite,[.09,.17,.26][rock.layer]);}
   if(menu)this.hero();
  }
+ gravityField(field){
+  const c=this.c,p=this.pos(field.x,field.y),r=field.r;if(!this.visible(p,r+25))return;
+  c.save();
+  const g=c.createRadialGradient(p.x,p.y,0,p.x,p.y,r);
+  g.addColorStop(0,'#9872f628');g.addColorStop(.8,'#a985ff12');g.addColorStop(1,'#9674f400');
+  circle(c,p.x,p.y,r,g);
+  c.setLineDash([4,7]);c.lineWidth=1;c.strokeStyle='#bb9aff78';
+  circle(c,p.x,p.y,r,null,c.strokeStyle);c.setLineDash([]);
+  c.font='10px monospace';c.textAlign='center';c.fillStyle='#d7c7ff';c.fillText('CAMPO GRAVITACIONAL',p.x,p.y-r-8);
+  c.restore();
+ }
  hero(){const ship=this.menuShip||shipSpec(),c=this.c,w=this.w,h=this.h,x=w>700?w*.75:w*.77,y=w>700?h*.43:h*.35,s=w>700?Math.min(w*.085,128):75;this.glow(x,y,s*2,'player',.2);c.save();c.translate(x,y+Math.sin(this.time*.8)*4);c.rotate(-1.95+Math.sin(this.time*.3)*.025);this.exhaust(s,1);this.ship(c,s,ship.kind);c.restore();c.font='8px monospace';c.fillStyle='#88cadd80';c.textAlign='left';c.fillText(ship.code,x+s*.52,y+s*1.52);}
  ship(c,s,kind='player',hit=0,geometry='rail'){drawCraft(c,s,kind,hit,geometry);}
 
@@ -136,7 +147,7 @@ export class Renderer{
  }
  draw(game,dt=1/60){
   dt=clamp(dt,0,.05);this.time+=dt;const c=this.c,oldX=this.camera.x,oldY=this.camera.y;c.setTransform(this.dpr,0,0,this.dpr,0,0);if(game){const s=1-Math.exp(-dt*10);this.camera.x+=(game.player.x-this.camera.x)*s;this.camera.y+=(game.player.y-this.camera.y)*s;}else{this.camera.x=Math.sin(this.time*.045)*160;this.camera.y=this.time*2;}
-  const moving=dt>0&&game?.state==='playing';this.background(!game,moving?(this.camera.x-oldX)/dt:0,moving?(this.camera.y-oldY)/dt:0);if(!game)return;for(const rock of game.asteroids){const a=this.pos(rock.x,rock.y);if(this.visible(a,rock.r))this.rock(a.x,a.y,rock.r,rock.seed,1,true);}const p=game.player;c.save();if(this.effects&&game.shake>.1)c.translate(Math.sin(this.time*85)*game.shake*.65,Math.cos(this.time*97)*game.shake*.45);for(const bomb of game.bombs)this.bomb(bomb);
+  const moving=dt>0&&game?.state==='playing';this.background(!game,moving?(this.camera.x-oldX)/dt:0,moving?(this.camera.y-oldY)/dt:0);if(!game)return;if(game.gravityField)this.gravityField(game.gravityField);for(const rock of game.asteroids){const a=this.pos(rock.x,rock.y);if(this.visible(a,rock.r))this.rock(a.x,a.y,rock.r,rock.seed,1,true);}const p=game.player;c.save();if(this.effects&&game.shake>.1)c.translate(Math.sin(this.time*85)*game.shake*.65,Math.cos(this.time*97)*game.shake*.45);for(const bomb of game.bombs)this.bomb(bomb);
   for(const loot of game.pickups)this.pickup(loot);
   if(game.decoy){const s=this.pos(game.decoy.x,game.decoy.y);c.save();c.translate(s.x,s.y);c.rotate(p.angle);c.globalAlpha=.48;this.ship(c,17,'player',0);c.restore();}
   this.trail(this.effects?p.trail:p.trail.slice(0,14),p.overloadTime>0?'#ffd087':'#69d7ff',p.overloadTime>0?9:5);for(const e of game.enemies)if(this.visible(this.pos(e.x,e.y)))this.trail(this.effects?e.trail:e.trail.slice(0,8),'#fb694e',5);for(const escort of game.escorts)this.escort(escort);for(const shot of game.bullets)this.laser(shot);for(const shot of game.hostile)this.laser(shot,true);for(const e of game.enemies)this.enemy(e);
