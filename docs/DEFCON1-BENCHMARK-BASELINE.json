@@ -1,0 +1,119 @@
+{
+  "sample": {
+    "games": 6,
+    "reviews": 5638110,
+    "minimumDownloads": 360010000,
+    "meanRating": 4.75,
+    "reviewWeightedRating": 4.74
+  },
+  "fleet": [
+    {
+      "ship": "vanguard",
+      "speed": 215,
+      "baseVolleysPerSecond": 3.57,
+      "baseDps": 121.43,
+      "upgradedDps": 217.56,
+      "baseShield": 110
+    },
+    {
+      "ship": "lancer",
+      "speed": 220,
+      "baseVolleysPerSecond": 2.63,
+      "baseDps": 92.11,
+      "upgradedDps": 204.42,
+      "baseShield": 100
+    },
+    {
+      "ship": "cyclone",
+      "speed": 230,
+      "baseVolleysPerSecond": 3.33,
+      "baseDps": 120,
+      "upgradedDps": 198.58,
+      "baseShield": 95
+    },
+    {
+      "ship": "bastion",
+      "speed": 205,
+      "baseVolleysPerSecond": 2.94,
+      "baseDps": 123.53,
+      "upgradedDps": 214.29,
+      "baseShield": 150
+    }
+  ],
+  "progression": {
+    "firstUnlockSeconds": 30,
+    "secondUnlockSeconds": 105,
+    "lastUnlockSeconds": 1080,
+    "intervals": [
+      75,
+      60,
+      45,
+      60,
+      60,
+      80,
+      80,
+      80,
+      80,
+      100,
+      100,
+      110,
+      120
+    ]
+  },
+  "spawn": [
+    {
+      "sector": "CONTATO",
+      "baseInterval": 1.45,
+      "baseRate": 0.69
+    },
+    {
+      "sector": "INTERCEPTAÇÃO",
+      "baseInterval": 1.18,
+      "baseRate": 0.85
+    },
+    {
+      "sector": "CERCO",
+      "baseInterval": 0.98,
+      "baseRate": 1.02
+    },
+    {
+      "sector": "RUPTURA",
+      "baseInterval": 0.86,
+      "baseRate": 1.16
+    }
+  ],
+  "difficulty": [
+    {
+      "name": "cadet",
+      "relativeDamage": 0.68,
+      "relativeSpawnRate": 0.83
+    },
+    {
+      "name": "pilot",
+      "relativeDamage": 1,
+      "relativeSpawnRate": 1
+    },
+    {
+      "name": "ace",
+      "relativeDamage": 1.32,
+      "relativeSpawnRate": 1.18
+    }
+  ],
+  "director": [
+    {
+      "intensity": 0,
+      "cap": 1,
+      "spawnInterval": 2.73
+    },
+    {
+      "intensity": 0.5,
+      "cap": 6,
+      "spawnInterval": 1.96
+    },
+    {
+      "intensity": 1,
+      "cap": 12,
+      "spawnInterval": 1.19
+    }
+  ]
+}
