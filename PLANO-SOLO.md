@@ -33,3 +33,11 @@ Base auditada: f9312da. Fonte: pedidos diretos de Daniel, trechos recuperados do
 | 4. Revisão integrada | Atlas, planetas, céu WebGL com fallback, quatro modos, dois rastros e indicadores de ameaça já existem. | Percorrer Terra–Marte, frear durante curva com laser em varredura e enfrentar uma onda com escolta. Inspecionar partículas e tiros sobre planeta claro e fundo escuro. Repetir em desktop e toque, com WebGL e fallback. Registrar captura, erros e tempo de quadro antes/depois no mesmo equipamento. Homologação em aparelho físico separada. |
 
 Entregar uma prévia por lote. Limitar cada rodada a duas mudanças relacionadas, guardar a versão servida antes de publicar e verificar o SHA público. Manter corredor de chegada/desbloqueio de reforços do jogador, escolta/extração e laboratório no backlog já existente. Reconciliar a lista com a conversa integral do Dot quando disponível. A referência visual é uma inspiração de silhueta, com arte original do DEFCON-1.
+
+### Referência histórica confirmada — Defcon 1, Dexter Play
+
+Pacote Android `com.deficon1.appn`, versão arquivada 1.0.0.3 (2020). A descrição e as notas da versão documentam velocidade regulável, impulso, campo de força e cadência própria de cada nave. A escalada traz adversários maiores depois dos primeiros abates. Conferir essas quatro características ao testar os lotes 1–3. Recuo ao segurar, velocidade angular do feixe e progressão numérica de escoltas continuam parâmetros da versão nova, sem medição equivalente na original.
+
+Ficha e notas: https://apkpure.net/defcon-1/com.deficon1.appn
+Índice histórico que lista 14 capturas: https://napkforpc.com/apk/com.deficon1.appn/
+A listagem menciona trailer, mas o vídeo e as imagens ainda precisam de verificação visual.
