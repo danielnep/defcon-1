@@ -2,6 +2,7 @@ import {TAU,clamp,dist} from './engine.mjs';
 import {shipSpec} from './fleet.mjs';
 import {drawCraft} from './craft.mjs';
 import {STAR_PLANES,ROCK_PLANES,starTrail} from './scenery.mjs';
+import {earthTexture,drawEarthAndMoon} from './earth.mjs';
 const wrap=(n,m)=>((n%m)+m)%m;
 const SPRITES={player:[95,5,272,415],scout:[490,32,273,356],hunter:[888,0,285,412],gunner:[32,420,400,374],tank:[434,412,389,394],boss:[812,400,429,413],assault:[89,791,290,433],interceptor:[439,817,377,395],guardian:[821,814,419,380]};
 function polygon(c,points,fill,stroke){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}}
@@ -58,6 +59,11 @@ export class Renderer{
    c.globalAlpha=opacity;c.fillRect(x,y,s.r,s.r);
   }
   c.globalAlpha=1;
+  if(this.planet===null)this.planet=earthTexture(this.surface)||false;
+  if(this.planet){
+   const r=Math.min(70,Math.max(28,Math.min(w,h)*.103)),px=w*(menu?.70:.72)+Math.sin(this.camera.x*.0006)*w*.08,py=h*(menu?.20:.29)+Math.sin(this.camera.y*.0006)*h*.07;
+   c.save();c.globalAlpha=menu?.59:.52;drawEarthAndMoon(c,this.planet,px,py,r,this.time);c.restore();
+  }
   for(const rock of this.decorativeRocks){const factor=ROCK_PLANES[rock.layer],x=wrap(rock.x*(w+150)-this.camera.x*factor,w+150)-75,y=wrap(rock.y*(h+150)-this.camera.y*factor,h+150)-75;this.rock(x,y,rock.r,rock.sprite,[.09,.17,.26][rock.layer]);}
   if(menu)this.hero();
  }

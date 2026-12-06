@@ -15,11 +15,11 @@ export const TAU=Math.PI*2;
 export const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export const SECTORS=[
-  {name:'CONTATO',subtitle:'A borda está viva.',goal:20,spawn:1.45,types:['scout'],reward:12},
-  {name:'INTERCEPTAÇÃO',subtitle:'Eles aprenderam a perseguir.',goal:30,spawn:1.18,types:['scout','hunter'],reward:18},
-  {name:'CERCO',subtitle:'O espaço começa a fechar.',goal:42,spawn:.98,types:['scout','hunter','gunner'],reward:24},
-  {name:'RUPTURA',subtitle:'Toda direção tem um preço.',goal:56,spawn:.86,types:['hunter','gunner','tank'],reward:30},
-  {name:'O NÚCLEO',subtitle:'Corte o sinal. Encerre a caçada.',goal:1,spawn:2.5,types:['hunter','gunner'],reward:60}
+  {name:'CONTATO',subtitle:'A frota de resposta foi abatida. Você é o último caça em voo.',goal:20,spawn:1.45,types:['scout'],reward:12},
+  {name:'INTERCEPTAÇÃO',subtitle:'Desvie os invasores da rota da nave-capital avariada.',goal:30,spawn:1.18,types:['scout','hunter'],reward:18},
+  {name:'CERCO',subtitle:'A Terra está atrás de você. Segure a passagem.',goal:42,spawn:.98,types:['scout','hunter','gunner'],reward:24},
+  {name:'RUPTURA',subtitle:'Abra uma brecha antes que a formação alcance a Terra.',goal:56,spawn:.86,types:['hunter','gunner','tank'],reward:30},
+  {name:'O NÚCLEO',subtitle:'Neutralize o comando dos invasores para encerrar o ataque.',goal:1,spawn:2.5,types:['hunter','gunner'],reward:60}
 ];
 export const DIFFICULTIES={cadet:{speed:.83,damage:.68,spawn:1.2,score:.75,boss:.75},pilot:{speed:1,damage:1,spawn:1,score:1,boss:1},ace:{speed:1.18,damage:1.32,spawn:.85,score:1.5,boss:1.15}};
 const DUEL_PILOTS=['Lira-7','Vega','Noma','Rook-12','Mira','Orion'];
