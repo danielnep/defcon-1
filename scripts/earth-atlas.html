@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Gerador de atlas da Terra</title>
+<p>Sirva a raiz do repositório por HTTP e abra esta página. Salve a imagem em dist/earth-rotation.webp.</p>
+<button disabled>Baixar atlas</button>
+<script type="module">
+import {earthTexture,earthDisc,EARTH_ATLAS} from '../dist/earth.mjs';
+const {cols,rows,tile,pixelsPerSecond}=EARTH_ATLAS;
+const make=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+const atlas=make(tile*cols,tile*rows),ctx=atlas.getContext('2d');
+const map=earthTexture(make);let disc;
+for(let i=0;i<cols*rows;i++){
+ disc=earthDisc(make,map,i*720/(cols*rows*pixelsPerSecond),disc);
+ ctx.drawImage(disc,i%cols*tile,Math.floor(i/cols)*tile);
+}
+window.earthAtlas=atlas;
+const button=document.querySelector('button');
+button.disabled=false;button.onclick=()=>{
+ const a=document.createElement('a');a.download='earth-rotation.webp';a.href=atlas.toDataURL('image/webp',.94);a.click();
+};
+</script>
