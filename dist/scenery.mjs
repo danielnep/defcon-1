@@ -9,3 +9,9 @@ export function starTrail(vx, vy, factor, enabled = true) {
   const length = Math.min(15, drift * .19);
   return {x: vx / speed * length, y: vy / speed * length, opacity: Math.min(.55, drift / 140)};
 }
+
+export function repeatTile(c,tile,w,h,dx,dy){
+ const x=((dx%w)+w)%w-w,y=((dy%h)+h)%h-h;
+ c.drawImage(tile,x,y,w,h);c.drawImage(tile,x+w,y,w,h);
+ c.drawImage(tile,x,y+h,w,h);c.drawImage(tile,x+w,y+h,w,h);
+}

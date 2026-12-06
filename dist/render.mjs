@@ -1,7 +1,7 @@
 import {TAU,clamp,dist} from './engine.mjs';
 import {shipSpec} from './fleet.mjs';
 import {drawCraft} from './craft.mjs';
-import {STAR_PLANES,ROCK_PLANES,starTrail} from './scenery.mjs';
+import {STAR_PLANES,ROCK_PLANES,starTrail,repeatTile} from './scenery.mjs';
 import {earthTexture,earthDisc,drawEarthAndMoon} from './earth.mjs';
 import {solarBackdrop,drawSideSun,drawDistantPlanet,orbitalPosition,planetScreenPosition} from './solar.mjs';
 const wrap=(n,m)=>((n%m)+m)%m;
@@ -13,10 +13,10 @@ export class Renderer{
  constructor(canvas,{createCanvas}={}){
   this.canvas=canvas;this.c=canvas.getContext('2d',{alpha:false});this.w=430;this.h=820;this.dpr=1;this.time=0;this.camera={x:0,y:0};this.effects=true;this.labels=[];this.atlas=null;
   this.surface=createCanvas||((w,h)=>{if(typeof OffscreenCanvas!=='undefined')return new OffscreenCanvas(w,h);if(typeof document!=='undefined'&&document.createElement){const s=document.createElement('canvas');s.width=w;s.height=h;return s;}return null;});
-  const random=seeded();this.stars=[104,64,44,28,16].flatMap((count,layer)=>Array.from({length:count},()=>({x:random(),y:random(),r:.45+layer*.17+random()*.4,layer,alpha:.22+random()*.5})));this.nebula=null;this.planet=null;this.backdrop=null;this.rockShades=new WeakMap();this.distantPlanetSprites=new Map();this.glows={};for(const [key,color]of Object.entries({player:'#80e8ff',enemy:'#ff6655',gold:'#ffd087',plasma:'#cf9bff',mint:'#81ffd8'}))this.glows[key]=this.makeGlow(color);
+  const random=seeded();this.stars=[104,64,44,28,16].flatMap((count,layer)=>Array.from({length:count},()=>({x:random(),y:random(),r:.45+layer*.17+random()*.4,layer,alpha:.22+random()*.5})));this.nebula=null;this.planet=null;this.backdrop=null;this.starTiles=null;this.rockShades=new WeakMap();this.distantPlanetSprites=new Map();this.glows={};for(const [key,color]of Object.entries({player:'#80e8ff',enemy:'#ff6655',gold:'#ffd087',plasma:'#cf9bff',mint:'#81ffd8'}))this.glows[key]=this.makeGlow(color);
   this.rocks=Array.from({length:12},(_,i)=>this.makeRock(1231+i*11));this.decorativeRocks=[14,9,5].flatMap((count,layer)=>Array.from({length:count},()=>({x:random(),y:random(),r:[4,12,22][layer]+random()*[6,13,16][layer],layer,sprite:Math.floor(random()*12)})));this.artReady=Promise.resolve(true);
  }
- resize(w,h,dpr=1){this.w=w;this.h=h;this.dpr=Math.min(dpr,1.5);this.backdrop=null;this.canvas.width=Math.round(w*this.dpr);this.canvas.height=Math.round(h*this.dpr);}
+ resize(w,h,dpr=1){this.w=w;this.h=h;this.dpr=Math.min(dpr,1.5);this.backdrop=null;this.starTiles=null;this.canvas.width=Math.round(w*this.dpr);this.canvas.height=Math.round(h*this.dpr);}
  pos(x,y){return {x:x-this.camera.x+this.w*.5,y:y-this.camera.y+this.h*.56};}
  visible(p,padding=80){return p.x>-padding&&p.y>-padding&&p.x<this.w+padding&&p.y<this.h+padding;}
  floating(x,y,text,color='#f2eee6'){this.labels.push({x,y,text,color,life:1.1});if(this.labels.length>25)this.labels.shift();}
@@ -60,6 +60,20 @@ export class Renderer{
   base.addColorStop(0,'#0b0712');base.addColorStop(.4,'#06040b');base.addColorStop(1,'#020205');c.fillStyle=base;c.fillRect(0,0,w,h);
   drawSideSun(c,w,h);
  }
+ starfield(w,h){
+  const colors=['#eef5ff','#9acbff','#bb9aff','#f9f5ff','#89b5ff','#ceadff'];
+  const scale=Math.min(1,960/Math.max(w,h)),tw=Math.max(1,Math.round(w*scale)),th=Math.max(1,Math.round(h*scale));
+  const tiles=STAR_PLANES.map(()=>this.surface(tw,th));
+  const contexts=tiles.map(tile=>tile?.getContext('2d'));
+  for(const [i,s] of this.stars.entries()){
+   const layer=contexts[s.layer];if(!layer)continue;
+   layer.globalAlpha=s.alpha*(.67+.11*s.layer);
+   layer.fillStyle=colors[(i+s.layer*2)%colors.length];
+   const r=Math.max(.68,s.r*scale);
+   layer.fillRect(Math.min(tw-r,s.x*tw),Math.min(th-r,s.y*th),r,r);
+  }
+  return tiles;
+ }
  cachedPlanet(planet){
   let asset=this.distantPlanetSprites.get(planet.name);
   if(!asset){const canvas=this.surface(188,188);if(!canvas)return null;asset={canvas,key:-1};this.distantPlanetSprites.set(planet.name,asset);}
@@ -79,15 +93,15 @@ export class Renderer{
    if(this.nebula===null)this.nebula=this.makeNebula()||false;
    if(this.nebula){const n=Math.max(w,h)*1.15,ox=Math.sin(this.camera.x*.00045)*w*.07,oy=Math.sin(this.camera.y*.00045)*h*.07;c.save();c.globalAlpha=.34;c.drawImage(this.nebula,w*.62-n*.5+ox,h*.43-n*.5+oy,n,n);c.restore();}
   }
-  const starColors=['#eef5ff','#9acbff','#bb9aff','#f9f5ff','#89b5ff','#ceadff'];
-  const wakes=STAR_PLANES.map(factor=>starTrail(vx,vy,factor,this.effects&&!menu));
-  for(const [i,s] of this.stars.entries()){
-   if(!this.effects&&i%3!==0)continue;
-   const factor=STAR_PLANES[s.layer],x=wrap(s.x*w-this.camera.x*factor,w),y=wrap(s.y*h-this.camera.y*factor,h);
-   const opacity=s.alpha*(.67+.11*s.layer)*(.94+.06*Math.sin(this.time*.8+s.x*30)),color=starColors[(i+s.layer*2)%starColors.length],wake=wakes[s.layer];
-   c.fillStyle=color;
-   if(wake&&s.layer>=3&&i%2===0){c.globalAlpha=opacity*wake.opacity*.7;c.strokeStyle=color;c.lineWidth=Math.max(.45,s.r*.5);c.beginPath();c.moveTo(x+wake.x*.8,y+wake.y*.8);c.lineTo(x,y);c.stroke();}
-   c.globalAlpha=opacity;c.fillRect(x,y,s.r,s.r);
+  if(this.starTiles===null)this.starTiles=this.starfield(w,h);
+  for(const [i,tile] of this.starTiles.entries()){
+   if(!tile||(!this.effects&&i%2===1))continue;
+   const factor=STAR_PLANES[i],dx=-this.camera.x*factor,dy=-this.camera.y*factor;
+   if(this.effects&&!menu&&i===STAR_PLANES.length-1){
+    const wake=starTrail(vx,vy,factor);
+    if(wake){c.globalAlpha=wake.opacity*.32;repeatTile(c,tile,w,h,dx+wake.x*.6,dy+wake.y*.6);}
+   }
+   c.globalAlpha=1;repeatTile(c,tile,w,h,dx,dy);
   }
   c.globalAlpha=1;
   const lazyPlanet=flight?solarBackdrop(flight.x,flight.y):{earth:true,opacity:1};

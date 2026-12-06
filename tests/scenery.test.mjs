@@ -19,3 +19,10 @@ test('no wakes while still, in reduced effects, or when the camera jumps', () =>
   assert.equal(starTrail(2400, 0, .1), null);
   assert.equal(starTrail(NaN, 0, .1), null);
 });
+import {repeatTile} from '../dist/scenery.mjs';
+test('one prebuilt tile reaches all corners with four draws even after a long flight',()=>{
+ const draws=[],tile={kind:'star sheet'},w=900,h=600;
+ repeatTile({drawImage:(image,...rect)=>{assert.equal(image,tile);draws.push(rect);}},tile,w,h,-360633,829347);
+ assert.equal(draws.length,4);
+ for(const [x,y] of [[0,0],[w-1,0],[0,h-1],[w-1,h-1]]) assert.ok(draws.some(([l,t,a,b])=>x>=l&&x<l+a&&y>=t&&y<t+b));
+});
