@@ -10,7 +10,7 @@ export function absorbShield(game,damage,source){
  game.emit('shieldHit',{damage:absorbed,source});game.director.noteHurt();checkShield(game);return Math.max(0,damage-absorbed);
 }
 export function restoreShield(game,amount){
- const p=game.player,before=p.shield;p.shield=Math.min(p.maxShield,p.shield+amount);p.shieldFlash=.55;checkShield(game);return p.shield-before;
+ const p=game.player,before=p.shield;p.shield=Math.min(p.maxShield,p.shield+amount);p.shieldFlash=.55;p.shieldHitAngle=null;checkShield(game);return p.shield-before;
 }
 export function updateShield(game,dt){
  const p=game.player;p.shieldQuiet+=dt;

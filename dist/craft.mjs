@@ -20,6 +20,19 @@ export function drawCraft(c,size,kind='player',hit=0,geometry='rail'){
  else if(kind==='gunner'){path(c,[[.45,-.65],[-.8,-.65],[-1,-.4],[-1,.4],[-.8,.65],[.45,.65],[.73,.28],[.73,-.28]],fill,accent+'65');for(const side of [-1,1])rail(-.35,side*.5-.09,1.15,.18);rail(-.5,-.12,1.45,.24);}
  else if(kind==='hunter'){path(c,[[.5,-.28],[-.95,-.38],[-1.12,-.2],[-1.12,.2],[-.95,.38],[.5,.28],[.8,0]],fill,accent+'65');for(const side of [-1,1])rail(-.62,side*.48-.1,1.6,.2);c.fillStyle=accent;c.fillRect(-.7,-.08,.7,.16);}
  else if(kind==='scout'){path(c,[[1.12,0],[.55,-.19],[-.29,-.28],[-.84,-.26],[-1.03,-.11],[-1.03,.11],[-.84,.26],[-.29,.28],[.55,.19]],fill,accent+'80');rail(-.43,-.077,1.21,.154);for(const side of [-1,1]){c.fillStyle=accent;c.fillRect(-.98,side*.12-.025,.11,.05);}}
+ else if(kind==='player'){
+  // The broad fork and pointed bow frame one armored fuselage; the two aft nacelles stay distinct.
+  c.beginPath();c.moveTo(1.11,0);c.lineTo(.61,-.20);c.lineTo(.25,-.40);c.lineTo(-.57,-.48);
+  c.quadraticCurveTo(-.98,-.48,-1.02,-.27);c.lineTo(-.95,-.16);c.lineTo(-.56,0);
+  c.lineTo(-.95,.16);c.lineTo(-1.02,.27);c.quadraticCurveTo(-.98,.48,-.57,.48);
+  c.lineTo(.25,.40);c.lineTo(.61,.20);c.closePath();c.fillStyle=fill;c.fill();c.strokeStyle=accent+'a0';c.stroke();
+  for(const side of [-1,1]){
+   rail(-.78,side*.32-.075,1.36,.15);
+   c.fillStyle='#0d1c2e';c.fillRect(-.97,side*.27-.077,.19,.154);
+   c.fillStyle=accent;c.fillRect(-1.00,side*.27-.044,.082,.088);
+  }
+  path(c,[[-.61,0],[.16,-.17],[.77,0],[.16,.17]],fill,accent+'68');
+ }
  else{path(c,[[1.01,-.10],[.68,-.33],[.21,-.43],[-.62,-.42],[-1.0,-.25],[-1.0,.25],[-.62,.42],[.21,.43],[.68,.33],[1.01,.10]],fill,accent+'80');for(const side of [-1,1])rail(-.79,side*(kind==='assault'?.38:.34)-.083,1.58,.166);rail(-.68,-.07,1.42,.14);c.fillStyle='#edfaff';c.fillRect(.64,-.034,.14,.068);}
  // Surface hardware is legible in the hangar and collapses to highlights in flight.
  if(['player','assault','lancer','cyclone','bastion'].includes(kind)){
