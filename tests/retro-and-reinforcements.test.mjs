@@ -66,3 +66,19 @@ test('hostile aiming preview and first bolt share heading and muzzle',async()=>{
  assert.ok(Math.abs(Math.atan2(shot.vy,shot.vx)-preview)<1e-8);
  assert.ok(Math.abs(shot.x-e.r*Math.cos(preview))<1e-8);
 });
+
+test('fifth campaign kill opens one rendezvous; collecting it grants temporary Vortex',()=>{
+ const g=new Game();g.stageKills=4;
+ const enemy=g.spawnEnemy('scout',0,-150);enemy.warning=0;g.damageEnemy(enemy,1000);
+ assert.ok(g.rendezvous);
+ Object.assign(g.player,{x:g.rendezvous.x,y:g.rendezvous.y});
+ g.updateRendezvous();assert.equal(g.rendezvous,null);assert.equal(g.escorts.filter(e=>e.role==='assault').length,1);
+ g.time+=19;g.updateRendezvous();assert.equal(g.escorts.filter(e=>e.role==='assault').length,0);
+});
+test('offscreen enemy waits before firing upon reentry',async()=>{
+ const {attackEnemy}=await import('../dist/weaponry.mjs');
+ const g=new Game();g.resize(390,844);
+ const e=g.spawnEnemy('scout',290,0);e.warning=0;e.fire=0;
+ attackEnemy(g,e);assert.equal(g.hostile.length,0);assert.ok(e.fire>=.65);
+ e.x=120;attackEnemy(g,e);assert.equal(g.hostile.length,0);
+});

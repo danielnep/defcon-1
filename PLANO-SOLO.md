@@ -20,3 +20,7 @@ O modo Duelo e um primeiro bot offline, nao e multiplayer. Escolta jogavel, extr
 - Implementado: fundo em camadas, asteroides de cenário separados dos colisores, Terra inclinada ao fundo, Sol discreto, anéis de Saturno decorativos, escudo direcional e Nêmesis manobrando.
 - Parcial: dois módulos de voo, uma anomalia opcional, assistência/bots locais da base e resumo da derrota. Não equivalem a laboratório fechado, campanha de escolta/extração ou IA estratégica completa.
 - Pendente: corredor de chegada e desbloqueio de reforços por mérito (conceito sem regra final); modos adicionais, telemetria/laboratório completos e narrativa mais longa; multiplayer, nuvem, Plus e Android fora desta entrega.
+
+### Campanha — interceptação e encontro com Vórtex
+
+Os atacantes acompanham parte da velocidade do piloto ao interceptar. As naves comuns interrompem o disparo fora da área visível e voltam a sinalizar a mira antes de atirar. O HUD usa a contagem de abates como objetivo do setor. As dicas curtas ficam no canto inferior. A cada cinco abates comuns no setor, o piloto tem sete segundos para cruzar o sinal verde. A travessia chama Vórtex por dezoito segundos ou restaura a integridade da escolta já desbloqueada. O encontro é opcional e local à partida.

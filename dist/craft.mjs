@@ -1,4 +1,4 @@
-const palettes={lancer:['#d9d4ef','#cdb3ff'],cyclone:['#e5d5c3','#ffcb87'],bastion:['#c4ded7','#81ffd8'],player:['#d9e8f0','#80e8ff'],assault:['#bdcedf','#9ef2ff'],scout:['#827687','#ff8171'],hunter:['#ada0a5','#ffa568'],gunner:['#81778b','#ff756b'],tank:['#a3949b','#ffc27d'],boss:['#9c8f9d','#ff7866'],interceptor:['#b4a9cb','#cfb2ff'],guardian:['#b0c7c7','#81ffd8']};
+const palettes={lancer:['#d9d4ef','#cdb3ff'],cyclone:['#e5d5c3','#ffcb87'],bastion:['#c4ded7','#81ffd8'],player:['#d9e8f0','#80e8ff'],assault:['#bdcedf','#9ef2ff'],scout:['#ffd7aa','#ff8863'],hunter:['#eed3bb','#ff975f'],gunner:['#81778b','#ff756b'],tank:['#a3949b','#ffc27d'],boss:['#9c8f9d','#ff7866'],interceptor:['#b4a9cb','#cfb2ff'],guardian:['#b0c7c7','#81ffd8']};
 const path=(c,points,fill,stroke)=>{c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.stroke();}};
 const aftPorts={
  player:[-1,.27],lancer:[-1.065,.105],cyclone:[-.955,.27],bastion:[-.985,.32],
@@ -32,7 +32,14 @@ export function drawCraft(c,size,kind='player',hit=0,geometry='rail',hullShape='
  else if(kind==='tank'){path(c,[[.8,-.35],[.35,-.62],[-.85,-.62],[-1,-.35],[-1,.35],[-.85,.62],[.35,.62],[.8,.35]],fill,accent+'65');rail(-.62,-.28,1.15,.56);for(const side of [-1,1])rail(-.35,side*.45-.07,.55,.14);c.fillStyle=accent;c.fillRect(.57,-.13,.22,.26);}
  else if(kind==='gunner'){path(c,[[.45,-.65],[-.8,-.65],[-1,-.4],[-1,.4],[-.8,.65],[.45,.65],[.73,.28],[.73,-.28]],fill,accent+'65');for(const side of [-1,1])rail(-.35,side*.5-.09,1.15,.18);rail(-.5,-.12,1.45,.24);}
  else if(kind==='hunter'){path(c,[[.5,-.28],[-.95,-.38],[-1.12,-.2],[-1.12,.2],[-.95,.38],[.5,.28],[.8,0]],fill,accent+'65');for(const side of [-1,1])rail(-.62,side*.48-.1,1.6,.2);c.fillStyle=accent;c.fillRect(-.7,-.08,.7,.16);}
- else if(kind==='scout'){path(c,[[1.12,0],[.55,-.19],[-.29,-.28],[-.84,-.26],[-1.03,-.11],[-1.03,.11],[-.84,.26],[-.29,.28],[.55,.19]],fill,accent+'80');rail(-.43,-.077,1.21,.154);for(const side of [-1,1]){c.fillStyle=accent;c.fillRect(-.98,side*.12-.025,.11,.05);}}
+ else if(kind==='scout'){
+  path(c,[[1.02,0],[.45,-.28],[-.35,-.48],[-.92,-.43],[-1,-.23],[-.67,0],[-1,.23],[-.92,.43],[-.35,.48],[.45,.28]],fill,'#ffc29c');
+  for(const side of [-1,1]){
+   path(c,[[-.84,side*.36],[-.51,side*.45],[.36,side*.23],[-.08,side*.18]],'#cb6f55','#ffc295');
+   c.fillStyle='#fff0cd';c.fillRect(-.94,side*.29-.045,.1,.09);
+  }
+  rail(-.42,-.10,1.27,.20);
+ }
  else if(kind==='player'){
   // The broad fork and pointed bow frame one armored fuselage; the two aft nacelles stay distinct.
   if(hullShape==='delta'){

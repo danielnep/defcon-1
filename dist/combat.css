@@ -84,3 +84,30 @@
  .menu .secondary-row{padding-top:6px}
  .brake-control{bottom:calc(18px + var(--safe-bottom));right:26px}
 }
+
+/* The flight corridor stays clear; the manual retains full instructional copy. */
+#hud .evolution-toast,#hud.boss-active .evolution-toast{
+ position:absolute;left:clamp(12px,2vw,28px);right:auto;top:auto;
+ bottom:calc(27px + var(--safe-bottom));width:min(310px,60vw);max-width:none;
+ transform:none;text-align:left;justify-items:start;gap:3px;
+ padding:7px 10px;border-left:2px solid #8ad6ed;background:#07121de8;
+}
+#hud .evolution-toast.hidden{display:none}
+#hud .evolution-toast>.award-icon{display:none}
+#hud .evolution-toast>strong{font-size:13px}
+#hud .evolution-toast>small{font-size:11px;line-height:1.25}
+#hud #banner{top:auto;bottom:calc(84px + var(--safe-bottom));left:16px;right:auto;width:min(300px,60vw);transform:none;text-align:left}
+#hud #hint{bottom:calc(8px + var(--safe-bottom))}
+@media(max-height:490px){
+ #hud .evolution-toast>small{display:none}
+ #hud #banner{bottom:calc(58px + var(--safe-bottom))}
+}
+#hud[data-mode="campaign"] .kill-readout{display:none}
+#hud[data-mode="campaign"]:not(.boss-active) .evolution-hud,
+#hud[data-mode="campaign"]:not(.boss-active) .capacitor-hud{top:calc(149px + var(--safe-top))}
+#hud #hint{bottom:calc(15px + var(--safe-bottom));transition:opacity .35s}
+#hud:has(.evolution-toast:not(.hidden)) #hint{visibility:hidden}
+@media(orientation:landscape) and (max-height:490px){
+ #hud[data-mode="campaign"]:not(.boss-active) .evolution-hud,
+ #hud[data-mode="campaign"]:not(.boss-active) .capacitor-hud{top:calc(83px + var(--safe-top))}
+}

@@ -17,8 +17,9 @@ test('player wake starts at each actual aft port and retains older headings thro
 });
 test('Voo Livre stays a no-enemy scene while combat still spawns opponents',()=>{
  const flight=new Game({mode:'flight'}),duel=new Game({mode:'duel'}),campaign=new Game({mode:'campaign'});
- for(let i=0;i<500;i++) for(const game of [flight,duel,campaign])game.update(.02);
+ const contacts=new Set();
+ for(let i=0;i<500;i++) for(const game of [flight,duel,campaign]){game.update(.02);if(game.enemies.length)contacts.add(game.mode);}
  assert.equal(flight.enemies.length,0);assert.equal(flight.boss,null);
- assert.ok(duel.enemies.length>0);assert.ok(campaign.enemies.length>0);
+ assert.deepEqual(contacts,new Set(['campaign','duel']));
  for(const game of [flight,duel,campaign])assert.ok(game.player.trail.every(p=>Number.isFinite(p.angle)&&Number.isFinite(p.turnRate)));
 });

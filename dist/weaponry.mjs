@@ -32,12 +32,22 @@ export function moveEnemy(game,e,dt){const p=game.decoy?{...game.player,...game.
    sy=sy*(1-weight)+dy/Math.max(1,gap)*weight;
   }else delete e.leaderId;
  }
- const avoid=avoidance(e,game);sx+=avoid.x;sy+=avoid.y;const len=Math.max(1,Math.hypot(sx,sy)),slow=e.slow>0?.55:1,speed=Math.min(220,e.speed*game.rules.speed)*slow;thrust(e,sx/len*speed,sy/len*speed,e.type==='scout'?1050:540,dt);separate(e,game);const light=e.type==='scout'||e.type==='hunter';const course=Math.hypot(sx,sy)>.12?Math.atan2(sy,sx):pursuitAngle;aimHull(e,light?course:pursuitAngle,light?4.8:2.45,dt);}
+ const avoid=avoidance(e,game);sx+=avoid.x;sy+=avoid.y;const len=Math.max(1,Math.hypot(sx,sy)),slow=e.slow>0?.55:1,speed=Math.min(220,e.speed*game.rules.speed)*slow;// Light attackers fly an intercept alongside the pilot before breaking away.
+ const lightHull=e.type==='scout'||e.type==='hunter';
+ const intercept=lightHull && !e.duelist ? .5 : lightHull ? .36 : .16;
+ const follow=Math.min(1,245/Math.max(1,Math.hypot(p.vx,p.vy)));
+ const vx=sx/len*speed+p.vx*intercept*follow,vy=sy/len*speed+p.vy*intercept*follow;
+ thrust(e,vx,vy,e.type==='scout'?1050:540,dt);separate(e,game);const light=e.type==='scout'||e.type==='hunter';const course=Math.hypot(e.vx,e.vy)>12?Math.atan2(e.vy,e.vx):pursuitAngle;aimHull(e,light?course:pursuitAngle,light?4.8:2.45,dt);}
 export function attackEnemy(game,e){const p=game.decoy?{...game.player,...game.decoy}:game.player,d=distance(p,e);const v=e.variant;
  const baseSpeed=Math.max(310,Math.min(420,(v?.shotSpeed||165)*1.95));
  const speed=baseSpeed*(1+.18*game.director.intensity);
  const lead=Math.min(.55,d/(speed*game.rules.speed)*.45),a=Math.atan2(p.y+p.vy*lead-e.y,p.x+p.vx*lead-e.x),damage=e.type==='scout'?Math.min(3,e.projectileDamage):e.projectileDamage;
  e.aimAngle=a;
+ // The attacker must have room on the playfield for its pre-shot muzzle light.
+ const dx=e.x-game.player.x,dy=e.y-game.player.y;
+ if(Math.abs(dx)>game.view.w*.46 || dy < -game.view.h*.44 || dy>game.view.h*.36){
+  e.fire=Math.max(e.fire,.65);return;
+ }
  if(e.fire>0||d>600||d<85)return;
  const volley=e.weapon==='fan'?3:v?.burst===2?2:1;
  if(e.weapon!=='grenade' && game.hostile.length+volley>4+Math.floor(12*game.director.intensity)){
