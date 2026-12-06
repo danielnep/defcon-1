@@ -32,11 +32,12 @@ export function drawEarth(c,texture,x,y,r,t){
  rim.addColorStop(0,'#79bfff00');rim.addColorStop(.48,'#6bc6ff58');rim.addColorStop(1,'#68bcff00');
  c.fillStyle=rim;c.beginPath();c.arc(x,y,r*1.14,0,Math.PI*2);c.fill();
  c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.clip();
- const left=x-r,top=y-r,spin=t*3.8-60,step=Math.max(1,(r*2)/54);
+ const left=x-r,top=y-r,spin=t*3.8-60,step=1;
+ c.fillStyle='#235074';c.fillRect(left,top,2*r,2*r);
  for(let i=0;i<2*r;i+=step){
   const phase=Math.asin(Math.max(-1,Math.min(1,(i+step*.5-r)/r)))*360/Math.PI;
   const sx=((360+spin+phase)%720+720)%720;
-  c.drawImage(texture,sx,0,1,texture.height,left+i,top,step+.3,2*r);
+  c.drawImage(texture,Math.min(718,Math.round(sx)),0,1,texture.height,left+i,top,step,2*r);
  }
  const night=c.createLinearGradient(x-r,y+r*.5,x+r,y-r*.5);
  night.addColorStop(0,'#020819a8');night.addColorStop(.52,'#06102823');night.addColorStop(1,'#02051195');
@@ -46,8 +47,13 @@ export function drawEarth(c,texture,x,y,r,t){
 
 export function moonOrbit(t,r){
  const angle=t*.075+1.05, tilt=-.48;
- const a=Math.cos(angle)*r*1.92,b=Math.sin(angle)*r*.53;
+ const a=(Math.cos(angle)-.055)*r*1.92,b=Math.sin(angle)*r*.53;
  return {x:a*Math.cos(tilt)-b*Math.sin(tilt),y:a*Math.sin(tilt)+b*Math.cos(tilt),behind:Math.sin(angle)<0};
+}
+export function earthDisc(make,texture,t){
+ const surface=make(176,176);if(!surface)return null;
+ drawEarth(surface.getContext('2d'),texture,88,88,72,t);
+ return surface;
 }
 function drawMoon(c,x,y,r){
  const glow=c.createRadialGradient(x-r*.25,y-r*.3,0,x,y,r*1.1);
@@ -58,10 +64,10 @@ function drawMoon(c,x,y,r){
   c.beginPath();c.arc(x+cx*r,y+cy*r,r*size,0,Math.PI*2);c.fill();
  }
 }
-export function drawEarthAndMoon(c,texture,x,y,r,t){
+export function drawEarthAndMoon(c,texture,x,y,r,t,disc=null){
  const moon=moonOrbit(t,r);
  const drawOrbitingMoon=()=>drawMoon(c,x+moon.x,y+moon.y,Math.max(2,r*.15));
  if(moon.behind)drawOrbitingMoon();
- drawEarth(c,texture,x,y,r,t);
+ if(disc){const total=r*176/72;c.drawImage(disc,x-total*.5,y-total*.5,total,total);}else drawEarth(c,texture,x,y,r,t);
  if(!moon.behind)drawOrbitingMoon();
 }

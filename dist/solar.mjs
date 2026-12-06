@@ -1,4 +1,31 @@
 const TAU=2*Math.PI;
+// Orbital periods (Earth days) and eccentricities from the NASA Planetary Fact Sheet.
+// The on-screen system compresses both space and time for the flight mode.
+export const ORBITS = Object.freeze({
+ 'Mercúrio':[88,.206], 'Vênus':[224.7,.007], Terra:[365.2,.017], Marte:[687,.094],
+ 'Júpiter':[4331,.049], Saturno:[10747,.052], Urano:[30589,.047], Netuno:[59800,.010],
+});
+export function orbitalPosition(name,seconds){
+ const [period,e]=ORBITS[name]||ORBITS.Terra;
+ const mean=((seconds*5/period)*TAU)%TAU;
+ let angle=mean;
+ for(let i=0;i<5;i++)angle-=(angle-e*Math.sin(angle)-mean)/(1-e*Math.cos(angle));
+ return {x:Math.cos(angle)-e,y:Math.sqrt(1-e*e)*Math.sin(angle)};
+}
+const saturnPebbles=Array.from({length:240},(_,i)=>{
+ const z=((Math.imul(i+1,15485863)^(Math.imul(i+9,32452843)))>>>0)/4294967296;
+ return {angle:((i*.61803398875+z*.013)%1)*TAU,distance:1.22+(i%4)*.155+z*.09,size:.42+z*1.25,light:i%3};
+});
+function ringPebbles(c,x,y,r,front){
+ const tilt=-.30,cs=Math.cos(tilt),sn=Math.sin(tilt);
+ for(const p of saturnPebbles){
+  if((Math.sin(p.angle)>=0)!==front)continue;
+  const xx=Math.cos(p.angle)*r*p.distance,yy=Math.sin(p.angle)*r*p.distance*.24;
+  c.fillStyle=['#ead6b7c9','#bea8889c','#826f588f'][p.light];
+  c.fillRect(x+xx*cs-yy*sn,y+xx*sn+yy*cs,p.size,p.size*.65);
+ }
+}
+
 export const DESTINATIONS=Object.freeze([
  {name:'Marte',distance:1550,angle:-Math.PI/2,body:'#c5684b',shade:'#461e25',light:'#ef9d74',scale:.84},
  {name:'Júpiter',distance:1900,angle:-.60,body:'#b8927c',shade:'#453038',light:'#dfbd95',bands:true,scale:1.22},
@@ -29,8 +56,7 @@ export function drawSideSun(c,w,h){
 }
 export function drawDistantPlanet(c,planet,x,y,r,time){
  r*=planet.scale;c.save();
- const ring=()=>{c.strokeStyle='#d8b68870';c.lineWidth=Math.max(2,r*.14);c.beginPath();c.ellipse(x,y,r*1.74,r*.35,-.30,0,TAU);c.stroke();};
- if(planet.rings)ring();
+ if(planet.rings)ringPebbles(c,x,y,r,false);
  c.beginPath();c.arc(x,y,r,0,TAU);c.clip();
  const g=c.createRadialGradient(x-r*.38,y-r*.26,0,x,y,r*1.12);
  g.addColorStop(0,planet.light);g.addColorStop(.56,planet.body);g.addColorStop(1,planet.shade);
@@ -39,5 +65,5 @@ export function drawDistantPlanet(c,planet,x,y,r,time){
   for(let i=0;i<8;i++){const yy=y-r+i*r*.25;c.fillStyle=i%2?planet.shade+'4a':planet.light+'38';c.beginPath();c.moveTo(x-r,yy);c.quadraticCurveTo(x,y+r*.25*(i/8)+yy-y+Math.sin(time*.45+i)*r*.06,x+r,yy-r*.09);c.lineTo(x+r,yy+r*.14);c.quadraticCurveTo(x,yy+r*.22,x-r,yy+r*.10);c.closePath();c.fill();}
  }
  c.restore();
- if(planet.rings){c.save();c.strokeStyle='#e7c69a85';c.lineWidth=Math.max(2,r*.13);c.beginPath();c.ellipse(x,y,r*1.74,r*.35,-.30,0,Math.PI);c.stroke();c.restore();}
+ if(planet.rings)ringPebbles(c,x,y,r,true);
 }
