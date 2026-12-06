@@ -7,9 +7,9 @@ export function flightThrust(body,heading,speed,dashing,dt,grip=1,braking=false)
  const forward=vx*cx+vy*sy, lateral=-vx*sy+vy*cx;
  const limit=(x,max)=>Math.max(-max,Math.min(max,x));
  const brakingActive=braking&&!dashing;
- const target=brakingActive?-speed*.26:speed;
- const drive=forward+limit(target-forward,(dashing?8500:brakingActive?470:forward<speed*.7?510:2050)*dt);
- const drift=lateral-limit(lateral,(dashing?8500:brakingActive?145:470*grip)*dt);
+ const target=brakingActive?-speed*.32:speed;
+ const drive=forward+limit(target-forward,(dashing?8500:brakingActive?320:forward<speed*.7?360:620)*dt);
+ const drift=lateral-limit(lateral,(dashing?8500:brakingActive?85:250*grip)*dt);
  body.retroLevel=brakingActive?Math.max(.18,Math.min(1,(forward-target)/100)):Math.max(0,Math.min(.8,(forward-target)/120));
  body.trimLevel=Math.max(-1,Math.min(1,lateral/120));
  body.vx=cx*drive-sy*drift;body.vy=sy*drive+cx*drift;

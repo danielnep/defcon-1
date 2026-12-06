@@ -9,9 +9,9 @@ test('holding retro crosses zero, caps reverse speed and recovers progressively'
  flightThrust(p,0,240,false,.05,1,true);
  assert.ok(p.vx>0 && p.vx<240 && p.vy>0);
  for(let i=0;i<120;i++)flightThrust(p,0,240,false,1/60,1,true);
- assert.equal(p.vx,-240*.26);
+ assert.equal(p.vx,-240*.32);
  flightThrust(p,0,240,false,1/60);
- assert.ok(p.vx<0 && p.vx>-240*.26);
+ assert.ok(p.vx<0 && p.vx>-240*.32);
  for(let i=0;i<90;i++)flightThrust(p,0,240,false,1/60);
  assert.equal(p.vx,240);
 });
