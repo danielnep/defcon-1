@@ -73,3 +73,22 @@ export function drawDistantPlanet(c,planet,x,y,r,time){
  c.restore();
  if(planet.rings)ringPebbles(c,x,y,r,true);
 }
+
+const surveySites = [{name:'Terra',distance:0,angle:0}, ...DESTINATIONS].map(site => ({
+ name:site.name, x:Math.cos(site.angle)*site.distance, y:Math.sin(site.angle)*site.distance
+}));
+export const surveyNames = surveySites.map(site => site.name);
+export function surveyRoute(x,y,found){
+ const sky=solarBackdrop(x,y);
+ const sighting=sky && sky.opacity>=0.75 ? (sky.earth?'Terra':sky.planet.name) : null;
+ let next=null, remaining=Infinity;
+ for(const site of surveySites){
+  if(found.has(site.name)||site.name===sighting)continue;
+  const dx=site.x-x,dy=site.y-y,range=Math.hypot(dx,dy);
+  if(range>=remaining)continue;
+  remaining=range;
+  const arrows=['→','↘','↓','↙','←','↖','↑','↗'];
+  next={name:site.name,arrow:arrows[(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8]};
+ }
+ return {sighting,next};
+}

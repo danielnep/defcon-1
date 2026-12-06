@@ -16,7 +16,7 @@ O modo Duelo e um primeiro bot offline, nao e multiplayer. Escolta jogavel, extr
 
 ## Auditoria da versão web: pilotagem e Voo Livre
 - Implementado: inércia, drift, freio com retropropulsores, projéteis que herdam velocidade, quatro cascos distintos e dois rastros de motor ancorados no casco. O bônus de tiro longo afeta pontos, não dano.
-- Implementado: Voo Livre como cena de exploração sem ondas; Duelo com bot offline; Campanha e Infinito com inimigos. Os planetas são cenários por região: Terra e Lua perto da origem e sete planetas adicionais, sem colisão. Não há catálogo de descobertas.
+- Implementado: Voo Livre como cena de exploração sem ondas; Duelo com bot offline; Campanha e Infinito com inimigos. Os planetas são cenários por região: Terra e Lua perto da origem e sete planetas adicionais, sem colisão. O atlas local registra oito planetas por piloto. O HUD indica a direção do próximo planeta e a pausa exibe a lista.
 - Implementado: fundo em camadas, asteroides de cenário separados dos colisores, Terra inclinada ao fundo, Sol discreto, anéis de Saturno decorativos, escudo direcional e Nêmesis manobrando.
 - Parcial: dois módulos de voo, uma anomalia opcional, assistência/bots locais da base e resumo da derrota. Não equivalem a laboratório fechado, campanha de escolta/extração ou IA estratégica completa.
 - Pendente: corredor de chegada e desbloqueio de reforços por mérito (conceito sem regra final); modos adicionais, telemetria/laboratório completos e narrativa mais longa; multiplayer, nuvem, Plus e Android fora desta entrega.
