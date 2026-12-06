@@ -3,6 +3,7 @@ import {shipSpec} from './fleet.mjs';
 import {drawCraft} from './craft.mjs';
 import {STAR_PLANES,ROCK_PLANES,starTrail} from './scenery.mjs';
 import {earthTexture,drawEarthAndMoon} from './earth.mjs';
+import {solarBackdrop,drawSideSun,drawDistantPlanet} from './solar.mjs';
 const wrap=(n,m)=>((n%m)+m)%m;
 const SPRITES={player:[95,5,272,415],scout:[490,32,273,356],hunter:[888,0,285,412],gunner:[32,420,400,374],tank:[434,412,389,394],boss:[812,400,429,413],assault:[89,791,290,433],interceptor:[439,817,377,395],guardian:[821,814,419,380]};
 function polygon(c,points,fill,stroke){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}}
@@ -43,12 +44,13 @@ export class Renderer{
  }
  makeRock(seed){const s=this.surface(100,100);if(!s)return null;const c=s.getContext('2d'),random=seeded(seed),points=Array.from({length:9},(_,i)=>{const a=i*TAU/9,r=31+random()*13;return [50+Math.cos(a)*r,50+Math.sin(a)*r];}),g=c.createLinearGradient(22,12,73,90);g.addColorStop(0,'#666071');g.addColorStop(.35,'#3d374b');g.addColorStop(1,'#14121e');c.lineWidth=.8;polygon(c,points,g,'#8c8190aa');for(let i=0;i<9;i++){const a=points[i],b=points[(i+1)%9],mid=[42+random()*12,38+random()*16];polygon(c,[a,b,mid],i<4?'#a399ac17':'#00000022','#c2afc50c');}for(let i=0;i<5;i++){const x=28+random()*42,y=28+random()*42,r=2+random()*6;circle(c,x,y,r,'#110e1b35','#9b889514');}return s;}
  rock(x,y,r,sprite,alpha=1,combat=false){const c=this.c,img=this.rocks[sprite%12];if(!img)return;c.save();c.globalAlpha=alpha;c.drawImage(img,x-r*1.2,y-r*1.2,r*2.4,r*2.4);if(combat){c.lineWidth=.6;c.strokeStyle='#c3b3ca42';c.beginPath();c.arc(x,y,r+3,-2.4,-.85);c.stroke();}c.restore();}
- background(menu,vx=0,vy=0){
+ background(menu,vx=0,vy=0,flight=null){
   const c=this.c,w=this.w,h=this.h;c.fillStyle='#030206';c.fillRect(0,0,w,h);const base=c.createRadialGradient(w*.7,h*.25,0,w*.5,h*.5,Math.max(w,h));base.addColorStop(0,'#0b0712');base.addColorStop(.4,'#06040b');base.addColorStop(1,'#020205');c.fillStyle=base;c.fillRect(0,0,w,h);
   if(this.effects){
    if(this.nebula===null)this.nebula=this.makeNebula()||false;
    if(this.nebula){const n=Math.max(w,h)*1.15,ox=Math.sin(this.camera.x*.00045)*w*.07,oy=Math.sin(this.camera.y*.00045)*h*.07;c.save();c.globalAlpha=.34;c.drawImage(this.nebula,w*.62-n*.5+ox,h*.43-n*.5+oy,n,n);c.restore();}
   }
+  drawSideSun(c,w,h);
   const starColors=['#eef5ff','#9acbff','#bb9aff','#f9f5ff','#89b5ff','#ceadff'];
   const wakes=STAR_PLANES.map(factor=>starTrail(vx,vy,factor,this.effects&&!menu));
   for(const [i,s] of this.stars.entries()){
@@ -59,10 +61,13 @@ export class Renderer{
    c.globalAlpha=opacity;c.fillRect(x,y,s.r,s.r);
   }
   c.globalAlpha=1;
-  if(this.planet===null)this.planet=earthTexture(this.surface)||false;
-  if(this.planet){
+  const lazyPlanet=flight?solarBackdrop(flight.x,flight.y):{earth:true,opacity:1};
+  if(lazyPlanet){
    const r=Math.min(70,Math.max(28,Math.min(w,h)*.103)),px=w*(menu?.70:.72)+Math.sin(this.camera.x*.0006)*w*.08,py=h*(menu?.20:.29)+Math.sin(this.camera.y*.0006)*h*.07;
-   c.save();c.globalAlpha=menu?.59:.52;drawEarthAndMoon(c,this.planet,px,py,r,this.time);c.restore();
+   c.save();c.globalAlpha=(menu?.59:.56)*lazyPlanet.opacity;
+   if(lazyPlanet.earth){if(this.planet===null)this.planet=earthTexture(this.surface)||false;if(this.planet)drawEarthAndMoon(c,this.planet,px,py,r,this.time);}
+   else if(lazyPlanet.planet){drawDistantPlanet(c,lazyPlanet.planet,px,py,r,this.time);c.font='9px monospace';c.textAlign='center';c.fillStyle='#d6ddff';c.fillText(lazyPlanet.planet.name.toUpperCase(),px,py+r*1.46);}
+   c.restore();
   }
   for(const rock of this.decorativeRocks){const factor=ROCK_PLANES[rock.layer],x=wrap(rock.x*(w+150)-this.camera.x*factor,w+150)-75,y=wrap(rock.y*(h+150)-this.camera.y*factor,h+150)-75;this.rock(x,y,rock.r,rock.sprite,[.09,.17,.26][rock.layer]);}
   if(menu)this.hero();
@@ -153,7 +158,7 @@ export class Renderer{
  }
  draw(game,dt=1/60){
   dt=clamp(dt,0,.05);this.time+=dt;const c=this.c,oldX=this.camera.x,oldY=this.camera.y;c.setTransform(this.dpr,0,0,this.dpr,0,0);if(game){const s=1-Math.exp(-dt*10);this.camera.x+=(game.player.x-this.camera.x)*s;this.camera.y+=(game.player.y-this.camera.y)*s;}else{this.camera.x=Math.sin(this.time*.045)*160;this.camera.y=this.time*2;}
-  const moving=dt>0&&game?.state==='playing';this.background(!game,moving?(this.camera.x-oldX)/dt:0,moving?(this.camera.y-oldY)/dt:0);if(!game)return;if(game.gravityField)this.gravityField(game.gravityField);for(const rock of game.asteroids){const a=this.pos(rock.x,rock.y);if(this.visible(a,rock.r))this.rock(a.x,a.y,rock.r,rock.seed,1,true);}const p=game.player;c.save();if(this.effects&&game.shake>.1)c.translate(Math.sin(this.time*85)*game.shake*.65,Math.cos(this.time*97)*game.shake*.45);for(const bomb of game.bombs)this.bomb(bomb);
+  const moving=dt>0&&game?.state==='playing';this.background(!game,moving?(this.camera.x-oldX)/dt:0,moving?(this.camera.y-oldY)/dt:0,game?.mode==='flight'?game.player:null);if(!game)return;if(game.gravityField)this.gravityField(game.gravityField);for(const rock of game.asteroids){const a=this.pos(rock.x,rock.y);if(this.visible(a,rock.r))this.rock(a.x,a.y,rock.r,rock.seed,1,true);}const p=game.player;c.save();if(this.effects&&game.shake>.1)c.translate(Math.sin(this.time*85)*game.shake*.65,Math.cos(this.time*97)*game.shake*.45);for(const bomb of game.bombs)this.bomb(bomb);
   for(const loot of game.pickups)this.pickup(loot);
   if(game.decoy){const s=this.pos(game.decoy.x,game.decoy.y);c.save();c.translate(s.x,s.y);c.rotate(p.angle);c.globalAlpha=.48;this.ship(c,17,'player',0);c.restore();}
   this.trail(this.effects?p.trail:p.trail.slice(0,14),p.overloadTime>0?'#ffd087':'#69d7ff',p.overloadTime>0?9:5);for(const e of game.enemies)if(this.visible(this.pos(e.x,e.y)))this.trail(this.effects?e.trail:e.trail.slice(0,8),'#fb694e',5);for(const escort of game.escorts)this.escort(escort);for(const shot of game.bullets)this.laser(shot);for(const shot of game.hostile)this.laser(shot,true);for(const e of game.enemies)this.enemy(e);

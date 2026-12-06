@@ -8,3 +8,8 @@ Origem: deliberacoes de Daniel na conversa Arquitetura do DEFCON1 e no Dot em 06
 5. Fronteira posterior: matchmaking, multiplayer, nuvem/Firebase + VPS, sincronizacao, Plus e publicacao Android sao frentes separadas. Nao tratar requisitos aprovados como lancados.
 
 A primeira etapa e um recorte de prototipo. Rever a sensacao do voo com Daniel e usar partidas curtas para validar cada etapa.
+
+## Prototipos ja implementados nesta rodada
+Inercia, tiros que herdam movimento, silhuetas, modulos Vetor e Ancora, campo gravitacional opcional, Voo Livre, Duelo solo e resumo da derrota. A campanha recebeu o fio de historia da defesa da Terra. Terra, Lua inclinada e Sol discreto ficam no cenario; no Voo Livre outros planetas podem aparecer conforme a regiao. Sao cenarios, nao colisores.
+
+O modo Duelo e um primeiro bot offline, nao e multiplayer. Escolta jogavel, extracao, reencontro com a nave-capital, tipos adicionais de anomalias e laboratorio completo continuam no plano.

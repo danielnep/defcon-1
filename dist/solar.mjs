@@ -1,0 +1,43 @@
+const TAU=2*Math.PI;
+export const DESTINATIONS=Object.freeze([
+ {name:'Marte',distance:1550,angle:-Math.PI/2,body:'#c5684b',shade:'#461e25',light:'#ef9d74',scale:.84},
+ {name:'Júpiter',distance:1900,angle:-.60,body:'#b8927c',shade:'#453038',light:'#dfbd95',bands:true,scale:1.22},
+ {name:'Saturno',distance:2150,angle:.20,body:'#b19670',shade:'#41333c',light:'#e5c894',bands:true,rings:true,scale:1.04},
+ {name:'Urano',distance:2450,angle:1.04,body:'#76aeb7',shade:'#1d465f',light:'#b0e2dc',scale:.96},
+ {name:'Netuno',distance:2550,angle:1.87,body:'#4e78ba',shade:'#202d62',light:'#87b0ed',bands:true,scale:.92},
+ {name:'Mercúrio',distance:1660,angle:2.65,body:'#8c8481',shade:'#302931',light:'#c1b6a0',scale:.60},
+ {name:'Vênus',distance:1780,angle:-2.77,body:'#bf9e70',shade:'#524038',light:'#efd49d',scale:.79},
+]);
+export function solarBackdrop(x,y){
+ const d=Math.hypot(x,y);
+ if(d<720)return {earth:true,opacity:1};
+ if(d<1150)return {earth:true,opacity:1-(d-720)/430};
+ let nearest=null,gap=620;
+ for(const planet of DESTINATIONS){
+  const delta=Math.hypot(x-Math.cos(planet.angle)*planet.distance,y-Math.sin(planet.angle)*planet.distance);
+  if(delta<gap){nearest=planet;gap=delta;}
+ }
+ return nearest?{planet:nearest,opacity:Math.min(1,(620-gap)/310)}:null;
+}
+export function drawSideSun(c,w,h){
+ const x=-w*.026,y=h*.31,r=Math.min(w,h)*.43;
+ c.save();
+ const glow=c.createRadialGradient(x,y,0,x,y,r);
+ glow.addColorStop(0,'#dca87233');glow.addColorStop(.30,'#9c603124');glow.addColorStop(.73,'#8c4e2110');glow.addColorStop(1,'#60300b00');
+ c.fillStyle=glow;c.fillRect(0,0,w,h);
+ c.restore();
+}
+export function drawDistantPlanet(c,planet,x,y,r,time){
+ r*=planet.scale;c.save();
+ const ring=()=>{c.strokeStyle='#d8b68870';c.lineWidth=Math.max(2,r*.14);c.beginPath();c.ellipse(x,y,r*1.74,r*.35,-.30,0,TAU);c.stroke();};
+ if(planet.rings)ring();
+ c.beginPath();c.arc(x,y,r,0,TAU);c.clip();
+ const g=c.createRadialGradient(x-r*.38,y-r*.26,0,x,y,r*1.12);
+ g.addColorStop(0,planet.light);g.addColorStop(.56,planet.body);g.addColorStop(1,planet.shade);
+ c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);
+ if(planet.bands){
+  for(let i=0;i<8;i++){const yy=y-r+i*r*.25;c.fillStyle=i%2?planet.shade+'4a':planet.light+'38';c.beginPath();c.moveTo(x-r,yy);c.quadraticCurveTo(x,y+r*.25*(i/8)+yy-y+Math.sin(time*.45+i)*r*.06,x+r,yy-r*.09);c.lineTo(x+r,yy+r*.14);c.quadraticCurveTo(x,yy+r*.22,x-r,yy+r*.10);c.closePath();c.fill();}
+ }
+ c.restore();
+ if(planet.rings){c.save();c.strokeStyle='#e7c69a85';c.lineWidth=Math.max(2,r*.13);c.beginPath();c.ellipse(x,y,r*1.74,r*.35,-.30,0,Math.PI);c.stroke();c.restore();}
+}
