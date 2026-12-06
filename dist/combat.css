@@ -109,5 +109,5 @@
 #hud:has(.evolution-toast:not(.hidden)) #hint{visibility:hidden}
 @media(orientation:landscape) and (max-height:490px){
  #hud[data-mode="campaign"]:not(.boss-active) .evolution-hud,
- #hud[data-mode="campaign"]:not(.boss-active) .capacitor-hud{top:calc(83px + var(--safe-top))}
+ #hud[data-mode="campaign"]:not(.boss-active) .capacitor-hud{top:calc(105px + var(--safe-top))}
 }
