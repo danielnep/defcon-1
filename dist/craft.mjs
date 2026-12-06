@@ -45,12 +45,20 @@ export function drawCraft(c,size,kind='player',hit=0,geometry='rail'){
    c.fillStyle=accent;c.fillRect(-1.00,side*.27-.044,.082,.088);
   }
   path(c,[[-.61,0],[.16,-.17],[.77,0],[.16,.17]],fill,accent+'68');
+  // Faceted glacis and recessed cannon housings read at the 28 px flight scale.
+  for(const side of [-1,1]){
+   const cheek=[[-.70,side*.40],[-.27,side*.43],[.30,side*.33],[.76,side*.12],[.22,side*.21],[-.57,side*.26]];
+   path(c,cheek,side<0?'#a6b9c9':'#536b82','#bacddb60');
+   path(c,[[.34,side*.27],[.69,side*.16],[.93,side*.11],[.51,side*.23]],'#132334','#b7d7e677');
+   c.fillStyle='#effbff';c.fillRect(-1.00,side*.27-.037,.045,.074);
+  }
+
  }
  else{path(c,[[1.01,-.10],[.68,-.33],[.21,-.43],[-.62,-.42],[-1.0,-.25],[-1.0,.25],[-.62,.42],[.21,.43],[.68,.33],[1.01,.10]],fill,accent+'80');for(const side of [-1,1])rail(-.79,side*(kind==='assault'?.38:.34)-.083,1.58,.166);rail(-.68,-.07,1.42,.14);c.fillStyle='#edfaff';c.fillRect(.64,-.034,.14,.068);}
  // Surface hardware is legible in the hangar and collapses to highlights in flight.
  if(['player','assault','lancer','cyclone','bastion'].includes(kind)){
    if(kind!=='lancer'){path(c,[[-.66,-.12],[.18,-.17],[.39,0],[.18,.17],[-.66,.12]],'#0b1525','#7696ac70');path(c,[[.04,-.09],[.24,-.065],[.32,0],[.24,.065],[.04,.09]],'#102e49','#bbf5ff90');c.fillStyle='#defaffaa';c.fillRect(.12,-.032,.12,.016);}
-   for(const side of [-1,1]){c.fillStyle='#0b1322';c.fillRect(-.94,side*.2-.06,.14,.12);c.fillStyle=accent;c.fillRect(-.96,side*.2-.033,.06,.066);c.strokeStyle='#ddefff30';c.lineWidth=.01;c.beginPath();c.moveTo(-.65,side*.22);c.lineTo(-.25,side*.22);c.stroke();for(let i=0;i<3;i++){c.fillStyle='#bad3e155';c.fillRect(-.71+i*.08,side*.28-.011,.026,.022);}}
+   for(const side of [-1,1]){c.fillStyle='#0b1322';c.fillRect(-.94,side*.2-.06,.14,.12);c.fillStyle=kind==='player'?'#415263':accent;c.fillRect(-.96,side*.2-.033,.06,.066);c.strokeStyle='#ddefff30';c.lineWidth=.01;c.beginPath();c.moveTo(-.65,side*.22);c.lineTo(-.25,side*.22);c.stroke();for(let i=0;i<3;i++){c.fillStyle='#bad3e155';c.fillRect(-.71+i*.08,side*.28-.011,.026,.022);}}
  }
  // Procedural hull components also reflect the functional armor/speed variant.
  if(geometry==='plate'){for(const side of [-1,1]){c.fillStyle=metal;c.fillRect(-.65,side*.55-.07,.5,.14);}}

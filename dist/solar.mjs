@@ -67,8 +67,25 @@ export function drawDistantPlanet(c,planet,x,y,r,time){
  const g=c.createRadialGradient(x-r*.38,y-r*.26,0,x,y,r*1.12);
  g.addColorStop(0,planet.light);g.addColorStop(.56,planet.body);g.addColorStop(1,planet.shade);
  c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);
+ // Distinct surface landmarks stay clipped to the disc, even in the 2D fallback.
+ if(planet.name==='Marte'){
+  c.fillStyle='#67382f';c.beginPath();c.moveTo(x-r*.68,y-r*.21);
+  c.bezierCurveTo(x-r*.27,y-r*.30,x-r*.16,y+r*.04,x+r*.24,y-r*.03);
+  c.lineTo(x+r*.55,y+r*.10);c.quadraticCurveTo(x,y+r*.16,x-r*.68,y-r*.21);c.fill();
+  c.fillStyle='#e5c6aa';c.beginPath();c.ellipse(x-r*.14,y-r*.96,r*.43,r*.12,-.10,0,TAU);c.fill();
+ }
+ if(planet.name==='Mercúrio'){
+  for(const [dx,dy,scale] of [[-.34,-.24,.15],[.16,.08,.21],[-.25,.46,.09],[.48,-.42,.11]]){
+   c.beginPath();c.arc(x+dx*r,y+dy*r,r*scale,0,TAU);c.fillStyle='#4f474b8c';c.fill();
+   c.beginPath();c.arc(x+dx*r,y+dy*r,r*scale,.25,2.85);c.strokeStyle='#d0beb0aa';c.lineWidth=Math.max(.6,r*.018);c.stroke();
+  }
+ }
  if(planet.bands){
   for(let i=0;i<8;i++){const yy=y-r+i*r*.25;c.fillStyle=i%2?planet.shade+'4a':planet.light+'38';c.beginPath();c.moveTo(x-r,yy);c.quadraticCurveTo(x,y+r*.25*(i/8)+yy-y+Math.sin(time*.45+i)*r*.06,x+r,yy-r*.09);c.lineTo(x+r,yy+r*.14);c.quadraticCurveTo(x,yy+r*.22,x-r,yy+r*.10);c.closePath();c.fill();}
+ }
+ if(planet.name==='Júpiter'){
+  c.beginPath();c.ellipse(x+r*.30,y+r*.27,r*.22,r*.08,-.12,0,TAU);c.fillStyle='#a05743';c.fill();
+  c.beginPath();c.ellipse(x+r*.30,y+r*.27,r*.12,r*.038,-.12,0,TAU);c.fillStyle='#d9976e';c.fill();
  }
  c.restore();
  if(planet.rings)ringPebbles(c,x,y,r,true);

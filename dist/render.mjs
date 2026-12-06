@@ -143,7 +143,11 @@ export class Renderer{
   c.font='10px monospace';c.textAlign='center';c.fillStyle='#d7c7ff';c.fillText('CAMPO GRAVITACIONAL',p.x,p.y-r-8);
   c.restore();
  }
- hero(){const ship=this.menuShip||shipSpec(),c=this.c,w=this.w,h=this.h,x=w>700?w*.75:w*.77,y=w>700?h*.43:h*.35,s=w>700?Math.min(w*.085,128):75;this.glow(x,y,s*2,'player',.2);c.save();c.translate(x,y+Math.sin(this.time*.8)*4);c.rotate(-1.95+Math.sin(this.time*.3)*.025);this.exhaust(s,1,'player',ship.kind);this.ship(c,s,ship.kind);c.restore();c.font='8px monospace';c.fillStyle='#88cadd80';c.textAlign='left';c.fillText(ship.code,x+s*.52,y+s*1.52);}
+ hero(){const ship=this.menuShip||shipSpec(),c=this.c,w=this.w,h=this.h,compactLandscape=w>h&&h<=490,portrait=w<=640&&h>w;
+  // Reserve the left lower area in landscape and the right margin in portrait for the hangar preview.
+  const x=compactLandscape?w*.27:portrait?w*.85:w*.75;
+  const y=compactLandscape?h*.78:portrait?h*.23:h*.43;
+  const s=compactLandscape?Math.min(h*.105,44):portrait?Math.min(w*.106,46):Math.min(w*.085,128);this.glow(x,y,s*2,'player',.2);c.save();c.translate(x,y+Math.sin(this.time*.8)*4);c.rotate(-1.95+Math.sin(this.time*.3)*.025);this.exhaust(s,1,'player',ship.kind);this.ship(c,s,ship.kind);c.restore();c.font='8px monospace';c.fillStyle='#88cadd80';c.textAlign='left';c.fillText(ship.code,x+s*.52,y+s*1.52);}
  ship(c,s,kind='player',hit=0,geometry='rail'){drawCraft(c,s,kind,hit,geometry);}
 
  exhaust(s=22,power=1,kind='player',craftKind=null,turnRate=0){const c=this.c,color=kind==='overload'?'#ffd087':kind==='player'?'#78e6ff':'#ff7951',length=s*(1.15+power*.7)+(this.effects?Math.sin(this.time*51)*s*.15:0);for(const side of [-1,1]){const [rear,y]=craftKind?aftNozzle(craftKind,s,side,turnRate):[-s*.99,side*s*.27];const g=c.createLinearGradient(rear,0,rear-length,0);g.addColorStop(0,'#effbffdf');g.addColorStop(.13,color+'ba');g.addColorStop(.5,color+'36');g.addColorStop(1,color+'00');polygon(c,[[rear,y-s*.1],[rear-length,y],[rear,y+s*.1]],g);}}
