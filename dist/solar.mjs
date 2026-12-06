@@ -35,6 +35,12 @@ export const DESTINATIONS=Object.freeze([
  {name:'Mercúrio',distance:1660,angle:2.65,body:'#8c8481',shade:'#302931',light:'#c1b6a0',scale:.60},
  {name:'Vênus',distance:1780,angle:-2.77,body:'#bf9e70',shade:'#524038',light:'#efd49d',scale:.79},
 ]);
+export const PLANET_PARALLAX=.018;
+export function planetScreenPosition(camera,w,h,menu,planet,orbit,r){
+ const ax=planet?Math.cos(planet.angle)*planet.distance:0,ay=planet?Math.sin(planet.angle)*planet.distance:0;
+ return {x:w*(menu?.70:.72)-(camera.x-ax)*PLANET_PARALLAX+orbit.x*r*.32,
+         y:h*(menu?.20:.29)-(camera.y-ay)*PLANET_PARALLAX+orbit.y*r*.10};
+}
 export function solarBackdrop(x,y){
  const d=Math.hypot(x,y);
  if(d<720)return {earth:true,opacity:1};

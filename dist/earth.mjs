@@ -34,11 +34,14 @@ export function drawEarth(c,texture,x,y,r,t){
  c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.clip();
  const left=x-r,top=y-r,spin=t*3.8-60,step=1;
  c.fillStyle='#235074';c.fillRect(left,top,2*r,2*r);
+ // Rotate the geographic poles, not the Sun's direction or the disc boundary.
+ c.save();c.translate(x,y);c.rotate(-23.4*Math.PI/180);c.translate(-x,-y);
  for(let i=0;i<2*r;i+=step){
   const phase=Math.asin(Math.max(-1,Math.min(1,(i+step*.5-r)/r)))*360/Math.PI;
   const sx=((360+spin+phase)%720+720)%720;
   c.drawImage(texture,Math.min(718,Math.round(sx)),0,1,texture.height,left+i,top,step,2*r);
  }
+ c.restore();
  const night=c.createLinearGradient(x-r,y+r*.5,x+r,y-r*.5);
  night.addColorStop(0,'#020819a8');night.addColorStop(.52,'#06102823');night.addColorStop(1,'#02051195');
  c.fillStyle=night;c.fillRect(left,top,2*r,2*r);

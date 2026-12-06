@@ -3,7 +3,7 @@ import {shipSpec} from './fleet.mjs';
 import {drawCraft} from './craft.mjs';
 import {STAR_PLANES,ROCK_PLANES,starTrail} from './scenery.mjs';
 import {earthTexture,earthDisc,drawEarthAndMoon} from './earth.mjs';
-import {solarBackdrop,drawSideSun,drawDistantPlanet,orbitalPosition} from './solar.mjs';
+import {solarBackdrop,drawSideSun,drawDistantPlanet,orbitalPosition,planetScreenPosition} from './solar.mjs';
 const wrap=(n,m)=>((n%m)+m)%m;
 const SPRITES={player:[95,5,272,415],scout:[490,32,273,356],hunter:[888,0,285,412],gunner:[32,420,400,374],tank:[434,412,389,394],boss:[812,400,429,413],assault:[89,791,290,433],interceptor:[439,817,377,395],guardian:[821,814,419,380]};
 function polygon(c,points,fill,stroke){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}}
@@ -43,7 +43,7 @@ export class Renderer{
   c.putImageData(pixels,cx-r,cy-r);c.lineWidth=1;circle(c,cx,cy,r,null,'#8bc8e43b');return s;
  }
  makeRock(seed){const s=this.surface(100,100);if(!s)return null;const c=s.getContext('2d'),random=seeded(seed),points=Array.from({length:9},(_,i)=>{const a=i*TAU/9,r=31+random()*13;return [50+Math.cos(a)*r,50+Math.sin(a)*r];}),g=c.createLinearGradient(22,12,73,90);g.addColorStop(0,'#666071');g.addColorStop(.35,'#3d374b');g.addColorStop(1,'#14121e');c.lineWidth=.8;polygon(c,points,g,'#8c8190aa');for(let i=0;i<9;i++){const a=points[i],b=points[(i+1)%9],mid=[42+random()*12,38+random()*16];polygon(c,[a,b,mid],i<4?'#a399ac17':'#00000022','#c2afc50c');}for(let i=0;i<5;i++){const x=28+random()*42,y=28+random()*42,r=2+random()*6;circle(c,x,y,r,'#110e1b35','#9b889514');}return s;}
- rock(x,y,r,sprite,alpha=1,combat=false){const c=this.c,img=this.rocks[sprite%12];if(!img)return;c.save();c.globalAlpha=alpha;c.drawImage(img,x-r*1.2,y-r*1.2,r*2.4,r*2.4);if(combat){c.lineWidth=.6;c.strokeStyle='#c3b3ca42';c.beginPath();c.arc(x,y,r+3,-2.4,-.85);c.stroke();}c.restore();}
+ rock(x,y,r,sprite,alpha=1,combat=false,sceneryShade=null){const c=this.c,img=this.rocks[sprite%12];if(!img)return;c.save();c.globalAlpha=alpha;if(sceneryShade!==null)c.filter=`brightness(${sceneryShade})`;c.drawImage(img,x-r*1.2,y-r*1.2,r*2.4,r*2.4);if(combat){c.lineWidth=.6;c.strokeStyle='#c3b3ca42';c.beginPath();c.arc(x,y,r+3,-2.4,-.85);c.stroke();}c.restore();}
  background(menu,vx=0,vy=0,flight=null){
   const c=this.c,w=this.w,h=this.h;c.fillStyle='#030206';c.fillRect(0,0,w,h);const base=c.createRadialGradient(w*.7,h*.25,0,w*.5,h*.5,Math.max(w,h));base.addColorStop(0,'#0b0712');base.addColorStop(.4,'#06040b');base.addColorStop(1,'#020205');c.fillStyle=base;c.fillRect(0,0,w,h);
   if(this.effects){
@@ -64,13 +64,14 @@ export class Renderer{
   const lazyPlanet=flight?solarBackdrop(flight.x,flight.y):{earth:true,opacity:1};
   if(lazyPlanet){
    const r=Math.min(65,Math.max(27,Math.min(w,h)*.099)),orbit=orbitalPosition(lazyPlanet.planet?.name||'Terra',this.time);
-   const px=w*(menu?.70:.72)+Math.sin(this.camera.x*.0006)*w*.08+orbit.x*r*.32,py=h*(menu?.20:.29)+Math.sin(this.camera.y*.0006)*h*.07+orbit.y*r*.10;
-   c.save();c.globalAlpha=(menu?.59:.56)*lazyPlanet.opacity;
+   const {x:px,y:py}=planetScreenPosition(this.camera,w,h,menu,lazyPlanet.planet,orbit,r);
+   // Darken with luminance, not transparency: the planet hides the stars behind it.
+   c.save();c.globalAlpha=lazyPlanet.opacity;c.filter=`brightness(${menu?.68:.61})`;
    if(lazyPlanet.earth){if(this.planet===null)this.planet=earthTexture(this.surface)||false;if(this.planet){const key=Math.floor(this.time*8);if(this.earthTick!==key){this.earthTick=key;this.earthDisc=earthDisc(this.surface,this.planet,this.time);}drawEarthAndMoon(c,this.planet,px,py,r,this.time,this.earthDisc);}}
    else if(lazyPlanet.planet){drawDistantPlanet(c,lazyPlanet.planet,px,py,r,this.time);c.font='9px monospace';c.textAlign='center';c.fillStyle='#d6ddff';c.fillText(lazyPlanet.planet.name.toUpperCase(),px,py+r*1.46);}
    c.restore();
   }
-  for(const rock of this.decorativeRocks){const factor=ROCK_PLANES[rock.layer],x=wrap(rock.x*(w+150)-this.camera.x*factor,w+150)-75,y=wrap(rock.y*(h+150)-this.camera.y*factor,h+150)-75;this.rock(x,y,rock.r,rock.sprite,[.09,.17,.26][rock.layer]);}
+  for(const rock of this.decorativeRocks){const factor=ROCK_PLANES[rock.layer],x=wrap(rock.x*(w+150)-this.camera.x*factor,w+150)-75,y=wrap(rock.y*(h+150)-this.camera.y*factor,h+150)-75;this.rock(x,y,rock.r,rock.sprite,1,false,[.15,.26,.38][rock.layer]);}
   if(menu)this.hero();
  }
  gravityField(field){

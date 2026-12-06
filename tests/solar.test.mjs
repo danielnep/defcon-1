@@ -21,3 +21,14 @@ test('orbital paths close in one period and have different nearest and farthest 
  assert.ok(Math.hypot(full.x-near.x,full.y-near.y)<1e-9);
  assert.notDeepEqual(orbitalPosition('Marte',8),orbitalPosition('Saturno',8));
 });
+import {PLANET_PARALLAX,planetScreenPosition} from '../dist/solar.mjs';
+import {ROCK_PLANES} from '../dist/scenery.mjs';
+test('distant planet position follows a fixed world anchor, slower than scenic rocks',()=>{
+ const anchor={x:0,y:0}, orbit={x:0,y:0}, before=planetScreenPosition(anchor,1000,750,false,null,orbit,55);
+ const after=planetScreenPosition({x:1000,y:500},1000,750,false,null,orbit,55);
+ assert.equal(before.x-after.x,1000*PLANET_PARALLAX);
+ assert.equal(before.y-after.y,500*PLANET_PARALLAX);
+ assert.ok(ROCK_PLANES.every(f=>f>PLANET_PARALLAX));
+ const mars=DESTINATIONS[0],world={x:Math.cos(mars.angle)*mars.distance,y:Math.sin(mars.angle)*mars.distance};
+ assert.deepEqual(planetScreenPosition(world,1000,750,false,mars,orbit,55),before);
+});
