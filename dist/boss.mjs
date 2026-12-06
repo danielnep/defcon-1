@@ -1,14 +1,20 @@
-import {thrust,separate} from './navigation.mjs';
+import {thrust,separate,aimHull} from './navigation.mjs';
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function createBoss(game,final=true){
  const p=game.player,variant=game.maestro?.variant('gunner'),position=game.entryPoint(p.angle,180),maxHp=(final?4000:1550)*game.rules.boss*(game.agentPolicy?.healthScale||1)*(variant?.hp||1);
- return {variant,fireScale:clamp((variant?.cooldown||3)/3,.8,1.2),projectileDamage:clamp((variant?.damage||18)*(game.agentPolicy?.damageScale||1),14,24),id:'boss',name:final?'NÊMESIS · REATOR CENTRAL':'NÊMESIS · INTERCEPTADOR',final,tier:3,x:position.x,y:position.y,r:39,hp:maxHp,maxHp,phase:1,t:0,fire:1.6,missile:3.1,laser:4.5,summon:10,warning:2.5,angle:0,turretAngle:p.angle+Math.PI,hit:0,trail:[],vx:0,vy:0};
+ return {variant,fireScale:clamp((variant?.cooldown||3)/3,.8,1.2),projectileDamage:clamp((variant?.damage||18)*(game.agentPolicy?.damageScale||1),14,24),id:'boss',name:final?'NÊMESIS · COMANDO':'NÊMESIS · NAVE DE ASSALTO',final,tier:3,x:position.x,y:position.y,r:39,hp:maxHp,maxHp,phase:1,t:0,fire:1.6,missile:3.1,laser:4.5,summon:10,warning:2.5,angle:Math.atan2(p.y-position.y,p.x-position.x),turretAngle:p.angle+Math.PI,hit:0,trail:[],vx:0,vy:0};
 }
 export function updateBoss(game,b,dt){
  const p=game.player;b.t+=dt;b.hit=Math.max(0,b.hit-dt);b.warning-=dt;if(b.warning>0)return;
- // A command hull stays level. Its independent gimbals aim at the pilot.
- const dx=p.x-b.x,dy=p.y-b.y,d=Math.hypot(dx,dy)||1,a=Math.atan2(dy,dx),side=Math.sin(b.t*.35)*(b.variant?.movement==='flank'?.7:b.variant?.movement==='sine'?.45:.2);
- const approach=d>300?140:d<210?-85:0;thrust(b,p.vx+dx/d*approach-Math.sin(a)*side*80,p.vy+dy/d*approach+Math.cos(a)*side*80,330,dt);separate(b,game);
+ // The hull flies its own intercept arc; its independent turrets track the pilot.
+ const dx=p.x-b.x,dy=p.y-b.y,d=Math.hypot(dx,dy)||1,a=Math.atan2(dy,dx);
+ const course=Math.sin(b.t*.42)>0?1:-1;
+ const sweep=(b.variant?.movement==='flank'?134:104)+24*Math.sin(b.t*.77);
+ const approach=clamp((d-260)*1.28,-145,215),match=d>420?.79:.48;
+ const vx=p.vx*match+dx/d*approach-Math.sin(a)*sweep*course,vy=p.vy*match+dy/d*approach+Math.cos(a)*sweep*course;
+ thrust(b,vx,vy,310,dt);separate(b,game);
+ aimHull(b,Math.atan2(vy,vx),.82,dt);
+ if(!b.trail.length||distance(b,b.trail[0])>9){b.trail.unshift({x:b.x,y:b.y});if(b.trail.length>24)b.trail.pop();}
  b.turretAngle=a;const pace=game.director.phase==='recovery'?.35:1;b.fire-=dt*pace;b.missile-=dt*pace;b.laser-=dt*pace;b.summon-=dt;
  if(d>760)return;
  if(b.fire<=0){const spread=b.variant?.weapon==='fan'&&b.phase>=2?2:1;for(let i=-spread;i<=spread;i++)game.fireHostile(b.x,b.y,a+i*.22,170,4,'bullet',b.projectileDamage);b.fire=(b.phase===3?1.7:2.25)*b.fireScale;game.emit('enemyShot');}

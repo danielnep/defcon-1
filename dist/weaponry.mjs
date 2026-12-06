@@ -17,6 +17,9 @@ export function moveEnemy(game,e,dt){const p=game.decoy?{...game.player,...game.
  const side=e.id%2?1:-1,forwardX=Math.cos(p.angle),forwardY=Math.sin(p.angle);
  sx=dx/d*.45-forwardY*side;sy=dy/d*.45+forwardX*side;
  }
+ if(e.type==='hunter'&&d<175&&dx*Math.cos(e.angle)+dy*Math.sin(e.angle)<-.58*d&&-dx*Math.cos(p.angle)-dy*Math.sin(p.angle)>.67*d){
+ const evade=e.id%2?1:-1;sx+=(-dx/d-dy/d*evade)*.8;sy+=(-dy/d+dx/d*evade)*.8;
+ }
  const avoid=avoidance(e,game);sx+=avoid.x;sy+=avoid.y;const len=Math.max(1,Math.hypot(sx,sy)),slow=e.slow>0?.55:1,speed=Math.min(220,e.speed*game.rules.speed)*slow;thrust(e,sx/len*speed,sy/len*speed,e.type==='scout'?1050:540,dt);separate(e,game);const light=e.type==='scout'||e.type==='hunter';const course=Math.hypot(sx,sy)>.12?Math.atan2(sy,sx):pursuitAngle;aimHull(e,light?course:pursuitAngle,light?4.8:2.45,dt);}
 export function attackEnemy(game,e){const p=game.decoy?{...game.player,...game.decoy}:game.player,d=distance(p,e);if(e.fire>0||d>600||d<85)return;const v=e.variant;
  const baseSpeed=Math.max(310,Math.min(420,(v?.shotSpeed||165)*1.95));

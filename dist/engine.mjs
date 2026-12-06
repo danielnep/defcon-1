@@ -16,7 +16,7 @@ export const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export const SECTORS=[
   {name:'CONTATO',subtitle:'A frota de resposta foi abatida. Você é o último caça em voo.',goal:20,spawn:1.45,types:['scout'],reward:12},
-  {name:'INTERCEPTAÇÃO',subtitle:'Desvie os invasores da rota da nave-capital avariada.',goal:30,spawn:1.18,types:['scout','hunter'],reward:18},
+  {name:'INTERCEPTAÇÃO',subtitle:'Desvie os invasores da rota do cruzador avariado.',goal:30,spawn:1.18,types:['scout','hunter'],reward:18},
   {name:'CERCO',subtitle:'A Terra está atrás de você. Segure a passagem.',goal:42,spawn:.98,types:['scout','hunter','gunner'],reward:24},
   {name:'RUPTURA',subtitle:'Abra uma brecha antes que a formação alcance a Terra.',goal:56,spawn:.86,types:['hunter','gunner','tank'],reward:30},
   {name:'O NÚCLEO',subtitle:'Neutralize o comando dos invasores para encerrar o ataque.',goal:1,spawn:2.5,types:['hunter','gunner'],reward:60}
@@ -43,7 +43,7 @@ export class Game{
     this.runId=runId;this.flightRecap=new FlightRecap();this.ship=shipSpec(ship);this.flightModule=flightModule;this.flight=moduleSpec(flightModule);this.duelSpawned=false;this.duelRival=null;this.gravityField=anomaly===true?{x:55,y:-405,r:160,force:750}:null;this.killsByTier={1:0,2:0,3:0};this.beams=[];this.nextBossAt=70;this.random=random;this.mode=mode;this.difficulty=difficulty in DIFFICULTIES?difficulty:'pilot';this.rules=DIFFICULTIES[this.difficulty];this.upgrades=Object.fromEntries(['hull','cannon','pulse','magnet'].map(k=>[k,clamp(Number(upgrades?.[k])||0,0,3)|0]));this.stage=clamp(stage|0,0,4);this.time=0;this.state='playing';this.events=[];this.score=0;this.kills=0;this.stageKills=0;this.cores=0;this.combo=0;this.comboTimer=0;this.multiplier=1;this.enemies=[];this.bullets=[];this.hostile=[];this.pickups=[];this.particles=[];this.rings=[];this.spawnTimer=3.5;this.id=0;this.view={w:430,h:820};this.fireTimer=0;this.trailTimer=0;this.shake=0;this.flash=0;this.boss=null;this.perks={fire:0,damage:0,speed:0,pulse:0};
     this.stageTime=0;this.asteroids=[];this.asteroidTimer=0;this.capacitorCharge=0;this.bombs=[];this.nearMisses=0;this.encounters=new Encounters();this.powerSlot=0;this.unlockedPowers=0;this.nextPowerTime=Infinity;this.powerReady=0;this.powerEnd=0;this.director=new CombatDirector();this.rewards=new RewardController();this.chainQueue=[];this.chainLinks=[];this.overloadsUsed=0;this.maxChain=0;this.chainCount=0;
     const max=78+15*(this.upgrades.hull||0),maxShield=this.ship.shield+20*(this.upgrades.hull||0);
-    this.player={x:0,y:0,vx:0,vy:-this.ship.speed,speed:this.ship.speed,r:12,hp:max,maxHp:max,shield:maxShield,maxShield,shieldQuiet:0,shieldWarning:0,angle:-Math.PI/2,turnRate:0,targetId:null,muzzle:0,trail:[],invul:2,dashTime:0,dashCd:0,pulseCd:0,dashX:0,dashY:-1,reserveUsed:!!reserveUsed,reserveFlash:0,overloadTime:0,shieldFlash:0};this.progression=new Progression(progression);this.unlockedPowers=Math.min(7,progression?.powers??this.progression.index);this.nextPowerTime=this.unlockedPowers<this.progression.index?this.time+15:Infinity;this.escorts=[];this.syncEscorts();this.input={x:0,y:0};this.steering=0;this.maestro=new Maestro(this,{memory});refreshAsteroids(this);this.emit('sector',{stage:this.stage});if(this.stage===4&&mode==='campaign')this.spawnBoss();
+    this.player={x:0,y:0,vx:0,vy:-this.ship.speed,speed:this.ship.speed,r:12,hp:max,maxHp:max,shield:maxShield,maxShield,shieldQuiet:0,shieldWarning:0,angle:-Math.PI/2,turnRate:0,targetId:null,muzzle:0,trail:[],invul:2,dashTime:0,dashCd:0,pulseCd:0,dashX:0,dashY:-1,reserveUsed:!!reserveUsed,reserveFlash:0,overloadTime:0,shieldFlash:0};this.progression=new Progression(progression);this.unlockedPowers=Math.min(7,progression?.powers??this.progression.index);this.nextPowerTime=this.unlockedPowers<this.progression.index?this.time+15:Infinity;this.escorts=[];this.syncEscorts();this.input={x:0,y:0};this.steering=0;this.braking=false;this.maestro=new Maestro(this,{memory});refreshAsteroids(this);this.emit('sector',{stage:this.stage});if(this.stage===4&&mode==='campaign')this.spawnBoss();
   }
   emit(type,data={}){if(type==='evolution'&&this.unlockedPowers<7)this.nextPowerTime=Math.min(this.nextPowerTime,this.time+15);
     const duel=this.encounters?.active;
@@ -59,6 +59,7 @@ export class Game{
   get dashMax(){return Math.max(2.1,4.4-this.perks.speed*.25);}
   get sector(){return SECTORS[Math.min(this.stage,4)];}
   setInput(x,y){const n=Math.hypot(x,y);this.input={x:n>1?x/n:x,y:n>1?y/n:y};this.steering=0;}
+  setBrake(on){this.braking=on===true;}
   setSteer(turn){this.steering=clamp(turn,-1,1);this.input={x:0,y:0};}
   forwardTarget(){
     const p=this.player,fx=Math.cos(p.angle),fy=Math.sin(p.angle);let target=null,best=720;
@@ -143,7 +144,7 @@ export class Game{
     const maxTurn=5.8,control=Math.hypot(this.input.x,this.input.y);let turn=this.steering*maxTurn;
     if(control>.03){const wanted=Math.atan2(this.input.y,this.input.x),delta=Math.atan2(Math.sin(wanted-p.angle),Math.cos(wanted-p.angle));turn=clamp(delta*15,-maxTurn,maxTurn)*Math.min(1,control*2.5);}
     p.angle=Math.atan2(Math.sin(p.angle+turn*dt),Math.cos(p.angle+turn*dt));p.turnRate+=(turn-p.turnRate)*(1-Math.exp(-dt*12));p.muzzle=Math.max(0,p.muzzle-dt);
-    const wantedSpeed=p.dashTime>0?920:(this.ship.speed+this.perks.speed*20)*this.flight.pace;p.speed+=(wantedSpeed-p.speed)*(1-Math.exp(-dt*18));flightThrust(p,p.angle,p.speed,p.dashTime>0,dt,this.flight.grip);
+    const wantedSpeed=p.dashTime>0?920:(this.ship.speed+this.perks.speed*20)*this.flight.pace;p.speed+=(wantedSpeed-p.speed)*(1-Math.exp(-dt*18));flightThrust(p,p.angle,p.speed,p.dashTime>0,dt,this.flight.grip,this.braking);
     for(const rock of this.asteroids)contact(p,rock,true);
     if(this.mode==='flight'){p.targetId=null;this.trailTimer+=dt;if(this.trailTimer>.026){this.trailTimer=0;p.trail.unshift({x:p.x,y:p.y});if(p.trail.length>35)p.trail.pop();}for(const ring of this.rings){ring.life-=dt;ring.r=ring.max*(1-ring.life/ring.total);}this.rings=this.rings.filter(r=>r.life>0);return;}
     this.flightRecap.record(this.time,p);this.director.update(dt,this);
