@@ -22,6 +22,19 @@ export const SECTORS=[
 export const DIFFICULTIES={cadet:{speed:.83,damage:.68,spawn:1.2,score:.75,boss:.75},pilot:{speed:1,damage:1,spawn:1,score:1,boss:1},ace:{speed:1.18,damage:1.32,spawn:.85,score:1.5,boss:1.15}};
 const FOES={scout:{r:13,hp:45,speed:84,value:100,damage:15},hunter:{r:14,hp:70,speed:115,value:180,damage:20},gunner:{r:16,hp:95,speed:62,value:240,damage:18},tank:{r:19,hp:175,speed:49,value:400,damage:26}};
 function segmentDistance(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy,t=l?clamp(((px-ax)*dx+(py-ay)*dy)/l,0,1):0;return Math.hypot(px-ax-t*dx,py-ay-t*dy);}
+export function longShotBonus(points,distance){
+  if(!Number.isFinite(distance))return 0;
+  return Math.round(points*.15*clamp((distance-140)/310,0,1));
+}
+function shotHitDistance(shot,target,stepLength){
+  if(shot.escort||!Number.isFinite(shot.travel))return 0;
+  if(!stepLength)return shot.travel;
+  const ux=(shot.x-shot.px)/stepLength,uy=(shot.y-shot.py)/stepLength;
+  const dx=target.x-shot.px,dy=target.y-shot.py,along=dx*ux+dy*uy;
+  const sideways=dx*uy-dy*ux, radius=target.r+shot.r;
+  const contact=along-Math.sqrt(Math.max(0,radius*radius-sideways*sideways));
+  return shot.travel+clamp(contact,0,stepLength);
+}
 export class Game{
   constructor({mode='campaign',difficulty='pilot',upgrades={},stage=0,random=Math.random,reserveUsed=false,progression=null,memory=null,runId=null,ship='vanguard'}={}){
     this.runId=runId;this.ship=shipSpec(ship);this.killsByTier={1:0,2:0,3:0};this.beams=[];this.nextBossAt=70;this.random=random;this.mode=mode;this.difficulty=difficulty in DIFFICULTIES?difficulty:'pilot';this.rules=DIFFICULTIES[this.difficulty];this.upgrades=Object.fromEntries(['hull','cannon','pulse','magnet'].map(k=>[k,clamp(Number(upgrades?.[k])||0,0,3)|0]));this.stage=clamp(stage|0,0,4);this.time=0;this.state='playing';this.events=[];this.score=0;this.kills=0;this.stageKills=0;this.cores=0;this.combo=0;this.comboTimer=0;this.multiplier=1;this.enemies=[];this.bullets=[];this.hostile=[];this.pickups=[];this.particles=[];this.rings=[];this.spawnTimer=3.5;this.id=0;this.view={w:430,h:820};this.fireTimer=0;this.trailTimer=0;this.shake=0;this.flash=0;this.boss=null;this.perks={fire:0,damage:0,speed:0,pulse:0};
@@ -62,11 +75,11 @@ export class Game{
   spawnEnemy(type,x,y){const spec=FOES[type]||FOES.scout,p=this.player;if(x===undefined){const ahead=this.random()<.78,a=p.angle+(ahead?(this.random()-.5)*Math.PI: this.random()*TAU);const position=this.entryPoint(a,-55);x=position.x;y=position.y;}const e={id:++this.id,type,...spec,x,y,vx:0,vy:0,angle:0,warning:.65,fire:.42+this.random()*.38,hp:spec.hp,maxHp:spec.hp,trail:[],age:0,dead:false,hit:0};evolveEnemy(this,e,this.maestro?.variant(type));e.warning=Math.max(1.2,e.warning);e.entryDuration=e.warning;e.angle=Math.atan2(p.y-y,p.x-x);this.enemies.push(e);this.emit('enemyDiscovered',{enemyType:e.type,id:e.id,weapon:e.weapon,carrier:e.carrier,tier:e.tier});return e;}
   spawnBoss(final=true){if(final){this.enemies=[];this.hostile=[];}this.beams=[];this.boss=createBoss(this,final);this.emit('boss',{name:this.boss.name,final});}
   fireHostile(x,y,a,speed=165,r=5,kind='bullet',damage=kind==='missile'?22:14){this.hostile.push({x,y,px:x,py:y,vx:Math.cos(a)*speed*this.rules.speed,vy:Math.sin(a)*speed*this.rules.speed,r,life:kind==='missile'?3.2:2.6,kind,angle:a,speed:speed*this.rules.speed,grazed:false,damage});}
-  damageEnemy(e,damage,chain=false){if(this.state!=='playing'||e.dead||e.warning>0)return;e.hp-=damage;e.hit=.1;if(e.hp<=0)this.killEnemy(e,chain);}
-  killEnemy(e,chain=false){
+  damageEnemy(e,damage,chain=false,shotDistance=0){if(this.state!=='playing'||e.dead||e.warning>0)return;e.hp-=damage;e.hit=.1;if(e.hp<=0)this.killEnemy(e,chain,shotDistance);}
+  killEnemy(e,chain=false,shotDistance=0){
     if(e.dead)return;e.dead=true;this.kills++;this.killsByTier[e.tier||1]++;this.stageKills++;this.combo++;this.comboTimer=4;this.multiplier=1+Math.min(4,Math.floor(this.combo/5));
-    const points=Math.round(e.value*this.multiplier*this.rules.score);this.score+=points;this.explode(e.x,e.y,e.type==='tank'?34:20,this.player.overloadTime>0?'#ffd087':'#ff6757',e);
-    this.progression.earn(e.type==='tank'?6:4,this);this.emit('kill',{enemyType:e.type,tier:e.tier||1,points,x:e.x,y:e.y,chain});this.director.noteKill();this.rewards.onKill(this,e);
+    const basePoints=Math.round(e.value*this.multiplier*this.rules.score),distanceBonus=longShotBonus(basePoints,shotDistance),points=basePoints+distanceBonus;this.score+=points;this.explode(e.x,e.y,e.type==='tank'?34:20,this.player.overloadTime>0?'#ffd087':'#ff6757',e);
+    this.progression.earn(e.type==='tank'?6:4,this);this.emit('kill',{enemyType:e.type,tier:e.tier||1,points,x:e.x,y:e.y,chain,distanceBonus});this.director.noteKill();this.rewards.onKill(this,e);
     if(this.player.overloadTime>0&&this.chainQueue.length<48){this.chainQueue.push({x:e.x,y:e.y,r:145,damage:76});this.chainCount++;}
   }
   processChains(){
@@ -97,10 +110,10 @@ export class Game{
     }
     this.emit('formation',{count,flank});
   }
-  damageBoss(damage){
+  damageBoss(damage,shotDistance=0){
     const b=this.boss;if(this.state!=='playing'||!b||b.warning>0||b.hp<=0)return;b.hp-=damage;b.hit=.12;
     if(b.hp<=0){b.hp=0;this.explode(b.x,b.y,90,'#ffba78');this.rings.push({x:b.x,y:b.y,r:10,max:480,life:1.4,total:1.4,color:'#ff5545'});this.shake=12;
-      const points=Math.round((b.final?10000:2400)*this.rules.score);this.score+=points;this.kills++;this.killsByTier[3]++;this.stageKills++;this.beams=[];this.emit('kill',{enemyType:'boss',tier:3,points,x:b.x,y:b.y});this.progression.earn(b.final?30:15,this);
+      const basePoints=Math.round((b.final?10000:2400)*this.rules.score),distanceBonus=longShotBonus(basePoints,shotDistance),points=basePoints+distanceBonus;this.score+=points;this.kills++;this.killsByTier[3]++;this.stageKills++;this.beams=[];this.emit('kill',{enemyType:'boss',tier:3,points,x:b.x,y:b.y,distanceBonus});this.progression.earn(b.final?30:15,this);
       if(b.final){this.cores+=60;this.state='victory';this.emit('victory');}else{this.rewards.drop(this,b.x,b.y,'core',12);this.rewards.drop(this,b.x+30,b.y,'guard',this.player.maxShield);this.boss=null;this.nextBossAt=this.time+100;this.director.recover(this,4.5);this.emit('commanderDefeated');}
     }else{const phase=b.hp/b.maxHp>.66?1:b.hp/b.maxHp>.33?2:3;if(phase!==b.phase){b.phase=phase;this.emit('bossPhase',{phase});this.explode(b.x,b.y,26,'#ff5545');}}
   }
@@ -131,15 +144,15 @@ export class Game{
     const target=this.forwardTarget();p.targetId=target?(target.id??'boss'):null;
     this.trailTimer+=dt;if(this.trailTimer>.026){this.trailTimer=0;p.trail.unshift({x:p.x,y:p.y});if(p.trail.length>35)p.trail.pop();for(const e of this.enemies){e.trail.unshift({x:e.x,y:e.y});if(e.trail.length>22)e.trail.pop();}}
     this.fireTimer-=dt;if(target&&this.fireTimer<=0){const fx=Math.cos(p.angle),fy=Math.sin(p.angle),overload=p.overloadTime>0,velocity=(this.ship.weapon==='rail'?1080:overload?940:760)+p.speed*.35,weapon=this.progression.levels.weapon,pattern=shotPattern(this.ship,weapon,overload);
-      for(const part of pattern){const angle=p.angle+part.angle,x=p.x+fx*26-fy*part.offset,y=p.y+fy*26+fx*part.offset;this.bullets.push({x,y,px:x,py:y,vx:Math.cos(angle)*velocity,vy:Math.sin(angle)*velocity,r:overload?4:3,life:1.1,damage:overload?this.ship.damage*2.1+this.perks.damage*6:this.ship.damage+this.perks.damage*5+(weapon-1)*2,overload,pierces:part.pierces,hitIds:[],color:this.ship.color,weapon:this.ship.weapon});}
+      for(const part of pattern){const angle=p.angle+part.angle,x=p.x+fx*26-fy*part.offset,y=p.y+fy*26+fx*part.offset;this.bullets.push({x,y,px:x,py:y,vx:Math.cos(angle)*velocity,vy:Math.sin(angle)*velocity,r:overload?4:3,life:1.1,travel:0,damage:overload?this.ship.damage*2.1+this.perks.damage*6:this.ship.damage+this.perks.damage*5+(weapon-1)*2,overload,pierces:part.pierces,hitIds:[],color:this.ship.color,weapon:this.ship.weapon});}
       p.muzzle=.08;this.fireTimer=overload?Math.max(.075,.1-(this.upgrades.cannon||0)*.003-this.perks.fire*.003):Math.max(.11,this.ship.rate-(this.upgrades.cannon||0)*.02-this.perks.fire*.03-(weapon-1)*.018);this.emit('shot',{overload,count:pattern.length});}
     this.spawnTimer-=dt;
     if(this.spawnTimer<=0&&!(this.mode==='campaign'&&this.stage===4)){const stage=this.mode==='endless'?Math.min(3,Math.floor(this.time/38)):this.stage;this.encounters.update(this,stage);this.spawnTimer=.18;if(this.mode==='endless'&&stage!==Math.min(this.stage,3)){this.stage=stage;this.emit('sector',{stage});}}
     for(const e of this.enemies){if(e.dead)continue;e.age+=dt;e.hit=Math.max(0,e.hit-dt);e.warning-=dt;if(e.warning>0)continue;e.slow=Math.max(0,(e.slow||0)-dt);e.fire-=dt;moveEnemy(this,e,dt);attackEnemy(this,e);}
     if(!this.boss&&this.time>=this.nextBossAt&&!(this.mode==='campaign'&&this.stage===4))this.spawnBoss(false);
     const b=this.boss;if(b&&b.hp>0)updateBoss(this,b,dt);updateBeams(this,dt);
-    for(const shot of this.bullets){shot.px=shot.x;shot.py=shot.y;shot.x+=shot.vx*dt;shot.y+=shot.vy*dt;shot.life-=dt;const rock=this.asteroids.find(r=>segmentDistance(r.x,r.y,shot.px,shot.py,shot.x,shot.y)<r.r+shot.r);
-    if(rock){if(this.powerMode==='ricochete'&&!shot.bounced){const a=Math.atan2(shot.py-rock.y,shot.px-rock.x),nx=Math.cos(a),ny=Math.sin(a),dot=shot.vx*nx+shot.vy*ny;shot.vx-=2*dot*nx;shot.vy-=2*dot*ny;shot.x=rock.x+nx*(rock.r+shot.r+1);shot.y=rock.y+ny*(rock.r+shot.r+1);shot.bounced=true;}else shot.life=0;continue;}for(const e of this.enemies){if(e.dead||e.warning>0||shot.hitIds?.includes(e.id))continue;if(segmentDistance(e.x,e.y,shot.px,shot.py,shot.x,shot.y)<e.r+shot.r){this.damageEnemy(e,shot.damage);if(this.powerMode==='cadeia'){const other=this.enemies.find(o=>o!==e&&!o.dead&&o.warning<=0&&dist(e,o)<220);if(other){this.damageEnemy(other,shot.damage*.6);this.chainLinks.push({x:e.x,y:e.y,tx:other.x,ty:other.y,life:.2,total:.2});}}if(!shot.escort)this.emit('attackHit');shot.hitIds?.push(e.id);if(shot.pierces>0)shot.pierces--;else{shot.life=0;break;}}}if(shot.life>0&&b&&b.warning<=0&&b.hp>0&&segmentDistance(b.x,b.y,shot.px,shot.py,shot.x,shot.y)<b.r+shot.r){this.damageBoss(shot.damage);if(!shot.escort)this.emit('attackHit');shot.life=0;}}
+    for(const shot of this.bullets){shot.px=shot.x;shot.py=shot.y;shot.x+=shot.vx*dt;shot.y+=shot.vy*dt;shot.life-=dt;const stepLength=Math.hypot(shot.x-shot.px,shot.y-shot.py),rock=this.asteroids.find(r=>segmentDistance(r.x,r.y,shot.px,shot.py,shot.x,shot.y)<r.r+shot.r);
+    if(rock){if(this.powerMode==='ricochete'&&!shot.bounced){const a=Math.atan2(shot.py-rock.y,shot.px-rock.x),nx=Math.cos(a),ny=Math.sin(a),dot=shot.vx*nx+shot.vy*ny;shot.vx-=2*dot*nx;shot.vy-=2*dot*ny;if(Number.isFinite(shot.travel))shot.travel=shotHitDistance(shot,rock,stepLength);shot.x=rock.x+nx*(rock.r+shot.r+1);shot.y=rock.y+ny*(rock.r+shot.r+1);shot.bounced=true;}else shot.life=0;continue;}for(const e of this.enemies){if(e.dead||e.warning>0||shot.hitIds?.includes(e.id))continue;if(segmentDistance(e.x,e.y,shot.px,shot.py,shot.x,shot.y)<e.r+shot.r){this.damageEnemy(e,shot.damage,false,shotHitDistance(shot,e,stepLength));if(this.powerMode==='cadeia'){const other=this.enemies.find(o=>o!==e&&!o.dead&&o.warning<=0&&dist(e,o)<220);if(other){this.damageEnemy(other,shot.damage*.6);this.chainLinks.push({x:e.x,y:e.y,tx:other.x,ty:other.y,life:.2,total:.2});}}if(!shot.escort)this.emit('attackHit');shot.hitIds?.push(e.id);if(shot.pierces>0)shot.pierces--;else{shot.life=0;break;}}}if(shot.life>0&&b&&b.warning<=0&&b.hp>0&&segmentDistance(b.x,b.y,shot.px,shot.py,shot.x,shot.y)<b.r+shot.r){this.damageBoss(shot.damage,shotHitDistance(shot,b,stepLength));if(!shot.escort)this.emit('attackHit');shot.life=0;}if(Number.isFinite(shot.travel))shot.travel+=stepLength;}
     for(const shot of this.bullets){if(shot.life<=0)continue;for(const bomb of this.bombs){if(!bomb.primed&&segmentDistance(bomb.x,bomb.y,shot.px,shot.py,shot.x,shot.y)<(bomb.bodyR||9)+shot.r){primeGrenade(this,bomb);if(!shot.escort)this.emit('attackHit');shot.life=0;break;}}}
     this.processChains();
     if(this.state==='playing')for(const escort of this.escorts)escort.update(dt,this);
