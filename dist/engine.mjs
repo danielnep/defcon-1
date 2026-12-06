@@ -40,7 +40,7 @@ function shotHitDistance(shot,target,stepLength){
 }
 export class Game{
   constructor({mode='campaign',difficulty='pilot',upgrades={},stage=0,random=Math.random,reserveUsed=false,progression=null,memory=null,runId=null,ship='vanguard',flightModule='standard',anomaly=false}={}){
-    this.runId=runId;this.flightRecap=new FlightRecap();this.ship=shipSpec(ship);this.flightModule=flightModule;this.flight=moduleSpec(flightModule);this.duelSpawned=false;this.duelRival=null;this.gravityField=anomaly===true?{x:55,y:-405,r:160,force:750}:null;this.killsByTier={1:0,2:0,3:0};this.beams=[];this.nextBossAt=70;this.random=random;this.mode=mode;this.difficulty=difficulty in DIFFICULTIES?difficulty:'pilot';this.rules=DIFFICULTIES[this.difficulty];this.upgrades=Object.fromEntries(['hull','cannon','pulse','magnet'].map(k=>[k,clamp(Number(upgrades?.[k])||0,0,3)|0]));this.stage=clamp(stage|0,0,4);this.time=0;this.state='playing';this.events=[];this.score=0;this.kills=0;this.stageKills=0;this.cores=0;this.combo=0;this.comboTimer=0;this.multiplier=1;this.enemies=[];this.bullets=[];this.hostile=[];this.pickups=[];this.particles=[];this.rings=[];this.spawnTimer=3.5;this.id=0;this.view={w:430,h:820};this.fireTimer=0;this.trailTimer=0;this.shake=0;this.flash=0;this.boss=null;this.perks={fire:0,damage:0,speed:0,pulse:0};
+    this.runId=runId;this.flightRecap=new FlightRecap();this.ship=shipSpec(ship);this.flightModule=flightModule;this.flight=moduleSpec(flightModule);this.duelSpawned=false;this.duelRival=null;this.gravityField=anomaly===true?{x:55,y:-405,r:160,force:750}:null;this.killsByTier={1:0,2:0,3:0};this.beams=[];this.nextBossAt=70;this.random=random;this.mode=mode;this.difficulty=difficulty in DIFFICULTIES?difficulty:'pilot';this.rules=DIFFICULTIES[this.difficulty];this.upgrades=Object.fromEntries(['hull','cannon','pulse','magnet'].map(k=>[k,clamp(Number(upgrades?.[k])||0,0,3)|0]));this.stage=clamp(stage|0,0,4);this.time=0;this.state='playing';this.events=[];this.score=0;this.kills=0;this.stageKills=0;this.cores=0;this.combo=0;this.comboTimer=0;this.multiplier=1;this.enemies=[];this.bullets=[];this.hostile=[];this.pickups=[];this.particles=[];this.rings=[];this.spawnTimer=.12;this.id=0;this.view={w:430,h:820};this.fireTimer=0;this.trailTimer=0;this.shake=0;this.flash=0;this.boss=null;this.perks={fire:0,damage:0,speed:0,pulse:0};
     this.stageTime=0;this.asteroids=[];this.asteroidTimer=0;this.capacitorCharge=0;this.bombs=[];this.nearMisses=0;this.encounters=new Encounters();this.powerSlot=0;this.unlockedPowers=0;this.nextPowerTime=Infinity;this.powerReady=0;this.powerEnd=0;this.director=new CombatDirector();this.rewards=new RewardController();this.chainQueue=[];this.chainLinks=[];this.overloadsUsed=0;this.maxChain=0;this.chainCount=0;
     const max=78+15*(this.upgrades.hull||0),maxShield=this.ship.shield+20*(this.upgrades.hull||0);
     this.player={x:0,y:0,vx:0,vy:-this.ship.speed,speed:this.ship.speed,r:12,hp:max,maxHp:max,shield:maxShield,maxShield,shieldQuiet:0,shieldWarning:0,angle:-Math.PI/2,turnRate:0,targetId:null,muzzle:0,trail:[],invul:2,dashTime:0,dashCd:0,pulseCd:0,dashX:0,dashY:-1,reserveUsed:!!reserveUsed,reserveFlash:0,overloadTime:0,shieldFlash:0};this.progression=new Progression(progression);this.unlockedPowers=Math.min(7,progression?.powers??this.progression.index);this.nextPowerTime=this.unlockedPowers<this.progression.index?this.time+15:Infinity;this.escorts=[];this.syncEscorts();this.input={x:0,y:0};this.steering=0;this.braking=false;this.maestro=new Maestro(this,{memory});refreshAsteroids(this);this.emit('sector',{stage:this.stage});if(this.stage===4&&mode==='campaign')this.spawnBoss();
@@ -109,8 +109,12 @@ export class Game{
       const angle=heading+slot*(flank?.48:policy.formation==='arc'?.32:.24);
       const inset=65+(policy.formation==='wedge'?Math.abs(slot)*16:0);
       const edge=this.entryPoint(angle,-inset);
-      if(wave===0&&stage===0){edge.x-=Math.sin(heading)*64;edge.y+=Math.cos(heading)*64;}
+      if(wave===0&&stage===0&&count===1&&this.time<1){
+        const ahead=Math.min(235,this.view.h*.32);
+        edge.x=p.x+Math.cos(heading)*ahead;edge.y=p.y+Math.sin(heading)*ahead;
+      }
       const e=this.spawnEnemy(config.types[Math.floor(this.random()*config.types.length)],edge.x,edge.y);
+      if(wave===0&&stage===0&&count===1&&this.time<1){e.warning=.42;e.entryDuration=.42;}
       e.fire=1.1+this.random()*.5;
     }
     this.emit('formation',{count,flank});
@@ -141,7 +145,12 @@ export class Game{
     const powered=p.overloadTime>0;p.overloadTime=Math.max(0,p.overloadTime-dt);if(p.overloadTime<1e-9)p.overloadTime=0;updateShield(this,dt);p.shieldFlash=Math.max(0,p.shieldFlash-dt);p.reserveFlash=Math.max(0,p.reserveFlash-dt);p.guardianFlash=Math.max(0,(p.guardianFlash||0)-dt);
     if(powered&&p.overloadTime===0){this.director.recover(this,2.8);this.emit('overloadEnd');if(this.capacitorCharge>=100)this.activateOverload();}
     p.invul=Math.max(0,p.invul-dt);p.dashCd=Math.max(0,p.dashCd-dt);p.pulseCd=Math.max(0,p.pulseCd-dt);p.dashTime=Math.max(0,p.dashTime-dt);this.shake*=Math.exp(-dt*13);this.flash=Math.max(0,this.flash-dt);this.comboTimer-=dt;if(this.comboTimer<=0){this.combo=0;this.multiplier=1;}
-    const maxTurn=5.8,control=Math.hypot(this.input.x,this.input.y);let turn=this.steering*maxTurn;
+    const maxTurn=5.8,control=Math.hypot(this.input.x,this.input.y);let turn=0;
+    if(this.steering){
+     const requested=this.steering*maxTurn;
+     turn=(p.digitalTurn||0)+(requested-(p.digitalTurn||0))*(1-Math.exp(-dt*12));
+    }
+    p.digitalTurn=turn;
     if(control>.03){const wanted=Math.atan2(this.input.y,this.input.x),delta=Math.atan2(Math.sin(wanted-p.angle),Math.cos(wanted-p.angle));turn=clamp(delta*15,-maxTurn,maxTurn)*Math.min(1,control*2.5);}
     p.angle=Math.atan2(Math.sin(p.angle+turn*dt),Math.cos(p.angle+turn*dt));p.turnRate+=(turn-p.turnRate)*(1-Math.exp(-dt*12));p.muzzle=Math.max(0,p.muzzle-dt);
     const wantedSpeed=p.dashTime>0?920:(this.ship.speed+this.perks.speed*20)*this.flight.pace;p.speed+=(wantedSpeed-p.speed)*(1-Math.exp(-dt*18));flightThrust(p,p.angle,p.speed,p.dashTime>0,dt,this.flight.grip,this.braking);
@@ -197,6 +206,6 @@ export class Game{
     for(const fx of this.particles){fx.x+=fx.vx*dt;fx.y+=fx.vy*dt;fx.life-=dt;}for(const ring of this.rings){ring.life-=dt;ring.r=ring.max*(1-ring.life/ring.total);}
     for(const link of this.chainLinks)link.life-=dt;
     this.enemies=this.enemies.filter(e=>!e.dead&&dist(p,e)<2000);this.bullets=this.bullets.filter(s=>s.life>0).slice(-120);this.hostile=this.hostile.filter(s=>s.life>0).slice(-160);this.pickups=this.pickups.filter(s=>s.life>0).slice(-128);this.particles=this.particles.filter(s=>s.life>0);this.rings=this.rings.filter(s=>s.life>0).slice(-48);this.bombs=this.bombs.filter(b=>b.fuse>0&&dist(p,b)<1500).slice(-20);this.chainLinks=this.chainLinks.filter(l=>l.life>0).slice(-64);
-    if(this.mode==='campaign'&&this.stage<4&&this.stageKills>=this.sector.goal&&this.stageTime>=[65,80,95,110][this.stage]&&this.state==='playing'){this.state='intermission';this.setInput(0,0);this.cores+=this.sector.reward;this.score+=1000*(this.stage+1);this.emit('intermission',{stage:this.stage,reward:this.sector.reward});}
+    if(this.mode==='campaign'&&this.stage<4&&this.stageKills>=this.sector.goal&&this.state==='playing'){this.state='intermission';this.setInput(0,0);this.cores+=this.sector.reward;this.score+=1000*(this.stage+1);this.emit('intermission',{stage:this.stage,reward:this.sector.reward});}
   }
 }

@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {flightThrust} from '../dist/navigation.mjs';
+import {Game} from '../dist/engine.mjs';
+import {updateBeams,turretMount} from '../dist/boss.mjs';
+
+test('holding retro crosses zero, caps reverse speed and recovers progressively',()=>{
+ const p={x:0,y:0,vx:240,vy:90};
+ flightThrust(p,0,240,false,.05,1,true);
+ assert.ok(p.vx>0 && p.vx<240 && p.vy>0);
+ for(let i=0;i<120;i++)flightThrust(p,0,240,false,1/60,1,true);
+ assert.equal(p.vx,-240*.26);
+ flightThrust(p,0,240,false,1/60);
+ assert.ok(p.vx<0 && p.vx>-240*.26);
+ for(let i=0;i<90;i++)flightThrust(p,0,240,false,1/60);
+ assert.equal(p.vx,240);
+});
+
+test('sweeping laser stays on rotating muzzle and turns at a limited angular rate',()=>{
+ const g=new Game();g.spawnBoss(true);
+ const b=g.boss;b.x=50;b.y=75;b.angle=0;
+ const ray={side:1,angle:0,life:2,warning:1,width:7,length:850};
+ g.beams=[ray];g.player.x=-200;g.player.y=200;
+ for(let i=0;i<4;i++){
+  b.angle+=.35;b.x+=10;const previous=ray.angle;
+  updateBeams(g,.05);
+  const mount=turretMount(b,1);
+  assert.ok(Math.abs(ray.x-mount.x-10*Math.cos(ray.angle))<1e-8);
+  assert.ok(Math.abs(ray.y-mount.y-10*Math.sin(ray.angle))<1e-8);
+  assert.ok(ray.angle>previous && ray.angle-previous<=.078);
+ }
+ b.hp=0;updateBeams(g,.02);assert.equal(g.beams.length,0);
+});
+
+test('leaders call one to three reinforcements and a defeated leader cancels the call',()=>{
+ for(const [kills,count] of [[0,0],[3,1],[8,2],[16,3]]){
+  const g=new Game();g.kills=kills;g.encounters.update(g,0);
+  const leader=g.enemies[0];g.time+=5;g.encounters.update(g,0);
+  assert.equal(g.enemies.filter(e=>e.leaderId===leader.id).length,count);
+  g.encounters.update(g,0);assert.equal(g.enemies.length,count+1);
+ }
+ const g=new Game();g.kills=20;g.encounters.update(g,0);
+ g.enemies[0].dead=true;g.time=6;g.encounters.update(g,0);
+ assert.equal(g.enemies.filter(e=>!e.dead).length,0);
+});

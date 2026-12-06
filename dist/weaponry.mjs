@@ -30,10 +30,12 @@ export function attackEnemy(game,e){const p=game.decoy?{...game.player,...game.d
    return;
  }
  const lead=Math.min(.55,d/(speed*game.rules.speed)*.45),a=Math.atan2(p.y+p.vy*lead-e.y,p.x+p.vx*lead-e.x),damage=e.type==='scout'?Math.min(3,e.projectileDamage):e.projectileDamage;
+ e.aimAngle=a;
+ const muzzleX=e.x+Math.cos(a)*e.r,muzzleY=e.y+Math.sin(a)*e.r;
  if(e.weapon==='grenade'){if(game.bombs.length<20){const ga=a+(e.id%2?.2:-.2);game.bombs.push({x:e.x+Math.cos(ga)*22,y:e.y+Math.sin(ga)*22,vx:Math.cos(ga)*75,vy:Math.sin(ga)*75,r:92,bodyR:9,fuse:8,total:8,primed:false,damage});game.emit('bomb');}}
- else if(e.weapon==='missile'){game.fireHostile(e.x,e.y,a,speed*.92,4,'missile',damage);game.emit('missile');}
- else if(e.weapon==='fan'){for(let k=-1;k<=1;k++)game.fireHostile(e.x,e.y,a+k*.26,speed,3,'bullet',damage);game.emit('enemyShot');}
- else{game.fireHostile(e.x,e.y,a,speed,3,'bullet',damage);if(v?.burst===2)game.fireHostile(e.x,e.y,a+.18,speed*.9,3,'bullet',damage);game.emit('enemyShot');}
+ else if(e.weapon==='missile'){game.fireHostile(muzzleX,muzzleY,a,speed*.92,4,'missile',damage);game.emit('missile');}
+ else if(e.weapon==='fan'){for(let k=-1;k<=1;k++)game.fireHostile(muzzleX,muzzleY,a+k*.26,speed,3,'bullet',damage);game.emit('enemyShot');}
+ else{game.fireHostile(muzzleX,muzzleY,a,speed,3,'bullet',damage);if(v?.burst===2)game.fireHostile(muzzleX,muzzleY,a+.18,speed*.9,3,'bullet',damage);game.emit('enemyShot');}
  e.fire=Math.max(1.8,(v?.cooldown||3)*game.director.fireScale);}
 export function primeGrenade(game,bomb){if(bomb.primed)return false;bomb.primed=true;bomb.total=bomb.fuse=Math.min(.85,bomb.fuse);bomb.vx??=0;bomb.vy??=0;game.emit('grenadePrimed',{x:bomb.x,y:bomb.y});return true;}
 export function detonateGrenade(game,bomb){game.rings.push({x:bomb.x,y:bomb.y,r:0,max:bomb.r,life:.5,total:.5,color:'#ff9858'});game.explode(bomb.x,bomb.y,40,'#ff9858');for(const e of game.enemies)if(!e.dead&&distance(e,bomb)<bomb.r+e.r)game.damageEnemy(e,65);if(distance(game.player,bomb)<bomb.r+game.player.r)game.hurt(bomb.damage||28,'grenade',bomb);for(let i=0;i<8;i++)game.fireHostile(bomb.x,bomb.y,i*TAU/8,130,2,'bullet',Math.min(12,bomb.damage||12));game.emit('bombBurst');}

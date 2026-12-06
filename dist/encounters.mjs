@@ -3,10 +3,38 @@ export class Encounters {
  update(g,stage){
   const live=g.enemies.filter(e=>!e.dead);
   if(this.active){
-   if(live.length)return;
+   const encounter=this.active;
+   if(encounter.support && g.time>=encounter.arrival){
+    const leader=live.find(e=>e.id===encounter.leader);
+    if(leader && !g.boss){
+     const direction=Math.atan2(leader.y-g.player.y,leader.x-g.player.x);
+     const count=Math.min(encounter.support,5-live.length);
+     for(let i=0;i<count;i++){
+      const point=g.entryPoint(direction+(i-(count-1)/2)*.35,-55);
+      const ally=g.spawnEnemy('hunter',point.x,point.y);
+      ally.leaderId=leader.id;
+     }
+     encounter.size+=Math.max(0,count);
+     if(count>0)g.emit('enemyReinforcements',{count});
+    }
+    encounter.support=0;
+   }
+   if(live.length){
+    const p=g.player;
+    const visible=live.some(e=>Math.abs(e.x-p.x)<g.view.w*.45 && Math.abs(e.y-p.y)<g.view.h*.40);
+    if(visible)encounter.lastContact=g.time;
+    else if(g.time-(encounter.lastContact??encounter.time)>2.2){
+     // Bring one straggler back through the entry animation; preserve HP and encounter totals.
+     const enemy=live[0],distance=Math.min(240,g.view.w*.32,g.view.h*.31);
+     enemy.x=p.x+Math.cos(p.angle)*distance;enemy.y=p.y+Math.sin(p.angle)*distance;
+     enemy.warning=.62;enemy.entryDuration=.62;enemy.trail=[];enemy.vx=0;enemy.vy=0;
+     encounter.lastContact=g.time;
+    }
+    return;
+   }
    const a=this.active,seconds=g.time-a.time,shield=g.player.shield/g.player.maxShield;
    const clean=g.kills-a.kills>=a.size&&seconds<20&&shield>.65&&(g.nearMisses>a.dodges||a.hits/Math.max(1,a.shots)>=.24);
-   this.samples.push(clean);this.active=null;this.ready=g.time+(clean?2.8:4.2);
+   this.samples.push(clean);this.active=null;this.ready=g.time+(clean?1:1.45);
    if(this.samples.length===3){
     if(this.samples.every(Boolean)){if(this.round%2===0)this.rank++;else this.size=Math.min(5,this.size+1);this.round++;}
     else if(shield<.45)this.size=Math.max(1,this.size-1);
@@ -17,6 +45,13 @@ export class Encounters {
   if(g.boss||live.length||g.time<this.ready)return;
   this.active={time:g.time,kills:g.kills,dodges:g.nearMisses,shots:0,hits:0,size:this.size};
   g.spawnFormation(stage,this.size,this.size);
+  const leader=g.enemies.find(e=>!e.dead);
+  if(leader && g.kills>=3){
+   this.active.leader=leader.id;
+   this.active.support=g.kills>=16?3:g.kills>=8?2:1;
+   this.active.arrival=g.time+4.5;
+   g.emit('reinforcementCall',{x:leader.x,y:leader.y});
+  }
   for(const e of g.enemies.filter(e=>!e.dead)){
    e.speed*=1+.08*Math.min(5,this.rank);
    if(!this.round&&stage===0){e.duelist=true;e.weapon='bolt';e.movement='pursuit';}
