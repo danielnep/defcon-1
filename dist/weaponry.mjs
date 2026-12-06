@@ -20,17 +20,30 @@ export function moveEnemy(game,e,dt){const p=game.decoy?{...game.player,...game.
  if(e.type==='hunter'&&d<175&&dx*Math.cos(e.angle)+dy*Math.sin(e.angle)<-.58*d&&-dx*Math.cos(p.angle)-dy*Math.sin(p.angle)>.67*d){
  const evade=e.id%2?1:-1;sx+=(-dx/d-dy/d*evade)*.8;sy+=(-dy/d+dx/d*evade)*.8;
  }
+ if(e.leaderId!=null){
+  const leader=game.enemies.find(other=>other.id===e.leaderId&&!other.dead);
+  if(leader){
+   const side=e.formationSide,back=e.formationDepth;
+   const c=Math.cos(leader.angle),s=Math.sin(leader.angle);
+   const dx=leader.x-c*back-s*side-e.x,dy=leader.y-s*back+c*side-e.y;
+   const gap=Math.hypot(dx,dy);
+   const weight=Math.min(.90,gap/125);
+   sx=sx*(1-weight)+dx/Math.max(1,gap)*weight;
+   sy=sy*(1-weight)+dy/Math.max(1,gap)*weight;
+  }else delete e.leaderId;
+ }
  const avoid=avoidance(e,game);sx+=avoid.x;sy+=avoid.y;const len=Math.max(1,Math.hypot(sx,sy)),slow=e.slow>0?.55:1,speed=Math.min(220,e.speed*game.rules.speed)*slow;thrust(e,sx/len*speed,sy/len*speed,e.type==='scout'?1050:540,dt);separate(e,game);const light=e.type==='scout'||e.type==='hunter';const course=Math.hypot(sx,sy)>.12?Math.atan2(sy,sx):pursuitAngle;aimHull(e,light?course:pursuitAngle,light?4.8:2.45,dt);}
-export function attackEnemy(game,e){const p=game.decoy?{...game.player,...game.decoy}:game.player,d=distance(p,e);if(e.fire>0||d>600||d<85)return;const v=e.variant;
+export function attackEnemy(game,e){const p=game.decoy?{...game.player,...game.decoy}:game.player,d=distance(p,e);const v=e.variant;
  const baseSpeed=Math.max(310,Math.min(420,(v?.shotSpeed||165)*1.95));
  const speed=baseSpeed*(1+.18*game.director.intensity);
+ const lead=Math.min(.55,d/(speed*game.rules.speed)*.45),a=Math.atan2(p.y+p.vy*lead-e.y,p.x+p.vx*lead-e.x),damage=e.type==='scout'?Math.min(3,e.projectileDamage):e.projectileDamage;
+ e.aimAngle=a;
+ if(e.fire>0||d>600||d<85)return;
  const volley=e.weapon==='fan'?3:v?.burst===2?2:1;
  if(e.weapon!=='grenade' && game.hostile.length+volley>4+Math.floor(12*game.director.intensity)){
    e.fire=.25+game.random()*.25;
    return;
  }
- const lead=Math.min(.55,d/(speed*game.rules.speed)*.45),a=Math.atan2(p.y+p.vy*lead-e.y,p.x+p.vx*lead-e.x),damage=e.type==='scout'?Math.min(3,e.projectileDamage):e.projectileDamage;
- e.aimAngle=a;
  const muzzleX=e.x+Math.cos(a)*e.r,muzzleY=e.y+Math.sin(a)*e.r;
  if(e.weapon==='grenade'){if(game.bombs.length<20){const ga=a+(e.id%2?.2:-.2);game.bombs.push({x:e.x+Math.cos(ga)*22,y:e.y+Math.sin(ga)*22,vx:Math.cos(ga)*75,vy:Math.sin(ga)*75,r:92,bodyR:9,fuse:8,total:8,primed:false,damage});game.emit('bomb');}}
  else if(e.weapon==='missile'){game.fireHostile(muzzleX,muzzleY,a,speed*.92,4,'missile',damage);game.emit('missile');}

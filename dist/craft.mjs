@@ -14,7 +14,7 @@ export function aftWake(point,kind,size,side,out={}){
  return out;
 }
 // Small fabricated hulls. Silhouette, moving hardware and light identify each role.
-export function drawCraft(c,size,kind='player',hit=0,geometry='rail'){
+export function drawCraft(c,size,kind='player',hit=0,geometry='rail',hullShape='arco'){
  const [metal,accent]=palettes[kind]||palettes.scout;c.save();c.scale(size,size);c.lineWidth=.018;const g=c.createLinearGradient(0,-.75,0,.7);g.addColorStop(0,metal);g.addColorStop(.25,'#3b4354');g.addColorStop(.55,'#161d2c');g.addColorStop(1,metal);const fill=hit>0?'#f3fbff':g;
  const rail=(x,y,w,h)=>{c.fillStyle=fill;c.fillRect(x,y,w,h);c.strokeStyle=accent+'85';c.strokeRect(x,y,w,h);c.fillStyle='#0a1325';c.fillRect(x+.045,y+.035,w-.22,Math.max(.015,h-.07));c.strokeStyle='#e3f5ff55';c.lineWidth=.012;c.beginPath();c.moveTo(x+.03,y+.018);c.lineTo(x+w-.04,y+.018);c.stroke();c.fillStyle='#b8d1e5';c.fillRect(x+.065,y+h*.45,.12,.025);c.fillStyle=accent;c.fillRect(x+w-.14,y+.035,.09,h-.07);};
  if(kind==='assault'){for(const side of [-1,1]){path(c,[[-.77,side*.16],[-.35,side*.2],[-.18,side*.5],[-.54,side*.5]],fill,'#98bed52c');}}
@@ -35,10 +35,17 @@ export function drawCraft(c,size,kind='player',hit=0,geometry='rail'){
  else if(kind==='scout'){path(c,[[1.12,0],[.55,-.19],[-.29,-.28],[-.84,-.26],[-1.03,-.11],[-1.03,.11],[-.84,.26],[-.29,.28],[.55,.19]],fill,accent+'80');rail(-.43,-.077,1.21,.154);for(const side of [-1,1]){c.fillStyle=accent;c.fillRect(-.98,side*.12-.025,.11,.05);}}
  else if(kind==='player'){
   // The broad fork and pointed bow frame one armored fuselage; the two aft nacelles stay distinct.
+  if(hullShape==='delta'){
+   c.beginPath();c.moveTo(1.34,0);c.lineTo(.25,-.29);c.lineTo(-.59,-.52);
+   c.lineTo(-1.02,-.34);c.lineTo(-1.02,-.20);c.lineTo(-.55,0);
+   c.lineTo(-1.02,.20);c.lineTo(-1.02,.34);c.lineTo(-.59,.52);c.lineTo(.25,.29);
+  }else{
   c.beginPath();c.moveTo(1.16,0);c.quadraticCurveTo(.60,-.08,.26,-.33);c.quadraticCurveTo(-.15,-.57,-.57,-.48);
   c.quadraticCurveTo(-.98,-.48,-1.02,-.27);c.lineTo(-.95,-.16);c.lineTo(-.56,0);
   c.lineTo(-.95,.16);c.lineTo(-1.02,.27);c.quadraticCurveTo(-.98,.48,-.57,.48);
-  c.quadraticCurveTo(-.15,.57,.26,.33);c.quadraticCurveTo(.60,.08,1.16,0);c.closePath();c.fillStyle=fill;c.fill();c.strokeStyle=accent+'a0';c.stroke();
+  c.quadraticCurveTo(-.15,.57,.26,.33);c.quadraticCurveTo(.60,.08,1.16,0);
+  }
+  c.closePath();c.fillStyle=fill;c.fill();c.strokeStyle=accent+'a0';c.stroke();
   for(const side of [-1,1]){
    rail(-.78,side*.32-.075,1.36,.15);
    c.fillStyle='#0d1c2e';c.fillRect(-.97,side*.27-.077,.19,.154);

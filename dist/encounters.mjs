@@ -13,6 +13,8 @@ export class Encounters {
       const point=g.entryPoint(direction+(i-(count-1)/2)*.35,-55);
       const ally=g.spawnEnemy('hunter',point.x,point.y);
       ally.leaderId=leader.id;
+      ally.formationSide=i===2?0:(i===0?-52:52);
+      ally.formationDepth=i===2?100:54;
      }
      encounter.size+=Math.max(0,count);
      if(count>0)g.emit('enemyReinforcements',{count});

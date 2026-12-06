@@ -43,3 +43,26 @@ test('leaders call one to three reinforcements and a defeated leader cancels the
  g.enemies[0].dead=true;g.time=6;g.encounters.update(g,0);
  assert.equal(g.enemies.filter(e=>!e.dead).length,0);
 });
+
+test('escorts steer to opposite flanks and switch to pursuit if the leader is lost',async()=>{
+ const {moveEnemy}=await import('../dist/weaponry.mjs');
+ const g=new Game({random:()=>.5});g.asteroids=[];g.kills=8;
+ g.encounters.update(g,0);g.time=5;g.encounters.update(g,0);
+ const [leader,left,right]=g.enemies;
+ Object.assign(leader,{x:180,y:100,angle:0});
+ for(const ally of [left,right]){
+  Object.assign(ally,{x:-60,y:100,vx:0,vy:0});moveEnemy(g,ally,1/60);
+ }
+ assert.ok(left.vy<right.vy);
+ leader.dead=true;moveEnemy(g,left,1/60);assert.equal(left.leaderId,undefined);
+});
+
+test('hostile aiming preview and first bolt share heading and muzzle',async()=>{
+ const {attackEnemy}=await import('../dist/weaponry.mjs');
+ const g=new Game();Object.assign(g.player,{x:160,y:30,vx:0,vy:140});
+ const e=g.spawnEnemy('scout',0,0);e.weapon='bolt';e.fire=.2;
+ attackEnemy(g,e);const preview=e.aimAngle;assert.ok(preview>Math.atan2(30,160));
+ e.fire=0;attackEnemy(g,e);const shot=g.hostile[0];
+ assert.ok(Math.abs(Math.atan2(shot.vy,shot.vx)-preview)<1e-8);
+ assert.ok(Math.abs(shot.x-e.r*Math.cos(preview))<1e-8);
+});
