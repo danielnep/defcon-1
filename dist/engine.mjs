@@ -1,5 +1,5 @@
 import {Encounters} from './encounters.mjs';
-import {thrust,contact} from './navigation.mjs';
+import {flightThrust,contact} from './navigation.mjs';
 import {CombatDirector,RewardController} from './director.mjs';
 import {Progression} from './progression.mjs';
 import {shipSpec,shotPattern} from './fleet.mjs';
@@ -139,12 +139,12 @@ export class Game{
     const maxTurn=5.8,control=Math.hypot(this.input.x,this.input.y);let turn=this.steering*maxTurn;
     if(control>.03){const wanted=Math.atan2(this.input.y,this.input.x),delta=Math.atan2(Math.sin(wanted-p.angle),Math.cos(wanted-p.angle));turn=clamp(delta*15,-maxTurn,maxTurn)*Math.min(1,control*2.5);}
     p.angle=Math.atan2(Math.sin(p.angle+turn*dt),Math.cos(p.angle+turn*dt));p.turnRate+=(turn-p.turnRate)*(1-Math.exp(-dt*12));p.muzzle=Math.max(0,p.muzzle-dt);
-    const wantedSpeed=p.dashTime>0?920:this.ship.speed+this.perks.speed*20;p.speed+=(wantedSpeed-p.speed)*(1-Math.exp(-dt*18));thrust(p,Math.cos(p.angle)*p.speed,Math.sin(p.angle)*p.speed,p.dashTime>0?9000:2400,dt);
+    const wantedSpeed=p.dashTime>0?920:this.ship.speed+this.perks.speed*20;p.speed+=(wantedSpeed-p.speed)*(1-Math.exp(-dt*18));flightThrust(p,p.angle,p.speed,p.dashTime>0,dt);
     for(const rock of this.asteroids)contact(p,rock,true);this.director.update(dt,this);
     const target=this.forwardTarget();p.targetId=target?(target.id??'boss'):null;
     this.trailTimer+=dt;if(this.trailTimer>.026){this.trailTimer=0;p.trail.unshift({x:p.x,y:p.y});if(p.trail.length>35)p.trail.pop();for(const e of this.enemies){e.trail.unshift({x:e.x,y:e.y});if(e.trail.length>22)e.trail.pop();}}
-    this.fireTimer-=dt;if(target&&this.fireTimer<=0){const fx=Math.cos(p.angle),fy=Math.sin(p.angle),overload=p.overloadTime>0,velocity=(this.ship.weapon==='rail'?1080:overload?940:760)+p.speed*.35,weapon=this.progression.levels.weapon,pattern=shotPattern(this.ship,weapon,overload);
-      for(const part of pattern){const angle=p.angle+part.angle,x=p.x+fx*26-fy*part.offset,y=p.y+fy*26+fx*part.offset;this.bullets.push({x,y,px:x,py:y,vx:Math.cos(angle)*velocity,vy:Math.sin(angle)*velocity,r:overload?4:3,life:1.1,travel:0,damage:overload?this.ship.damage*2.1+this.perks.damage*6:this.ship.damage+this.perks.damage*5+(weapon-1)*2,overload,pierces:part.pierces,hitIds:[],color:this.ship.color,weapon:this.ship.weapon});}
+    this.fireTimer-=dt;if(target&&this.fireTimer<=0){const fx=Math.cos(p.angle),fy=Math.sin(p.angle),overload=p.overloadTime>0,velocity=this.ship.weapon==='rail'?1080:overload?940:760,weapon=this.progression.levels.weapon,pattern=shotPattern(this.ship,weapon,overload);
+      for(const part of pattern){const angle=p.angle+part.angle,x=p.x+fx*26-fy*part.offset,y=p.y+fy*26+fx*part.offset;this.bullets.push({x,y,px:x,py:y,vx:Math.cos(angle)*velocity+p.vx*.27,vy:Math.sin(angle)*velocity+p.vy*.27,r:overload?4:3,life:1.1,travel:0,damage:overload?this.ship.damage*2.1+this.perks.damage*6:this.ship.damage+this.perks.damage*5+(weapon-1)*2,overload,pierces:part.pierces,hitIds:[],color:this.ship.color,weapon:this.ship.weapon});}
       p.muzzle=.08;this.fireTimer=overload?Math.max(.075,.1-(this.upgrades.cannon||0)*.003-this.perks.fire*.003):Math.max(.11,this.ship.rate-(this.upgrades.cannon||0)*.02-this.perks.fire*.03-(weapon-1)*.018);this.emit('shot',{overload,count:pattern.length});}
     this.spawnTimer-=dt;
     if(this.spawnTimer<=0&&!(this.mode==='campaign'&&this.stage===4)){const stage=this.mode==='endless'?Math.min(3,Math.floor(this.time/38)):this.stage;this.encounters.update(this,stage);this.spawnTimer=.18;if(this.mode==='endless'&&stage!==Math.min(this.stage,3)){this.stage=stage;this.emit('sector',{stage});}}
