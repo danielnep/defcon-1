@@ -13,3 +13,10 @@ A primeira etapa e um recorte de prototipo. Rever a sensacao do voo com Daniel e
 Inercia, tiros que herdam movimento, silhuetas, modulos Vetor e Ancora, campo gravitacional opcional, Voo Livre, Duelo solo e resumo da derrota. A campanha recebeu o fio de historia da defesa da Terra. Terra, Lua inclinada e Sol discreto ficam no cenario; no Voo Livre outros planetas podem aparecer conforme a regiao. Sao cenarios, nao colisores.
 
 O modo Duelo e um primeiro bot offline, nao e multiplayer. Escolta jogavel, extracao, reencontro com a nave-capital, tipos adicionais de anomalias e laboratorio completo continuam no plano.
+
+## Auditoria da versão web: pilotagem e Voo Livre
+- Implementado: inércia, drift, freio com retropropulsores, projéteis que herdam velocidade, quatro cascos distintos e dois rastros de motor ancorados no casco. O bônus de tiro longo afeta pontos, não dano.
+- Implementado: Voo Livre como cena de exploração sem ondas; Duelo com bot offline; Campanha e Infinito com inimigos. Os planetas são cenários por região: Terra e Lua perto da origem e sete planetas adicionais, sem colisão. Não há catálogo de descobertas.
+- Implementado: fundo em camadas, asteroides de cenário separados dos colisores, Terra inclinada ao fundo, Sol discreto, anéis de Saturno decorativos, escudo direcional e Nêmesis manobrando.
+- Parcial: dois módulos de voo, uma anomalia opcional, assistência/bots locais da base e resumo da derrota. Não equivalem a laboratório fechado, campanha de escolta/extração ou IA estratégica completa.
+- Pendente: corredor de chegada e desbloqueio de reforços por mérito (conceito sem regra final); modos adicionais, telemetria/laboratório completos e narrativa mais longa; multiplayer, nuvem, Plus e Android fora desta entrega.

@@ -1,5 +1,18 @@
 const palettes={lancer:['#d9d4ef','#cdb3ff'],cyclone:['#e5d5c3','#ffcb87'],bastion:['#c4ded7','#81ffd8'],player:['#d9e8f0','#80e8ff'],assault:['#bdcedf','#9ef2ff'],scout:['#827687','#ff8171'],hunter:['#ada0a5','#ffa568'],gunner:['#81778b','#ff756b'],tank:['#a3949b','#ffc27d'],boss:['#9c8f9d','#ff7866'],interceptor:['#b4a9cb','#cfb2ff'],guardian:['#b0c7c7','#81ffd8']};
 const path=(c,points,fill,stroke)=>{c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.stroke();}};
+const aftPorts={
+ player:[-1,.27],lancer:[-1.065,.105],cyclone:[-.955,.27],bastion:[-.985,.32],
+};
+export function aftNozzle(kind,size,side,turnRate=0){
+ const [rear,span]=aftPorts[kind]||[-.99,.27];
+ return [rear*size,side*span*size*(1-Math.abs(turnRate)*.022)];
+}
+export function aftWake(point,kind,size,side,out={}){
+ const [x,y]=aftNozzle(kind,size,side,point.turnRate);
+ const c=Math.cos(point.angle),s=Math.sin(point.angle);
+ out.x=point.x+x*c-y*s;out.y=point.y+x*s+y*c;
+ return out;
+}
 // Small fabricated hulls. Silhouette, moving hardware and light identify each role.
 export function drawCraft(c,size,kind='player',hit=0,geometry='rail'){
  const [metal,accent]=palettes[kind]||palettes.scout;c.save();c.scale(size,size);c.lineWidth=.018;const g=c.createLinearGradient(0,-.75,0,.7);g.addColorStop(0,metal);g.addColorStop(.25,'#3b4354');g.addColorStop(.55,'#161d2c');g.addColorStop(1,metal);const fill=hit>0?'#f3fbff':g;
