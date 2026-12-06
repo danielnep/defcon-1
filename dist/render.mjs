@@ -13,10 +13,10 @@ export class Renderer{
  constructor(canvas,{createCanvas}={}){
   this.canvas=canvas;this.c=canvas.getContext('2d',{alpha:false});this.w=430;this.h=820;this.dpr=1;this.time=0;this.camera={x:0,y:0};this.effects=true;this.labels=[];this.atlas=null;
   this.surface=createCanvas||((w,h)=>{if(typeof OffscreenCanvas!=='undefined')return new OffscreenCanvas(w,h);if(typeof document!=='undefined'&&document.createElement){const s=document.createElement('canvas');s.width=w;s.height=h;return s;}return null;});
-  const random=seeded();this.stars=[104,64,44,28,16].flatMap((count,layer)=>Array.from({length:count},()=>({x:random(),y:random(),r:.45+layer*.17+random()*.4,layer,alpha:.22+random()*.5})));this.nebula=null;this.planet=null;this.glows={};for(const [key,color]of Object.entries({player:'#80e8ff',enemy:'#ff6655',gold:'#ffd087',plasma:'#cf9bff',mint:'#81ffd8'}))this.glows[key]=this.makeGlow(color);
+  const random=seeded();this.stars=[104,64,44,28,16].flatMap((count,layer)=>Array.from({length:count},()=>({x:random(),y:random(),r:.45+layer*.17+random()*.4,layer,alpha:.22+random()*.5})));this.nebula=null;this.planet=null;this.backdrop=null;this.rockShades=new WeakMap();this.distantPlanetSprites=new Map();this.glows={};for(const [key,color]of Object.entries({player:'#80e8ff',enemy:'#ff6655',gold:'#ffd087',plasma:'#cf9bff',mint:'#81ffd8'}))this.glows[key]=this.makeGlow(color);
   this.rocks=Array.from({length:12},(_,i)=>this.makeRock(1231+i*11));this.decorativeRocks=[14,9,5].flatMap((count,layer)=>Array.from({length:count},()=>({x:random(),y:random(),r:[4,12,22][layer]+random()*[6,13,16][layer],layer,sprite:Math.floor(random()*12)})));this.artReady=Promise.resolve(true);
  }
- resize(w,h,dpr=1){this.w=w;this.h=h;this.dpr=Math.min(dpr,2);this.canvas.width=Math.round(w*this.dpr);this.canvas.height=Math.round(h*this.dpr);}
+ resize(w,h,dpr=1){this.w=w;this.h=h;this.dpr=Math.min(dpr,1.5);this.backdrop=null;this.canvas.width=Math.round(w*this.dpr);this.canvas.height=Math.round(h*this.dpr);}
  pos(x,y){return {x:x-this.camera.x+this.w*.5,y:y-this.camera.y+this.h*.56};}
  visible(p,padding=80){return p.x>-padding&&p.y>-padding&&p.x<this.w+padding&&p.y<this.h+padding;}
  floating(x,y,text,color='#f2eee6'){this.labels.push({x,y,text,color,life:1.1});if(this.labels.length>25)this.labels.shift();}
@@ -43,21 +43,50 @@ export class Renderer{
   c.putImageData(pixels,cx-r,cy-r);c.lineWidth=1;circle(c,cx,cy,r,null,'#8bc8e43b');return s;
  }
  makeRock(seed){const s=this.surface(100,100);if(!s)return null;const c=s.getContext('2d'),random=seeded(seed),points=Array.from({length:9},(_,i)=>{const a=i*TAU/9,r=31+random()*13;return [50+Math.cos(a)*r,50+Math.sin(a)*r];}),g=c.createLinearGradient(22,12,73,90);g.addColorStop(0,'#666071');g.addColorStop(.35,'#3d374b');g.addColorStop(1,'#14121e');c.lineWidth=.8;polygon(c,points,g,'#8c8190aa');for(let i=0;i<9;i++){const a=points[i],b=points[(i+1)%9],mid=[42+random()*12,38+random()*16];polygon(c,[a,b,mid],i<4?'#a399ac17':'#00000022','#c2afc50c');}for(let i=0;i<5;i++){const x=28+random()*42,y=28+random()*42,r=2+random()*6;circle(c,x,y,r,'#110e1b35','#9b889514');}return s;}
- rock(x,y,r,sprite,alpha=1,combat=false,sceneryShade=null){const c=this.c,img=this.rocks[sprite%12];if(!img)return;c.save();c.globalAlpha=alpha;if(sceneryShade!==null)c.filter=`brightness(${sceneryShade})`;c.drawImage(img,x-r*1.2,y-r*1.2,r*2.4,r*2.4);if(combat){c.lineWidth=.6;c.strokeStyle='#c3b3ca42';c.beginPath();c.arc(x,y,r+3,-2.4,-.85);c.stroke();}c.restore();}
+ rock(x,y,r,sprite,alpha=1,combat=false,sceneryShade=null){const c=this.c,source=this.rocks[sprite%12];if(!source)return;const img=sceneryShade===null?source:this.darkRock(source,sceneryShade);c.save();c.globalAlpha=alpha;c.drawImage(img,x-r*1.2,y-r*1.2,r*2.4,r*2.4);if(combat){c.lineWidth=.6;c.strokeStyle='#c3b3ca42';c.beginPath();c.arc(x,y,r+3,-2.4,-.85);c.stroke();}c.restore();}
+ darkRock(source,shade){
+  let layers=this.rockShades.get(source);
+  if(!layers){layers=new Map();this.rockShades.set(source,layers);}
+  if(!layers.has(shade)){
+   const bitmap=this.surface(source.width,source.height);
+   if(bitmap){const c=bitmap.getContext('2d');c.drawImage(source,0,0);c.globalCompositeOperation='source-atop';c.fillStyle=`rgba(0,0,0,${1-shade})`;c.fillRect(0,0,bitmap.width,bitmap.height);}
+   layers.set(shade,bitmap||source);
+  }
+  return layers.get(shade);
+ }
+ baseSpace(c,w,h){
+  c.fillStyle='#030206';c.fillRect(0,0,w,h);
+  const base=c.createRadialGradient(w*.7,h*.25,0,w*.5,h*.5,Math.max(w,h));
+  base.addColorStop(0,'#0b0712');base.addColorStop(.4,'#06040b');base.addColorStop(1,'#020205');c.fillStyle=base;c.fillRect(0,0,w,h);
+  drawSideSun(c,w,h);
+ }
+ cachedPlanet(planet){
+  let asset=this.distantPlanetSprites.get(planet.name);
+  if(!asset){const canvas=this.surface(188,188);if(!canvas)return null;asset={canvas,key:-1};this.distantPlanetSprites.set(planet.name,asset);}
+  const key=this.effects?Math.floor(this.time*4):0;
+  if(asset.key!==key){
+   const ctx=asset.canvas.getContext('2d');ctx.clearRect(0,0,188,188);
+   drawDistantPlanet(ctx,planet,94,94,48,this.time);
+   ctx.save();ctx.globalCompositeOperation='source-atop';ctx.fillStyle='#00000054';ctx.fillRect(0,0,188,188);ctx.restore();asset.key=key;
+  }
+  return asset.canvas;
+ }
  background(menu,vx=0,vy=0,flight=null){
-  const c=this.c,w=this.w,h=this.h;c.fillStyle='#030206';c.fillRect(0,0,w,h);const base=c.createRadialGradient(w*.7,h*.25,0,w*.5,h*.5,Math.max(w,h));base.addColorStop(0,'#0b0712');base.addColorStop(.4,'#06040b');base.addColorStop(1,'#020205');c.fillStyle=base;c.fillRect(0,0,w,h);
+  const c=this.c,w=this.w,h=this.h;
+  if(this.backdrop===null){const scale=Math.min(1,700/Math.max(w,h)),asset=this.surface(Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)));if(asset)this.baseSpace(asset.getContext('2d'),asset.width,asset.height);this.backdrop=asset||false;}
+  if(this.backdrop)c.drawImage(this.backdrop,0,0,w,h);else this.baseSpace(c,w,h);
   if(this.effects){
    if(this.nebula===null)this.nebula=this.makeNebula()||false;
    if(this.nebula){const n=Math.max(w,h)*1.15,ox=Math.sin(this.camera.x*.00045)*w*.07,oy=Math.sin(this.camera.y*.00045)*h*.07;c.save();c.globalAlpha=.34;c.drawImage(this.nebula,w*.62-n*.5+ox,h*.43-n*.5+oy,n,n);c.restore();}
   }
-  drawSideSun(c,w,h);
   const starColors=['#eef5ff','#9acbff','#bb9aff','#f9f5ff','#89b5ff','#ceadff'];
   const wakes=STAR_PLANES.map(factor=>starTrail(vx,vy,factor,this.effects&&!menu));
   for(const [i,s] of this.stars.entries()){
+   if(!this.effects&&i%3!==0)continue;
    const factor=STAR_PLANES[s.layer],x=wrap(s.x*w-this.camera.x*factor,w),y=wrap(s.y*h-this.camera.y*factor,h);
    const opacity=s.alpha*(.67+.11*s.layer)*(.94+.06*Math.sin(this.time*.8+s.x*30)),color=starColors[(i+s.layer*2)%starColors.length],wake=wakes[s.layer];
    c.fillStyle=color;
-   if(wake){c.globalAlpha=opacity*wake.opacity;c.strokeStyle=color;c.lineWidth=Math.max(.45,s.r*.52);c.beginPath();c.moveTo(x+wake.x*.56,y+wake.y*.56);c.lineTo(x,y);c.stroke();c.globalAlpha=opacity*wake.opacity*.38;c.beginPath();c.moveTo(x+wake.x,y+wake.y);c.lineTo(x+wake.x*.56,y+wake.y*.56);c.stroke();}
+   if(wake&&s.layer>=3&&i%2===0){c.globalAlpha=opacity*wake.opacity*.7;c.strokeStyle=color;c.lineWidth=Math.max(.45,s.r*.5);c.beginPath();c.moveTo(x+wake.x*.8,y+wake.y*.8);c.lineTo(x,y);c.stroke();}
    c.globalAlpha=opacity;c.fillRect(x,y,s.r,s.r);
   }
   c.globalAlpha=1;
@@ -66,9 +95,9 @@ export class Renderer{
    const r=Math.min(65,Math.max(27,Math.min(w,h)*.099)),orbit=orbitalPosition(lazyPlanet.planet?.name||'Terra',this.time);
    const {x:px,y:py}=planetScreenPosition(this.camera,w,h,menu,lazyPlanet.planet,orbit,r);
    // Darken with luminance, not transparency: the planet hides the stars behind it.
-   c.save();c.globalAlpha=lazyPlanet.opacity;c.filter=`brightness(${menu?.68:.61})`;
-   if(lazyPlanet.earth){if(this.planet===null)this.planet=earthTexture(this.surface)||false;if(this.planet){const key=Math.floor(this.time*8);if(this.earthTick!==key){this.earthTick=key;this.earthDisc=earthDisc(this.surface,this.planet,this.time);}drawEarthAndMoon(c,this.planet,px,py,r,this.time,this.earthDisc);}}
-   else if(lazyPlanet.planet){drawDistantPlanet(c,lazyPlanet.planet,px,py,r,this.time);c.font='9px monospace';c.textAlign='center';c.fillStyle='#d6ddff';c.fillText(lazyPlanet.planet.name.toUpperCase(),px,py+r*1.46);}
+   c.save();c.globalAlpha=lazyPlanet.opacity;
+   if(lazyPlanet.earth){if(this.planet===null)this.planet=earthTexture(this.surface)||false;if(this.planet){const key=Math.floor(this.time*(this.effects?6:2));if(this.earthTick!==key){this.earthTick=key;this.earthDisc=earthDisc(this.surface,this.planet,this.time,this.earthDisc);}drawEarthAndMoon(c,this.planet,px,py,r,this.time,this.earthDisc);}}
+   else if(lazyPlanet.planet){const sprite=this.cachedPlanet(lazyPlanet.planet),size=r*188/48;if(sprite)c.drawImage(sprite,px-size*.5,py-size*.5,size,size);else drawDistantPlanet(c,lazyPlanet.planet,px,py,r,this.time);c.font='9px monospace';c.textAlign='center';c.fillStyle='#d6ddff';c.fillText(lazyPlanet.planet.name.toUpperCase(),px,py+r*1.46);}
    c.restore();
   }
   for(const rock of this.decorativeRocks){const factor=ROCK_PLANES[rock.layer],x=wrap(rock.x*(w+150)-this.camera.x*factor,w+150)-75,y=wrap(rock.y*(h+150)-this.camera.y*factor,h+150)-75;this.rock(x,y,rock.r,rock.sprite,1,false,[.15,.26,.38][rock.layer]);}

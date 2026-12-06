@@ -53,9 +53,12 @@ export function moonOrbit(t,r){
  const a=(Math.cos(angle)-.055)*r*1.92,b=Math.sin(angle)*r*.53;
  return {x:a*Math.cos(tilt)-b*Math.sin(tilt),y:a*Math.sin(tilt)+b*Math.cos(tilt),behind:Math.sin(angle)<0};
 }
-export function earthDisc(make,texture,t){
- const surface=make(176,176);if(!surface)return null;
- drawEarth(surface.getContext('2d'),texture,88,88,72,t);
+export function earthDisc(make,texture,t,buffer){
+ const surface=buffer||make(176,176);if(!surface)return null;
+ const ctx=surface.getContext('2d');
+ ctx.clearRect(0,0,176,176);
+ drawEarth(ctx,texture,88,88,72,t);
+ ctx.save();ctx.globalCompositeOperation='source-atop';ctx.fillStyle='#00000054';ctx.fillRect(0,0,176,176);ctx.restore();
  return surface;
 }
 function drawMoon(c,x,y,r){
