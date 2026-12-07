@@ -1,7 +1,8 @@
+import {dockTarget} from './orbital-defense.mjs';
 import {avoidance,separate,thrust,aimHull} from './navigation.mjs';
 const TAU=Math.PI*2,distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export function evolveEnemy(game,e,variant){const policy=game.agentPolicy||{healthScale:1,damageScale:1};e.variant=variant;const challenge=Math.max(game.stage,Math.floor(game.time/55)),tier=e.type==='tank'?3:challenge>=1&&(e.type==='gunner'||e.id%5===0)?2:1;e.tier=tier;e.value=Math.round(e.value*(1+(tier-1)*.45));e.hp=Math.round(e.hp*(1+(tier-1)*.18));e.weapon=variant?.weapon||({scout:'bolt',hunter:'missile',gunner:'fan',tank:'grenade'}[e.type]);e.movement=variant?.movement||'pursuit';e.geometry=variant?.geometry||'rail';e.speed*=variant?.speed||1;e.maxHp=e.hp=Math.round(e.hp*(variant?.hp||1)*policy.healthScale);e.warning=Math.max(.9,variant?.warning||.9);e.fire=1.05+game.random()*.5;e.projectileDamage=Math.min(32,(variant?.damage||14)*policy.damageScale);e.carrier=e.id%(policy.carrierEvery||5)===0;e.lineage=game.maestro?.memoria.current.enemyEvolution[e.type]?.level||0;}
-export function moveEnemy(game,e,dt){const p=game.decoy?{...game.player,...game.decoy}:game.player,dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1;const lead=e.type==='hunter'?.6:.25,ix=dx+p.vx*lead,iy=dy+p.vy*lead,n=Math.hypot(ix,iy)||1;let sx=ix/n,sy=iy/n;const pursuitAngle=Math.atan2(dy,dx);e.aimAngle=pursuitAngle;const movement=e.movement;let keep=d<150?-1:d>310?1:.1;if(movement==='orbit'||e.type==='gunner'){keep=d<210?-1:d>340?1:0;sx=sx*keep+Math.cos(pursuitAngle+Math.PI/2)*.8;sy=sy*keep+Math.sin(pursuitAngle+Math.PI/2)*.8;}else{sx*=keep;sy*=keep;}if(movement==='sine'){sx+=Math.sin(e.age*2.4+e.id)*.6;sy+=Math.cos(e.age*2.4+e.id)*.6;}if(movement==='flank'){const side=e.id%2?1:-1;sx+=Math.cos(pursuitAngle+side*Math.PI/2)*.7;sy+=Math.sin(pursuitAngle+side*Math.PI/2)*.7;}if(e.type==='scout'){
+export function moveEnemy(game,e,dt){const p=dockTarget(game,e)??(game.decoy?{...game.player,...game.decoy}:game.player),dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1;const lead=e.type==='hunter'?.6:.25,ix=dx+p.vx*lead,iy=dy+p.vy*lead,n=Math.hypot(ix,iy)||1;let sx=ix/n,sy=iy/n;const pursuitAngle=Math.atan2(dy,dx);e.aimAngle=pursuitAngle;const movement=e.movement;let keep=d<150?-1:d>310?1:.1;if(movement==='orbit'||e.type==='gunner'){keep=d<210?-1:d>340?1:0;sx=sx*keep+Math.cos(pursuitAngle+Math.PI/2)*.8;sy=sy*keep+Math.sin(pursuitAngle+Math.PI/2)*.8;}else{sx*=keep;sy*=keep;}if(movement==='sine'){sx+=Math.sin(e.age*2.4+e.id)*.6;sy+=Math.cos(e.age*2.4+e.id)*.6;}if(movement==='flank'){const side=e.id%2?1:-1;sx+=Math.cos(pursuitAngle+side*Math.PI/2)*.7;sy+=Math.sin(pursuitAngle+side*Math.PI/2)*.7;}if(e.type==='scout'&&p!==game.orbitalDock){
  const side=e.id%2?1:-1, pass=Math.sin(e.age*2.3+e.id);
  sx+=-dy/d*side*pass*1.5;sy+=dx/d*side*pass*1.5;
  if(d<125){sx-=dx/d;sy-=dy/d;}
@@ -52,6 +53,15 @@ export function moveEnemy(game,e,dt){const p=game.decoy?{...game.player,...game.
  const vx=sx/len*speed+p.vx*intercept*follow,vy=sy/len*speed+p.vy*intercept*follow;
  thrust(e,vx,vy,e.type==='scout'?1050:540,dt);separate(e,game);const light=e.type==='scout'||e.type==='hunter';const course=Math.hypot(e.vx,e.vy)>12?Math.atan2(e.vy,e.vx):pursuitAngle;aimHull(e,light?course:pursuitAngle,light?4.8:2.45,dt);}
 export function attackEnemy(game,e){const p=game.decoy?{...game.player,...game.decoy}:game.player,d=distance(p,e);const v=e.variant;
+ const station=dockTarget(game,e);
+ if(station){
+  const gap=distance(e,station),a=Math.atan2(station.y-e.y,station.x-e.x);e.aimAngle=a;
+  if(gap<440&&gap>77&&e.fire<=0&&game.hostile.length<20){
+   const x=e.x+Math.cos(a)*e.r,y=e.y+Math.sin(a)*e.r;
+   game.fireHostile(x,y,a,295,3,'bullet',7).forDock=true;e.fire=2.05;game.emit('enemyShot');
+  }
+  return;
+ }
  const baseSpeed=Math.max(310,Math.min(420,(v?.shotSpeed||165)*1.95));
  const speed=baseSpeed*(1+.18*game.director.intensity);
  const lead=Math.min(.55,d/(speed*game.rules.speed)*.45),a=Math.atan2(p.y+p.vy*lead-e.y,p.x+p.vx*lead-e.x),damage=e.type==='scout'?Math.min(3,e.projectileDamage):e.projectileDamage;

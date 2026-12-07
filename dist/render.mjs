@@ -395,6 +395,45 @@ export class Renderer{
   const focus=this.guideFocus,p=game.player,e=game.escorts.find(e=>e.role===focus)||game.enemies.find(e=>e.type===focus&&!e.dead)||(focus==='boss'?game.boss:null)||p,s=this.pos(e.x,e.y),c=this.c;
   const r=e===p?46:e.role?35:(e.r||20)+20;c.save();c.lineWidth=1.5;c.strokeStyle='#d8f7ff';c.setLineDash([6,5]);circle(c,s.x,s.y,r+Math.sin(this.time*3)*2,null,c.strokeStyle);c.setLineDash([]);c.font='9px monospace';c.fillStyle='#d8f7ff';c.textAlign='center';c.fillText(e.role?{assault:'VÓRTEX',interceptor:'PRISMA',guardian:'ÉGIDE'}[e.role]:'SISTEMA EM DESTAQUE',s.x,s.y+r+15);c.restore();
  }
+ drawOrbitalDock(game){
+  const d=game.orbitalDock;if(!d)return;
+  const c=this.c,q=this.pos(d.x,d.y),active=d.hp>0;
+  if(!this.visible(q,90)){
+   if(Math.hypot(d.x-game.player.x,d.y-game.player.y)<970){
+    const x=clamp(q.x,80,this.w-80),y=clamp(q.y,100,this.h-98);
+    c.save();c.fillStyle=active?'#b8eae2':'#ffd394';c.font='bold 9px monospace';c.textAlign='center';
+    c.fillText(active?'BASE ORBITAL ↗':'BASE AVARIADA',x,y);c.restore();
+   }
+   return;
+  }
+  this.glow(q.x,q.y,95,'mint',active?.13:.02);
+  c.save();c.translate(q.x,q.y);
+  // Two extruded faces place the fixed dock below the flyable plane.
+  polygon(c,[[-78,-43],[75,-43],[94,-24],[94,63],[77,80],[-77,80],[-91,60],[-91,-23]],'#080c17','#38495d');
+  polygon(c,[[-77,47],[76,47],[94,32],[94,63],[77,80],[-77,80]],'#121b2f','#465068');
+  polygon(c,[[76,-57],[94,-41],[94,63],[76,48]],'#203040','#516479');
+  polygon(c,[[-77,-57],[76,-57],[76,48],[-77,48]],'#243449',d.hit?'#ffcc9e':'#849bad');
+  polygon(c,[[-68,-51],[-34,-51],[-34,39],[-68,39]],'#364a5a','#5a7387');
+  polygon(c,[[34,-51],[68,-51],[68,39],[34,39]],'#364a5a','#5a7387');
+  polygon(c,[[-32,-57],[32,-57],[32,29],[24,38],[-24,38],[-32,29]],'#080f1c','#7296a7');
+  polygon(c,[[-22,-45],[22,-45],[17,25],[-17,25]],active?'#112b33':'#20181f','#37505c');
+  c.beginPath();c.moveTo(0,-63);c.lineTo(0,22);c.setLineDash([7,10]);c.strokeStyle=active?'#83dbd289':'#b07b65';c.lineWidth=1.2;c.stroke();c.setLineDash([]);
+  for(const side of [-1,1]){
+   for(let i=0;i<4;i++){c.fillStyle=i===0||i===3?'#93e8e0':'#497583';c.fillRect(side*49-6,-37+i*18,12,3);}
+   c.fillStyle=active?'#b2f7dd':'#f58a65';c.fillRect(side*32-2,-58,4,15);
+  }
+  c.fillStyle='#0a1321';c.fillRect(-44,61,88,4);c.fillStyle=d.hp/d.maxHp<.45?'#ff9276':'#88e5cf';c.fillRect(-44,61,88*d.hp/d.maxHp,4);
+  c.fillStyle='#e0e9f3';c.font='bold 10px monospace';c.textAlign='center';c.fillText(active?'BASE ORBITAL · DEFESA DA TERRA':'LANÇAMENTO INTERROMPIDO',0,56);
+  c.restore();
+ }
+ drawDefenseWings(game){
+  for(const e of game.orbitalDock?.wings||[]){
+   const p=this.pos(e.x,e.y);if(!this.visible(p,45))continue;
+   const c=this.c;this.glow(p.x,p.y,32,'mint',.19);
+   c.save();c.translate(p.x,p.y);c.rotate(e.angle);this.exhaust(12,.85,'mint','player');this.ship(c,12,'player',0);c.restore();
+   c.fillStyle='#9ce4d4';c.font='bold 8px monospace';c.textAlign='center';c.fillText('DEFESA '+(e.slot+1),p.x,p.y+18);
+  }
+ }
  drawRockLaser(game){
   const system=game.rockLaser;if(!system)return;const c=this.c;
   c.save();c.lineWidth=1.2;
@@ -413,10 +452,10 @@ export class Renderer{
  }
  draw(game,dt=1/60){
   dt=clamp(dt,0,.05);this.time+=dt;const c=this.c,oldX=this.camera.x,oldY=this.camera.y;c.setTransform(this.dpr,0,0,this.dpr,0,0);if(game){const s=1-Math.exp(-dt*10);this.camera.x+=(game.player.x-this.camera.x)*s;this.camera.y+=(game.player.y-this.camera.y)*s;}else{this.camera.x=Math.sin(this.time*.045)*160;this.camera.y=this.time*2;}
-  const moving=dt>0&&game?.state==='playing';this.background(!game,moving?(this.camera.x-oldX)/dt:0,moving?(this.camera.y-oldY)/dt:0,game?.mode==='flight'?game.player:null);if(!game)return;if(game.gravityField)this.gravityField(game.gravityField);if(game.playerAnomalies?.length)drawPlayerAnomalies(this,game);for(const rock of game.asteroids){const a=this.pos(rock.x,rock.y);if(this.visible(a,rock.r))this.rock(a.x,a.y,rock.r,rock.seed,1,true);}const p=game.player, reduced=!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches),impact=impactFrame(game.damageImpact,game.time,reduced);c.save();this.sceneShiftX=0;this.sceneShiftY=0;if(!reduced){if(impact){this.sceneShiftX=impact.x;this.sceneShiftY=impact.y;}else if(game.shake>.1&&!game.flash){this.sceneShiftX=Math.sin(this.time*85)*game.shake*.65;this.sceneShiftY=Math.cos(this.time*97)*game.shake*.45;}c.translate(this.sceneShiftX,this.sceneShiftY);}for(const bomb of game.bombs)this.bomb(bomb);
+  const moving=dt>0&&game?.state==='playing';this.background(!game,moving?(this.camera.x-oldX)/dt:0,moving?(this.camera.y-oldY)/dt:0,game?.mode==='flight'?game.player:null);if(!game)return;if(game.gravityField)this.gravityField(game.gravityField);if(game.playerAnomalies?.length)drawPlayerAnomalies(this,game);this.drawOrbitalDock(game);for(const rock of game.asteroids){const a=this.pos(rock.x,rock.y);if(this.visible(a,rock.r))this.rock(a.x,a.y,rock.r,rock.seed,1,true);}const p=game.player, reduced=!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches),impact=impactFrame(game.damageImpact,game.time,reduced);c.save();this.sceneShiftX=0;this.sceneShiftY=0;if(!reduced){if(impact){this.sceneShiftX=impact.x;this.sceneShiftY=impact.y;}else if(game.shake>.1&&!game.flash){this.sceneShiftX=Math.sin(this.time*85)*game.shake*.65;this.sceneShiftY=Math.cos(this.time*97)*game.shake*.45;}c.translate(this.sceneShiftX,this.sceneShiftY);}for(const bomb of game.bombs)this.bomb(bomb);
   for(const loot of game.pickups)this.pickup(loot);
   if(game.decoy){const s=this.pos(game.decoy.x,game.decoy.y);c.save();c.translate(s.x,s.y);c.rotate(p.angle);c.globalAlpha=.48;this.ship(c,17,'player',0);c.restore();}
-  this.drawPropulsion(game);for(const escort of game.escorts)this.escort(escort);for(const shot of game.bullets)this.laser(shot);for(const shot of game.hostile)this.laser(shot,true);for(const e of game.enemies)this.enemy(e);
+  this.drawPropulsion(game);this.drawDefenseWings(game);for(const escort of game.escorts)this.escort(escort);for(const shot of game.bullets)this.laser(shot);for(const shot of game.hostile)this.laser(shot,true);for(const e of game.enemies)this.enemy(e);
   for(const beam of game.beams||[])this.beam(beam);this.rewardBeacons(game);
   if(game.rendezvous){
    const gate=game.rendezvous,q=this.pos(gate.x,gate.y);

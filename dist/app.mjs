@@ -33,7 +33,7 @@ function readHullShape(){
  catch{return 'arco';}
 }
 const MODE_BRIEF={
- campaign:'A frota caiu e a nave de assalto está avariada. Seu caça sai primeiro. Intercepte os invasores antes que atinjam a Terra.',
+ campaign:'A frota caiu. Seu caça decola primeiro da base orbital. Intercepte os invasores e dê tempo para os outros caças saírem.',
  endless:'Defenda a órbita por quanto tempo conseguir. As ondas reagem ao seu desempenho e o seu melhor voo fica no painel.',
  flight:'Explore o atlas solar e pratique a pilotagem. Sem inimigos e sem pressão de combate.',
  duel:'Um duelo contra piloto da IA. Use a inércia para virar a mira sem perder velocidade.'
@@ -169,6 +169,8 @@ function processEvents(){
     if(e.type==='powerUnlocked'){const power=powers[e.slot];notifyEvolution({level:e.slot+1,key:'power',name:power[1],copy:power[2]+' Use F ou toque no botão da habilidade.'});}
     else if(e.type==='evolution'){audio.effect('sector');queueLesson(e.key==='pulse'&&e.level===2?'pulseAdvanced':e.key,{...e,key:e.key==='pulse'&&e.level===2?'pulseAdvanced':e.key});}
     else if(e.type==='enemyDiscovered'){queueLesson(e.enemyType);if(e.tier>1)queueLesson('superior');if(e.weapon)queueLesson(e.weapon+'Pattern',{priority:true});if(e.carrier)queueLesson('capacitor');}else if(e.type==='merit')notifyEvolution(e);else if(e.type==='escortLost')notifyEvolution({key:'assault',name:'Vórtex abatida',copy:'Reconstrução em 22 segundos. Confira o indicador.'});else if(e.type==='escortRestored')notifyEvolution({key:'assault',name:'Vórtex reconstruída',copy:'Sua escolta voltou ao combate.'});else if(e.type==='guardianReady'&&!e.charges)queueLesson('guardian');
+    else if(e.type==='dockOffline')banner('BASE AVARIADA / LANÇAMENTOS INTERROMPIDOS');
+    else if(e.type==='dockLaunch')banner('DEFESA ORBITAL / CAÇA ALIADO EM FORMAÇÃO');
     else if(e.type==='rendezvousOpen')banner('CORREDOR DE CHEGADA / AFASTE OS HOSTIS');
     else if(e.type==='rendezvousClear')banner('CORREDOR LIVRE / CRUZE O SINAL VERDE');
     else if(e.type==='rendezvousArrival')banner('TRANSPORTADOR DE ASSALTO / CHEGANDO');

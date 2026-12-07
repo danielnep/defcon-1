@@ -1,0 +1,17 @@
+# DEFCON1 — direção visual e ordem de execução
+
+## Prioridade 1: leitura e identidade
+- Testar a abertura, menu, Hangar, Voo Livre e combate no navegador de PC; repetir o essencial em viewport móvel. Uma viewport móvel não é medição em celular físico.
+- Preservar o caça minimalista, bico marcado, traseira suave, dois motores e rastro curto na posição real dos bocais. Terra pequena, inclinada e atrás das rochas. Estrelas brancas, azuis e roxas em planos, rochas angulares com variedade de forma e cor, escudo como película curta sem aros permanentes. Gravidade por ondulação, sem fumaça.
+- Distinguir a leitura de impacto em pedra, metal, escudo, casco e quebra mineral. Usar efeitos ricos, mas localizados, rápidos e sem apagar a próxima ameaça. Investigar travamentos com tempos de quadro e simulação, não presumir regressão por quantidade de partículas.
+- Referências de leitura (não copiar produção artística): Space Shooter – Galaxy Attack e Bullet Hell Monday, ambos com 4,8 na ficha Play consultada. Escala e economia não definem os requisitos deste jogo.
+
+## Prioridade 2: suspense
+- Trilha inicial original, de inspiração clássica, com pulsação espaçada, graves e cordas discretas. Alertas e tiros precisam continuar legíveis. Não reaproveitar o disparo retro rejeitado.
+
+## Prioridade 3: origem e ataque
+- Campanha abre na base aliada que defende a Terra. Estrutura quadrada com hangar aberto, 2,5D discreto em plano abaixo do caça, sem prender controle ou colisão no cenário. Ela recebe ataques reais e lança outros caças defensores. É distinta do Transportador de Assalto liberado pelo corredor.
+- Próximo lote: nave grande inimiga atacável, com variantes de silhueta, cor e efeitos. Quando o jogador acerta a nave, libera um vespeiro de caças que entram e perseguem em alas, sem sobrepor cascos. É possível atacar a nave ou seus caças.
+
+## Entrega
+Dot executa pessoalmente e não reabre chats arquivados. Publicar na VPS em lotes de três mudanças completas, após testes e verificação do endereço público. Relatar separadamente evidência e pendências. Preservar web sem APK/Drive até novo pedido.
