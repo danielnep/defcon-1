@@ -230,3 +230,87 @@
  #minimap-expand{min-height:24px;min-width:32px}
  #hud[data-mode='campaign'] #mission-signal{top:252px;left:16px;max-width:calc(100% - 142px);transform:none;text-align:left;box-sizing:border-box;padding:6px 8px}
 }
+
+/* Flight deck: left = survival and mission, right = navigation and wing orders. */
+#hud{--deck-ice:#99d7ff;--deck-lilac:#dec6ff;--deck-ink:#f0f7ff;--deck-label:#bfd3e7;--deck-edge:#83bbf070;--deck-panel:#090f1cef}
+#hud .hud-top{border-bottom:0;box-shadow:none}
+#hud .hud-left{box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:13px;width:256px;padding:10px 13px;border:0;border-top:2px solid var(--deck-ice);border-radius:0;background:linear-gradient(105deg,#0b182cf5,#090f1cbd);box-shadow:none}
+#hud .hud-left>div{width:auto;display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 4px}
+#hud .hud-left .label{font:700 10px/1 system-ui,sans-serif;letter-spacing:.11em;color:var(--deck-label)}
+#hud :is(#hp-num,#shield-num){grid-area:1/2;font-size:10px;color:var(--deck-ink);font-variant-numeric:tabular-nums;margin:0}
+#hud .hud-left :is(.hp-track,.shield-track){grid-column:1/-1;height:4px;margin:0;border-radius:1px}
+#hud .hud-score{border:0;background:transparent;box-shadow:none;padding:4px 6px}
+#hud .hud-score .label{font:700 10px/1 system-ui,sans-serif;letter-spacing:.15em;color:var(--deck-label)}
+#hud .hud-score strong{font:600 clamp(18px,3vw,28px)/1.15 system-ui,sans-serif;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+#hud .hud-mission{border:0;border-left:2px solid #c5a7ff;border-radius:0;background:linear-gradient(90deg,#101a2ef5,#101a2e65 83%,transparent);padding:7px 11px;box-shadow:none;width:min(340px,46vw)}
+#hud .hud-mission strong{font:700 12px/1.2 system-ui,sans-serif;letter-spacing:.09em;color:var(--deck-ink)}
+#hud .hud-mission #objective{font:500 11px/1.2 system-ui,sans-serif;color:var(--deck-label);margin:2px 0 0}
+#hud .defcon{border-color:#d5a4a282;background:#311d33;border-radius:2px}
+#hud :is(.evolution-hud,.capacitor-hud,.overload-hud,.kill-readout){background:linear-gradient(90deg,#0c1729ee,#0c172987);border:0;border-left:1px solid var(--deck-edge);border-radius:0;box-shadow:none}
+#hud .evolution-hud strong{font-size:11px;color:#e0d0ff}
+#hud :is(#orbital-minimap,#wing-console){background:var(--deck-panel);border:0;border-top:2px solid var(--deck-ice);border-radius:0;box-shadow:0 8px 22px #01040b65;box-sizing:border-box;color:var(--deck-ink)}
+#hud #orbital-minimap{width:205px;right:108px;padding:3px 8px 6px;gap:0}
+#hud #orbital-minimap #wing-map{aspect-ratio:352/190;background:radial-gradient(ellipse at 50% 50%,#123455,#0a1c33 62%,#08121f 99%);border-bottom:1px solid #669cc14d}
+#hud #orbital-minimap .wing-caption,#hud #wing-console .wing-caption{font:750 11px/1.2 system-ui,sans-serif;letter-spacing:.11em;color:var(--deck-ice);padding:0}
+#hud #minimap-expand{min-width:36px;min-height:25px;border-radius:0}
+#hud .scope-key{display:flex;justify-content:space-between;align-items:center;margin-top:6px;color:var(--deck-label);font:600 10px/1.1 system-ui,sans-serif}
+#hud .scope-key span{display:inline-flex;align-items:center;gap:4px}
+.scope-key i{display:inline-block;width:7px;height:7px;box-sizing:border-box}
+.scope-key i.own{background:white;clip-path:polygon(50% 0,100% 100%,50% 72%,0 100%)}
+.scope-key i.ally{border:1px solid #78d8fa;height:5px}
+.scope-key i.hostile{border:1px solid #f6a9dc;transform:rotate(45deg);width:6px;height:6px}
+#hud #wing-console{width:158px;top:254px;padding:8px 10px;gap:6px;border-top-color:var(--deck-lilac)}
+#hud #wing-console .wing-caption{color:var(--deck-lilac);white-space:nowrap}
+#hud #wing-console .wing-order b{font:650 10px/1.15 system-ui,sans-serif;letter-spacing:.05em}
+#hud #wing-console kbd,#hud #orbital-minimap kbd{background:#13283e;border-color:#8aafd26e;color:var(--deck-ink)}
+#hud #wing-recall{background:#102137;border-radius:2px;justify-content:space-between;padding-inline:7px}
+#hud #wing-recall[aria-pressed=true]{background:#3c2e65}
+#hud .pause-btn{background:#0b1525eb;border-color:#87b4de79;color:var(--deck-ink)}
+#hud[data-mode="campaign"]:not(.boss-active) .capacitor-hud{top:calc(177px + var(--safe-top))}
+@media(min-width:551px) and (max-height:560px){
+ #hud #orbital-minimap{width:155px}
+ #hud #wing-console{width:144px;top:calc(153px + var(--safe-top))}
+ #hud[data-mode="campaign"]:not(.boss-active) .capacitor-hud{top:calc(136px + var(--safe-top))}
+}
+@media(max-width:550px){
+ #hud .hud-left{width:124px;padding:7px 8px;grid-template-columns:1fr;gap:6px}
+ #hud .hud-score strong{font-size:clamp(14px,5vw,20px)}
+ #hud #orbital-minimap{right:9px;width:117px;top:calc(83px + var(--safe-top));padding:2px 4px 3px}
+ #hud #orbital-minimap .wing-caption,#hud #wing-console .wing-caption{font-size:9px}
+ #hud .scope-key{font-size:8px;margin-top:4px}
+ #hud .scope-key span{gap:2px}
+ #hud #wing-console{width:116px;top:calc(199px + var(--safe-top));padding:5px 6px}
+ #hud #wing-console .wing-order b{font-size:8px}
+ #hud #wing-console #wing-count{font-size:8px}
+ #hud[data-mode="campaign"] .hud-mission{width:calc(100% - 150px)}
+ #hud .hud-mission #objective{font-size:10px}
+ #hud[data-mode="campaign"]:not(.boss-active) .capacitor-hud{right:133px;top:calc(235px + var(--safe-top))}
+ #hud[data-mode="campaign"] #mission-signal{top:calc(292px + var(--safe-top));max-width:calc(100% - 150px)}
+}
+#hud #flight-telemetry{border:0;border-top:2px solid var(--deck-ice);background:linear-gradient(105deg,#0b182cf5,#090f1cbd);box-shadow:none}
+#hud :is(#hp-num,#shield-num){white-space:nowrap;font-size:9px}
+#hud #score-tile{background:transparent;box-shadow:none}
+#hud #flight-mission{background:linear-gradient(90deg,#101a2ef5,#101a2e65 83%,transparent);border:0;border-left:2px solid #c5a7ff;box-shadow:none}
+#hud[data-mode="campaign"]:not(.boss-active) .evolution-hud{top:calc(168px + var(--safe-top))}
+@media(min-width:551px) and (max-height:560px){
+ #hud[data-mode='campaign'] #mission-signal{top:calc(215px + var(--safe-top));left:16px;max-width:45vw;transform:none;text-align:left}
+}
+@media(max-width:550px){
+ #hud[data-mode="campaign"]:not(.boss-active) .evolution-hud{top:calc(187px + var(--safe-top));max-width:calc(100% - 148px)}
+}
+@media(max-width:550px){
+ #hud #flight-mission .defcon{white-space:nowrap;font-size:7px;letter-spacing:.07em;padding:4px}
+ #hud #flight-mission{gap:6px;align-items:flex-start}
+ #hud #flight-mission #timer{padding-top:3px}
+ #hud[data-mode="campaign"]:not(.boss-active) .capacitor-hud{top:calc(256px + var(--safe-top));left:16px;right:auto;width:129px;text-align:left}
+ #hud[data-mode="campaign"] #mission-signal{top:calc(302px + var(--safe-top))}
+}
+@media(max-width:550px) and (max-height:590px){
+ #hud #wing-console{top:calc(191px + var(--safe-top));gap:4px;padding:4px 6px}
+ #hud #wing-console .wing-order{min-height:42px;padding:0}
+ #hud #wing-console #wing-balance{height:42px}
+ #hud #wing-console #wing-recall{min-height:27px;padding-block:2px}
+}
+@media(min-width:551px) and (max-height:560px){
+ #hud[data-mode="campaign"]:not(.boss-active) .capacitor-hud{top:calc(257px + var(--safe-top));left:16px;right:auto;text-align:left}
+}

@@ -1,5 +1,5 @@
 import {orderOrbitalWing,wingAllocation} from './orbital-defense.mjs';
-import {orbitalEye,orbitalProjection} from './orbital-view.mjs';
+import {orbitalEye} from './orbital-view.mjs';
 import {LocalPerformance} from './local-performance.mjs';
 import {surveyNames,surveyRoute} from './solar.mjs';
 import {FLEET,shipSpec,normalizeFleet} from './fleet.mjs';
@@ -185,10 +185,13 @@ function updateWingConsole(g){
  const c=map.getContext?.('2d');if(!c)return;
  const w=map.width,h=map.height,host=g.hostileCarrier,pilot=g.player;
  const moon={x:orbitalEye.x+140,y:orbitalEye.y-105};
- const contacts=[orbitalEye,dock,pilot,...(host&&!host.dead?[host]:[])];
- const project=orbitalProjection(contacts,w,h);
- const loc=p=>{const q=project(p);return {x:Math.max(9,Math.min(w-9,q.x)),y:Math.max(9,Math.min(h-9,q.y))};};
- const mark=(p,shape,r,color)=>{const q=loc(p),{x,y}=q;c.fillStyle=color;c.strokeStyle=color;c.lineWidth=1.6;c.beginPath();
+ // Fixed-scale local scope. Far contacts keep a bearing rather than pulling the entire map to a new scale.
+ const project=p=>({x:w*.5+(p.x-pilot.x)*.092,y:h*.5+(p.y-pilot.y)*.092});
+ const loc=p=>{const q=project(p),dx=q.x-w*.5,dy=q.y-h*.5;
+  const t=Math.min(1,(w*.5-15)/Math.max(.001,Math.abs(dx)),(h*.5-15)/Math.max(.001,Math.abs(dy)));
+  return {x:w*.5+dx*t,y:h*.5+dy*t,out:t<1,angle:Math.atan2(dy,dx)};};
+ const mark=(p,shape,r,color)=>{const q=loc(p),{x,y}=q;c.fillStyle=color;c.strokeStyle=color;c.lineWidth=2.5;c.beginPath();
+  if(q.out){c.save();c.translate(x,y);c.rotate(q.angle);c.moveTo(-4,-6);c.lineTo(3,0);c.lineTo(-4,6);c.stroke();c.restore();return;}
   if(shape==='orbit'){c.arc(x,y,r,0,Math.PI*2);c.stroke();c.beginPath();c.arc(x,y,2,0,Math.PI*2);c.fill();return;}
   if(shape==='ally'){c.roundRect(x-r,y-r*.45,r*2,r*.9,2);c.stroke();c.fillRect(x-r*.6,y-1,r*1.2,2);return;}
   if(shape==='hostile'){c.moveTo(x-r,y);c.lineTo(x,y-r*.65);c.lineTo(x+r,y);c.lineTo(x,y+r*.65);c.closePath();c.stroke();return;}
@@ -196,21 +199,26 @@ function updateWingConsole(g){
   c.arc(x,y,r,0,Math.PI*2);c.fill();
  };
  c.clearRect(0,0,w,h);
- c.strokeStyle='#91b6ee24';c.lineWidth=1;c.setLineDash([2,6]);c.beginPath();
- for(const x of [w*.25,w*.5,w*.75]){c.moveTo(x,7);c.lineTo(x,h-7);}
- for(const y of [h*.25,h*.5,h*.75]){c.moveTo(7,y);c.lineTo(w-7,y);}
- c.stroke();c.setLineDash([]);
- mark(orbitalEye,'orbit',7,'#82bfff');mark(moon,'dot',2.2,'#c4cdda');
+ const cx=w*.5,cy=h*.5;
+ c.strokeStyle='#62baf647';c.lineWidth=1.5;
+ for(const r of [30,59,88]){c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.stroke();}
+ c.strokeStyle='#67b8fa60';c.beginPath();
+ for(let i=0;i<12;i++){const a=i*Math.PI/6,cs=Math.cos(a),sn=Math.sin(a),r=i%3===0?80:84;c.moveTo(cx+cs*r,cy+sn*r);c.lineTo(cx+cs*88,cy+sn*88);}
+ for(const x of [9,w-9]){c.moveTo(x,cy-6);c.lineTo(x,cy+6);}
+ c.stroke();
+ mark(orbitalEye,'orbit',9,'#82bfff');mark(moon,'dot',2.2,'#c4cdda');
  const t=loc(orbitalEye),left=t.x>w-82;c.font='700 20px monospace';c.textAlign=left?'right':'left';
  c.strokeStyle='#080e19';c.lineWidth=4;c.fillStyle='#e0eeff';
- const labelX=t.x+(left?-11:11),labelY=Math.max(17,Math.min(h-5,t.y+5));
+ const labelX=t.x+(left?-12:12),labelY=Math.max(17,Math.min(h-5,t.y+5));
  c.strokeText('TERRA',labelX,labelY);c.fillText('TERRA',labelX,labelY);
- mark(dock,'ally',9,dock.hp>0?'#78d8fa':'#8194a6');if(host&&!host.dead)mark(host,'hostile',10,'#f6a9dc');
+ mark(dock,'ally',11,dock.hp>0?'#78d8fa':'#8194a6');if(host&&!host.dead)mark(host,'hostile',12,'#f6a9dc');
  const groups=new Map();
- for(const e of g.enemies){if(e.dead||e.hp<=0||!(e.hiveWing||e.squad))continue;const key=e.squad?.id||(e.orbitalRaider?'raiders':'hostile');if(!groups.has(key)&&groups.size>=8)continue;const cell=groups.get(key)||{x:0,y:0,n:0};cell.x+=e.x;cell.y+=e.y;cell.n++;groups.set(key,cell);}
+ let singles=0;
+ for(const e of g.enemies){if(e.dead||e.hp<=0)continue;
+  if(!(e.hiveWing||e.squad)){if(singles<14&&!loc(e).out){mark(e,'dot',3.4,'#f5acd8');singles++;}continue;}const key=e.squad?.id||(e.orbitalRaider?'raiders':'hostile');if(!groups.has(key)&&groups.size>=8)continue;const cell=groups.get(key)||{x:0,y:0,n:0};cell.x+=e.x;cell.y+=e.y;cell.n++;groups.set(key,cell);}
  for(const cell of groups.values())mark({x:cell.x/cell.n,y:cell.y/cell.n},'hostile',Math.min(6,2.5+cell.n*.5),'#eda9d4');
  for(const wing of dock.wings)mark(wing,'wing',3.8,wing.assignment==='strike'?'#c7baff':'#88f2ed');
- const q=loc(pilot);c.save();c.translate(q.x,q.y);c.rotate(pilot.angle||0);c.fillStyle='#fff';c.beginPath();c.moveTo(10,0);c.lineTo(-6,-5);c.lineTo(-3,0);c.lineTo(-6,5);c.closePath();c.fill();c.restore();
+ const q=loc(pilot);c.save();c.translate(q.x,q.y);c.rotate(pilot.angle||0);c.fillStyle='#fff';c.beginPath();c.moveTo(13,0);c.lineTo(-8,-7);c.lineTo(-4,0);c.lineTo(-8,7);c.closePath();c.fill();c.restore();
 }
 $('wing-balance')?.addEventListener('input',e=>{if(game&&orderOrbitalWing(game,'split',Number(e.target.value)))updateWingConsole(game);});
 function recallWing(){if(game&&orderOrbitalWing(game,'recall'))updateWingConsole(game);}
