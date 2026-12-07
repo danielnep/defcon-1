@@ -1,7 +1,7 @@
 export class Encounters {
  constructor(){this.size=1;this.rank=0;this.samples=[];this.active=null;this.ready=0;this.round=0;}
  update(g,stage){
-  const live=g.enemies.filter(e=>!e.dead);
+  let live=g.enemies.filter(e=>!e.dead);
   if(this.active){
    const encounter=this.active;
    if(encounter.support && g.time>=encounter.arrival){
@@ -10,14 +10,14 @@ export class Encounters {
      const direction=Math.atan2(leader.y-g.player.y,leader.x-g.player.x);
      const count=Math.min(encounter.support,5-live.length);
      for(let i=0;i<count;i++){
-      const point=g.entryPoint(direction+(i-(count-1)/2)*.35,-55);
+      const point=g.hostileEntry(direction+(i-(count-1)/2)*.42,.5);
       const ally=g.spawnEnemy('hunter',point.x,point.y);
       ally.leaderId=leader.id;
       ally.formationSide=i===2?0:(i===0?-52:52);
       ally.formationDepth=i===2?100:54;
      }
      encounter.size+=Math.max(0,count);
-     if(count>0)g.emit('enemyReinforcements',{count});
+     if(count>0){g.emit('enemyReinforcements',{count});live=g.enemies.filter(e=>!e.dead);}
     }
     encounter.support=0;
    }
@@ -25,12 +25,19 @@ export class Encounters {
     const p=g.player;
     const visible=live.some(e=>Math.abs(e.x-p.x)<g.view.w*.45 && Math.abs(e.y-p.y)<g.view.h*.40);
     if(visible)encounter.lastContact=g.time;
-    else if(g.time-(encounter.lastContact??encounter.time)>2.2){
-     // Bring one straggler back through the entry animation; preserve HP and encounter totals.
-     const enemy=live[0],distance=Math.min(240,g.view.w*.32,g.view.h*.31);
-     enemy.x=p.x+Math.cos(p.angle)*distance;enemy.y=p.y+Math.sin(p.angle)*distance;
-     enemy.warning=.62;enemy.entryDuration=.62;enemy.trail=[];enemy.vx=0;enemy.vy=0;
+    else if(g.time-(encounter.lastContact??encounter.time)>5){
+     // Recover genuinely lost members offscreen on their own side, never pop into the pilot's nose.
+     for(const enemy of live){
+      const dx=enemy.x-p.x,dy=enemy.y-p.y;if(Math.hypot(dx,dy)<Math.min(1550,Math.max(g.view.w,g.view.h)*.95+190))continue;
+      const point=g.hostileEntry(Math.atan2(dy,dx),.5);
+      enemy.x=point.x;enemy.y=point.y;enemy.warning=.62;enemy.entryDuration=.62;enemy.trail=[];enemy.vx=0;enemy.vy=0;
+     }
      encounter.lastContact=g.time;
+    }
+    if(g.time>=encounter.nextWing && live.length<5 && encounter.size<8 && !g.boss){
+     const count=Math.min(2,5-live.length,8-encounter.size);
+     g.spawnFormation(stage,count,count);encounter.size+=count;encounter.nextWing=g.time+9;
+     g.emit('enemyReinforcements',{count});
     }
     return;
    }
@@ -49,7 +56,7 @@ export class Encounters {
    return;
   }
   if(g.boss||live.length||g.time<this.ready)return;
-  this.active={time:g.time,kills:g.kills,dodges:g.nearMisses,shots:0,hits:0,size:this.size};
+  this.active={time:g.time,kills:g.kills,dodges:g.nearMisses,shots:0,hits:0,size:this.size,nextWing:g.time+9};
   g.spawnFormation(stage,this.size,this.size);
   const leader=g.enemies.find(e=>!e.dead);
   if(leader && g.kills>=3){

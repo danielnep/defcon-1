@@ -98,7 +98,11 @@ export class Game{
   dash(){const p=this.player;if(this.state!=='playing'||p.dashCd>0)return false;p.dashX=Math.cos(p.angle);p.dashY=Math.sin(p.angle);p.dashTime=.22;p.dashCd=this.dashMax;p.invul=Math.max(p.invul,.45);this.emit('dash');return true;}
   pulse(){const p=this.player;if(this.state!=='playing'||p.pulseCd>0)return false;p.pulseCd=this.pulseMax;const radius=this.pulseRadius;this.rings.push({x:p.x,y:p.y,r:0,max:radius,life:.65,total:.65,color:'#95e7f4'});for(const e of this.enemies){if(e.dead||e.warning>0||dist(p,e)>radius+e.r)continue;this.damageEnemy(e,this.pulseDamage);if(this.progression.levels.pulse>=2)e.slow=2;const a=Math.atan2(e.y-p.y,e.x-p.x);e.x+=Math.cos(a)*55;e.y+=Math.sin(a)*55;}if(this.boss&&dist(p,this.boss)<radius+this.boss.r)this.damageBoss(95+(this.progression.levels.pulse-1)*25);if(this.progression.levels.pulse>=2)this.bombs=this.bombs.filter(b=>dist(p,b)>radius);this.hostile=this.hostile.filter(b=>dist(p,b)>radius);p.invul=Math.max(p.invul,.55);this.shake=5;this.emit('pulse');return true;}
   entryPoint(angle,margin=170){const p=this.player,dx=Math.cos(angle),dy=Math.sin(angle),rx=this.view.w*.5/Math.max(.01,Math.abs(dx)),ry=this.view.h*(dy<0?.56:.44)/Math.max(.01,Math.abs(dy)),distance=Math.min(rx,ry)+margin;return {x:p.x+dx*distance,y:p.y+dy*distance};}
-  spawnEnemy(type,x,y){const spec=FOES[type]||FOES.scout,p=this.player;if(x===undefined){const ahead=this.random()<.78,a=p.angle+(ahead?(this.random()-.5)*Math.PI: this.random()*TAU);const position=this.entryPoint(a,-55);x=position.x;y=position.y;}const e={id:++this.id,type,...spec,x,y,vx:0,vy:0,angle:0,warning:.65,fire:.42+this.random()*.38,hp:spec.hp,maxHp:spec.hp,trail:[],age:0,dead:false,hit:0};evolveEnemy(this,e,this.maestro?.variant(type));e.warning=Math.max(1.2,e.warning);e.entryDuration=e.warning;e.angle=Math.atan2(p.y-y,p.x-x);this.enemies.push(e);this.emit('enemyDiscovered',{enemyType:e.type,id:e.id,weapon:e.weapon,carrier:e.carrier,tier:e.tier});return e;}
+  hostileEntry(angle,roll=this.random()){
+    const margin=roll<.87?130:roll<.97?4:-72;
+    return {...this.entryPoint(angle,margin),arrival:margin>=100?'outside':margin>=0?'edge':'visible'};
+  }
+  spawnEnemy(type,x,y){const spec=FOES[type]||FOES.scout,p=this.player;if(x===undefined){const a=this.random()*TAU;const position=this.hostileEntry(a);x=position.x;y=position.y;}const e={id:++this.id,type,...spec,x,y,vx:0,vy:0,angle:0,warning:.65,fire:.42+this.random()*.38,hp:spec.hp,maxHp:spec.hp,trail:[],age:0,dead:false,hit:0};evolveEnemy(this,e,this.maestro?.variant(type));e.warning=Math.max(1.2,e.warning);e.entryDuration=e.warning;e.angle=Math.atan2(p.y-y,p.x-x);this.enemies.push(e);this.emit('enemyDiscovered',{enemyType:e.type,id:e.id,weapon:e.weapon,carrier:e.carrier,tier:e.tier});return e;}
   spawnBoss(final=true){if(final){this.enemies=[];this.hostile=[];}this.beams=[];this.boss=createBoss(this,final);this.emit('boss',{name:this.boss.name,final});}
   fireHostile(x,y,a,speed=165,r=5,kind='bullet',damage=kind==='missile'?22:14){this.hostile.push({x,y,px:x,py:y,vx:Math.cos(a)*speed*this.rules.speed,vy:Math.sin(a)*speed*this.rules.speed,r,life:kind==='missile'?3.2:2.6,kind,angle:a,speed:speed*this.rules.speed,grazed:false,damage});}
   damageEnemy(e,damage,chain=false,shotDistance=0){if(this.state!=='playing'||e.dead||e.warning>0)return;e.hp-=damage;e.hit=.1;if(e.hp<=0)this.killEnemy(e,chain,shotDistance);}
@@ -131,19 +135,18 @@ export class Game{
   }
   spawnFormation(stage,limit,requested=null){
     const p=this.player,config=SECTORS[stage],count=Math.min(limit,requested??(this.director.formationSize+(stage>=2&&this.director.phase==='siege'?1:0)));if(count<=0)return;
-    const policy=this.agentPolicy,wave=this.director.waves++,flank=policy.formation==='pincer',heading=p.angle+(wave===0?0:policy.flank+(this.random()-.5)*.5);
+    const policy=this.agentPolicy,wave=this.director.waves++,flank=policy.formation==='pincer',heading=this.random()*TAU+(wave===0?0:policy.flank);
+    const opening=wave===0&&stage===0&&count===1&&this.time<1;
+    const roll=this.random();
     const composition=this.mode==='endless'&&wave>0?endlessWave({stage,wave,count,pressure:this.director.pressure,skill:this.director.momentum}):null;
     for(let i=0;i<count;i++){
       const slot=i-(count-1)/2;
       const angle=heading+slot*(flank?.48:policy.formation==='arc'?.32:.24);
-      const inset=65+(policy.formation==='wedge'?Math.abs(slot)*16:0);
-      const edge=this.entryPoint(angle,-inset);
-      if(wave===0&&stage===0&&count===1&&this.time<1){
-        const ahead=Math.min(235,this.view.h*.32);
-        edge.x=p.x+Math.cos(heading)*ahead;edge.y=p.y+Math.sin(heading)*ahead;
-      }
+      const edge=this.hostileEntry(angle,i>0?Math.min(.86,roll):roll);
       const e=this.spawnEnemy(composition?.[i]??config.types[Math.floor(this.random()*config.types.length)],edge.x,edge.y);
-      if(wave===0&&stage===0&&count===1&&this.time<1){e.warning=.42;e.entryDuration=.42;}
+      if(opening){e.warning=.42;e.entryDuration=.42;}
+      e.arrival=edge.arrival;
+      if(count>1)e.squad={id:wave,heading,slot,count,pattern:policy.formation,started:this.time,fireAt:this.time+2.4+i*.21};
       e.fire=1.1+this.random()*.5;
     }
     this.emit('formation',{count,flank});

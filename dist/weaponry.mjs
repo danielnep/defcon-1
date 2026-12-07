@@ -32,6 +32,19 @@ export function moveEnemy(game,e,dt){const p=game.decoy?{...game.player,...game.
    sy=sy*(1-weight)+dy/Math.max(1,gap)*weight;
   }else delete e.leaderId;
  }
+ if(e.squad){
+  const s=e.squad,forming=game.time<s.started+2.7;
+  const phase=(game.time-s.started-2.7+9)%6;
+  // A shared battle axis assigns distinct lanes; outer ships cross or sweep instead of piling on the leader.
+  const spread=s.pattern==='pincer'?.46:s.pattern==='arc'?.34:.24;
+  const bearing=s.heading+s.slot*spread+(forming?0:Math.sign(s.slot)*Math.sin(phase*Math.PI/3)*.20);
+  const depth=forming?Math.min(285,Math.max(145,Math.min(game.view.w,game.view.h)*.40)):phase<2.3?155:245;
+  const radius=depth+(s.pattern==='wedge'?Math.abs(s.slot)*38:s.slot%2===0?38:0);
+  const tx=p.x+Math.cos(bearing)*radius-e.x,ty=p.y+Math.sin(bearing)*radius-e.y,gap=Math.hypot(tx,ty);
+  const gain=Math.min(1,gap/105),weight=forming?.88:.62;
+  sx=sx*(1-weight)+tx/Math.max(1,gap)*weight*gain;
+  sy=sy*(1-weight)+ty/Math.max(1,gap)*weight*gain;
+ }
  const avoid=avoidance(e,game);sx+=avoid.x;sy+=avoid.y;const len=Math.max(1,Math.hypot(sx,sy)),slow=e.slow>0?.55:1,speed=Math.min(220,e.speed*game.rules.speed)*slow;// Light attackers fly an intercept alongside the pilot before breaking away.
  const lightHull=e.type==='scout'||e.type==='hunter';
  const intercept=lightHull && !e.duelist ? .5 : lightHull ? .36 : .16;
@@ -48,7 +61,7 @@ export function attackEnemy(game,e){const p=game.decoy?{...game.player,...game.d
  if(Math.abs(dx)>game.view.w*.46 || dy < -game.view.h*.44 || dy>game.view.h*.36){
   e.fire=Math.max(e.fire,.65);return;
  }
- if(e.fire>0||d>600||d<85)return;
+ if(e.fire>0||d>600||d<85||e.squad&&game.time<e.squad.fireAt)return;
  const volley=e.weapon==='fan'?3:v?.burst===2?2:1;
  if(e.weapon!=='grenade' && game.hostile.length+volley>4+Math.floor(12*game.director.intensity)){
    e.fire=.25+game.random()*.25;
