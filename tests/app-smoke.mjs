@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Game} from '../dist/engine.mjs';
 import {GameAudio} from '../dist/audio.mjs';
+import {RockFragments} from '../dist/rock-fragments.mjs';
+const acceptRock=RockFragments.prototype.accept;let rockCalls=0,rockAccepted=0;RockFragments.prototype.accept=function(e){rockCalls++;const accepted=acceptRock.call(this,e);if(accepted)rockAccepted++;return accepted;};
 const actualEffect=GameAudio.prototype.effect;let shotDispatches=0;
 GameAudio.prototype.effect=function(type){if(type==='shot')shotDispatches++;return actualEffect.call(this,type);};
 let activeGame;const originalUpdate=Game.prototype.update;Game.prototype.update=function(dt){activeGame=this;return originalUpdate.call(this,dt);};
@@ -31,6 +33,15 @@ activeGame.asteroids=[];const target=activeGame.spawnEnemy('scout',pilot.x+Math.
 target.warning=0;activeGame.fireTimer=0;advance(1);
 assert.ok(shotDispatches>initialShots,'real app dispatches shot to GameAudio.effect');
 activeGame.enemies=activeGame.enemies.filter(e=>e!==target);activeGame.bullets=[];
+// Real app frame drains the engine event and dispatches the visual exactly once.
+const rock={x:pilot.x+46,y:pilot.y,r:22,seed:1337,rockId:'smoke:break'};
+activeGame.asteroids=[rock];activeGame.asteroidTimer=999;
+Object.assign(pilot,{vx:920,vy:0,angle:0,speed:920,dashTime:.22,invul:0});
+const priorCalls=rockCalls,priorAccepted=rockAccepted;
+advance(4);assert.equal(activeGame.asteroids.length,0);
+assert.equal(rockCalls-priorCalls,1);assert.equal(rockAccepted-priorAccepted,1);
+advance(45);assert.equal(rockCalls-priorCalls,1);
+console.log('Actual app frame dispatched exactly one rock:break to fragment presentation.');
 console.log('Actual app frame dispatched a real shot.');
 const canvas=elements.get('space');
 activeGame.progression.flightTime=110;activeGame.progression.earn(42,activeGame);activeGame.player.invul=999;advance(670,false);assert.equal(activeGame.state,'playing');assert.ok(!elements.get('evolution-toast').classes.has('hidden'));assert.match(elements.get('evolution-toast-name').textContent,/Armamento/);activeGame.player.invul=999;advance(1320);assert.match(elements.get('evolution-toast-name').textContent,/Vórtex/);const beforeNotice=activeGame.time;advance(120);assert.ok(activeGame.time>beforeNotice);assert.ok(saved().seenLessons.includes('assault'));

@@ -1,3 +1,4 @@
+import {rockState,isBrokenRock} from './asteroid-impact.mjs';
 import {hash,seeded} from './agents/shared/index.mjs';
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export function avoidance(ship,game,{includePlayer=true}={}){let x=0,y=0;const obstacles=[...game.asteroids,...game.enemies.filter(e=>!e.dead),...game.escorts.filter(e=>e.role==='assault'&&e.hp>0)];if(includePlayer)obstacles.push(game.player);if(game.boss)obstacles.push(game.boss);for(const o of obstacles){if(o===ship)continue;const dx=ship.x-o.x,dy=ship.y-o.y,d=Math.hypot(dx,dy),safe=(ship.r||9)+(o.r||12)+34;if(d<safe){const force=(1-d/safe)*3.4,a=d>.01?Math.atan2(dy,dx):((ship.id||1)*2.4);x+=Math.cos(a)*force;y+=Math.sin(a)*force;}}return {x,y};}
@@ -49,4 +50,4 @@ export function separate(ship,game){
   contact(ship,other);
  }
 }
-export function refreshAsteroids(game){const p=game.player,cx=Math.floor(p.x/700),cy=Math.floor(p.y/700),key=cx+':'+cy;if(game.asteroidCell===key)return;game.asteroidCell=key;const rocks=[];for(let x=cx-1;x<=cx+1;x++)for(let y=cy-1;y<=cy+1;y++){const random=seeded(hash('d1-rock:'+x+':'+y));const rock={x:x*700+100+random()*500,y:y*700+100+random()*500,r:22+random()*18,seed:hash(x+':'+y),layer:1};if(distance(p,rock)>125)rocks.push(rock);}game.asteroids=rocks;}
+export function refreshAsteroids(game){const p=game.player,cx=Math.floor(p.x/700),cy=Math.floor(p.y/700),key=cx+':'+cy;if(game.asteroidCell===key)return;game.asteroidCell=key;const rocks=[];for(let x=cx-1;x<=cx+1;x++)for(let y=cy-1;y<=cy+1;y++){const random=seeded(hash('d1-rock:'+x+':'+y));const rock={x:x*700+100+random()*500,y:y*700+100+random()*500,r:22+random()*18,seed:hash(x+':'+y),layer:1,rockId:'field:'+x+':'+y};if(distance(p,rock)>125&&!isBrokenRock(game,rock))rocks.push({...rock,...rockState(game,rock)});}game.asteroids=rocks;}
