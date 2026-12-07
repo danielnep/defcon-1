@@ -55,3 +55,14 @@
 #hud #survey-status{border-color:#cbb4ff;background:#160f2bdc;color:#e8d8ff}
 #hud #hint{border-color:#b99af5;color:#f3eaff;background:#110c22dd}
 @media(max-width:420px){#hud .hud-left{padding:5px 8px}#hud .hud-mission strong,#hud .evolution-hud strong{font-size:8px}#hud .hud-score strong{font-size:20px}}
+
+/* Keep stacked combat instruments clear of the health and kill rows. */
+@media (orientation:portrait) and (max-width:700px){
+ #hud .hud-left .label{font-size:8px;letter-spacing:.025em;white-space:nowrap}
+ #hud .hud-left{padding:5px 7px}
+ #hud .evolution-hud,#hud .capacitor-hud{top:calc(226px + var(--safe-top))}
+ #hud[data-mode="campaign"]:not(.boss-active) .evolution-hud,#hud[data-mode="campaign"]:not(.boss-active) .capacitor-hud{top:calc(182px + var(--safe-top))}
+ #hud #boss-hud{top:calc(280px + var(--safe-top))}
+ #hud .evolution-hud>div:first-child{align-items:baseline}
+ #hud .evolution-hud strong{white-space:normal}
+}
