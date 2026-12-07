@@ -64,15 +64,16 @@ export class Renderer{
    g.addColorStop(.75,color+'06');g.addColorStop(1,color+'00');
    c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);
   }
-  // Curved emission bands are baked into this same shared texture, not drawn per frame.
-  c.save();c.translate(520,540);c.rotate(-.56);c.scale(1,.34);
-  for(const [color,width,alpha,offset] of [['#8a56d5',148,.16,-37],['#496def',87,.17,2],['#72a0fd',26,.11,26],['#81cacf',10,.07,45]]){
-   const spread=c.createLinearGradient(-460,0,470,0);
-   spread.addColorStop(0,color+'00');spread.addColorStop(.36,color);spread.addColorStop(.66,color);spread.addColorStop(1,color+'00');
-   c.strokeStyle=spread;c.globalAlpha=alpha;c.lineWidth=width;c.beginPath();
-   c.moveTo(-480,offset+12);c.bezierCurveTo(-180,offset+210,130,offset-215,485,offset-8);c.stroke();
+  // One cached cloud texture. Soft, overlapping pockets avoid linear bands.
+  const grain=seeded(4168);
+  for(let i=0;i<64;i++){
+   const t=grain(),bend=Math.sin(t*Math.PI)*98-Math.sin(t*2*Math.PI)*37,scatter=(grain()-.5)*(100+150*Math.sin(t*Math.PI));
+   const x=118+825*t,y=810-560*t+bend+scatter,r=23+grain()*88;
+   const col=['#387cc1','#4568c6','#6951a3','#438c9c','#865588'][Math.floor(grain()*5)];
+   const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col+(i%7===0?'25':'1a'));g.addColorStop(.58,col+'0f');g.addColorStop(1,col+'00');
+   c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);
   }
-  c.restore();return s;
+  return s;
  }
  makePlanet(){
   const s=this.surface(600,600);if(!s)return null;const c=s.getContext('2d'),cx=300,cy=300,r=228;
@@ -511,10 +512,10 @@ export class Renderer{
   }
  }
  drawOrbitalView(game){
-  if(!game.orbitPinned&&(game.orbitDismissed||!(game.mode==='campaign'&&game.stage===0&&game.time<5.4)&&!(game.time<(game.orbitBriefUntil||0))))return;
+  if(!game.orbitPinned&&(game.mode==='campaign'||game.orbitDismissed||!(game.time<(game.orbitBriefUntil||0))))return;
   const d=game.orbitalDock,h=game.hostileCarrier,pilot=game.player;
   if(!d)return;
-  const compact=this.w<550,c=this.c,w=compact?Math.min(215,this.w-24):Math.min(272,this.w-70),ht=102,x=compact?12:this.w-w-17,y=this.h<550?118:compact?212:137;
+  const compact=this.w<550,c=this.c,w=compact?Math.min(215,this.w-24):Math.min(272,this.w-70),ht=102,x=compact?12:Math.max(12,this.w-w-155),y=this.h<550?118:compact?216:138;
   const contacts=[orbitalEye,d,pilot,...(h&&!h.dead?[h]:[])],project=orbitalProjection(contacts,w,ht-21);
   c.save();c.translate(x,y);
   c.fillStyle='#080f1eea';c.fillRect(0,0,w,ht);
