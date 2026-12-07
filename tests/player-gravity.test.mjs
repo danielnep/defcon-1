@@ -30,3 +30,23 @@ test('distortion announces entry, temporarily reduces control and restores on ex
  const events=g.drain().map(e=>e.type);assert.ok(events.includes('gravity:warning')&&events.includes('gravity:control-restored'));
  assert.ok(segmentDistance(0,0,{x:-40,y:21},{x:22,y:21})>20);
 });
+
+test('distortion is tangible across a near-two-second exposure and releases immediately outside',()=>{
+ const field=new Gravity('distortion',{radius:180});
+ const p={x:45,y:0};field.step(10,p);
+ assert.equal(field.step(10.25,p).control,.32);
+ assert.equal(field.step(10.8,p).control,0);
+ assert.equal(field.step(11.6,p).control,.55);
+ assert.equal(field.step(12.21,p).control,1);
+ p.x=250;field.step(13,p);p.x=45;field.step(14,p);
+ assert.equal(field.step(14.7,p).control,0);
+ p.x=250;assert.equal(field.step(14.8,p).control,1);
+});
+test('stronger vortex has real pull but boosting can overcome it',()=>{
+ const g=quiet(new Game({mode:'endless'}));
+ const f=new Gravity('vortex',{radius:188,core:24});g.playerAnomalies=[f];
+ Object.assign(g.player,{x:35,y:0,vx:0,vy:0,dashTime:0});beforePlayerGravity(g,1/60);
+ assert.ok(g.player.vx<-12);
+ Object.assign(g.player,{vx:0,vy:0,dashTime:.3});beforePlayerGravity(g,1/60);
+ assert.ok(g.player.vx>=-7.17&&g.player.vx<0);
+});

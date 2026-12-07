@@ -150,3 +150,13 @@ test('enemy movement separation uses the same rock physics and an independent co
  const breaks=events(g,'rock:break');assert.equal(breaks.length,1);assert.equal(breaks[0].source,'collision');assert.equal(breaks[0].owner,'enemy');
  near(e.vx,e.speed*1.7*ROCK_IMPACT.breakRetention);near(e.vy,40);
 });
+
+test('field has more reachable destructible variety, stable placement and bounded bodies',()=>{
+ const g=make('flight');g.asteroidCell=null;refreshAsteroids(g);
+ const initial=g.asteroids.map(r=>[r.rockId,r.x,r.y,r.r]);
+ assert.ok(initial.length>=13&&initial.length<=18,initial.length);
+ assert.ok(initial.some(([id,x,y])=>id.endsWith(':b')&&y<0&&Math.abs(x)<70));
+ Object.assign(g.player,{x:100000,y:100000});refreshAsteroids(g);
+ Object.assign(g.player,{x:0,y:0});refreshAsteroids(g);
+ assert.deepEqual(g.asteroids.map(r=>[r.rockId,r.x,r.y,r.r]),initial);
+});
