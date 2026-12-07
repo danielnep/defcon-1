@@ -11,7 +11,7 @@ test('salva real do Game.update chega ao efeito shot, sem alteração do barrame
  const previous=globalThis.AudioContext;globalThis.AudioContext=Context;try{
  let enabled=true;const audio=new GameAudio({enabled:()=>enabled});audio.init();const game=new Game({random:()=>.5});game.drain();
  const p=game.player;game.asteroids=[];const enemy=game.spawnEnemy('scout',p.x+Math.cos(p.angle)*180,p.y+Math.sin(p.angle)*180);enemy.warning=0;game.fireTimer=0;game.drain();
- const app=readFileSync(new URL('../dist/app.mjs',import.meta.url),'utf8');assert.match(app,/for\(const e of game\.drain\(\)\)\{\s*audio\.combatCue\(e\.type\);\s*audio\.effect\(e\.type\);/);
+ const app=readFileSync(new URL('../dist/app.mjs',import.meta.url),'utf8');assert.match(app,/for\(const e of events\)\{\s*audio\.combatCue\(e\.type\);\s*if\(shouldPlayCombatEffect\(e\.type,fatal\)\)audio\.effect\(e\.type\);/);
  game.update(1/60);const events=game.drain();assert.ok(events.some(e=>e.type==='shot'&&e.count>0));
  for(const e of events){audio.combatCue(e.type);audio.effect(e.type)}assert.ok(audio.pulseShot);assert.equal(audio.ctx.shots.length,1);assert.equal(audio.ctx.shots[0].output.output.output,audio.master);
  for(let i=1;i<12;i++){audio.ctx.currentTime=i*.075;audio.effect('shot')};assert.ok(audio.ctx.shots.length>2);for(const s of audio.ctx.shots){assert.ok(audio.ctx.shots.filter(o=>o.started<=s.started&&o.started+o.buffer.duration>s.started).length<=MAX_VOICES)}

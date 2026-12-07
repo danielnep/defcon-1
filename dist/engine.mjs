@@ -165,7 +165,7 @@ export class Game{
   resolvePlayerDefeat(source){
     const p=this.player;if(this.state!=='playing'||p.hp>0)return;
     if(p.hp<=0&&this.reserveEnabled&&!p.reserveUsed){p.reserveUsed=true;p.hp=Math.max(1,Math.round(p.maxHp*.1));p.invul=2;p.reserveFlash=1.8;this.hostile=this.hostile.filter(s=>dist(p,s)>240);this.bombs=this.bombs.filter(b=>dist(p,b)>b.r+100);this.director.recover(this,4.2);this.rewards.emergency(this);this.rings.push({x:p.x,y:p.y,r:0,max:260,life:.7,total:.7,color:'#a9efff'});this.emit('reserve');}
-    else if(p.hp<=0){this.state='dead';this.flightRecap.end(this.time,p,source);this.explode(p.x,p.y,50,'#95e7f4');this.emit('dead');}
+    else if(p.hp<=0){this.state='dead';this.flightRecap.end(this.time,p,source);this.emit('dead');}
   }
   resolveGravityCore(){
     if(this.state!=='playing')return;

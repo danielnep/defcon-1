@@ -36,7 +36,11 @@ export class Encounters {
    }
    const a=this.active,seconds=g.time-a.time,shield=g.player.shield/g.player.maxShield;
    const clean=g.kills-a.kills>=a.size&&seconds<20&&shield>.65&&(g.nearMisses>a.dodges||a.hits/Math.max(1,a.shots)>=.24);
-   this.samples.push(clean);this.active=null;this.ready=g.time+(clean?1:1.45);
+   this.samples.push(clean);this.active=null;
+   // First clear in Endless: reward control with a clearly signaled second attacker.
+   const quickOpening=g.mode==='endless'&&stage===0&&g.kills===1&&a.kills===0&&seconds<13&&shield>=.72;
+   this.ready=g.time+(quickOpening?.68:clean?1:1.45);
+   if(quickOpening)this.size=Math.max(this.size,2);
    if(this.samples.length===3){
     if(this.samples.every(Boolean)){if(this.round%2===0)this.rank++;else this.size=Math.min(5,this.size+1);this.round++;}
     else if(shield<.45)this.size=Math.max(1,this.size-1);
