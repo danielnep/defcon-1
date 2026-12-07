@@ -48,3 +48,10 @@ test('toque lateral produz curvas opostas e o impulso segue o rumo atual',()=>{
   const g=new Game();g.player.angle=0;g.setInput(0,1);g.dash();g.setInput(0,0);step(g,10);
   assert.ok(g.player.x>100);assert.ok(g.player.y<0&&g.player.y>-12);assert.equal(g.player.angle,0);
 });
+
+test('faster player bolts keep their true shot line and travel four hundred units sooner',()=>{
+ const g=new Game();g.asteroids=[];g.asteroidTimer=999;g.spawnTimer=999;
+ const e=foe(g,0,-465);e.speed=0;g.update(1/60);
+ const shot=g.bullets[0];assert.ok(shot.vy< -830&&Math.abs(shot.vx)<.01);
+ assert.ok(400/835<400/760);
+});

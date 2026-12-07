@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import {Game} from '../dist/engine.mjs';
 import {spawnHostileCarrier,hitHostileCarrier,updateHostileCarrier,carrierVariants} from '../dist/hostile-carrier.mjs';
 const make=(random=()=>.2,mode='campaign')=>{const g=new Game({mode,random});g.asteroids=[];g.asteroidTimer=999;g.spawnTimer=999;return g;};
-test('three distinct hostile hull variants, not present in Voo Livre or Duelo',()=>{
+test('three distinct hostile hull variants, present in all battle modes, but never in Voo Livre',()=>{
  for(const [n,random] of [[0,.12],[1,.5],[2,.9]]){
   const g=make(()=>random);const h=spawnHostileCarrier(g);
   assert.equal(h.variant,carrierVariants[n]);assert.equal(h.hp,h.variant.hp);assert.ok(h.r>40);
   assert.equal(spawnHostileCarrier(g),null);
  }
- for(const mode of ['flight','duel','endless'])assert.equal(spawnHostileCarrier(make(()=>.4,mode)),null);
+ assert.equal(spawnHostileCarrier(make(()=>.4,'flight')),null);
+ for(const mode of ['duel','endless'])assert.ok(spawnHostileCarrier(make(()=>.4,mode)));
 });
 test('an actual pilot projectile damages the large ship and activates only one alarm',()=>{
  const g=make(),h=spawnHostileCarrier(g);g.time=1;g.stageTime=1.1;

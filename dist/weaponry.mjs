@@ -62,9 +62,9 @@ export function attackEnemy(game,e){const p=game.decoy?{...game.player,...game.d
   }
   return;
  }
- const baseSpeed=Math.max(310,Math.min(420,(v?.shotSpeed||165)*1.95));
+ const baseSpeed=Math.max(292,Math.min(398,(v?.shotSpeed||165)*1.85));
  const speed=baseSpeed*(1+.18*game.director.intensity);
- const lead=Math.min(.55,d/(speed*game.rules.speed)*.45),a=Math.atan2(p.y+p.vy*lead-e.y,p.x+p.vx*lead-e.x),damage=e.type==='scout'?Math.min(3,e.projectileDamage):e.projectileDamage;
+ const lead=Math.min(.48,d/(speed*game.rules.speed)*.36),a=Math.atan2(p.y+p.vy*lead-e.y,p.x+p.vx*lead-e.x),damage=e.type==='scout'?Math.min(3,e.projectileDamage):e.projectileDamage;
  e.aimAngle=a;
  // The attacker must have room on the playfield for its pre-shot muzzle light.
  const dx=e.x-game.player.x,dy=e.y-game.player.y;

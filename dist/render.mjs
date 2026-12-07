@@ -183,11 +183,8 @@ export class Renderer{
  gravityField(field){
   const c=this.c,p=this.pos(field.x,field.y),r=field.r;if(!this.visible(p,r+25))return;
   c.save();
-  const g=c.createRadialGradient(p.x,p.y,0,p.x,p.y,r);
-  g.addColorStop(0,'#9872f628');g.addColorStop(.8,'#a985ff12');g.addColorStop(1,'#9674f400');
-  circle(c,p.x,p.y,r,g);
-  c.setLineDash([4,7]);c.lineWidth=1;c.strokeStyle='#bb9aff78';
-  circle(c,p.x,p.y,r,null,c.strokeStyle);c.setLineDash([]);
+  c.setLineDash([5,9]);c.lineWidth=1.2;c.strokeStyle='#bca9f482';
+  for(const scale of [1,.78,.55])circle(c,p.x,p.y,r*scale,null,c.strokeStyle);c.setLineDash([]);
   c.font='10px monospace';c.textAlign='center';c.fillStyle='#d7c7ff';c.fillText('CAMPO GRAVITACIONAL',p.x,p.y-r-8);
   c.restore();
  }
@@ -319,8 +316,8 @@ export class Renderer{
   }
   this.glow(p.x,p.y,e.r*2*scale,'enemy',.11*scale);c.save();c.translate(p.x,p.y);c.scale(scale,scale);c.rotate(e.angle);this.ship(c,e.r*(e.tier===3?.95:e.tier===2?.88:.8),e.type,e.hit,e.geometry);c.rotate((e.aimAngle??e.angle)-e.angle);
   c.fillStyle='#d8abba';c.fillRect(e.r*.32,-1.1,e.r*.68,2.2);
-  if(e.fire<.65 && e.warning<=0){
-   const charge=clamp(1-e.fire/.65,0,1);
+  if(e.fire<.78 && e.warning<=0){
+   const charge=clamp(1-e.fire/.78,0,1);
    circle(c,e.r,0,2+charge*2.3,'#ffd79b');
    c.strokeStyle='#ffbd897d';c.lineWidth=1.15;c.setLineDash([4,8]);c.beginPath();c.moveTo(e.r,0);c.lineTo(e.r+155,0);c.stroke();c.setLineDash([]);}c.restore();if(e.warning>0)return;if(e.tier>1){c.fillStyle=e.tier===3?'#ffc28f':'#efb2ff';c.font='8px monospace';c.textAlign='center';c.fillText('N'+e.tier,p.x,p.y+e.r+14);}if(e.carrier){c.save();c.translate(p.x,p.y);c.strokeStyle='#f1d26f';c.lineWidth=1.5;c.beginPath();c.moveTo(-5,-e.r-8);c.lineTo(0,-e.r-13);c.lineTo(5,-e.r-8);c.stroke();c.restore();}if(e.hp<e.maxHp){c.fillStyle='#0009';c.fillRect(p.x-e.r,p.y-e.r-16,e.r*2,3);c.fillStyle='#ff775a';c.fillRect(p.x-e.r,p.y-e.r-16,e.r*2*(e.hp/e.maxHp),2);}
  }
@@ -439,28 +436,30 @@ export class Renderer{
    if(Math.hypot(d.x-game.player.x,d.y-game.player.y)<970){
     const x=clamp(q.x,80,this.w-80),y=clamp(q.y,100,this.h-98);
     c.save();c.fillStyle=active?'#b8eae2':'#ffd394';c.font='bold 9px monospace';c.textAlign='center';
-    c.fillText(active?'BASE ORBITAL ↗':'BASE AVARIADA',x,y);c.restore();
+    c.fillText(active?'CARGUEIRO ORBITAL ↗':'CARGUEIRO AVARIADO',x,y);c.restore();
    }
    return;
   }
   this.glow(q.x,q.y,95,'mint',active?.13:.02);
   c.save();c.translate(q.x,q.y);
-  // Two extruded faces place the fixed dock below the flyable plane.
-  polygon(c,[[-78,-43],[75,-43],[94,-24],[94,63],[77,80],[-77,80],[-91,60],[-91,-23]],'#080c17','#38495d');
-  polygon(c,[[-77,47],[76,47],[94,32],[94,63],[77,80],[-77,80]],'#121b2f','#465068');
-  polygon(c,[[76,-57],[94,-41],[94,63],[76,48]],'#203040','#516479');
-  polygon(c,[[-77,-57],[76,-57],[76,48],[-77,48]],'#243449',d.hit?'#ffcc9e':'#849bad');
-  polygon(c,[[-68,-51],[-34,-51],[-34,39],[-68,39]],'#364a5a','#5a7387');
-  polygon(c,[[34,-51],[68,-51],[68,39],[34,39]],'#364a5a','#5a7387');
-  polygon(c,[[-32,-57],[32,-57],[32,29],[24,38],[-24,38],[-32,29]],'#080f1c','#7296a7');
-  polygon(c,[[-22,-45],[22,-45],[17,25],[-17,25]],active?'#112b33':'#20181f','#37505c');
-  c.beginPath();c.moveTo(0,-63);c.lineTo(0,22);c.setLineDash([7,10]);c.strokeStyle=active?'#83dbd289':'#b07b65';c.lineWidth=1.2;c.stroke();c.setLineDash([]);
+  // A freighter silhouette with extruded grey faces, blue structure and white flight markings.
+  const outline=[[-55,-78],[55,-78],[76,-52],[76,24],[62,50],[54,62],[-54,62],[-62,50],[-76,24],[-76,-52]];
+  c.save();c.translate(8,10);polygon(c,outline,'#192537','#506179');c.restore();
+  polygon(c,outline,'#174a88',d.hit?'#ffcbbf':'#8cbdec');
   for(const side of [-1,1]){
-   for(let i=0;i<4;i++){c.fillStyle=i===0||i===3?'#93e8e0':'#497583';c.fillRect(side*49-6,-37+i*18,12,3);}
-   c.fillStyle=active?'#b2f7dd':'#f58a65';c.fillRect(side*32-2,-58,4,15);
+   const sy=side;
+   polygon(c,[[37*sy,-71],[54*sy,-72],[69*sy,-49],[69*sy,22],[55*sy,50],[35*sy,50]],'#dcebf2','#a9c7dc');
+   polygon(c,[[47*sy,-30],[63*sy,-35],[63*sy,23],[54*sy,36],[47*sy,28]],'#3c6d9f','#477fad');
+   polygon(c,[[42*sy,34],[53*sy,38],[45*sy,56],[32*sy,56]],'#9fadba','#c8d4e2');
+   for(let i=0;i<3;i++){c.fillStyle=i===2?'#a9dcff':'#15345a';c.fillRect(sy*53-4,-56+i*10,8,3);}
+   c.fillStyle=active?'#c7f0ff':'#ffb3a5';c.fillRect(sy*30-2,-67,4,17);
   }
-  c.fillStyle='#0a1321';c.fillRect(-44,61,88,4);c.fillStyle=d.hp/d.maxHp<.45?'#ff9276':'#88e5cf';c.fillRect(-44,61,88*d.hp/d.maxHp,4);
-  c.fillStyle='#e0e9f3';c.font='bold 10px monospace';c.textAlign='center';c.fillText(active?'BASE ORBITAL · DEFESA DA TERRA':'LANÇAMENTO INTERROMPIDO',0,56);
+  polygon(c,[[-32,-75],[32,-75],[32,26],[23,41],[-23,41],[-32,26]],'#070e20','#9eb7d9');
+  polygon(c,[[-26,-70],[26,-70],[22,24],[16,33],[-16,33],[-22,24]],'#112544','#2f5c84');
+  polygon(c,[[-23,-14],[23,-14],[19,23],[-19,23]],active?'#253f64':'#242a40','#6b7e9a');
+  c.beginPath();c.moveTo(0,-82);c.lineTo(0,14);c.setLineDash([7,10]);c.strokeStyle=active?'#bbf1ffe0':'#aa8a83';c.lineWidth=1.2;c.stroke();c.setLineDash([]);
+  c.fillStyle='#0e203d';c.fillRect(-38,54,76,6);c.fillStyle=d.hp/d.maxHp<.45?'#ff9276':'#a1dcff';c.fillRect(-38,54,76*d.hp/d.maxHp,4);
+  c.fillStyle='#e8f3ff';c.font='bold 10px monospace';c.textAlign='center';c.fillText(active?'CARGUEIRO ORBITAL · DEFESA DA TERRA':'CARGUEIRO AVARIADO',0,75);
   c.restore();
  }
  drawDefenseWings(game){

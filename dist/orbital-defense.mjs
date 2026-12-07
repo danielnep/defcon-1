@@ -1,12 +1,13 @@
 import {thrust,aimHull} from './navigation.mjs';
 
-export function createOrbitalDock(mode,stage){
- if(mode!=='campaign'||stage!==0)return null;
- return {x:0,y:81,vx:0,vy:0,angle:-Math.PI/2,r:58,hp:160,maxHp:160,launches:0,wings:[],hit:0};
+export function createOrbitalDock(mode,stage,{x=0,y=0}={}){
+ const combat=mode==='campaign'||mode==='endless';
+ return {x,y:y+81,vx:0,vy:0,angle:-Math.PI/2,r:62,hp:160,maxHp:160,launches:0,wings:[],hit:0,combat,stage};
+
 }
 export function dockTarget(game,e){
  const d=game.orbitalDock;
- if(!d||!e.dockRaider||d.hp<=0||Math.hypot(game.player.x-d.x,game.player.y-d.y)>700)return null;
+ if(!d?.combat||!e.dockRaider||d.hp<=0||Math.hypot(game.player.x-d.x,game.player.y-d.y)>700)return null;
  return d;
 }
 export function damageDock(game,amount,point){
@@ -21,7 +22,7 @@ export function updateDock(game,dt){
  if(!d)return;
  d.hit=Math.max(0,d.hit-dt);
  const p=game.player,activeDistance=Math.hypot(p.x-d.x,p.y-d.y);
- if(d.hp>0&&activeDistance<700&&game.stageTime>2.2){
+ if(d.combat&&d.hp>0&&activeDistance<700&&game.stageTime>2.2){
   let count=game.enemies.filter(e=>e.dockRaider&&!e.dead&&e.hp>0).length;
   const max=game.stageTime>16?2:1;
   for(const e of game.enemies){
@@ -39,7 +40,7 @@ export function updateDock(game,dt){
  for(const w of d.wings){
   const age=game.time-w.launchAt,side=w.slot?1:-1;
   let tx=d.x+side*120,ty=d.y-140,best=330,target=null;
-  for(const e of game.enemies){const gap=Math.hypot(e.x-w.x,e.y-w.y);if(e.dead||e.warning>0||e.hp<=0||Math.hypot(e.x-d.x,e.y-d.y)>450||gap>=best)continue;best=gap;target=e;}
+  if(d.combat)for(const e of game.enemies){const gap=Math.hypot(e.x-w.x,e.y-w.y);if(e.dead||e.warning>0||e.hp<=0||Math.hypot(e.x-d.x,e.y-d.y)>450||gap>=best)continue;best=gap;target=e;}
   if(age<.43){tx=w.x;ty=w.y-120;}
   else if(target){tx=target.x+side*56;ty=target.y-35;}
   else{tx+=Math.sin(age*1.1+w.slot)*36;ty+=Math.cos(age*.75)*26;}

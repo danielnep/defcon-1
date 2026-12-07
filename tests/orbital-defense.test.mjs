@@ -4,10 +4,10 @@ import {Game} from '../dist/engine.mjs';
 import {updateDock,damageDock} from '../dist/orbital-defense.mjs';
 import {attackEnemy} from '../dist/weaponry.mjs';
 const make=(mode='campaign')=>{const g=new Game({mode,random:()=>.45});g.asteroids=[];g.asteroidTimer=999;g.spawnTimer=999;return g;};
-test('only the Campaign opening has the launch dock; the pilot leaves under their own controls',()=>{
+test('all modes have a launch dock, with combat reserved for the shared battle modes',()=>{
  const g=make(),d=g.orbitalDock;assert.ok(d&&d.y>g.player.y);const y=g.player.y;g.update(1/60);assert.ok(g.player.y<y);
- for(const mode of ['duel','flight','endless'])assert.equal(make(mode).orbitalDock,null);
- assert.equal(new Game({stage:1}).orbitalDock,null);
+ for(const mode of ['duel','flight','endless'])assert.equal(make(mode).orbitalDock.combat,mode==='endless');
+ assert.equal(new Game({stage:1}).orbitalDock.stage,1);
 });
 test('assigned raiders fire at the dock and a real travelling shot lowers its hull',()=>{
  const g=make(),d=g.orbitalDock;

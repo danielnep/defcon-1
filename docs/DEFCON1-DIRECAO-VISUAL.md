@@ -15,3 +15,8 @@
 
 ## Entrega
 Dot executa pessoalmente e não reabre chats arquivados. Publicar na VPS em lotes de três mudanças completas, após testes e verificação do endereço público. Relatar separadamente evidência e pendências. Preservar web sem APK/Drive até novo pedido.
+
+## Os quatro modos
+- Cargueiro orbital azul, branco e cinza em todos os modos. Em Campanha/Infinito atua como defesa; em Duelo/Voo Livre não interfere no combate nem cria inimigos. O Vespeiro pode ser enfrentado nos três modos de combate (no Duelo é um alvo lateral opcional, não substitui o rival).
+- Microrregiões de navegação mantêm posição durante a partida e variam por mapa. Três fenômenos: buraco negro com núcleo, distorção ampla e lente de projéteis. Sem névoa ou halo do antigo campo. A abertura permanece livre de núcleos.
+- Tiros mais responsivos sem alinhar a nave por você; manter inércia e tiro frontal, reduzir antecipação excessiva do inimigo e tornar preparação visível. Testar em sessão mais longa, além de cenas isoladas.
