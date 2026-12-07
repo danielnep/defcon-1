@@ -24,6 +24,9 @@
 .splash-orbit i:nth-child(3){inset:0;border:0;border-top:2px solid #ddbaff;filter:drop-shadow(0 0 6px #a765ff)}
 @keyframes splash-out{0%,66%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
 @media(max-width:700px){.menu{background:linear-gradient(0deg,#080510fa,#0c0718dc 32%,#0b061750 69%,transparent)}}
+/* Never let the decorative opening cover an action the player already chose. */
+#splash[hidden]{display:none}
+.splash-dismissed .menu>*{animation:none}
 /* Share the live sky with the title card; only the foreground fades. */
 .menu>*{animation:boot-menu-foreground 1.35s ease both}
 @keyframes boot-menu-foreground{0%,60%{opacity:0}100%{opacity:1}}
