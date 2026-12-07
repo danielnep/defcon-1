@@ -62,8 +62,9 @@ export function updateHostileCarrier(g,dt){
  if(!g.hostileCarrier&&g.stageTime>=delay)spawnHostileCarrier(g);
  const h=g.hostileCarrier;if(!h||h.dead)return;
  h.hit=Math.max(0,h.hit-dt);
+ if(h.retreatAt!=null){h.y=h.retreatFromY-(g.time-h.retreatAt)*290;return;}
  const dock=g.orbitalDock;
- if(g.mode==='campaign'&&g.stage===0&&h.alarm===null&&!h.raidSent&&g.time-h.created>=6&&close(g.player,h)<1750){
+ if(!g.contactMission&&g.mode==='campaign'&&g.stage===0&&h.alarm===null&&!h.raidSent&&g.time-h.created>=6&&close(g.player,h)<1750){
   h.raidSent=true;dispatchHiveWing(g,h,true);
  }
  const turn=(g.time-h.baseY*.001)*.29;

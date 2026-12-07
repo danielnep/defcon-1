@@ -366,3 +366,5 @@
  #hud[data-mode='campaign'] .combat-strip{width:calc(100% - 130px);flex-wrap:wrap;gap:2px 7px}
  #hud[data-mode='campaign'] #reserve-status{margin-left:0}
 }
+#hud #flight-mission .defcon{white-space:nowrap}
+#hud #mission-signal{border:0;background:none;text-shadow:0 1px 4px #040817,0 0 8px #02040c}
