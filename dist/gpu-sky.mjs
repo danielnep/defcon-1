@@ -42,12 +42,25 @@ function compile(gl,type,source){
  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){gl.deleteShader(shader);throw new Error('Sky shader unavailable');}
  return shader;
 }
+// Chromium may expose an emulated context even with failIfMajorPerformanceCaveat.
+export function softwareWebGL(gl){
+ try{
+  const info=gl.getExtension('WEBGL_debug_renderer_info');
+  const name=info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):'';
+  return /swiftshader|llvmpipe|softpipe|lavapipe|microsoft basic render|software rasterizer|\bwarp\b/i.test(name||'');
+ }catch{return false;}
+}
 export function createGpuSky(canvas){
  if(!canvas)return null;
  let gl;
  try{
   gl=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false,failIfMajorPerformanceCaveat:true});
   if(!gl)return null;
+  if(softwareWebGL(gl)){
+   canvas.dataset.renderer='canvas2d';
+   gl.getExtension('WEBGL_lose_context')?.loseContext();
+   return null;
+  }
   const v=compile(gl,gl.VERTEX_SHADER,VERTEX);
   const f=compile(gl,gl.FRAGMENT_SHADER,FRAGMENT);
   const program=gl.createProgram();
