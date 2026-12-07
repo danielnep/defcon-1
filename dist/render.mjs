@@ -36,7 +36,7 @@ export class Renderer{
  makeGlow(color){const s=this.surface(96,96);if(!s)return null;const c=s.getContext('2d'),g=c.createRadialGradient(48,48,0,48,48,48);g.addColorStop(0,color+'c0');g.addColorStop(.14,color+'65');g.addColorStop(.45,color+'16');g.addColorStop(1,color+'00');c.fillStyle=g;c.fillRect(0,0,96,96);return s;}
  glow(x,y,r,key='player',alpha=1){if(!this.effects||!this.glows[key])return;const c=this.c;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=alpha;c.drawImage(this.glows[key],x-r,y-r,r*2,r*2);c.restore();}
  makeNebula(){
-  const s=this.surface(768,768);if(!s)return null;const c=s.getContext('2d'),random=seeded(382),colors=['#465f91','#236980','#754b78'];c.globalCompositeOperation='lighter';
+  const s=this.surface(768,768);if(!s)return null;const c=s.getContext('2d'),random=seeded(382),colors=['#6745a7','#374b91','#914a91'];c.globalCompositeOperation='lighter';
   for(let k=0;k<3;k++)for(let i=0;i<58;i++){const t=i/58,a=t*4.1+k*1.8,x=384+Math.cos(a)*(.3+t)*255+(random()-.5)*160,y=384+Math.sin(a)*(.4+t)*230+(random()-.5)*150,r=40+random()*125,g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,colors[k]+'29');g.addColorStop(.35,colors[k]+'13');g.addColorStop(1,colors[k]+'00');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);}
   c.globalCompositeOperation='source-over';for(let i=0;i<22;i++){const x=random()*768,y=random()*768,r=45+random()*130,g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#01040a95');g.addColorStop(.4,'#03071336');g.addColorStop(1,'#00000000');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);}
   c.globalCompositeOperation='lighter';for(let i=0;i<1600;i++){c.globalAlpha=random()*.21;c.fillStyle=i%3?'#8ab8d8':'#dbcdf8';c.fillRect(random()*768,random()*768,.5,.5);}return s;
@@ -72,7 +72,7 @@ export class Renderer{
  baseSpace(c,w,h){
   c.fillStyle='#030206';c.fillRect(0,0,w,h);
   const base=c.createRadialGradient(w*.7,h*.25,0,w*.5,h*.5,Math.max(w,h));
-  base.addColorStop(0,'#10182b');base.addColorStop(.4,'#070b16');base.addColorStop(1,'#010208');c.fillStyle=base;c.fillRect(0,0,w,h);
+  base.addColorStop(0,'#170d27');base.addColorStop(.4,'#0a0615');base.addColorStop(1,'#020106');c.fillStyle=base;c.fillRect(0,0,w,h);
   drawSideSun(c,w,h);
  }
  starfield(w,h){
