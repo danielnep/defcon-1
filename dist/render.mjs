@@ -1,5 +1,6 @@
 import {rayExit,impactFrame} from './impact-visual.mjs';
 import {PropulsionFX} from './propulsion-fx.mjs';
+import {PlayerWake} from './player-wake.mjs';
 import {RenderBudget,pixelRatio} from './render-budget.mjs';
 import {turretMount} from './boss.mjs';
 import {createGpuSky} from './gpu-sky.mjs';
@@ -17,7 +18,7 @@ function circle(c,x,y,r,fill,stroke){c.beginPath();c.arc(x,y,Math.max(.1,r),0,TA
 function seeded(seed=9217){return()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};}
 export class Renderer{
  constructor(canvas,{createCanvas,skyCanvas}={}){
-  this.propulsionFX=new PropulsionFX();this.budget=new RenderBudget();this.deviceDpr=1;this.canvas=canvas;this.gpuSky=createGpuSky(skyCanvas);this.c=canvas.getContext('2d',{alpha:!!this.gpuSky});this.w=430;this.h=820;this.dpr=1;this.time=0;this.camera={x:0,y:0};this.effects=true;this.wakePaths=[[],[]];this.labels=[];this.atlas=null;
+  this.propulsionFX=new PropulsionFX();this.playerWakeFX=new PlayerWake();this.budget=new RenderBudget();this.deviceDpr=1;this.canvas=canvas;this.gpuSky=createGpuSky(skyCanvas);this.c=canvas.getContext('2d',{alpha:!!this.gpuSky});this.w=430;this.h=820;this.dpr=1;this.time=0;this.camera={x:0,y:0};this.effects=true;this.wakePaths=[[],[]];this.labels=[];this.atlas=null;
   this.surface=createCanvas||((w,h)=>{if(typeof OffscreenCanvas!=='undefined')return new OffscreenCanvas(w,h);if(typeof document!=='undefined'&&document.createElement){const s=document.createElement('canvas');s.width=w;s.height=h;return s;}return null;});
   const random=seeded();this.stars=[104,64,44,28,16].flatMap((count,layer)=>Array.from({length:count},()=>({x:random(),y:random(),r:.45+layer*.17+random()*.4,layer,alpha:.22+random()*.5})));this.nebula=null;this.planet=null;this.backdrop=null;this.starTiles=null;this.sky2d=null;this.sky2dTiles=null;this.rockShades=new WeakMap();this.distantPlanetSprites=new Map();this.glows={};for(const [key,color]of Object.entries({player:'#80e8ff',enemy:'#ff6655',gold:'#ffd087',plasma:'#cf9bff',mint:'#81ffd8'}))this.glows[key]=this.makeGlow(color);
   this.rocks=Array.from({length:12},(_,i)=>this.makeRock(1231+i*11));this.scenicRocks=null;
@@ -212,7 +213,9 @@ export class Renderer{
    }
   }c.restore();
  }
+ capturePlayerWake(game){this.playerWakeFX.capture(game);}
  drawPropulsion(game){
+  this.playerWakeFX.draw(this.c,game,(x,y)=>this.pos(x,y));
   this.propulsionFX.step(game,this.budget.quality);
   const c=this.c;c.save();c.globalCompositeOperation='lighter';
   for(const fx of this.propulsionFX.particles){
