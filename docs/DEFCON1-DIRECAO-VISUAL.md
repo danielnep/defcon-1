@@ -11,7 +11,7 @@
 
 ## Prioridade 3: origem e ataque
 - Campanha abre na base aliada que defende a Terra. Estrutura quadrada com hangar aberto, 2,5D discreto em plano abaixo do caça, sem prender controle ou colisão no cenário. Ela recebe ataques reais e lança outros caças defensores. É distinta do Transportador de Assalto liberado pelo corredor.
-- Próximo lote: nave grande inimiga atacável, com variantes de silhueta, cor e efeitos. Quando o jogador acerta a nave, libera um vespeiro de caças que entram e perseguem em alas, sem sobrepor cascos. É possível atacar a nave ou seus caças.
+- Segundo lote: nave grande inimiga atacável, com variantes de silhueta, cor e efeitos. Quando o jogador acerta a nave, libera um vespeiro de caças que entram e perseguem em alas, sem sobrepor cascos. É possível atacar a nave ou seus caças.
 
 ## Entrega
 Dot executa pessoalmente e não reabre chats arquivados. Publicar na VPS em lotes de três mudanças completas, após testes e verificação do endereço público. Relatar separadamente evidência e pendências. Preservar web sem APK/Drive até novo pedido.
