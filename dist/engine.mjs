@@ -1,3 +1,4 @@
+import {RockLaser} from './rock-laser.mjs';
 import {playerRockContacts} from './asteroid-impact.mjs';
 import {noteImpact} from './impact-visual.mjs';
 import {endlessWave} from './endless-composer.mjs';
@@ -44,7 +45,7 @@ function shotHitDistance(shot,target,stepLength){
 export class Game{
   constructor({mode='campaign',difficulty='pilot',upgrades={},stage=0,random=Math.random,reserveUsed=false,reserveEnabled=false,progression=null,memory=null,runId=null,ship='vanguard',flightModule='standard',anomaly=false}={}){
     this.reserveEnabled=reserveEnabled===true;this.runId=runId;this.flightRecap=new FlightRecap();this.ship=shipSpec(ship);this.flightModule=flightModule;this.flight=moduleSpec(flightModule);this.duelSpawned=false;this.duelRival=null;this.gravityField=anomaly===true?{x:55,y:-405,r:160,force:750}:null;this.killsByTier={1:0,2:0,3:0};this.beams=[];this.nextBossAt=70;this.random=random;this.mode=mode;this.difficulty=difficulty in DIFFICULTIES?difficulty:'pilot';this.rules=DIFFICULTIES[this.difficulty];this.upgrades=Object.fromEntries(['hull','cannon','pulse','magnet'].map(k=>[k,clamp(Number(upgrades?.[k])||0,0,3)|0]));this.stage=clamp(stage|0,0,4);this.time=0;this.state='playing';this.events=[];this.score=0;this.kills=0;this.stageKills=0;this.cores=0;this.combo=0;this.comboTimer=0;this.multiplier=1;this.enemies=[];this.bullets=[];this.hostile=[];this.pickups=[];this.particles=[];this.rings=[];this.spawnTimer=.12;this.id=0;this.view={w:430,h:820};this.fireTimer=0;this.trailTimer=0;this.shake=0;this.flash=0;this.boss=null;this.perks={fire:0,damage:0,speed:0,pulse:0};
-    this.stageTime=0;this.asteroids=[];this.asteroidTimer=0;this.capacitorCharge=0;this.bombs=[];this.nearMisses=0;this.encounters=new Encounters();this.powerSlot=0;this.unlockedPowers=0;this.nextPowerTime=Infinity;this.powerReady=0;this.powerEnd=0;this.director=new CombatDirector();this.rewards=new RewardController();this.chainQueue=[];this.chainLinks=[];this.overloadsUsed=0;this.maxChain=0;this.chainCount=0;
+    this.stageTime=0;this.asteroids=[];this.rockLaser=new RockLaser();this.asteroidTimer=0;this.capacitorCharge=0;this.bombs=[];this.nearMisses=0;this.encounters=new Encounters();this.powerSlot=0;this.unlockedPowers=0;this.nextPowerTime=Infinity;this.powerReady=0;this.powerEnd=0;this.director=new CombatDirector();this.rewards=new RewardController();this.chainQueue=[];this.chainLinks=[];this.overloadsUsed=0;this.maxChain=0;this.chainCount=0;
     const max=78+15*(this.upgrades.hull||0),maxShield=this.ship.shield+20*(this.upgrades.hull||0);
     this.player={x:0,y:0,vx:0,vy:-this.ship.speed,speed:this.ship.speed,r:12,hp:max,maxHp:max,shield:maxShield,maxShield,shieldQuiet:0,shieldWarning:0,angle:-Math.PI/2,turnRate:0,targetId:null,muzzle:0,trail:[],invul:2,dashTime:0,dashCd:0,pulseCd:0,dashX:0,dashY:-1,reserveUsed:!!reserveUsed,reserveFlash:0,overloadTime:0,shieldFlash:0};this.progression=new Progression(progression);this.unlockedPowers=Math.min(7,progression?.powers??this.progression.index);this.nextPowerTime=this.unlockedPowers<this.progression.index?this.time+15:Infinity;this.escorts=[];this.syncEscorts();this.input={x:0,y:0};this.steering=0;this.braking=false;this.maestro=new Maestro(this,{memory});refreshAsteroids(this);this.emit('sector',{stage:this.stage});if(this.stage===4&&mode==='campaign')this.spawnBoss();
   }
@@ -180,7 +181,7 @@ export class Game{
     if(control>.03){const wanted=Math.atan2(this.input.y,this.input.x),delta=Math.atan2(Math.sin(wanted-p.angle),Math.cos(wanted-p.angle));turn=clamp(delta*15,-maxTurn,maxTurn)*Math.min(1,control*2.5);}
     p.angle=Math.atan2(Math.sin(p.angle+turn*dt),Math.cos(p.angle+turn*dt));p.turnRate+=(turn-p.turnRate)*(1-Math.exp(-dt*12));p.muzzle=Math.max(0,p.muzzle-dt);
     const wantedSpeed=p.dashTime>0?920:(this.ship.speed+this.perks.speed*20)*this.flight.pace;p.speed+=(wantedSpeed-p.speed)*(1-Math.exp(-dt*18));flightThrust(p,p.angle,p.speed,p.dashTime>0,dt,this.flight.grip,this.braking);
-    playerRockContacts(this);if(this.state!=='playing')return;
+    playerRockContacts(this);if(this.state!=='playing')return;this.rockLaser.updatePlayer(this);
     if(this.mode==='flight'){p.targetId=null;this.trailTimer+=dt;if(this.trailTimer>.026){this.trailTimer=0;p.trail.unshift({x:p.x,y:p.y,angle:p.angle,turnRate:p.turnRate});if(p.trail.length>35)p.trail.pop();}for(const ring of this.rings){ring.life-=dt;ring.r=ring.max*(1-ring.life/ring.total);}this.rings=this.rings.filter(r=>r.life>0);return;}
     this.flightRecap.record(this.time,p);this.director.update(dt,this);
     const target=this.forwardTarget();p.targetId=target?(target.id??'boss'):null;
@@ -196,6 +197,7 @@ export class Game{
     }
     if(this.mode!=='duel'&&this.spawnTimer<=0&&!(this.mode==='campaign'&&this.stage===4)){const stage=this.mode==='endless'?Math.min(3,Math.floor(this.time/38)):this.stage;this.encounters.update(this,stage);this.spawnTimer=.18;if(this.mode==='endless'&&stage!==Math.min(this.stage,3)){this.stage=stage;this.emit('sector',{stage});}}
     for(const e of this.enemies){if(e.dead)continue;e.age+=dt;e.hit=Math.max(0,e.hit-dt);e.warning-=dt;if(e.warning>0)continue;e.slow=Math.max(0,(e.slow||0)-dt);e.fire-=dt;moveEnemy(this,e,dt);attackEnemy(this,e);}
+    this.rockLaser.updateEnemies(this);
     if(this.mode!=='duel'&&!this.boss&&this.time>=this.nextBossAt&&!(this.mode==='campaign'&&this.stage===4))this.spawnBoss(false);
     const b=this.boss;if(b&&b.hp>0)updateBoss(this,b,dt);updateBeams(this,dt);
     for(const shot of this.bullets){bendProjectile(shot,this.gravityField,dt);shot.px=shot.x;shot.py=shot.y;shot.x+=shot.vx*dt;shot.y+=shot.vy*dt;shot.life-=dt;const stepLength=Math.hypot(shot.x-shot.px,shot.y-shot.py),rock=this.asteroids.find(r=>segmentDistance(r.x,r.y,shot.px,shot.py,shot.x,shot.y)<r.r+shot.r);

@@ -13,6 +13,19 @@ export function impactDamage(closing,cruise,maxHp){
  // for the smallest field rock. Cap damage at the rock's maximum HP.
  return Math.min(maxHp,Math.max(1,Math.round(25*ratio*ratio)));
 }
+// Shared HP ledger and event contract, used by contact and mining equipment.
+export function damageRock(game,rock,amount,detail={}){
+ if(rock.collidable===false||isBrokenRock(game,rock)||!game.asteroids.includes(rock)||!(amount>0))return false;
+ const ledger=game.rockDamage??=new Map(),id=rockKey(rock),state=rockState(game,rock);
+ const loss=Math.min(state.hp,Math.max(1,Math.round(amount)));
+ rock.hp=state.hp-loss;rock.maxHp=state.maxHp;
+ const previous=ledger.get(id);
+ ledger.set(id,{hp:rock.hp,lastImpact:detail.source==='laser'?previous?.lastImpact:game.time});
+ const event={rockId:id,x:rock.x,y:rock.y,r:rock.r,hp:rock.hp,maxHp:rock.maxHp,damage:loss,...detail};
+ game.emit('rock:impact',event);
+ if(rock.hp===0)game.emit('rock:break',event);
+ return rock.hp===0;
+}
 export function playerRockContacts(game){
  const p=game.player,previous=game.rockContacts??new Set(),next=new Set();
  const damage=game.rockDamage??=new Map();let removed=false;
@@ -35,12 +48,8 @@ export function playerRockContacts(game){
   if(closing>=ROCK_IMPACT.minClosing&&!latched){
    next.add(id);
    if(game.time-last>=ROCK_IMPACT.cooldown){
-    const loss=Math.min(state.hp,impactDamage(closing,game.ship.speed,state.maxHp));
-    rock.hp=state.hp-loss;rock.maxHp=state.maxHp;broken=rock.hp===0;
-    damage.set(id,{hp:rock.hp,lastImpact:game.time});
-    const event={rockId:id,x:rock.x,y:rock.y,r:rock.r,hp:rock.hp,maxHp:rock.maxHp,damage:loss,closingSpeed:closing,nx,ny};
-    game.emit('rock:impact',event);
-    if(broken){removed=true;game.emit('rock:break',event);}
+    broken=damageRock(game,rock,impactDamage(closing,game.ship.speed,state.maxHp),{closingSpeed:closing,nx,ny});
+    if(broken)removed=true;
     // Only above cruise, small capped damage through the existing protection pipeline.
     const incoming=Math.min(3,Math.max(0,Math.ceil(closing/game.ship.speed-ROCK_IMPACT.damageThreshold)));
     if(incoming>0)game.hurt(incoming,'asteroid',{x:rock.x,y:rock.y});

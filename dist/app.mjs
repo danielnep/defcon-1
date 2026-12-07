@@ -151,6 +151,7 @@ function processEvents(){
     audio.combatCue(e.type);
     audio.effect(e.type);
     if(e.type==='rock:break')renderer.rockFragments.accept(e);
+    if(e.type==='rockLaser:acquired')renderer.floating(game.player.x,game.player.y-30,'LASER ANTI-ASTEROIDE','#b8ffe1');
     if(e.type==='powerUnlocked'){const power=powers[e.slot];notifyEvolution({level:e.slot+1,key:'power',name:power[1],copy:power[2]+' Use F ou toque no botão da habilidade.'});}
     else if(e.type==='evolution'){audio.effect('sector');queueLesson(e.key==='pulse'&&e.level===2?'pulseAdvanced':e.key,{...e,key:e.key==='pulse'&&e.level===2?'pulseAdvanced':e.key});}
     else if(e.type==='enemyDiscovered'){queueLesson(e.enemyType);if(e.tier>1)queueLesson('superior');if(e.weapon)queueLesson(e.weapon+'Pattern',{priority:true});if(e.carrier)queueLesson('capacitor');}else if(e.type==='merit')notifyEvolution(e);else if(e.type==='escortLost')notifyEvolution({key:'assault',name:'Vórtex abatida',copy:'Reconstrução em 22 segundos. Confira o indicador.'});else if(e.type==='escortRestored')notifyEvolution({key:'assault',name:'Vórtex reconstruída',copy:'Sua escolta voltou ao combate.'});else if(e.type==='guardianReady'&&!e.charges)queueLesson('guardian');
