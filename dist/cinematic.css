@@ -100,3 +100,11 @@
  #hud .ability,#hud .ability.dash{bottom:calc(104px + var(--safe-bottom))}
  #hud #hint{left:110px;max-width:calc(100vw - 230px)}
 }
+
+/* QA: absolute controls must never inherit both left and right from the base rule. */
+#hud .ability:not(.dash){right:auto}
+#hud .ability.dash{left:auto}
+@media(orientation:landscape) and (max-height:490px){
+ #hud .ability.dash{left:auto;right:8px}
+ #hud .ability:not(.dash){left:8px;right:auto}
+}
