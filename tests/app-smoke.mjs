@@ -2,6 +2,9 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Game} from '../dist/engine.mjs';
+import {GameAudio} from '../dist/audio.mjs';
+const actualEffect=GameAudio.prototype.effect;let shotDispatches=0;
+GameAudio.prototype.effect=function(type){if(type==='shot')shotDispatches++;return actualEffect.call(this,type);};
 let activeGame;const originalUpdate=Game.prototype.update;Game.prototype.update=function(dt){activeGame=this;return originalUpdate.call(this,dt);};
 const elements=new Map(),noop=()=>{},ctx=new Proxy({}, {get:(o,k)=>k.startsWith('create')?()=>({addColorStop:noop}):o[k]??noop,set:(o,k,v)=>(o[k]=v,true)});
 class Element{
@@ -22,6 +25,13 @@ const advance=(frames=1,autoLessons=true)=>{for(let i=0;i<frames;i++){now+=1000/
 const saved=()=>JSON.parse(cache.get('defcon1-edition2016'));
 assert.equal(elements.get('survival-mode').value,'normal');elements.get('survival-mode').onchange({target:{value:'reserve'}});assert.equal(saved().reserveEnabled,true);click('start');advance(3);
 assert.ok(elements.get('menu').classes.has('hidden'));assert.ok(elements.get('modal').classes.has('hidden'));assert.ok(!elements.get('hud').classes.has('hidden'));assert.equal(elements.get('hp-num').textContent,'78 / 78');assert.equal(elements.get('reserve-status').textContent,'RESERVA PRONTA');assert.equal(activeGame.state,'playing');
+// Run the actual app frame and its processEvents against a real engine volley.
+const initialShots=shotDispatches, pilot=activeGame.player;
+activeGame.asteroids=[];const target=activeGame.spawnEnemy('scout',pilot.x+Math.cos(pilot.angle)*180,pilot.y+Math.sin(pilot.angle)*180);
+target.warning=0;activeGame.fireTimer=0;advance(1);
+assert.ok(shotDispatches>initialShots,'real app dispatches shot to GameAudio.effect');
+activeGame.enemies=activeGame.enemies.filter(e=>e!==target);activeGame.bullets=[];
+console.log('Actual app frame dispatched a real shot.');
 const canvas=elements.get('space');
 activeGame.progression.flightTime=110;activeGame.progression.earn(42,activeGame);activeGame.player.invul=999;advance(670,false);assert.equal(activeGame.state,'playing');assert.ok(!elements.get('evolution-toast').classes.has('hidden'));assert.match(elements.get('evolution-toast-name').textContent,/Armamento/);activeGame.player.invul=999;advance(1320);assert.match(elements.get('evolution-toast-name').textContent,/Vórtex/);const beforeNotice=activeGame.time;advance(120);assert.ok(activeGame.time>beforeNotice);assert.ok(saved().seenLessons.includes('assault'));
 activeGame.progression.flightTime=410;activeGame.progression.earn(188,activeGame);for(let i=0;i<4;i++)activeGame.progression.tick(30,activeGame);advance(2);assert.equal(activeGame.progression.levels.assault,2);

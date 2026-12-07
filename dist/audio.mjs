@@ -1,4 +1,5 @@
 // Original procedural score: no downloads, samples, accounts or external services.
+import {createPulse} from './pulse.mjs';
 export class GameAudio{
  constructor({enabled=()=>true}={}){this.enabled=enabled;this.ctx=null;this.next=0;this.step=0;this.last={};this.nodes=0;this.peakNodes=0;this.wasPlaying=false;this.rewardPending=false;this.duckUntil=0;}
  init(){try{if(!this.ctx){this.ctx=new(globalThis.AudioContext||globalThis.webkitAudioContext||globalThis.window?.AudioContext||globalThis.window?.webkitAudioContext)();const c=this.ctx;this.master=c.createGain();this.master.gain.value=.32;this.compressor=c.createDynamicsCompressor();this.compressor.threshold.value=-16;this.compressor.ratio.value=4;this.compressor.connect(c.destination);this.master.connect(this.compressor);this.scoreBus=c.createGain();this.scoreBus.connect(this.master);this.noise=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const values=this.noise.getChannelData(0);for(let i=0;i<values.length;i++)values[i]=Math.random()*2-1;}if(this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});}catch{this.ctx=null;}}
@@ -10,9 +11,10 @@ export class GameAudio{
   if(!this.ctx||!this.enabled()||this.ctx.state!=='running')return;const c=this.ctx,s=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter();s.buffer=this.noise;f.type=type;f.frequency.setValueAtTime(frequency,time);g.gain.setValueAtTime(.0001,time);g.gain.exponentialRampToValueAtTime(volume,time+.006);g.gain.exponentialRampToValueAtTime(.0001,time+duration);s.connect(f);f.connect(g);g.connect(output);s.start(time,.1);this.track(s,[s,f,g],time+duration);
  }
  effect(type){
-  if(!this.ctx||!this.enabled())return;const t=this.ctx.currentTime,interval={shot:.1,kill:.09,pickup:.12,shieldHit:.12,enemyShot:.12}[type]||0;if(t-(this.last[type]??-10)<interval)return;this.last[type]=t;
-  if(type==='shot'){this.noiseHit(.07,.065,t,3900);this.note(1800,.06,'sawtooth',.018,t,780,3200);}
-  else if(['kill','bombBurst','hurt','dead','escortLost'].includes(type)){this.noiseHit(type==='hurt'?.28:.4,.22,t,950,'lowpass');this.note(75,.28,'sine',.25,t,30);}
+  if(!this.ctx||!this.enabled())return;
+  if(type==='shot'){if(this.ctx.state==='running'){this.pulseShot??=createPulse(this.ctx,this.master);this.pulseShot.shot();}return;}
+  const t=this.ctx.currentTime,interval={kill:.09,pickup:.12,shieldHit:.12,enemyShot:.12}[type]||0;if(t-(this.last[type]??-10)<interval)return;this.last[type]=t;
+  if(['kill','bombBurst','hurt','dead','escortLost'].includes(type)){this.noiseHit(type==='hurt'?.28:.4,.22,t,950,'lowpass');this.note(75,.28,'sine',.25,t,30);}
   else if(type==='missile'||type==='dash'){this.noiseHit(.28,.11,t,1600,'bandpass');this.note(95,.23,'sawtooth',.03,t,380,1200);}
   else if(type==='pulse'){this.noiseHit(.75,.15,t,1500,'lowpass');this.note(48,.8,'sine',.34,t,160);this.note(392,.65,'triangle',.045,t,1568,1800);}
   else if(type==='shieldHit'||type==='shieldBlock'){this.noiseHit(.13,.09,t,2100,'bandpass');[620,930].forEach(f=>this.note(f,.2,'sine',.035,t,0));}
