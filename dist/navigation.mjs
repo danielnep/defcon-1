@@ -1,4 +1,4 @@
-import {rockState,isBrokenRock} from './asteroid-impact.mjs';
+import {rockState,isBrokenRock,enemyRockContacts} from './asteroid-impact.mjs';
 import {hash,seeded} from './agents/shared/index.mjs';
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export function avoidance(ship,game,{includePlayer=true}={}){let x=0,y=0;const obstacles=[...game.asteroids,...game.enemies.filter(e=>!e.dead),...game.escorts.filter(e=>e.role==='assault'&&e.hp>0)];if(includePlayer)obstacles.push(game.player);if(game.boss)obstacles.push(game.boss);for(const o of obstacles){if(o===ship)continue;const dx=ship.x-o.x,dy=ship.y-o.y,d=Math.hypot(dx,dy),safe=(ship.r||9)+(o.r||12)+34;if(d<safe){const force=(1-d/safe)*3.4,a=d>.01?Math.atan2(dy,dx):((ship.id||1)*2.4);x+=Math.cos(a)*force;y+=Math.sin(a)*force;}}return {x,y};}
@@ -44,7 +44,8 @@ export function contact(a,b,fixed=false){
  return true;
 }
 export function separate(ship,game){
- for(const rock of game.asteroids)contact(ship,rock,true);
+ if(ship.role){for(const rock of game.asteroids)if(rock.collidable!==false)contact(ship,rock,true);}
+ else enemyRockContacts(game,ship);
  for(const other of [game.player,...game.enemies,...game.escorts,game.boss]){
   if(!other||other===ship||other.dead||other.hp<=0||other.warning>0||other.role&&other.role!=='assault')continue;
   contact(ship,other);

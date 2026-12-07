@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Game} from '../dist/engine.mjs';
-import {refreshAsteroids,contact} from '../dist/navigation.mjs';
+import {refreshAsteroids,contact,separate} from '../dist/navigation.mjs';
 import {playerRockContacts,rockMaxHp,ROCK_IMPACT} from '../dist/asteroid-impact.mjs';
 const make=(mode='campaign',reserveEnabled=false)=>{
  const g=new Game({mode,reserveEnabled,random:()=>.99});
@@ -127,4 +127,26 @@ test('small edge excursions after cooldown do not rearm the contact; tangential 
  assert.ok(g.rockContacts.has(r.rockId));
  hit(g,r,100,180);near(g.player.vx,0);near(g.player.vy,180);
  assert.equal(events(g,'rock:impact').length,1);assert.equal(r.hp,75);
+});
+
+test('head-on boost can break the largest playable rock but a glancing hit does not',()=>{
+ const g=make('flight'),r=rock(0,0,40);g.asteroids=[r];
+ hit(g,r,100,300);assert.ok(r.hp>0&&r.hp<r.maxHp);
+ release(g,r);hit(g,r,g.ship.speed*1.65,200);
+ assert.equal(r.hp,0);near(g.player.vx,g.ship.speed*1.65*ROCK_IMPACT.breakRetention);near(g.player.vy,200);
+});
+test('enemy movement separation uses the same rock physics and an independent contact latch',()=>{
+ const g=make('endless'),r=rock(150,0,40);g.asteroids=[r];
+ const e=g.spawnEnemy('scout',90,0);e.warning=0;
+ const position=(speed,across=0)=>Object.assign(e,{x:r.x-r.r-e.r+.5,y:r.y,vx:speed,vy:across});
+ position(e.speed,40);const hp=e.hp;separate(e,g);
+ assert.ok(r.hp>0&&r.hp<r.maxHp);near(e.vy,40);assert.equal(e.hp,hp);
+ assert.equal(events(g,'rock:impact')[0].owner,'enemy');
+ for(let i=0;i<90;i++){g.time+=1/60;position(e.speed,40);separate(e,g);}
+ assert.equal(events(g,'rock:impact').length,1);
+ g.time+=.35;Object.assign(e,{x:0,y:0});separate(e,g);
+ position(e.speed*1.7,40);separate(e,g);
+ assert.equal(r.hp,0);assert.equal(g.asteroids.length,0);assert.equal(e.hp,hp-1);
+ const breaks=events(g,'rock:break');assert.equal(breaks.length,1);assert.equal(breaks[0].source,'collision');assert.equal(breaks[0].owner,'enemy');
+ near(e.vx,e.speed*1.7*ROCK_IMPACT.breakRetention);near(e.vy,40);
 });

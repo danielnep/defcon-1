@@ -22,7 +22,7 @@ export function updateBoss(game,b,dt){
  const sweep=(b.variant?.movement==='flank'?134:104)+24*Math.sin(b.t*.77);
  const approach=clamp((d-260)*1.28,-145,215),match=d>420?.79:.48;
  const vx=p.vx*match+dx/d*approach-Math.sin(a)*sweep*course,vy=p.vy*match+dy/d*approach+Math.cos(a)*sweep*course;
- thrust(b,vx,vy,310,dt);separate(b,game);
+ thrust(b,vx,vy,310,dt);separate(b,game);if(b.hp<=0)return;
  aimHull(b,Math.atan2(vy,vx),.82,dt);
  if(!b.trail.length||distance(b,b.trail[0])>9){b.trail.unshift({x:b.x,y:b.y});if(b.trail.length>24)b.trail.pop();}
  b.turretAngle=a;const pace=game.director.phase==='recovery'?.35:1;b.fire-=dt*pace;b.missile-=dt*pace;b.laser-=dt*pace;b.summon-=dt;

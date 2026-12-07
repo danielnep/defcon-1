@@ -33,16 +33,15 @@ test('player destroys small rock, one shot one impact and one break, no HP loss'
  assert.equal(g.player.hp,hp);assert.equal(g.player.shield,shield);
  assert.equal(g.rockDamage.get('rock').hp,0);
 });
-test('large rock takes two separate shots, cannot be damaged again during cooldown or after break',()=>{
- const g=setup(),r=rock(220,0,40);g.asteroids=[r];
- const body={x:0,y:0,vx:0,vy:0,angle:0,r:12},s=g.rockLaser.player;
- const step=(t)=>{g.time=t;g.rockLaser.step(g,body,s,'player');};
- step(0);step(.25);assert.equal(r.hp,151);assert.equal(events(g,'rock:impact').length,1);
- for(let i=1;i<90;i++)step(.25+i/60);
- assert.equal(events(g,'rock:impact').length,1);
- step(1.86);step(2.11);assert.equal(g.asteroids.length,0);
- assert.equal(events(g,'rock:impact').length,2);assert.equal(events(g,'rock:break').length,1);
- g.asteroids=[r];step(4);step(5);assert.equal(events(g,'rock:break').length,1);
+test('one laser hit breaks each playable size, never repeats and cannot hit a decoration',()=>{
+ for(const radius of [22,28,34,40,65]){
+  const g=setup(),r=rock(220,0,radius),scenic={...rock(150,0,80,'scenic'),collidable:false};
+  g.asteroids=[scenic,r];const body={x:0,y:0,vx:0,vy:0,angle:0,r:12},s=g.rockLaser.player;
+  const step=t=>{g.time=t;g.rockLaser.step(g,body,s,'player');};
+  step(0);step(.25);assert.deepEqual(g.asteroids,[scenic]);assert.equal(r.hp,0);assert.equal(g.rockLaser.beams[0].until,.25+ROCK_LASER.beamLife);
+  g.asteroids.push(r);step(2);step(2.5);
+  assert.equal(events(g,'rock:impact').length,1);assert.equal(events(g,'rock:break').length,1);
+ }
 });
 test('a wrong prediction can miss; turning cancels charge; no global auto aim',()=>{
  const g=setup(),r=rock(230);g.asteroids=[r];const p=g.player,s=g.rockLaser.player;
@@ -60,9 +59,9 @@ test('equipped enemies use mineral beam only, with warning and separate cooldown
  g.time=.56;g.rockLaser.updateEnemies(g);
  assert.equal(events(g,'rock:break').length,1);assert.equal(g.asteroids[0],large);
  g.time=2;g.rockLaser.updateEnemies(g);assert.equal(events(g,'rock:impact').length,1);
- g.time=3.37;g.rockLaser.updateEnemies(g);g.time=3.62;g.rockLaser.updateEnemies(g);assert.equal(large.hp,151);
+ g.time=3.37;g.rockLaser.updateEnemies(g);g.time=3.62;g.rockLaser.updateEnemies(g);assert.equal(large.hp,0);
  g.time=6.43;g.rockLaser.updateEnemies(g);g.time=6.68;g.rockLaser.updateEnemies(g);
- assert.equal(g.asteroids.length,0);assert.equal(events(g,'rock:break').length,2);assert.equal(events(g,'rock:impact').length,3);
+ assert.equal(g.asteroids.length,0);assert.equal(events(g,'rock:break').length,2);assert.equal(events(g,'rock:impact').length,2);
  assert.equal(g.player.hp,hp);assert.equal(g.player.shield,shield);assert.equal(g.hostile.length,0);
  assert.ok(events(g,'rockLaser:shot').every(e=>e.owner==='enemy'));
 });

@@ -1,6 +1,6 @@
-import {damageRock,isBrokenRock,rockKey} from './asteroid-impact.mjs';
+import {damageRock,isBrokenRock,rockKey,rockState} from './asteroid-impact.mjs';
 // Candidate calibration: local equipment, no global targeting or hull steering.
-export const ROCK_LASER=Object.freeze({charge:.24,range:320,cone:Math.PI/9,damage:180,playerCooldown:1.6,enemyCooldown:2.8,beamLife:.13});
+export const ROCK_LASER=Object.freeze({charge:.24,range:320,cone:Math.PI/9,playerCooldown:1.6,enemyCooldown:2.8,beamLife:.23});
 const delta=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 const eligible=(g,r)=>r.collidable!==false&&!isBrokenRock(g,r);
 const muzzle=(b)=>({x:b.x+Math.cos(b.angle)*(b.r||12),y:b.y+Math.sin(b.angle)*(b.r||12)});
@@ -76,7 +76,7 @@ export class RockLaser{
    if(this.beams.length>24)this.beams.splice(0,this.beams.length-24);
    game.emit('rockLaser:shot',{owner,hit:!!hit.rock});
    if(hit.rock){
-    const r=hit.rock,broken=damageRock(game,r,ROCK_LASER.damage,{source:'laser',owner,closingSpeed:0,nx:Math.cos(charge.angle)*-1,ny:Math.sin(charge.angle)*-1});
+    const r=hit.rock,broken=damageRock(game,r,rockState(game,r).hp,{source:'laser',owner,closingSpeed:0,nx:Math.cos(charge.angle)*-1,ny:Math.sin(charge.angle)*-1});
     if(broken)game.asteroids=game.asteroids.filter(a=>a!==r);
    }
    return;

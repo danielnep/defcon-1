@@ -1,3 +1,4 @@
+import {ROCK_LASER} from './rock-laser.mjs';
 import {RockFragments,rockFragmentScale} from './rock-fragments.mjs';
 import {rayExit,impactFrame} from './impact-visual.mjs';
 import {drawPlayerAnomalies} from './gravity-player.mjs';
@@ -407,7 +408,7 @@ export class Renderer{
    circle(c,end.x,end.y,a.r+4,null,c.strokeStyle);if(owner==='player'){circle(c,start.x,start.y,3,null,c.strokeStyle);}
   };
   charge(system.player.charge,'player');for(const state of system.enemies.values())charge(state.charge,'enemy');
-  for(const b of system.beams){const a=this.pos(b.x,b.y),z=this.pos(b.tx,b.ty);c.globalAlpha=Math.min(1,(b.until-game.time)/.13);c.strokeStyle=b.owner==='player'?'#91f8c9':'#ffd4a0';c.lineWidth=3;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(z.x,z.y);c.stroke();c.lineWidth=1;c.strokeStyle='#f2fff5';c.stroke();}
+  for(const b of system.beams){const a=this.pos(b.x,b.y),z=this.pos(b.tx,b.ty);c.globalAlpha=Math.min(1,(b.until-game.time)/ROCK_LASER.beamLife);c.strokeStyle=b.owner==='player'?'#91f8c9':'#ffd4a0';c.lineWidth=3;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(z.x,z.y);c.stroke();c.lineWidth=1;c.strokeStyle='#f2fff5';c.stroke();}
   c.restore();
  }
  draw(game,dt=1/60){
