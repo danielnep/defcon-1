@@ -31,3 +31,8 @@ body{touch-action:auto}#space{touch-action:none}.menu{touch-action:pan-y;overscr
 .ability,.pause-btn,.brake-control{background:#0714229c;border-color:#92c5e866}
 .ability:active,.brake-control.engaged{background:#24658b9e;border-color:#c5f5ff}
 #survey-status{letter-spacing:.04em}
+
+/* Retain the full menu composition while inspecting a ship. The preview is outside this layer. */
+#hangar-backdrop{display:contents}
+#hangar-backdrop.hangar-retained{display:block;position:fixed;inset:0;background:var(--bg);filter:blur(14px);will-change:filter;pointer-events:none}
+.modal[data-kind="hangar"]{backdrop-filter:none}

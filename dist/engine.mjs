@@ -1,3 +1,4 @@
+import {noteImpact} from './impact-visual.mjs';
 import {endlessWave} from './endless-composer.mjs';
 import {Encounters} from './encounters.mjs';
 import {FlightRecap} from './solo-recap.mjs';
@@ -152,9 +153,9 @@ export class Game{
   }
   hurt(damage,source='bullet',origin=null){
     const p=this.player;if(this.state!=='playing'||p.invul>0)return false;
-    const incoming=Math.round(damage*this.rules.damage);if(p.shield>0){const dx=(origin?.x??p.x)-p.x,dy=(origin?.y??p.y)-p.y;p.shieldHitAngle=Math.hypot(dx,dy)>.1?Math.atan2(dy,dx):p.angle;}const remaining=absorbShield(this,incoming,source);if(remaining<=0)return false;
+    const incoming=Math.round(damage*this.rules.damage),shieldBefore=p.shield;if(p.shield>0){const dx=(origin?.x??p.x)-p.x,dy=(origin?.y??p.y)-p.y;p.shieldHitAngle=Math.hypot(dx,dy)>.1?Math.atan2(dy,dx):p.angle;}const remaining=absorbShield(this,incoming,source);this.damageImpact=noteImpact(this.damageImpact,'shield',this.time,shieldBefore-p.shield);if(remaining<=0)return false;
     const guard=this.escorts.find(e=>e.role==='guardian');if(guard?.absorb(this))return false;const ally=this.escorts.find(e=>e.role==='assault');if(ally?.protect(this,damage))return false;
-    const hullDamage=Math.round(remaining*1.65);p.hp=Math.max(0,p.hp-hullDamage);p.invul=.7;this.combo=0;this.multiplier=1;this.comboTimer=0;this.shake=9;this.flash=.3;this.explode(p.x,p.y,12,'#95e7f4');this.director.noteHurt();this.emit('hurt',{damage:hullDamage,source});
+    const hullDamage=Math.round(remaining*1.65),hpBefore=p.hp;p.hp=Math.max(0,p.hp-hullDamage);this.damageImpact=noteImpact(this.damageImpact,'hull',this.time,hpBefore-p.hp);p.invul=.7;this.combo=0;this.multiplier=1;this.comboTimer=0;this.shake=9;this.flash=.3;this.explode(p.x,p.y,12,'#95e7f4');this.director.noteHurt();this.emit('hurt',{damage:hullDamage,source});
     if(p.hp<=0&&!p.reserveUsed){p.reserveUsed=true;p.hp=Math.max(1,Math.round(p.maxHp*.1));p.invul=2;p.reserveFlash=1.8;this.hostile=this.hostile.filter(s=>dist(p,s)>240);this.bombs=this.bombs.filter(b=>dist(p,b)>b.r+100);this.director.recover(this,4.2);this.rewards.emergency(this);this.rings.push({x:p.x,y:p.y,r:0,max:260,life:.7,total:.7,color:'#a9efff'});this.emit('reserve');}
     else if(p.hp<=0){this.state='dead';this.flightRecap.end(this.time,p,source);this.explode(p.x,p.y,50,'#95e7f4');this.emit('dead');}return true;
   }
