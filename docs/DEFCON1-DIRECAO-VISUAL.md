@@ -20,3 +20,7 @@ Dot executa pessoalmente e não reabre chats arquivados. Publicar na VPS em lote
 - Cargueiro orbital azul, branco e cinza em todos os modos. Em Campanha/Infinito atua como defesa; em Duelo/Voo Livre não interfere no combate nem cria inimigos. O Vespeiro pode ser enfrentado nos três modos de combate (no Duelo é um alvo lateral opcional, não substitui o rival).
 - Microrregiões de navegação mantêm posição durante a partida e variam por mapa. Três fenômenos: buraco negro com núcleo, distorção ampla e lente de projéteis. Sem névoa ou halo do antigo campo. A abertura permanece livre de núcleos.
 - Tiros mais responsivos sem alinhar a nave por você; manter inércia e tiro frontal, reduzir antecipação excessiva do inimigo e tornar preparação visível. Testar em sessão mais longa, além de cenas isoladas.
+
+## Cargueiros em planos distintos
+- Usar cascos de grande escala, com malha 2,5D e faces ordenadas por profundidade. O cargueiro aliado tem hangar rebaixado, placas azul, branco e cinza e não bloqueia o voo do jogador. O inimigo tem formas próprias e sinais de baia aberta.
+- Vespeiros blindados resistem a rajadas e têm proteção extra contra pulso. Em vez de sumir após a primeira leva, lançam sucessivas alas espaçadas. O segundo contato chega de longe após engajamento sustentado; tem casco e levas próprios, com limite simultâneo de hostis para não empilhar.

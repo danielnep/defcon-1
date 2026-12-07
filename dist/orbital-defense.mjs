@@ -2,7 +2,7 @@ import {thrust,aimHull} from './navigation.mjs';
 
 export function createOrbitalDock(mode,stage,{x=0,y=0}={}){
  const combat=mode==='campaign'||mode==='endless';
- return {x,y:y+81,vx:0,vy:0,angle:-Math.PI/2,r:62,hp:160,maxHp:160,launches:0,wings:[],hit:0,combat,stage};
+ return {x,y:y+152,vx:0,vy:0,angle:-Math.PI/2,r:96,hp:160,maxHp:160,launches:0,wings:[],hit:0,combat,stage};
 
 }
 export function dockTarget(game,e){
@@ -33,7 +33,7 @@ export function updateDock(game,dt){
  }
  const total=d.launches;
  if(d.hp>0&&activeDistance<1250&&total<2&&game.stageTime>=[5,16][total]){
-  d.launches++;const x=d.x+(total?19:-19),y=d.y-59;
+  d.launches++;const x=d.x+(total?31:-31),y=d.y-107;
   d.wings.push({slot:total,x,y,vx:0,vy:-125,r:10,angle:-Math.PI/2,launchAt:game.time,fire:.65});
   game.emit('dockLaunch',{count:d.launches});
  }

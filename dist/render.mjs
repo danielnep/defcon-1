@@ -1,3 +1,4 @@
+import {drawCapital,capitalPose} from './capital-mesh.mjs';
 import {ROCK_LASER} from './rock-laser.mjs';
 import {RockFragments,rockFragmentScale} from './rock-fragments.mjs';
 import {rayExit,impactFrame,ContactBursts} from './impact-visual.mjs';
@@ -335,7 +336,7 @@ export class Renderer{
  }
  beam(beam){const c=this.c,s=this.pos(beam.x,beam.y),dx=Math.cos(beam.angle),dy=Math.sin(beam.angle),tx=this.sceneShiftX||0,ty=this.sceneShiftY||0,end=rayExit(s.x+tx,s.y+ty,dx,dy,this.w,this.h);if(!end)return;c.save();c.beginPath();c.moveTo(s.x,s.y);c.lineTo(end.x-tx,end.y-ty);if(beam.warning>0){c.strokeStyle='#ff997522';c.lineWidth=beam.width*2+8;c.stroke();c.strokeStyle='#ffb391aa';c.lineWidth=1;c.setLineDash([9,9]);c.stroke();c.setLineDash([]);this.glow(s.x,s.y,35,'enemy',1-beam.warning/1.05);}else{c.globalCompositeOperation='lighter';c.strokeStyle='#ff654329';c.lineWidth=34;c.stroke();c.strokeStyle='#ff875f88';c.lineWidth=17;c.stroke();c.strokeStyle='#ffd2b8';c.lineWidth=7;c.stroke();c.strokeStyle='#fffdf2';c.lineWidth=2.5;c.stroke();}c.restore();}
  bomb(bomb){const c=this.c,s=this.pos(bomb.x,bomb.y);if(!this.visible(s,bomb.r))return;c.save();c.translate(s.x,s.y);const r=bomb.bodyR||9,t=1-bomb.fuse/bomb.total;this.glow(s.x,s.y,30,'gold',.35);c.save();c.rotate(this.time*1.5);polygon(c,[[r,0],[r*.4,-r*.85],[-r*.65,-r*.65],[-r,0],[-r*.65,r*.65],[r*.4,r*.85]],'#46333b','#ffac73');c.fillStyle='#ffd1a2';c.fillRect(-3,-1,6,2);c.restore();if(bomb.primed){circle(c,0,0,bomb.r,null,'#ff9a6570');c.strokeStyle='#ffbd89';c.lineWidth=2;c.beginPath();c.arc(0,0,bomb.r,-Math.PI/2,-Math.PI/2+TAU*t);c.stroke();c.font='11px monospace';c.fillStyle='#ffdfc5';c.textAlign='center';c.fillText(bomb.fuse.toFixed(1),0,-r-10);}c.restore();}
- targetMarker(game){const p=game.player;if(!p.targetId)return;const e=p.targetId==='boss'?game.boss:p.targetId==='hive-carrier'?game.hostileCarrier:game.enemies.find(e=>e.id===p.targetId&&!e.dead);if(!e)return;const s=this.pos(e.x,e.y);if(!this.visible(s))return;const c=this.c,r=e.r+11;c.strokeStyle=p.overloadTime>0?'#ffe0a0':'#83f0ffbd';c.lineWidth=1.2;for(const [x,y]of[[-1,-1],[1,-1],[-1,1],[1,1]]){c.beginPath();c.moveTo(s.x+x*r,s.y+y*(r-7));c.lineTo(s.x+x*r,s.y+y*r);c.lineTo(s.x+x*(r-7),s.y+y*r);c.stroke();}}
+ targetMarker(game){const p=game.player;if(!p.targetId)return;const e=p.targetId==='boss'?game.boss:p.targetId==='hive-carrier'?game.hostileCarrier:p.targetId==='hive-relief'?game.supportCarrier:game.enemies.find(e=>e.id===p.targetId&&!e.dead);if(!e)return;const s=this.pos(e.x,e.y);if(!this.visible(s))return;const c=this.c,r=e.r+11;c.strokeStyle=p.overloadTime>0?'#ffe0a0':'#83f0ffbd';c.lineWidth=1.2;for(const [x,y]of[[-1,-1],[1,-1],[-1,1],[1,1]]){c.beginPath();c.moveTo(s.x+x*r,s.y+y*(r-7));c.lineTo(s.x+x*r,s.y+y*r);c.lineTo(s.x+x*(r-7),s.y+y*r);c.stroke();}}
  particle(fx){
   const s=this.pos(fx.x,fx.y);if(!this.visible(s,48))return;
   const c=this.c,t=clamp(fx.life/fx.total,0,1);
@@ -392,75 +393,50 @@ export class Renderer{
   const focus=this.guideFocus,p=game.player,e=game.escorts.find(e=>e.role===focus)||game.enemies.find(e=>e.type===focus&&!e.dead)||(focus==='boss'?game.boss:null)||p,s=this.pos(e.x,e.y),c=this.c;
   const r=e===p?46:e.role?35:(e.r||20)+20;c.save();c.lineWidth=1.5;c.strokeStyle='#d8f7ff';c.setLineDash([6,5]);circle(c,s.x,s.y,r+Math.sin(this.time*3)*2,null,c.strokeStyle);c.setLineDash([]);c.font='9px monospace';c.fillStyle='#d8f7ff';c.textAlign='center';c.fillText(e.role?{assault:'VÓRTEX',interceptor:'PRISMA',guardian:'ÉGIDE'}[e.role]:'SISTEMA EM DESTAQUE',s.x,s.y+r+15);c.restore();
  }
- drawHostileCarrier(game,reduced){
-  const h=game.hostileCarrier;if(!h)return;
+ drawHostileCarrier(game,reduced,h){
+  if(!h)return;
   const c=this.c,q=this.pos(h.x,h.y),v=h.variant;
   if(h.dead){
-   const age=game.time-h.defeatedAt;if(age>.55||!this.visible(q,180))return;
-   this.glow(q.x,q.y,80+age*95,'enemy',Math.max(0,1-age/.55)*.52);
+   const age=game.time-h.defeatedAt;if(age>.58||!this.visible(q,230))return;
+   this.glow(q.x,q.y,122+age*115,'enemy',Math.max(0,1-age/.58)*.54);
    return;
   }
-  if(!this.visible(q,120)){
-   if(dist(game.player,h)<920){
-    const x=clamp(q.x,90,this.w-90),y=clamp(q.y,114,this.h-120);
-    c.save();c.fillStyle=v.accent;c.font='bold 10px monospace';c.textAlign='center';c.fillText(v.label,x,y);c.restore();
+  if(!this.visible(q,240)){
+   if(dist(game.player,h)<1440){
+    const x=clamp(q.x,75,this.w-75),y=clamp(q.y,114,this.h-120);
+    c.save();c.fillStyle=v.accent;c.font='bold 9px monospace';c.textAlign='center';c.fillText(h.relief?'2º VESPEIRO':v.label,x,y);c.restore();
    }
    return;
   }
-  const alarm=h.alarm!==null,accent=v.accent,hot=v.hot;
-  const elapsed=h.alarm===null?0:game.time-h.alarm,lit=alarm&&(reduced||elapsed<.3||Math.sin(game.time*7)>0);
-  const shape=v.id==='vespa'?[[73,0],[37,-24],[26,-52],[-10,-49],[-55,-66],[-70,-44],[-51,-20],[-76,0],[-51,20],[-70,44],[-55,66],[-10,49],[26,52],[37,24]]
-    :v.id==='manta'?[[58,0],[30,-24],[-10,-64],[-48,-78],[-76,-57],[-53,-31],[-50,0],[-53,31],[-76,57],[-48,78],[-10,64],[30,24]]
-    :[[70,-20],[45,-34],[33,-51],[-59,-51],[-77,-32],[-70,0],[-77,32],[-59,51],[33,51],[45,34],[70,20]];
-  this.glow(q.x,q.y,115,alarm?'enemy':'plasma',alarm?.42:.26);
-  c.save();c.translate(q.x,q.y);c.rotate(h.angle);c.scale(h.r/64,h.r/64);
-  c.save();c.translate(-8,9);polygon(c,shape,'#0c1020','#392a42');c.restore();
-  c.lineWidth=1.9;polygon(c,shape,h.hit?'#c07370':v.paint,accent);
-  for(const z of [-1,1]){
-   polygon(c,[[40,z*15],[15,z*38],[-41,z*(v.id==='manta'?56:40)],[-60,z*32],[-39,z*12]],'#1b2034',accent+'91');
-   polygon(c,[[30,z*18],[12,z*33],[-41,z*35],[-29,z*25]],lit?accent:'#58516b',hot+'65');
-   c.fillStyle=lit?hot:accent;c.fillRect(-60,z*27-2,13,4);
-   c.fillStyle='#111828';c.fillRect(-22,z*40-3,27,7);
-   c.fillStyle=lit?accent:'#6c617a';c.fillRect(-21,z*40-1,18,2);
-  }
-  polygon(c,[[58,0],[34,-11],[-20,-12],[-37,0],[-20,12],[34,11]],'#16172a',hot);
-  polygon(c,[[44,0],[22,-6],[-8,-6],[-23,0],[-8,6],[22,6]],lit?hot:accent);
-  c.restore();
-  c.save();c.font='bold 11px monospace';c.textAlign='center';c.fillStyle=hot;c.fillText(v.label,q.x,q.y-h.r-23);
-  c.fillStyle='#1b1322';c.fillRect(q.x-42,q.y-h.r-17,84,4);c.fillStyle=accent;c.fillRect(q.x-42,q.y-h.r-17,84*h.hp/h.maxHp,3);c.restore();
- }
- drawOrbitalDock(game){
-  const d=game.orbitalDock;if(!d)return;
-  const c=this.c,q=this.pos(d.x,d.y),active=d.hp>0;
-  if(!this.visible(q,90)){
-   if(Math.hypot(d.x-game.player.x,d.y-game.player.y)<970){
-    const x=clamp(q.x,80,this.w-80),y=clamp(q.y,100,this.h-98);
-    c.save();c.fillStyle=active?'#b8eae2':'#ffd394';c.font='bold 9px monospace';c.textAlign='center';
-    c.fillText(active?'CARGUEIRO ORBITAL ↗':'CARGUEIRO AVARIADO',x,y);c.restore();
-   }
-   return;
-  }
-  this.glow(q.x,q.y,95,'mint',active?.13:.02);
+  const player=game.player,relative=Math.atan2(player.y-h.y,player.x-h.x),lit=game.time<h.bayUntil;
+  const pose=capitalPose(h.angle,relative,game.time,reduced);
+  this.glow(q.x,q.y,145,h.alarm!==null?'enemy':'plasma',lit?.46:.28);
   c.save();c.translate(q.x,q.y);
-  // A freighter silhouette with extruded grey faces, blue structure and white flight markings.
-  const outline=[[-55,-78],[55,-78],[76,-52],[76,24],[62,50],[54,62],[-54,62],[-62,50],[-76,24],[-76,-52]];
-  c.save();c.translate(8,10);polygon(c,outline,'#192537','#506179');c.restore();
-  polygon(c,outline,'#174a88',d.hit?'#ffcbbf':'#8cbdec');
-  for(const side of [-1,1]){
-   const sy=side;
-   polygon(c,[[37*sy,-71],[54*sy,-72],[69*sy,-49],[69*sy,22],[55*sy,50],[35*sy,50]],'#dcebf2','#a9c7dc');
-   polygon(c,[[47*sy,-30],[63*sy,-35],[63*sy,23],[54*sy,36],[47*sy,28]],'#3c6d9f','#477fad');
-   polygon(c,[[42*sy,34],[53*sy,38],[45*sy,56],[32*sy,56]],'#9fadba','#c8d4e2');
-   for(let i=0;i<3;i++){c.fillStyle=i===2?'#a9dcff':'#15345a';c.fillRect(sy*53-4,-56+i*10,8,3);}
-   c.fillStyle=active?'#c7f0ff':'#ffb3a5';c.fillRect(sy*30-2,-67,4,17);
-  }
-  polygon(c,[[-32,-75],[32,-75],[32,26],[23,41],[-23,41],[-32,26]],'#070e20','#9eb7d9');
-  polygon(c,[[-26,-70],[26,-70],[22,24],[16,33],[-16,33],[-22,24]],'#112544','#2f5c84');
-  polygon(c,[[-23,-14],[23,-14],[19,23],[-19,23]],active?'#253f64':'#242a40','#6b7e9a');
-  c.beginPath();c.moveTo(0,-82);c.lineTo(0,14);c.setLineDash([7,10]);c.strokeStyle=active?'#bbf1ffe0':'#aa8a83';c.lineWidth=1.2;c.stroke();c.setLineDash([]);
-  c.fillStyle='#0e203d';c.fillRect(-38,54,76,6);c.fillStyle=d.hp/d.maxHp<.45?'#ff9276':'#a1dcff';c.fillRect(-38,54,76*d.hp/d.maxHp,4);
-  c.fillStyle='#e8f3ff';c.font='bold 10px monospace';c.textAlign='center';c.fillText(active?'CARGUEIRO ORBITAL · DEFESA DA TERRA':'CARGUEIRO AVARIADO',0,75);
+  drawCapital(c,v.id,h.r/64,pose,{keel:'#181a2e',armor:h.hit?'#985566':v.paint,blue:'#2d2e49',bridge:'#686780',ridge:v.accent,bay:lit?v.hot:'#14152b',glow:lit?v.hot:v.accent,edge:v.hot+'8f'});
   c.restore();
+  c.save();c.font='bold 9px monospace';c.textAlign='center';c.fillStyle=v.hot;c.fillText(h.relief?'2º '+v.label:v.label,q.x,q.y+h.r*.91+12);
+  c.fillStyle='#1b1322';c.fillRect(q.x-42,q.y+h.r*.91+17,84,4);c.fillStyle=v.accent;c.fillRect(q.x-42,q.y+h.r*.91+17,84*h.hp/h.maxHp,3);c.restore();
+ }
+ drawOrbitalDock(game,reduced){
+  const d=game.orbitalDock;if(!d)return;
+  const c=this.c,q=this.pos(d.x,d.y),active=d.hp>0,player=game.player;
+  if(!this.visible(q,180)){
+   if(Math.hypot(d.x-player.x,d.y-player.y)<1020){
+    const x=clamp(q.x,75,this.w-75),y=clamp(q.y,100,this.h-98);
+    c.save();c.fillStyle=active?'#b8eafe':'#ffd394';c.font='bold 9px monospace';c.textAlign='center';
+    c.fillText(active?'CARGUEIRO ORBITAL':'CARGUEIRO AVARIADO',x,y);c.restore();
+   }
+   return;
+  }
+  const relation=Math.atan2(player.y-d.y,player.x-d.x);
+  const pose=capitalPose(d.angle,relation,game.time,reduced);
+  this.glow(q.x,q.y,145,'player',active?.22:.04);
+  c.save();c.translate(q.x,q.y);
+  drawCapital(c,'cargo',d.r/64,pose,{keel:'#27394c',armor:d.hit?'#6388af':'#23599b',blue:'#124c91',white:'#d8e9f4',bridge:'#91abd2',bay:'#101a31',glow:active?'#a8e8ff':'#ec9d8f',edge:'#a8c8e0'});
+  c.restore();
+  c.save();c.fillStyle='#0e203d';c.fillRect(q.x-38,q.y+d.r+18,76,5);
+  c.fillStyle=d.hp/d.maxHp<.45?'#ff9276':'#a1dcff';c.fillRect(q.x-38,q.y+d.r+18,76*d.hp/d.maxHp,4);
+  c.fillStyle='#e8f3ff';c.font='bold 9px monospace';c.textAlign='center';c.fillText(active?'CARGUEIRO ORBITAL':'LANÇAMENTO INTERROMPIDO',q.x,q.y+d.r+14);c.restore();
  }
  drawDefenseWings(game){
   for(const e of game.orbitalDock?.wings||[]){
@@ -488,10 +464,10 @@ export class Renderer{
  }
  draw(game,dt=1/60){
   dt=clamp(dt,0,.05);this.time+=dt;const c=this.c,oldX=this.camera.x,oldY=this.camera.y;c.setTransform(this.dpr,0,0,this.dpr,0,0);if(game){const s=1-Math.exp(-dt*10);this.camera.x+=(game.player.x-this.camera.x)*s;this.camera.y+=(game.player.y-this.camera.y)*s;}else{this.camera.x=Math.sin(this.time*.045)*160;this.camera.y=this.time*2;}
-  const moving=dt>0&&game?.state==='playing';this.background(!game,moving?(this.camera.x-oldX)/dt:0,moving?(this.camera.y-oldY)/dt:0,game?.mode==='flight'?game.player:null);if(!game)return;if(game.gravityField)this.gravityField(game.gravityField);if(game.playerAnomalies?.length)drawPlayerAnomalies(this,game);this.drawOrbitalDock(game);for(const rock of game.asteroids){const a=this.pos(rock.x,rock.y);if(this.visible(a,rock.r))this.rock(a.x,a.y,rock.r,rock.seed,1,true);}const p=game.player, reduced=!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches),impact=impactFrame(game.damageImpact,game.time,reduced);c.save();this.sceneShiftX=0;this.sceneShiftY=0;if(!reduced){if(impact){this.sceneShiftX=impact.x;this.sceneShiftY=impact.y;}else if(game.shake>.1&&!game.flash){this.sceneShiftX=Math.sin(this.time*85)*game.shake*.65;this.sceneShiftY=Math.cos(this.time*97)*game.shake*.45;}c.translate(this.sceneShiftX,this.sceneShiftY);}for(const bomb of game.bombs)this.bomb(bomb);
+  const moving=dt>0&&game?.state==='playing';this.background(!game,moving?(this.camera.x-oldX)/dt:0,moving?(this.camera.y-oldY)/dt:0,game?.mode==='flight'?game.player:null);if(!game)return;if(game.gravityField)this.gravityField(game.gravityField);if(game.playerAnomalies?.length)drawPlayerAnomalies(this,game);this.drawOrbitalDock(game,!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches));for(const rock of game.asteroids){const a=this.pos(rock.x,rock.y);if(this.visible(a,rock.r))this.rock(a.x,a.y,rock.r,rock.seed,1,true);}const p=game.player, reduced=!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches),impact=impactFrame(game.damageImpact,game.time,reduced);c.save();this.sceneShiftX=0;this.sceneShiftY=0;if(!reduced){if(impact){this.sceneShiftX=impact.x;this.sceneShiftY=impact.y;}else if(game.shake>.1&&!game.flash){this.sceneShiftX=Math.sin(this.time*85)*game.shake*.65;this.sceneShiftY=Math.cos(this.time*97)*game.shake*.45;}c.translate(this.sceneShiftX,this.sceneShiftY);}for(const bomb of game.bombs)this.bomb(bomb);
   for(const loot of game.pickups)this.pickup(loot);
   if(game.decoy){const s=this.pos(game.decoy.x,game.decoy.y);c.save();c.translate(s.x,s.y);c.rotate(p.angle);c.globalAlpha=.48;this.ship(c,17,'player',0);c.restore();}
-  this.drawHostileCarrier(game,reduced);this.drawPropulsion(game);this.drawDefenseWings(game);for(const escort of game.escorts)this.escort(escort);for(const shot of game.bullets)this.laser(shot);for(const shot of game.hostile)this.laser(shot,true);for(const e of game.enemies)this.enemy(e);
+  this.drawHostileCarrier(game,reduced,game.hostileCarrier);this.drawHostileCarrier(game,reduced,game.supportCarrier);this.drawPropulsion(game);this.drawDefenseWings(game);for(const escort of game.escorts)this.escort(escort);for(const shot of game.bullets)this.laser(shot);for(const shot of game.hostile)this.laser(shot,true);for(const e of game.enemies)this.enemy(e);
   for(const beam of game.beams||[])this.beam(beam);this.rewardBeacons(game);
   if(game.rendezvous){
    const gate=game.rendezvous,q=this.pos(gate.x,gate.y);
