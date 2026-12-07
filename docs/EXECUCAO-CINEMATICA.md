@@ -1,0 +1,14 @@
+# DEFCON1: execução em blocos, 07/12/2026
+Maestro: recuperar checkpoint, selecionar especialistas, executar uma unidade de trabalho, QA, corrigir, registrar SHA e passar à próxima unidade. May assume papéis autorizados se não houver executor independente. Não mexer em arquivos de agentes externos. Orçamento adicional R$0; sem API paga, sem dependências novas obrigatórias. Não publicar candidato incompleto.
+Cada bloco é um contrato: entrada = último SHA aprovado + requisitos + arquivos delimitados; saída = diff, testes, evidência, commit. Se falhar, manter checkpoint anterior, registrar causa e retestar; não iniciar bloco dependente antes do aceite. Blocos independentes podem avançar. Não substituir funcionalidades.
+| Bloco | Responsáveis | Entrega e aceite |
+|---|---|---|
+| 00 | Maestro, QA | Recuperar branch cinematográfica; conferir git limpo e baseline 119 testes. |
+| 01 | Arte, UI_UX, Renderizacao | Tema violeta escuro luminoso, splash breve não bloqueante, HUD legível; teste boot desktop/mobile. |
+| 02 | Renderizacao, Fisica | Estrelas e nebulosas, planetas, luz e efeitos espaciais; preservar emissores, inércia, ré e fallback. |
+| 03 | Arte, Designer | Silhuetas/sprites das classes, escala/pivô/manifesto e leitura em combate. |
+| 04 | Inteligencia, Balanceamento | Composição procedural infinita, diversidade, limite de pressão, testes de 10 mil ondas e modo livre pacífico. |
+| 05 | Audio, NeuroUX, QA | Feedback audiovisual, controles, acessibilidade, desempenho e playtest de combate e voo. |
+| 06 | Maestro, Publicador | Testes completos, integração sem perder alterações, deploy web autorizado após aceite, SHA servido, rollback. |
+| Futuro | Multiplayer, Backend, Economia, Pesquisador | Preservar roadmap de modos aprovados, persistência e economia; não fingir implementação nem contratar serviços. |
+Estado inicial: 040b971 contém arte procedural e composição infinita anteriores. Produção fa3f3f1. Registrar novo estado no final de cada bloco. Revisões de arte e física ainda não equivalem a aceitação do jogo completo.
