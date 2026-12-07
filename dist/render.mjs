@@ -39,10 +39,22 @@ export class Renderer{
  makeGlow(color){const s=this.surface(96,96);if(!s)return null;const c=s.getContext('2d'),g=c.createRadialGradient(48,48,0,48,48,48);g.addColorStop(0,color+'c0');g.addColorStop(.14,color+'65');g.addColorStop(.45,color+'16');g.addColorStop(1,color+'00');c.fillStyle=g;c.fillRect(0,0,96,96);return s;}
  glow(x,y,r,key='player',alpha=1){if(!this.effects||!this.glows[key])return;const c=this.c;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=alpha;c.drawImage(this.glows[key],x-r,y-r,r*2,r*2);c.restore();}
  makeNebula(){
-  const s=this.surface(768,768);if(!s)return null;const c=s.getContext('2d'),random=seeded(382),colors=['#6745a7','#374b91','#914a91'];c.globalCompositeOperation='lighter';
-  for(let k=0;k<3;k++)for(let i=0;i<58;i++){const t=i/58,a=t*4.1+k*1.8,x=384+Math.cos(a)*(.3+t)*255+(random()-.5)*160,y=384+Math.sin(a)*(.4+t)*230+(random()-.5)*150,r=40+random()*125,g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,colors[k]+'29');g.addColorStop(.35,colors[k]+'13');g.addColorStop(1,colors[k]+'00');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);}
-  c.globalCompositeOperation='source-over';for(let i=0;i<22;i++){const x=random()*768,y=random()*768,r=45+random()*130,g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#01040a95');g.addColorStop(.4,'#03071336');g.addColorStop(1,'#00000000');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);}
-  c.globalCompositeOperation='lighter';for(let i=0;i<1600;i++){c.globalAlpha=random()*.21;c.fillStyle=i%3?'#8ab8d8':'#dbcdf8';c.fillRect(random()*768,random()*768,.5,.5);}return s;
+  // Quiet, continuous light fields. No grain grid or pixel speckles.
+  const s=this.surface(1024,1024);if(!s)return null;
+  const c=s.getContext('2d');
+  const clouds=[
+   [680,300,420,'#7651b0'],[770,490,360,'#503b87'],
+   [385,660,360,'#394c83'],[290,790,280,'#583872'],
+   [530,440,290,'#8a609e']
+  ];
+  c.globalCompositeOperation='source-over';
+  for(const [x,y,r,color] of clouds){
+   const g=c.createRadialGradient(x,y,0,x,y,r);
+   g.addColorStop(0,color+'30');g.addColorStop(.40,color+'19');
+   g.addColorStop(.75,color+'06');g.addColorStop(1,color+'00');
+   c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);
+  }
+  return s;
  }
  makePlanet(){
   const s=this.surface(600,600);if(!s)return null;const c=s.getContext('2d'),cx=300,cy=300,r=228;
@@ -75,12 +87,12 @@ export class Renderer{
  baseSpace(c,w,h){
   c.fillStyle='#030206';c.fillRect(0,0,w,h);
   const base=c.createRadialGradient(w*.7,h*.25,0,w*.5,h*.5,Math.max(w,h));
-  base.addColorStop(0,'#170d27');base.addColorStop(.4,'#0a0615');base.addColorStop(1,'#020106');c.fillStyle=base;c.fillRect(0,0,w,h);
+  base.addColorStop(0,'#100d1c');base.addColorStop(.48,'#080711');base.addColorStop(1,'#020307');c.fillStyle=base;c.fillRect(0,0,w,h);
   drawSideSun(c,w,h);
  }
  starfield(w,h){
   const colors=['#eef5ff','#9acbff','#bb9aff','#f9f5ff','#89b5ff','#ceadff'];
-  const scale=Math.min(1,960/Math.max(w,h)),tw=Math.max(1,Math.round(w*scale)),th=Math.max(1,Math.round(h*scale));
+  const scale=Math.min(1,1440/Math.max(w,h)),tw=Math.max(1,Math.round(w*scale)),th=Math.max(1,Math.round(h*scale));
   const tiles=STAR_PLANES.map(()=>this.surface(tw,th));
   const contexts=tiles.map(tile=>tile?.getContext('2d'));
   for(const [i,s] of this.stars.entries()){
@@ -88,7 +100,7 @@ export class Renderer{
    layer.globalAlpha=s.alpha*(.67+.11*s.layer);
    layer.fillStyle=colors[(i+s.layer*2)%colors.length];
    const r=Math.max(.68,s.r*scale);
-   layer.fillRect(Math.min(tw-r,s.x*tw),Math.min(th-r,s.y*th),r,r);
+   circle(layer,clamp(s.x*tw,r,tw-r),clamp(s.y*th,r,th-r),Math.max(.28,r*.48),layer.fillStyle);
   }
   return tiles;
  }
@@ -105,7 +117,7 @@ export class Renderer{
  }
  background(menu,vx=0,vy=0,flight=null){
   const c=this.c,w=this.w,h=this.h;
-  if(this.backdrop===null){const scale=Math.min(1,700/Math.max(w,h)),asset=this.surface(Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)));if(asset)this.baseSpace(asset.getContext('2d'),asset.width,asset.height);this.backdrop=asset||false;}
+  if(this.backdrop===null){const scale=Math.min(1,1440/Math.max(w,h)),asset=this.surface(Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)));if(asset)this.baseSpace(asset.getContext('2d'),asset.width,asset.height);this.backdrop=asset||false;}
   if(this.effects&&this.nebula===null)this.nebula=this.makeNebula()||false;
   if(this.starTiles===null)this.starTiles=this.starfield(w,h);
   const wake=this.effects&&!menu?starTrail(vx,vy,STAR_PLANES[STAR_PLANES.length-1]):null;
@@ -113,7 +125,7 @@ export class Renderer{
    c.clearRect(0,0,w,h);
   }else{
    if(this.backdrop)c.drawImage(this.backdrop,0,0,w,h);else this.baseSpace(c,w,h);
-   if(this.effects&&this.nebula){const n=Math.max(w,h)*1.15,ox=Math.sin(this.camera.x*.00045)*w*.07,oy=Math.sin(this.camera.y*.00045)*h*.07;c.save();c.globalAlpha=.34;c.drawImage(this.nebula,w*.62-n*.5+ox,h*.43-n*.5+oy,n,n);c.restore();}
+   if(this.effects&&this.nebula){const n=Math.max(w,h)*1.15,ox=Math.sin(this.camera.x*.00045)*w*.07,oy=Math.sin(this.camera.y*.00045)*h*.07;c.save();c.globalAlpha=.8;c.drawImage(this.nebula,w*.62-n*.5+ox,h*.43-n*.5+oy,n,n);c.restore();}
    for(const [i,tile] of this.starTiles.entries()){
     if(!tile||(!this.effects&&i%2===1))continue;
     const factor=STAR_PLANES[i],dx=-this.camera.x*factor,dy=-this.camera.y*factor;

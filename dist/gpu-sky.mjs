@@ -21,7 +21,7 @@ void main(){
  vec3 color=texture2D(base,uv).rgb;
  if(effects>.5){
   vec2 q=(uv-cloud.xy)/cloud.zw;
-  if(q.x>=0.&&q.y>=0.&&q.x<=1.&&q.y<=1.) color=over(color,texture2D(nebula,q),.34);
+  if(q.x>=0.&&q.y>=0.&&q.x<=1.&&q.y<=1.) color=over(color,texture2D(nebula,q),.8);
  }
  color=over(color,texture2D(star0,fract(uv+shift0)),1.);
  if(effects>.5) color=over(color,texture2D(star1,fract(uv+shift1)),1.);
