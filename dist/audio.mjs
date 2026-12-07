@@ -42,34 +42,35 @@ export class GameAudio{
   const siege=game.director.phase==='siege'||game.player.overloadTime>0;
   const relief=game.director.phase==='recovery';
   const pressure=Math.min(1,Math.max(0,game.director.pressure||0));
-  const bpm=(relief?144:siege?164:152)+pressure*6;
-  const tick=60/bpm/4;
+  const bpm=(relief?62:siege?84:70)+pressure*4;
+  const tick=60/bpm/2;
   const duck=c.currentTime<this.duckUntil;
   const shot=c.currentTime<this.shotUntil;
   this.scoreBus.gain.setTargetAtTime(duck?.32:shot?.59:.76,c.currentTime,duck?.015:shot?.012:.12);
-  const tone=(f,d,type,vol,t,slide=0,cutoff=0,attack=.008)=>
-   this.note(f,d,type,vol,t,slide,cutoff,attack,this.scoreBus);
-  const hat=(d,vol,t,f)=>this.noiseHit(d,vol,t,f,'highpass',this.scoreBus);
+  const tone=(f,d,type,vol,t,cutoff=0,attack=.008)=>this.note(f,d,type,vol,t,0,cutoff,attack,this.scoreBus);
   while(this.next<c.currentTime+.12){
-   const t=Math.max(this.next,c.currentTime),step=this.step++,slot=step%16;
-   // D minor, B-flat, F and A. The last dominant pulls the loop back to D.
-   const bar=Math.floor(step/16)%4,root=[73.416,58.27,87.307,55][bar];
-   const third=bar===0?3:4,pitch=(semitones)=>root*2**(semitones/12);
-   if(slot%4===0)tone(154,.15,'sine',.37,t,40);
-   if(slot%4===2)tone(pitch(slot===14?7:0),tick*1.55,'sawtooth',.105,t,0,relief?430:720);
-   if(slot===4||slot===12){hat(.095,.12,t,1650);tone(178,.07,'triangle',.07,t,105);}
-   if(slot%4===2||siege&&slot>=13)hat(slot%4===2?.052:.023,.027,t,5100);
+   const t=Math.max(this.next,c.currentTime),step=this.step++,slot=step%8,bar=Math.floor(step/8)%4;
+   // D minor / E-flat / G minor / A7. Motif ends on the unresolved leading tone.
+   const root=[50,51,43,45][bar],third=bar===3?4:3;
+   const hz=n=>440*2**((n-69)/12),pitch=interval=>hz(root+interval);
    if(slot===0){
-    for(const n of [0,third,7])tone(pitch(n+12),tick*10,'sawtooth',.022,t,0,relief?760:1120,.08);
+    tone(pitch(-12),tick*6.4,'triangle',.14,t,550,.21);
+    tone(pitch(7),tick*5.8,'triangle',.071,t,980,.35);
+    const notes=bar===1?[7,12,16]:bar===3?[7,10,16]:[third+12,19];
+    for(const [i,n] of notes.entries())
+     tone(pitch(n),tick*6.1,'sawtooth',.025,t+i*.044,relief?630:1040,.37);
    }
-   if(!relief&&(slot===2||slot===7||slot===10||siege&&slot===14)){
-    const motif=[0,7,12,third,7,12,third+12,7];
-    tone(pitch(24+motif[slot%8]),tick*1.08,'sine',.026,t,0,1200+slot*45);
+   if(slot===0||slot===3||slot===6&&!relief){
+    const motifs=[[62,63,69],[67,65,63],[62,67,70],[69,67,61]];
+    const f=hz(motifs[bar][slot===0?0:slot===3?1:2]);
+    tone(f,tick*1.8,'triangle',.10,t,2000,.026);
+    tone(f*2,tick*.40,'sine',.032,t,3000,.005);
    }
-   if(this.rewardPending&&slot%4===0){
-    // Resolve the tension on the next beat. Multiple rewards share one phrase.
-    for(const [i,n] of [7,12,third+12].entries())
-     tone(pitch(24+n),tick*(i===2?2.4:.9),'sine',.064,t+i*tick);
+   if(siege&&(slot===2||slot===5)){
+    tone(pitch(12+(slot===2?0:7)),tick*.72,'triangle',.052,t,940,.025);
+   }
+   if(this.rewardPending&&(slot===0||slot===4)){
+    tone(pitch(19),tick*1.6,'sine',.039,t,1950,.04);
     this.rewardPending=false;
    }
    this.next=t+tick;

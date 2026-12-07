@@ -25,3 +25,76 @@ export function impactFrame(impact,time,reduced=false){
  const fade=1-age/duration,amplitude=reduced?0:(hull?11:4)*fade*fade;
  return {kind:impact.kind,fade,x:Math.cos(age*75)*amplitude,y:Math.sin(age*91)*amplitude*.55};
 }
+
+// Surface coordinates and outward normal from a swept projectile, not the center of the target.
+export function projectileContact(body,shot){
+ const {px,py,x,y}=shot,dx=x-px,dy=y-py,length=Math.hypot(dx,dy);
+ if(length<1e-6)return surfaceContact(body,px,py);
+ const ux=dx/length,uy=dy/length,bx=body.x-px,by=body.y-py;
+ const along=bx*ux+by*uy,lateral=bx*uy-by*ux,r=body.r+(shot.r||0);
+ const t=Math.max(0,Math.min(length,along-Math.sqrt(Math.max(0,r*r-lateral*lateral))));
+ return surfaceContact(body,px+ux*t,py+uy*t,-ux,-uy);
+}
+export function surfaceContact(body,x,y,fx=1,fy=0){
+ const dx=x-body.x,dy=y-body.y,n=Math.hypot(dx,dy);
+ const nx=n>1e-6?dx/n:fx,ny=n>1e-6?dy/n:fy;
+ return {x:body.x+nx*body.r,y:body.y+ny*body.r,nx,ny};
+}
+export const contactStyles=Object.freeze({
+ stone:{rgb:'#ffd3a5',hot:'#fff6e1',count:9,life:.25,reach:31},
+ mineral:{rgb:'#83ffd6',hot:'#effff2',count:32,life:.56,reach:105},
+ shatter:{rgb:'#ffb76d',hot:'#fff4bd',count:26,life:.45,reach:84},
+ metal:{rgb:'#ffb086',hot:'#fff1c3',count:17,life:.34,reach:59},
+ shield:{rgb:'#77eaff',hot:'#ecfcff',count:12,life:.28,reach:43},
+ hull:{rgb:'#ff835c',hot:'#fff1cf',count:22,life:.37,reach:61}
+});
+const fract=n=>n-Math.floor(n);
+export class ContactBursts{
+ constructor(){this.items=[];this.game=null;this.serial=0;}
+ accept(game,event){
+  const style=contactStyles[event.material];
+  if(!style||![event.x,event.y,event.nx,event.ny].every(Number.isFinite))return;
+  if(this.game!==game){this.items.length=0;this.game=game;this.serial=0;}
+  if(this.items.length>=22)this.items.shift();
+  const seed=++this.serial*.731,fan=event.material==='mineral'||event.material==='shatter'?Math.PI*2:2.65;
+  const heading=Math.atan2(event.ny,event.nx),rays=Array.from({length:style.count},(_,i)=>{
+   const a=heading+(i/(style.count-1)-.5)*fan+(fract(Math.sin(i*31.17+seed)*4389)*.23-.115);
+   return {x:Math.cos(a),y:Math.sin(a),speed:.38+fract(Math.sin(i*67.7+seed)*22391)*.62,tail:.5+fract(Math.sin(i*9.2+seed)*3755)*.5};
+  });
+  this.items.push({style,x:event.x,y:event.y,nx:event.nx,ny:event.ny,material:event.material,time:game.time,rays});
+ }
+ draw(renderer,game,reduced=false){
+  if(game!==this.game)return;
+  const c=renderer.c;
+  for(let i=this.items.length-1;i>=0;i--){
+   const e=this.items[i],t=(game.time-e.time)/e.style.life;
+   if(t>=1){this.items.splice(i,1);continue;}
+   const q=renderer.pos(e.x,e.y);if(!renderer.visible(q,e.style.reach+20))continue;
+   const power=1-t,step=reduced||renderer.budget.quality<.8?3:1;
+   const large=e.material==='mineral'||e.material==='shatter';
+   c.save();c.translate(q.x,q.y);
+   if(large&&!reduced){
+    const span=17+39*t;
+    c.fillStyle=e.style.rgb;c.globalAlpha=.16*power*power;
+    c.beginPath();c.arc(0,0,span,0,Math.PI*2);c.fill();
+    c.strokeStyle=e.style.hot;c.globalAlpha=.57*power*power;c.lineWidth=1.4;
+    c.beginPath();c.moveTo(-span,0);c.lineTo(span,0);c.moveTo(0,-span*.6);c.lineTo(0,span*.6);c.stroke();
+   }
+   c.strokeStyle=e.style.rgb;c.globalAlpha=power*.9;c.lineWidth=1.65;c.lineCap='round';
+   if(!reduced||t<.35){
+    c.beginPath();
+    for(let k=0;k<e.rays.length;k+=step){const r=e.rays[k],trail=(reduced?.25:large?.11+t:t)*e.style.reach*r.speed,lead=trail+3+13*r.tail*power;
+     c.moveTo(r.x*trail,r.y*trail);c.lineTo(r.x*lead,r.y*lead);
+    }
+    c.stroke();
+   }
+   if(e.material==='shield'||e.material==='mineral'||e.material==='shatter'){
+    c.save();c.rotate(Math.atan2(e.ny,e.nx));
+    c.globalAlpha=.75*power;c.lineWidth=e.material==='shield'?2.1:1.3;c.beginPath();
+    c.ellipse(1,0,5+(reduced?4:12*t),11+(reduced?5:21*t),0,-1.05,e.material==='shield'?1.05:Math.PI*1.45);c.stroke();c.restore();
+   }
+   c.fillStyle=e.style.hot;c.globalAlpha=.85*power*power;
+   c.beginPath();c.arc(0,0,1+4.5*power,0,Math.PI*2);c.fill();c.restore();
+  }
+ }
+}

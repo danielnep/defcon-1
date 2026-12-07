@@ -160,6 +160,10 @@ function processEvents(){
   for(const e of events){
     audio.combatCue(e.type);
     if(shouldPlayCombatEffect(e.type,fatal))audio.effect(e.type);
+    if(e.type==='visualContact')renderer.contactBursts.accept(game,e);
+    if(e.type==='rock:impact'&&Number.isFinite(e.nx)&&Number.isFinite(e.ny)){
+      renderer.contactBursts.accept(game,{material:e.source==='laser'?'mineral':e.hp===0?'shatter':'stone',x:e.contactX??e.x+e.nx*e.r,y:e.contactY??e.y+e.ny*e.r,nx:e.nx,ny:e.ny});
+    }
     if(e.type==='rock:break')renderer.rockFragments.accept(e);
     if(e.type==='rockLaser:acquired')renderer.floating(game.player.x,game.player.y-30,'LASER ANTI-ASTEROIDE','#b8ffe1');
     if(e.type==='powerUnlocked'){const power=powers[e.slot];notifyEvolution({level:e.slot+1,key:'power',name:power[1],copy:power[2]+' Use F ou toque no botão da habilidade.'});}

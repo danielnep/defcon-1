@@ -76,7 +76,7 @@ export class RockLaser{
    if(this.beams.length>24)this.beams.splice(0,this.beams.length-24);
    game.emit('rockLaser:shot',{owner,hit:!!hit.rock});
    if(hit.rock){
-    const r=hit.rock,broken=damageRock(game,r,rockState(game,r).hp,{source:'laser',owner,closingSpeed:0,nx:Math.cos(charge.angle)*-1,ny:Math.sin(charge.angle)*-1});
+    const r=hit.rock,broken=damageRock(game,r,rockState(game,r).hp,{source:'laser',owner,closingSpeed:0,contactX:hit.x,contactY:hit.y,nx:Math.cos(charge.angle)*-1,ny:Math.sin(charge.angle)*-1});
     if(broken)game.asteroids=game.asteroids.filter(a=>a!==r);
    }
    return;
