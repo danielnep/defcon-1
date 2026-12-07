@@ -10,3 +10,8 @@ test('trilha tem percussão, harmonia e dinâmica, com agendamento e nós limita
 test('silêncio não agenda efeitos nem trilha; novo navegador sem áudio continua funcionando',()=>{
  const previous=globalThis.AudioContext;globalThis.AudioContext=Context;try{const a=new GameAudio({enabled:()=>false});a.init();a.effect('kill');a.music({state:'playing',director:{phase:'siege'},player:{}});assert.equal(a.nodes,0);assert.equal(a.step,0);globalThis.AudioContext=undefined;const unavailable=new GameAudio();unavailable.init();unavailable.effect('shot');unavailable.music(null);assert.equal(unavailable.ctx,null);}finally{globalThis.AudioContext=previous;}
 });
+test('death and escort loss reuse cinematic destruction audio',()=>{
+ const previous=globalThis.AudioContext;globalThis.AudioContext=Context;
+ try{const a=new GameAudio();a.init();a.effect('dead');a.effect('escortLost');assert.equal(a.nodes,4);}
+ finally{globalThis.AudioContext=previous;}
+});

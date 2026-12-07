@@ -1,7 +1,7 @@
 const palettes={lancer:['#d9d4ef','#cdb3ff'],cyclone:['#e5d5c3','#ffcb87'],bastion:['#c4ded7','#81ffd8'],player:['#d9e8f0','#80e8ff'],assault:['#bdcedf','#9ef2ff'],scout:['#ffd7aa','#ff8863'],hunter:['#eed3bb','#ff975f'],gunner:['#81778b','#ff756b'],tank:['#a3949b','#ffc27d'],boss:['#9c8f9d','#ff7866'],interceptor:['#b4a9cb','#cfb2ff'],guardian:['#b0c7c7','#81ffd8']};
 const path=(c,points,fill,stroke)=>{c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.stroke();}};
 const aftPorts={
- player:[-1,.27],lancer:[-1.065,.105],cyclone:[-.955,.27],bastion:[-.985,.32],
+ player:[-1,.27],lancer:[-1.065,.105],cyclone:[-.955,.27],bastion:[-.985,.32],boss:[-1.05,.68],
 };
 export function aftNozzle(kind,size,side,turnRate=0){
  const [rear,span]=aftPorts[kind]||[-.99,.27];
