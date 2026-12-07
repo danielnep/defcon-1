@@ -30,3 +30,7 @@ Dot executa pessoalmente e não reabre chats arquivados. Publicar na VPS em lote
 - Controles separados em Ajustes para trilha e efeitos, mais o mudo geral. As preferências ficam no aparelho. Não reagendar rampas idênticas em todos os frames.
 - Pedra, metal, laser mineral e tiros hostis têm assinaturas próprias e curtas; avisos de reforço e dano na base não fazem parte da trilha. A implosão é curta e contida, sem estrondo nem duplicação de impacto fatal. O disparo do jogador mantém o PCM já publicado.
 - Capturar saída do barramento no navegador, validar mudo e offline. Medição de sinal não substitui avaliação auditiva de timbre no aparelho do jogador.
+
+## Diagnóstico e Hangar
+- O painel opcional de Ajustes usa apenas a memória da sessão. Mostra resolução, caminho do céu (WebGL ou 2D), cadência de quadros e custo observado no JavaScript. Não mede temperatura, utilização da GPU nem envia dados.
+- O Hangar desenha cenário, grade, plataforma e legendas numa camada estática por seleção. O halo é armazenado por cor e a nave da vitrine anima a até 30 fps; não muda resolução, textura, pilotagem, nem limite de quadros do combate.

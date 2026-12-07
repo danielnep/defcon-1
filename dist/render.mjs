@@ -31,7 +31,7 @@ export class Renderer{
    const anchors=[[.18,.28],[.73,.22],[.58,.77],[.93,.53]];
    const base=anchors[(i+layer*2)%anchors.length];
    return {x:wrap(base[0]+(random()-.5)*(.38-layer*.06),1),y:wrap(base[1]+(random()-.5)*(.42-layer*.06),1),r:[4,11,24][layer]+random()*[6,12,18][layer],layer,sprite:((i+layer)%3)+3*Math.floor(random()*4)};
-  }));this.craftSprites=new Map();this.portalTexture=this.makePortalTexture();this.artReady=Promise.resolve(true);
+  }));this.craftSprites=new Map();this.hangarDecks=new Map();this.visibleHangarDecks=new WeakMap();this.hangarHalos=new Map();this.portalTexture=this.makePortalTexture();this.artReady=Promise.resolve(true);
   if(skyCanvas&&typeof Image==='function'){
    const bitmap=new Image();
    bitmap.onload=()=>{this.earthAtlas=bitmap;};
@@ -164,8 +164,8 @@ export class Renderer{
   if(this.gpuSky&&this.starTiles===null)this.starTiles=this.starfield(w,h);
   const wake=this.effects&&!menu?starTrail(vx,vy,STAR_PLANES[STAR_PLANES.length-1]):null;
   if(this.gpuSky?.draw({w,h,base:this.backdrop,nebula:this.nebula,stars:this.starTiles,camera:this.camera,effects:this.effects,wake})){
-   c.clearRect(0,0,w,h);
-  }else this.fallbackSky(c,w,h,wake);
+   this.skyBackend='WebGL';c.clearRect(0,0,w,h);
+  }else{this.skyBackend='2D';this.fallbackSky(c,w,h,wake);}
   c.globalAlpha=1;
   const lazyPlanet=flight?solarBackdrop(flight.x,flight.y):{earth:true,opacity:1};
   if(lazyPlanet){
@@ -380,12 +380,49 @@ export class Renderer{
     this.glow(x,y,23,l.type==='core'?'plasma':l.type==='capacitor'?'gold':'player',.8);c.save();c.translate(x,y);c.rotate(a);polygon(c,[[8,0],[-3,-5],[-1,0],[-3,5]],color);c.restore();c.font='8px monospace';c.textAlign='center';c.fillStyle=color;c.fillText(l.type==='guard'?'⬡':l.type==='core'?'◇':'ϟ',x,y+18);c.fillText(l.type==='guard'?'ESCUDO':l.type==='core'?'PLASMA':'ENERGIA',clamp(x,38,this.w-38),y+30);
   }
  }
- hangar(canvas,ship,dt=0){
-  const c=canvas.getContext('2d');if(canvas.width!==640){canvas.width=640;canvas.height=290;}this.hangarTime=(this.hangarTime||0)+dt;const t=this.hangarTime,color=ship.color;c.fillStyle='#090914';c.fillRect(0,0,640,290);
-  const bg=c.createRadialGradient(320,142,10,320,142,245);bg.addColorStop(0,color+'17');bg.addColorStop(1,color+'00');c.fillStyle=bg;c.fillRect(0,0,640,290);c.strokeStyle=color+'14';c.lineWidth=1;for(let i=0;i<12;i++){c.beginPath();c.moveTo(i*64,190);c.lineTo(320+(i*64-320)*1.8,290);c.stroke();}for(let y=200;y<290;y+=21){c.beginPath();c.moveTo(0,y);c.lineTo(640,y);c.stroke();}
+ paintHangarDeck(c,ship){
+  const color=ship.color;c.fillStyle='#090914';c.fillRect(0,0,640,290);
+  const bg=c.createRadialGradient(320,142,10,320,142,245);bg.addColorStop(0,color+'17');bg.addColorStop(1,color+'00');c.fillStyle=bg;c.fillRect(0,0,640,290);
+  c.strokeStyle=color+'14';c.lineWidth=1;for(let i=0;i<12;i++){c.beginPath();c.moveTo(i*64,190);c.lineTo(320+(i*64-320)*1.8,290);c.stroke();}
+  for(let y=200;y<290;y+=21){c.beginPath();c.moveTo(0,y);c.lineTo(640,y);c.stroke();}
   c.save();c.translate(320,220);c.scale(1,.22);circle(c,0,0,178,'#101626',color+'4a');circle(c,0,0,157,null,color+'28');c.restore();
-  c.save();c.translate(320,136+Math.sin(t*1.5)*4);c.rotate(-.23+t*.18);c.shadowColor=color;c.shadowBlur=14;c.strokeStyle=color+'55';c.lineWidth=.8;circle(c,0,0,112,null,c.strokeStyle);c.shadowBlur=0;this.ship(c,82,ship.kind);c.restore();
   c.font='11px monospace';c.fillStyle=color;c.textAlign='left';c.fillText(ship.code+' / NÍVEL BASE 1',25,28);c.textAlign='right';c.fillStyle='#8192ad';c.fillText('INSPEÇÃO · CAMPO ATIVO',615,28);c.font='9px monospace';c.textAlign='center';c.fillText('ESCUDO '+ship.shield+' · '+ship.role.toUpperCase(),320,274);
+ }
+ paintHangarHalo(c,color,x,y){
+  c.save();c.shadowColor=color;c.shadowBlur=14;c.strokeStyle=color+'55';c.lineWidth=.8;circle(c,x,y,112,null,c.strokeStyle);c.restore();
+ }
+ hangar(canvas,ship,dt=0,backCanvas=null){
+  const c=canvas.getContext('2d');if(canvas.width!==640){canvas.width=640;canvas.height=290;}
+  this.hangarTime=(this.hangarTime||0)+dt;
+  this.hangarPending=(this.hangarPending||0)+dt;
+  if(dt>0&&canvas===this.lastHangarCanvas&&this.hangarPending+1e-4<1/30)return;
+  this.hangarPending=dt>0?Math.max(0,this.hangarPending-1/30)%(.034):0;
+  const t=this.hangarTime,color=ship.color,key=ship.id;
+  this.lastHangarCanvas=canvas;
+  if(backCanvas){
+   if(backCanvas.width!==640){backCanvas.width=640;backCanvas.height=290;}
+   if(this.visibleHangarDecks.get(backCanvas)!==key){
+    this.paintHangarDeck(backCanvas.getContext('2d'),ship);
+    this.visibleHangarDecks.set(backCanvas,key);
+   }
+   c.clearRect(0,0,640,290);
+  }else{
+   if(!this.hangarDecks.has(key)){
+    const raster=this.surface(640,290);
+    if(raster)this.paintHangarDeck(raster.getContext('2d'),ship);
+    this.hangarDecks.set(key,raster||null);
+   }
+   const deck=this.hangarDecks.get(key);
+   if(deck)c.drawImage(deck,0,0);else this.paintHangarDeck(c,ship);
+  }
+  if(!this.hangarHalos.has(color)){
+   const raster=this.surface(272,272);
+   if(raster)this.paintHangarHalo(raster.getContext('2d'),color,136,136);
+   this.hangarHalos.set(color,raster||null);
+  }
+  const halo=this.hangarHalos.get(color),y=136+Math.sin(t*1.5)*4;
+  if(halo)c.drawImage(halo,184,y-136);else this.paintHangarHalo(c,color,320,y);
+  c.save();c.translate(320,y);c.rotate(-.23+t*.18);this.ship(c,82,ship.kind);c.restore();
  }
  escort(e){const c=this.c,s=this.pos(e.x,e.y),color=e.role==='interceptor'?'#cfb2ff':e.role==='guardian'?'#81ffd8':'#80e8ff';if(e.role==='assault'&&e.hp<=0)return;c.save();c.translate(s.x,s.y);c.rotate(e.angle);this.ship(c,e.role==='assault'?9:4,e.role,e.invul>0?e.flash:0);c.restore();if(e.role==='assault'){c.fillStyle='#193441';c.fillRect(s.x-10,s.y+13,20,2);c.fillStyle=color;c.fillRect(s.x-10,s.y+13,20*e.hp/e.maxHp,2);}if(e.flash>0){circle(c,s.x,s.y,e.role==='assault'?15:10,null,color);}for(const beam of e.beams){const target=this.pos(beam.x,beam.y);c.save();c.globalAlpha=beam.life/.22;c.strokeStyle=color;c.lineWidth=1.5;c.beginPath();c.moveTo(s.x,s.y);c.lineTo(target.x,target.y);c.stroke();circle(c,target.x,target.y,5,null,color);c.restore();}if(e.role==='guardian'){for(let i=0;i<e.chargeMax;i++){c.fillStyle=i<e.charges?color:'#365047';c.fillRect(s.x-5+i*4,s.y+9,3,2);}}}
  guideHighlight(game){
