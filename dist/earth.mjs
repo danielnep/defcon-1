@@ -1,28 +1,36 @@
 // A small, stylized equirectangular map drawn in code. No external asset or network fetch.
+// Recognizable silhouettes, not a photographic map. Thin coast details would
+// flicker at gameplay scale and compete with the ship on the violet sky.
 const COASTS=[
- [[-169,67],[-151,71],[-131,57],[-124,48],[-118,32],[-105,24],[-97,18],[-84,9],[-79,10],[-81,17],[-89,20],[-96,26],[-93,30],[-80,26],[-76,34],[-69,46],[-55,52],[-61,59],[-76,69],[-102,73],[-125,72],[-157,67]],
- [[-80,11],[-68,11],[-58,6],[-48,-1],[-35,-7],[-41,-22],[-50,-28],[-58,-40],[-69,-55],[-74,-49],[-74,-35],[-70,-20],[-81,-7]],
- [[-74,77],[-61,83],[-24,82],[-16,72],[-39,60],[-50,62],[-57,70]],
- [[-10,43],[-10,55],[4,58],[16,72],[39,71],[62,76],[87,75],[104,79],[141,72],[174,65],[160,58],[139,52],[128,41],[125,33],[108,21],[104,10],[109,1],[100,5],[94,18],[83,23],[78,8],[69,21],[59,26],[49,30],[43,12],[37,20],[32,30],[24,35],[13,42],[5,43],[-4,37]],
- [[-17,15],[-13,29],[1,36],[17,36],[28,32],[35,30],[47,12],[51,10],[42,1],[39,-13],[34,-25],[24,-35],[16,-32],[11,-18],[6,-8],[-5,4],[-13,6]],
- [[113,-22],[122,-17],[135,-13],[142,-11],[153,-29],[151,-37],[141,-40],[127,-33],[115,-35]],
- [[96,4],[105,1],[117,-1],[120,-6],[110,-8],[102,-5]], [[130,35],[140,46],[146,40],[139,33]],
- [[47,-13],[50,-16],[47,-26],[44,-25]], [[166,-34],[175,-39],[173,-47],[165,-45]]
+ [[-169,67],[-145,72],[-122,54],[-123,42],[-110,25],[-95,19],[-83,9],[-78,17],[-91,29],[-81,30],[-64,49],[-57,57],[-76,69],[-105,73],[-142,71]],
+ [[-79,10],[-67,12],[-52,5],[-35,-7],[-46,-23],[-60,-35],[-68,-54],[-76,-34],[-73,-16]],
+ [[-74,77],[-48,84],[-21,80],[-22,68],[-43,62],[-55,69]],
+ [[-10,43],[-9,57],[15,70],[42,72],[77,76],[111,72],[153,67],[174,62],[144,48],[130,27],[114,10],[103,6],[78,20],[64,23],[50,30],[40,43],[23,41],[11,45]],
+ [[-17,14],[-15,30],[5,37],[28,32],[44,13],[51,11],[36,-14],[19,-34],[12,-28],[10,-10],[-6,3]],
+ [[112,-23],[124,-16],[140,-15],[151,-29],[143,-38],[124,-34]],
+ [[-180,-82],[-180,-69],[-120,-65],[-60,-71],[0,-66],[60,-70],[120,-67],[180,-69],[180,-83]]
 ];
 export function earthTexture(make){
  const texture=make(720,360);if(!texture)return null;
  const c=texture.getContext('2d'),w=720,h=360;
  const ocean=c.createLinearGradient(0,0,0,h);
- ocean.addColorStop(0,'#36738e');ocean.addColorStop(.25,'#184573');ocean.addColorStop(.62,'#0e3c66');ocean.addColorStop(1,'#286a85');
+ ocean.addColorStop(0,'#42627f');ocean.addColorStop(.50,'#244769');ocean.addColorStop(1,'#294b6a');
  c.fillStyle=ocean;c.fillRect(0,0,w,h);
- const xy=([lon,lat])=>[(lon+180)*2,(90-lat)*2];
  const land=c.createLinearGradient(0,0,0,h);
- land.addColorStop(0,'#a3bbad');land.addColorStop(.26,'#5c8972');land.addColorStop(.42,'#a69b73');land.addColorStop(.55,'#527f69');land.addColorStop(1,'#8da79f');
- c.fillStyle=land;c.strokeStyle='#173c48';c.lineWidth=1.3;
- for(const coast of COASTS){c.beginPath();coast.map(xy).forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill();c.stroke();}
- c.fillStyle='#c1d8df';c.fillRect(0,330,w,30);c.fillStyle='#a9ceda92';c.fillRect(0,0,w,14);
- c.strokeStyle='#e8f5ff25';c.lineWidth=3;
- for(let i=0;i<16;i++){const x=(i*137)%720,y=28+(i*47)%278;c.beginPath();c.moveTo(x-38,y+6);c.quadraticCurveTo(x+6,y-14,x+60,y+4);c.stroke();}
+ land.addColorStop(0,'#82999d');land.addColorStop(.48,'#688b87');land.addColorStop(1,'#789092');
+ c.fillStyle=land;
+ const xy=([lon,lat])=>[(lon+180)*2,(90-lat)*2];
+ for(const coast of COASTS){
+  const pts=coast.map(xy);
+  c.beginPath();
+  const start=pts[pts.length-1],first=pts[0];
+  c.moveTo((start[0]+first[0])/2,(start[1]+first[1])/2);
+  for(const [i,a] of pts.entries()){
+   const b=pts[(i+1)%pts.length];
+   c.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2);
+  }
+  c.closePath();c.fill();
+ }
  return texture;
 }
 export const EARTH_ATLAS=Object.freeze({cols:12,rows:15,tile:176,pixelsPerSecond:3.8});
@@ -35,7 +43,7 @@ export function drawEarth(c,texture,x,y,r,t){
  if(!texture||r<12)return;
  c.save();
  const rim=c.createRadialGradient(x,y,r*.86,x,y,r*1.14);
- rim.addColorStop(0,'#79bfff00');rim.addColorStop(.48,'#6bc6ff58');rim.addColorStop(1,'#68bcff00');
+ rim.addColorStop(0,'#79bfff00');rim.addColorStop(.48,'#8fbbea2b');rim.addColorStop(1,'#68bcff00');
  c.fillStyle=rim;c.beginPath();c.arc(x,y,r*1.14,0,Math.PI*2);c.fill();
  c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.clip();
  const left=x-r,top=y-r,spin=t*EARTH_ATLAS.pixelsPerSecond-60,step=1;
@@ -49,7 +57,7 @@ export function drawEarth(c,texture,x,y,r,t){
  }
  c.restore();
  const night=c.createLinearGradient(x-r,y+r*.5,x+r,y-r*.5);
- night.addColorStop(0,'#020819a8');night.addColorStop(.52,'#06102823');night.addColorStop(1,'#02051195');
+ night.addColorStop(0,'#05081899');night.addColorStop(.48,'#11153222');night.addColorStop(1,'#090a1f76');
  c.fillStyle=night;c.fillRect(left,top,2*r,2*r);
  c.restore();
 }
