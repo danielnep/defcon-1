@@ -13,8 +13,53 @@ export function aftWake(point,kind,size,side,out={}){
  out.x=point.x+x*c-y*s;out.y=point.y+x*s+y*c;
  return out;
 }
+// All small craft share the classic swept delta language, with distinct roles.
+export const DELTA_CLASSES=Object.freeze({
+ player:[1.24,.82,-.82],lancer:[1.34,.56,-.88],cyclone:[1.07,.94,-.71],
+ bastion:[1.02,.91,-.96],assault:[1.10,.77,-.81],scout:[1.23,.69,-.73],
+ hunter:[1.19,.83,-.94],gunner:[.98,1.02,-.91],tank:[.94,1.04,-1.02],
+ interceptor:[1.15,.72,-.76],guardian:[.95,.88,-.85]
+});
+export function deltaOutline(kind,variant='arco'){
+ const [nose,span,sweep]=DELTA_CLASSES[kind]||DELTA_CLASSES.player;
+ const wing=span*(variant==='delta'?1:.92);
+ return [[nose,0],[.43,-.19],[sweep,-wing],[-.68,-.39],[-1.10,-.32],[-.91,0],[-1.10,.32],[-.68,.39],[sweep,wing],[.43,.19]];
+}
+function drawDelta(c,kind,size,hit,geometry,hullShape){
+ const [metal,accent]=palettes[kind]||palettes.scout;
+ const [nose,span,sweep]=DELTA_CLASSES[kind]||DELTA_CLASSES.player;
+ const wing=span*(hullShape==='delta'?1:.92);
+ c.save();c.scale(size,size);c.lineWidth=.022;
+ const body=c.createLinearGradient(0,-wing,0,wing);
+ body.addColorStop(0,metal);body.addColorStop(.35,'#65748c');body.addColorStop(.55,'#344155');body.addColorStop(1,'#192234');
+ path(c,deltaOutline(kind,hullShape),hit>0?'#eef8ff':body,accent+'c0');
+ for(const side of [-1,1]){
+  path(c,[[.32,side*.15],[sweep,side*wing],[-.69,side*.39],[-.20,side*.23]],side<0?'#95a3b8':'#36465d','#dce7ff55');
+  path(c,[[.20,side*.23],[sweep+.13,side*wing*.84],[-.68,side*.46],[-.34,side*.31]],'#172438',accent+'80');
+  c.fillStyle=accent;c.fillRect(-.61,side*wing*.72-.025,.17,.05);
+  const [ax,ay]=aftNozzle(kind,1,side);
+  path(c,[[ax-.05,ay-.10],[ax+.55,ay-.10],[ax+.76,ay],[ax+.55,ay+.10],[ax-.05,ay+.10]],'#26364b','#aab9ce75');
+  c.fillStyle='#0a1020';c.fillRect(ax-.055,ay-.068,.18,.136);
+  c.fillStyle=accent;c.fillRect(ax-.045,ay-.040,.064,.080);
+  c.fillStyle='#f6f4ff';c.fillRect(ax-.045,ay-.019,.045,.038);
+  const gunX=kind==='lancer'?.52:.28;
+  path(c,[[gunX,side*.23],[gunX+.36,side*.23], [gunX+.25,side*.32],[-.23,side*.32],[-.30,side*.23]],'#121d31','#879bb77b');
+  c.fillStyle=accent;c.fillRect(gunX+.28,side*.25-.022,.09,.044);
+  if(['tank','bastion','gunner','guardian'].includes(kind)){
+   path(c,[[-.68,side*.48],[-.30,side*.39],[.06,side*.31],[-.45,side*.65]],metal,'#dce7ff50');
+  }
+  for(let j=0;j<3;j++){c.fillStyle='#cbd9e655';c.fillRect(-.48+j*.12,side*.39-.018,.045,.036);}
+ }
+ path(c,[[nose,0],[.25,-.16],[-.69,-.13],[-.83,0],[-.69,.13],[.25,.16]],hit>0?'#f5fbff':'#4f6078','#e7efff80');
+ const glass=c.createLinearGradient(-.24,-.11,.48,.11);glass.addColorStop(0,'#d1e4ff');glass.addColorStop(.35,accent);glass.addColorStop(1,'#0a1022');
+ path(c,[[-.24,0],[.02,-.105],[.50,0],[.02,.105]],glass,'#ddedff90');
+ if(kind==='lancer'||geometry==='needle'){c.strokeStyle='#efeaff';c.lineWidth=.045;c.beginPath();c.moveTo(.40,0);c.lineTo(nose+.06,0);c.stroke();}
+ if(geometry==='plate'){for(const side of [-1,1]){c.fillStyle=metal;c.fillRect(-.61,side*.45-.06,.30,.12);}}
+ c.restore();
+}
 // Small fabricated hulls. Silhouette, moving hardware and light identify each role.
 export function drawCraft(c,size,kind='player',hit=0,geometry='rail',hullShape='arco'){
+ if(kind!=='boss'){drawDelta(c,kind,size,hit,geometry,hullShape);return;}
  const [metal,accent]=palettes[kind]||palettes.scout;c.save();c.scale(size,size);c.lineWidth=.018;const g=c.createLinearGradient(0,-.75,0,.7);g.addColorStop(0,metal);g.addColorStop(.25,'#3b4354');g.addColorStop(.55,'#161d2c');g.addColorStop(1,metal);const fill=hit>0?'#f3fbff':g;
  const rail=(x,y,w,h)=>{c.fillStyle=fill;c.fillRect(x,y,w,h);c.strokeStyle=accent+'85';c.strokeRect(x,y,w,h);c.fillStyle='#0a1325';c.fillRect(x+.045,y+.035,w-.22,Math.max(.015,h-.07));c.strokeStyle='#e3f5ff55';c.lineWidth=.012;c.beginPath();c.moveTo(x+.03,y+.018);c.lineTo(x+w-.04,y+.018);c.stroke();c.fillStyle='#b8d1e5';c.fillRect(x+.065,y+h*.45,.12,.025);c.fillStyle=accent;c.fillRect(x+w-.14,y+.035,.09,h-.07);};
  if(kind==='assault'){for(const side of [-1,1]){path(c,[[-.77,side*.16],[-.35,side*.2],[-.18,side*.5],[-.54,side*.5]],fill,'#98bed52c');}}

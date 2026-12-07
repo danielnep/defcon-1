@@ -12,3 +12,5 @@ Cada bloco é um contrato: entrada = último SHA aprovado + requisitos + arquivo
 | 06 | Maestro, Publicador | Testes completos, integração sem perder alterações, deploy web autorizado após aceite, SHA servido, rollback. |
 | Futuro | Multiplayer, Backend, Economia, Pesquisador | Preservar roadmap de modos aprovados, persistência e economia; não fingir implementação nem contratar serviços. |
 Estado inicial: 040b971 contém arte procedural e composição infinita anteriores. Produção fa3f3f1. Registrar novo estado no final de cada bloco. Revisões de arte e física ainda não equivalem a aceitação do jogo completo.
+
+Decisão visual de 07/12: todas as naves pequenas (jogador, inimigos e escoltas) têm estilo triangular clássico, com asas compactas. Substitui a orientação anterior sem asas. Naves capitais conservam arquitetura pesada própria. Renderização compartilhada em campanha, infinito, duelo e voo livre; não alterar regras de cada modo. Variantes de casco preservadas dentro da linguagem triangular.
