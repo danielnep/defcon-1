@@ -170,6 +170,7 @@ function updateWingConsole(g){
  const panel=$('wing-console'),mini=$('orbital-minimap'),range=$('wing-balance'),recall=$('wing-recall'),count=$('wing-count'),map=$('wing-map'),dock=g.orbitalDock;
  if(!panel||!mini||!range||!recall||!count||!map)return;
  mini.hidden=panel.hidden=g.mode!=='campaign'||!dock;
+ if(!mini.hidden)syncOrbitButton();
  if(panel.hidden)return;
  const state=wingAllocation(dock.wings.length,dock.wingAttack,dock.wingRecall);
  const status=dock.hp<=0?'BAIA INATIVA':dock.wingRecall?'REAGRUPANDO':`${state.guard} D · ${state.strike} A`;
@@ -187,18 +188,29 @@ function updateWingConsole(g){
  const contacts=[orbitalEye,dock,pilot,...(host&&!host.dead?[host]:[])];
  const project=orbitalProjection(contacts,w,h);
  const loc=p=>{const q=project(p);return {x:Math.max(9,Math.min(w-9,q.x)),y:Math.max(9,Math.min(h-9,q.y))};};
- const dot=(p,r,clr)=>{const q=loc(p);c.fillStyle=clr;c.beginPath();c.arc(q.x,q.y,r,0,Math.PI*2);c.fill();};
- const hull=(p,clr)=>{const q=loc(p);c.fillStyle=clr;c.fillRect(q.x-11,q.y-4,22,8);};
- c.clearRect(0,0,w,h);c.fillStyle='#080f1c';c.fillRect(0,0,w,h);
- c.strokeStyle='#79a7ef34';c.lineWidth=1;c.beginPath();c.moveTo(w/2,0);c.lineTo(w/2,h);c.moveTo(0,h/2);c.lineTo(w,h/2);c.stroke();
- dot(orbitalEye,9,'#76bfff');dot(moon,3.5,'#b9c6da');
- const t=loc(orbitalEye);c.font='bold 15px monospace';c.fillStyle='#d9edff';c.fillText('TERRA',Math.max(4,Math.min(w-51,t.x+12)),Math.max(15,Math.min(h-4,t.y+5)));
- hull(dock,dock.hp>0?'#76d9ff':'#4c6679');if(host&&!host.dead)hull(host,'#f0a0d4');
+ const mark=(p,shape,r,color)=>{const q=loc(p),{x,y}=q;c.fillStyle=color;c.strokeStyle=color;c.lineWidth=1.6;c.beginPath();
+  if(shape==='orbit'){c.arc(x,y,r,0,Math.PI*2);c.stroke();c.beginPath();c.arc(x,y,2,0,Math.PI*2);c.fill();return;}
+  if(shape==='ally'){c.roundRect(x-r,y-r*.45,r*2,r*.9,2);c.stroke();c.fillRect(x-r*.6,y-1,r*1.2,2);return;}
+  if(shape==='hostile'){c.moveTo(x-r,y);c.lineTo(x,y-r*.65);c.lineTo(x+r,y);c.lineTo(x,y+r*.65);c.closePath();c.stroke();return;}
+  if(shape==='wing'){c.moveTo(x-r,y);c.lineTo(x+r,y);c.moveTo(x,y-r);c.lineTo(x,y+r);c.stroke();return;}
+  c.arc(x,y,r,0,Math.PI*2);c.fill();
+ };
+ c.clearRect(0,0,w,h);
+ c.strokeStyle='#91b6ee24';c.lineWidth=1;c.setLineDash([2,6]);c.beginPath();
+ for(const x of [w*.25,w*.5,w*.75]){c.moveTo(x,7);c.lineTo(x,h-7);}
+ for(const y of [h*.25,h*.5,h*.75]){c.moveTo(7,y);c.lineTo(w-7,y);}
+ c.stroke();c.setLineDash([]);
+ mark(orbitalEye,'orbit',7,'#82bfff');mark(moon,'dot',2.2,'#c4cdda');
+ const t=loc(orbitalEye),left=t.x>w-82;c.font='700 20px monospace';c.textAlign=left?'right':'left';
+ c.strokeStyle='#080e19';c.lineWidth=4;c.fillStyle='#e0eeff';
+ const labelX=t.x+(left?-11:11),labelY=Math.max(17,Math.min(h-5,t.y+5));
+ c.strokeText('TERRA',labelX,labelY);c.fillText('TERRA',labelX,labelY);
+ mark(dock,'ally',9,dock.hp>0?'#78d8fa':'#8194a6');if(host&&!host.dead)mark(host,'hostile',10,'#f6a9dc');
  const groups=new Map();
  for(const e of g.enemies){if(e.dead||e.hp<=0||!(e.hiveWing||e.squad))continue;const key=e.squad?.id||(e.orbitalRaider?'raiders':'hostile');if(!groups.has(key)&&groups.size>=8)continue;const cell=groups.get(key)||{x:0,y:0,n:0};cell.x+=e.x;cell.y+=e.y;cell.n++;groups.set(key,cell);}
- for(const cell of groups.values())dot({x:cell.x/cell.n,y:cell.y/cell.n},Math.min(6,2+cell.n*.5),'#f3acd8');
- for(const wing of dock.wings)dot(wing,4,wing.assignment==='strike'?'#abafff':'#88f2ed');
- const q=loc(pilot);c.save();c.translate(q.x,q.y);c.rotate(pilot.angle||0);c.fillStyle='#fff';c.beginPath();c.moveTo(8,0);c.lineTo(-5,-4);c.lineTo(-3,0);c.lineTo(-5,4);c.closePath();c.fill();c.restore();
+ for(const cell of groups.values())mark({x:cell.x/cell.n,y:cell.y/cell.n},'hostile',Math.min(6,2.5+cell.n*.5),'#eda9d4');
+ for(const wing of dock.wings)mark(wing,'wing',3.8,wing.assignment==='strike'?'#c7baff':'#88f2ed');
+ const q=loc(pilot);c.save();c.translate(q.x,q.y);c.rotate(pilot.angle||0);c.fillStyle='#fff';c.beginPath();c.moveTo(10,0);c.lineTo(-6,-5);c.lineTo(-3,0);c.lineTo(-6,5);c.closePath();c.fill();c.restore();
 }
 $('wing-balance')?.addEventListener('input',e=>{if(game&&orderOrbitalWing(game,'split',Number(e.target.value)))updateWingConsole(game);});
 function recallWing(){if(game&&orderOrbitalWing(game,'recall'))updateWingConsole(game);}
@@ -274,8 +286,9 @@ function processEvents(){
 function input(){if(!game||game.state!=='playing')return;game.setBrake(brakeTouch||keys.has('s')||keys.has('arrowdown'));$('brake-control').classList.toggle('engaged',game.braking);if(stick){if(stick.control==='sides')game.setSteer(stick.x<innerWidth/2?-1:1);else{const command=joystickVector(stick.dx,stick.dy);game.setInput(command.x,command.y);}return;}const turn=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);game.setSteer(turn);}
 function frame(now){const elapsed=Math.max(0,now-last),dt=Math.min(.12,elapsed/1000),probing=frameProbe.enabled&&!document.hidden,simStart=probing?performance.now():0;last=now;if(deathPresentation){if(deathPresentation.game!==game)deathPresentation=null;else{deathPresentation.age+=dt;game.implosionAge=deathPresentation.age;if(deathPresentation.age>=deathPresentation.end){deathPresentation=null;results(false);}}}if(game&&game.state==='playing'){input();accumulator=Math.min(accumulator+dt,.15);while(accumulator>=1/60&&game.state==='playing'){game.update(1/60);renderer.capturePlayerWake(game);accumulator-=1/60;}processEvents();audio.music(game);}else{accumulator=0;audio.music(game,document.hidden?'':modalKind==='hangar'?'hangar':'menu');}const simCost=probing?performance.now()-simStart:0;if(shieldAlertUntil&&now>shieldAlertUntil){$('shield-alert').classList.remove('show');shieldAlertUntil=0;}if(game&&game.cores>paidCores&&now-walletSaveAt>=1500){credit();walletSaveAt=now;}updateChoice(now);if(missionSignal&&!missionSignal.hidden&&(!game||now>=missionSignalUntil||game.state==='dead'))missionSignal.hidden=true;renderer.observeFrame?.(dt*1000,game?.state==='playing'&&!document.hidden);const drawStart=probing?performance.now():0;if(modalKind!=='hangar'||hangarBackdropDirty){renderer.draw(game,modalKind==='hangar'?0:dt);hangarBackdropDirty=false;}if(guideDemo)guideDemo.draw(dt);if(modalKind==='hangar'&&hangarPreview)renderer.hangar($('hangar-preview'),hangarPreview,dt,$('hangar-deck'));if(probing&&framePanel){const scene=modalKind==='hangar'?'Hangar':game?.state==='playing'?({flight:'Voo Livre',campaign:'Campanha',duel:'Duelo',endless:'Infinito'})[game.mode]:'Menu';frameProbe.observe(scene,elapsed,simCost,performance.now()-drawStart);const stats=frameProbe.text(now,{w:innerWidth,h:innerHeight,sky:renderer.skyBackend||'2D'});if(stats)framePanel.textContent=stats;}if(evolutionUntil&&game&&game.time>=evolutionUntil){$('evolution-toast').classList.add('hidden');evolutionUntil=0;activeEvolution=null;}showEvolution();if(game&&now-hudTime>75){updateHUD();hudTime=now;}if(bannerUntil&&now>bannerUntil){$('banner').classList.remove('show');bannerUntil=0;}requestAnimationFrame(frame);}
 function resize(){hangarBackdropDirty=true;renderer.resize(innerWidth,innerHeight,devicePixelRatio||1);if(game)game.resize(innerWidth,innerHeight);clearInput();}
-function toggleOrbitalView(){if(!game)return;const open=game.orbitPinned||game.mode!=='campaign'&&!game.orbitDismissed&&game.time<(game.orbitBriefUntil||0);game.orbitPinned=!open;game.orbitDismissed=open;game.orbitBriefUntil=0;document.querySelector?.('#orbital-view')?.setAttribute('aria-pressed',String(game.orbitPinned));}
-document.querySelector?.('#orbital-view')?.addEventListener('click',toggleOrbitalView);
+function toggleOrbitalView(){if(!game)return;const open=game.orbitPinned||game.mode!=='campaign'&&!game.orbitDismissed&&game.time<(game.orbitBriefUntil||0);game.orbitPinned=!open;game.orbitDismissed=open;game.orbitBriefUntil=0;syncOrbitButton();}
+function syncOrbitButton(){for(const id of ['orbital-view','minimap-expand']){const el=$(id);const pressed=String(!!game?.orbitPinned);if(el?.getAttribute?.('aria-pressed')!==pressed)el?.setAttribute?.('aria-pressed',pressed);}}
+for(const id of ['orbital-view','minimap-expand'])$(id)?.addEventListener('click',toggleOrbitalView);
 function cyclePower(){if(game?.state==='playing'&&powerCount(game)){game.powerSlot=(game.powerSlot+1)%powerCount(game);updateHUD();}}
 $('power').onclick=()=>{if(game)activatePower(game);};$('power-next').onclick=cyclePower;
 $('pilot-profile').onchange=e=>{save();if(memory.select(e.target.value)){Object.assign(data,memory.inventory());normalizeFleet(data);save();updateMenu();}};$('campaign-mode').onclick=()=>chooseMode('campaign');$('endless-mode').onclick=()=>chooseMode('endless');$('flight-mode').onclick=()=>chooseMode('flight');$('duel-mode').onclick=()=>chooseMode('duel');$('difficulty').onchange=e=>{data.difficulty=e.target.value;save();updateMenu();};$('survival-mode').onchange=e=>{data.reserveEnabled=e.target.value==='reserve';save();updateMenu();};$('start').onclick=launch;$('hangar').onclick=()=>{menuTone('hangarOpen');hangar();};$('help').onclick=()=>tutorial(false);$('settings').onclick=()=>{menuTone('uiBrowse');settings();};$('sound').onclick=()=>{data.sound=!data.sound;audio.init();save();updateMenu();if(data.sound)audio.effect('uiConfirm');};$('pause').onclick=pause;$('field-manual').onclick=()=>openManual();$('pulse').onclick=()=>{audio.init();game?.pulse();};$('dash').onclick=()=>{audio.init();game?.dash();};$('modal-close').onclick=()=>{if(!game)menuTone('uiBack');if(['manual','manual-detail'].includes(modalKind))closeManual();else if(modalKind==='pause'){resume();showNextLesson();}else if(modalKind==='result')toMenu();else hideModal();};

@@ -105,7 +105,7 @@ export function createGpuSky(canvas){
       gl.uniform2f(uniforms['shift'+i],wrap(camera.x*factor/w),wrap(camera.y*factor/h));
      }
      const n=Math.max(w,h)*1.15;
-     gl.uniform4f(uniforms.cloud,.62-n*.5/w+Math.sin(camera.x*.00045)*.07,.43-n*.5/h+Math.sin(camera.y*.00045)*.07,n/w,n/h);
+     gl.uniform4f(uniforms.cloud,.62-n*.5/w-Math.max(-.09,Math.min(.09,camera.x*.009/w)),.43-n*.5/h-Math.max(-.09,Math.min(.09,camera.y*.009/h)),n/w,n/h);
      gl.uniform1f(uniforms.effects,effects&&nebula?1:0);
      gl.uniform2f(uniforms.wake,(wake?.x||0)*.6/w,(wake?.y||0)*.6/h);
      gl.uniform1f(uniforms.wakeAlpha,(wake?.opacity||0)*.32);

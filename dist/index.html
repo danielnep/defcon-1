@@ -19,7 +19,7 @@
   </main>
   <pre id="frame-diagnostics" hidden aria-label="Diagnóstico de quadros"></pre>
   <section id="hud" class="hidden"><div class="hud-top"><div class="hud-left"><div id="hull-field"><span class="label">INTEGRIDADE</span><div class="hp-track"><div id="hp-bar"></div></div><span id="hp-num">78 / 78</span></div><div id="shield-field"><span class="label">CAMPO DE ESCUDO</span><div class="shield-track"><i id="shield-bar"></i></div><span id="shield-num">110 / 110</span></div></div><div class="hud-score"><span class="label">PONTUAÇÃO</span><strong id="score">000000</strong><small id="combo"></small></div><button id="orbital-view" class="pause-btn orbital-view" type="button" aria-pressed="false" aria-label="Mostrar visão orbital" title="Visão orbital · O">◎</button><button id="field-manual" class="pause-btn manual-btn" aria-label="Abrir manual visual" title="Manual visual">?</button><button id="pause" class="pause-btn" aria-label="Pausar">Ⅱ</button></div><aside id="orbital-minimap" hidden aria-label="Minimapa orbital permanente">
- <span class="wing-caption">ÓRBITA <kbd>O</kbd></span>
+ <div class="wing-caption"><span>ÓRBITA</span><button id="minimap-expand" type="button" aria-pressed="false" aria-keyshortcuts="O" aria-label="Alternar vista orbital ampliada" title="Vista orbital ampliada · O"><span aria-hidden="true">↗</span><kbd>O</kbd></button></div>
  <canvas id="wing-map" width="252" height="128" role="img" aria-label="Terra, Lua, cargueiras e alas"></canvas>
  </aside>
  <aside id="wing-console" hidden aria-label="Ajustador da ala">

@@ -52,26 +52,16 @@ export class Renderer{
   const s=this.surface(1024,1024);if(!s)return null;
   const c=s.getContext('2d');
   const clouds=[
-   [713,247,385,'#7346c8'],[764,471,388,'#354cbb'],
-   [369,702,345,'#2b6ca6'],[286,780,256,'#484e9d'],
-   [570,516,345,'#815abc'],[650,575,225,'#386f9d'],
-   [888,520,188,'#684091'],[378,645,156,'#278d91']
+   [680,300,420,'#7651b0'],[770,490,360,'#503b87'],
+   [385,660,360,'#394c83'],[290,790,280,'#583872'],
+   [530,440,290,'#8a609e']
   ];
   c.globalCompositeOperation='source-over';
   for(const [x,y,r,color] of clouds){
    const g=c.createRadialGradient(x,y,0,x,y,r);
-   g.addColorStop(0,color+'45');g.addColorStop(.40,color+'25');
+   g.addColorStop(0,color+'30');g.addColorStop(.40,color+'19');
    g.addColorStop(.75,color+'06');g.addColorStop(1,color+'00');
    c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);
-  }
-  // One cached cloud texture. Soft, overlapping pockets avoid linear bands.
-  const grain=seeded(4168);
-  for(let i=0;i<64;i++){
-   const t=grain(),bend=Math.sin(t*Math.PI)*98-Math.sin(t*2*Math.PI)*37,scatter=(grain()-.5)*(100+150*Math.sin(t*Math.PI));
-   const x=118+825*t,y=810-560*t+bend+scatter,r=23+grain()*88;
-   const col=['#387cc1','#4568c6','#6951a3','#438c9c','#865588'][Math.floor(grain()*5)];
-   const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col+(i%7===0?'25':'1a'));g.addColorStop(.58,col+'0f');g.addColorStop(1,col+'00');
-   c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);
   }
   return s;
  }
@@ -106,24 +96,28 @@ export class Renderer{
  baseSpace(c,w,h){
   c.fillStyle='#030206';c.fillRect(0,0,w,h);
   const base=c.createRadialGradient(w*.7,h*.25,0,w*.5,h*.5,Math.max(w,h));
-  base.addColorStop(0,'#15152c');base.addColorStop(.48,'#080e20');base.addColorStop(1,'#030612');c.fillStyle=base;c.fillRect(0,0,w,h);
+  base.addColorStop(0,'#100d1c');base.addColorStop(.48,'#080711');base.addColorStop(1,'#020307');c.fillStyle=base;c.fillRect(0,0,w,h);
   drawSideSun(c,w,h);
  }
  starfield(w,h,limit=1440){
-  const colors=['#eef8ff','#73c5ff','#b294ff','#e9f5ff','#78dfdb','#e5b2f5','#ffd69f'];
+  const colors=[
+   ['#edf4ff','#b2c5ea','#b0a0e4'],['#9acbff','#d1e4ff','#b4d7ff'],
+   ['#bb9aff','#ecd1ff','#a7a5fc'],['#f9f5ff','#b7e9ff','#ede0ff'],
+   ['#89b5ff','#ceadff','#fff0dd']
+  ];
   const scale=Math.min(1,limit/Math.max(w,h)),tw=Math.max(1,Math.round(w*scale)),th=Math.max(1,Math.round(h*scale));
   const tiles=STAR_PLANES.map(()=>this.surface(tw,th));
   const contexts=tiles.map(tile=>tile?.getContext('2d'));
   for(const [i,s] of this.stars.entries()){
    const layer=contexts[s.layer];if(!layer)continue;
-   layer.globalAlpha=s.alpha*(.67+.11*s.layer);
-   layer.fillStyle=colors[(i+s.layer*2)%colors.length];
+   layer.globalAlpha=s.alpha*(.67+.14*s.layer);
+   layer.fillStyle=colors[s.layer][i%3];
    const r=Math.max(.68,s.r*scale);
    const x=clamp(s.x*tw,r,tw-r),y=clamp(s.y*th,r,th-r),color=layer.fillStyle;
-   if(s.layer>=2&&i%4===0&&x>5&&y>5&&x<tw-5&&y<th-5){
+   if(s.layer>=2&&i%6===0&&x>5&&y>5&&x<tw-5&&y<th-5){
     const baseAlpha=layer.globalAlpha,reach=2.8+r*1.35;
-    layer.globalAlpha=baseAlpha*.21;circle(layer,x,y,reach,color);
-    layer.globalAlpha=baseAlpha*.34;circle(layer,x,y,reach*.55,color);
+    layer.globalAlpha=baseAlpha*.12;circle(layer,x,y,reach,color);
+    layer.globalAlpha=baseAlpha*.28;circle(layer,x,y,reach*.55,color);
     layer.strokeStyle=color;layer.lineWidth=.55;layer.globalAlpha=baseAlpha*.6;
     layer.beginPath();layer.moveTo(x-reach,y);layer.lineTo(x+reach,y);layer.moveTo(x,y-reach*.65);layer.lineTo(x,y+reach*.65);layer.stroke();
     layer.globalAlpha=baseAlpha;
@@ -145,7 +139,7 @@ export class Renderer{
  }
  drawSkyPlanes(c,w,h,tiles,wake){
   if(this.backdrop)c.drawImage(this.backdrop,0,0,w,h);else this.baseSpace(c,w,h);
-  if(this.effects&&this.nebula){const n=Math.max(w,h)*1.15,ox=Math.sin(this.camera.x*.00045)*w*.07,oy=Math.sin(this.camera.y*.00045)*h*.07;c.save();c.globalAlpha=.8;c.drawImage(this.nebula,w*.62-n*.5+ox,h*.43-n*.5+oy,n,n);c.restore();}
+  if(this.effects&&this.nebula){const n=Math.max(w,h)*1.15,ox=-Math.max(-w*.09,Math.min(w*.09,this.camera.x*.009)),oy=-Math.max(-h*.09,Math.min(h*.09,this.camera.y*.009));c.save();c.globalAlpha=.8;c.drawImage(this.nebula,w*.62-n*.5+ox,h*.43-n*.5+oy,n,n);c.restore();}
   for(const [i,tile] of tiles.entries()){
    if(!tile||(!this.effects&&i%2===1))continue;
    const factor=STAR_PLANES[i],dx=-this.camera.x*factor,dy=-this.camera.y*factor;
