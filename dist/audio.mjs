@@ -1,7 +1,7 @@
 // Original procedural score: no downloads, samples, accounts or external services.
 import {createPulse} from './pulse.mjs';
 export class GameAudio{
- constructor({enabled=()=>true}={}){this.enabled=enabled;this.ctx=null;this.next=0;this.step=0;this.last={};this.nodes=0;this.peakNodes=0;this.wasPlaying=false;this.rewardPending=false;this.duckUntil=0;}
+ constructor({enabled=()=>true}={}){this.enabled=enabled;this.ctx=null;this.next=0;this.step=0;this.last={};this.nodes=0;this.peakNodes=0;this.wasPlaying=false;this.rewardPending=false;this.duckUntil=0;this.shotUntil=0;}
  init(){try{if(!this.ctx){this.ctx=new(globalThis.AudioContext||globalThis.webkitAudioContext||globalThis.window?.AudioContext||globalThis.window?.webkitAudioContext)();const c=this.ctx;this.master=c.createGain();this.master.gain.value=.32;this.compressor=c.createDynamicsCompressor();this.compressor.threshold.value=-16;this.compressor.ratio.value=4;this.compressor.connect(c.destination);this.master.connect(this.compressor);this.scoreBus=c.createGain();this.scoreBus.connect(this.master);this.noise=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const values=this.noise.getChannelData(0);for(let i=0;i<values.length;i++)values[i]=Math.random()*2-1;}if(this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});}catch{this.ctx=null;}}
  track(source,nodes,end){this.nodes++;this.peakNodes=Math.max(this.nodes,this.peakNodes);source.onended=()=>{for(const node of nodes)node.disconnect();this.nodes--;};source.stop(end+.03);}
  note(f,duration,type,volume,time,slide=0,cutoff=0,attack=.008,output=this.master){
@@ -12,7 +12,7 @@ export class GameAudio{
  }
  effect(type){
   if(!this.ctx||!this.enabled())return;
-  if(type==='shot'){if(this.ctx.state==='running'){this.pulseShot??=createPulse(this.ctx,this.master);this.pulseShot.shot();}return;}
+  if(type==='shot'){if(this.ctx.state==='running'){this.pulseShot??=createPulse(this.ctx,this.master);if(this.pulseShot.shot())this.shotUntil=this.ctx.currentTime+.050;}return;}
   const t=this.ctx.currentTime,interval={kill:.09,pickup:.12,shieldHit:.12,enemyShot:.12}[type]||0;if(t-(this.last[type]??-10)<interval)return;this.last[type]=t;
   if(['kill','bombBurst','hurt','dead','escortLost'].includes(type)){this.noiseHit(type==='hurt'?.28:.4,.22,t,950,'lowpass');this.note(75,.28,'sine',.25,t,30);}
   else if(type==='missile'||type==='dash'){this.noiseHit(.28,.11,t,1600,'bandpass');this.note(95,.23,'sawtooth',.03,t,380,1200);}
@@ -45,7 +45,8 @@ export class GameAudio{
   const bpm=(relief?144:siege?164:152)+pressure*6;
   const tick=60/bpm/4;
   const duck=c.currentTime<this.duckUntil;
-  this.scoreBus.gain.setTargetAtTime(duck?.34:.87,c.currentTime,duck?.015:.13);
+  const shot=c.currentTime<this.shotUntil;
+  this.scoreBus.gain.setTargetAtTime(duck?.32:shot?.59:.76,c.currentTime,duck?.015:shot?.012:.12);
   const tone=(f,d,type,vol,t,slide=0,cutoff=0,attack=.008)=>
    this.note(f,d,type,vol,t,slide,cutoff,attack,this.scoreBus);
   const hat=(d,vol,t,f)=>this.noiseHit(d,vol,t,f,'highpass',this.scoreBus);
@@ -57,13 +58,13 @@ export class GameAudio{
    if(slot%4===0)tone(154,.15,'sine',.37,t,40);
    if(slot%4===2)tone(pitch(slot===14?7:0),tick*1.55,'sawtooth',.105,t,0,relief?430:720);
    if(slot===4||slot===12){hat(.095,.12,t,1650);tone(178,.07,'triangle',.07,t,105);}
-   if(slot%2===0||siege&&slot>=13)hat(slot%4===2?.07:.024,.037,t,6900);
+   if(slot%4===2||siege&&slot>=13)hat(slot%4===2?.052:.023,.027,t,5100);
    if(slot===0){
     for(const n of [0,third,7])tone(pitch(n+12),tick*10,'sawtooth',.022,t,0,relief?760:1120,.08);
    }
-   if(slot%2===0||!relief&&(siege||slot>=12)){
+   if(!relief&&(slot===2||slot===7||slot===10||siege&&slot===14)){
     const motif=[0,7,12,third,7,12,third+12,7];
-    tone(pitch(24+motif[slot%8]),tick*.81,'triangle',.044,t,0,1600+slot*65);
+    tone(pitch(24+motif[slot%8]),tick*1.08,'sine',.026,t,0,1200+slot*45);
    }
    if(this.rewardPending&&slot%4===0){
     // Resolve the tension on the next beat. Multiple rewards share one phrase.
