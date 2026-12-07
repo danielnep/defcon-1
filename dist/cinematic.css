@@ -314,3 +314,16 @@
 @media(min-width:551px) and (max-height:560px){
  #hud[data-mode="campaign"]:not(.boss-active) .capacitor-hud{top:calc(257px + var(--safe-top));left:16px;right:auto;text-align:left}
 }
+
+/* A single falloff behind the readouts, instead of stacked backplates. */
+#hud::before{content:"";position:absolute;pointer-events:none;inset:0 auto auto 0;width:min(520px,50vw);height:293px;background:radial-gradient(ellipse at 1% 0%,#0c1c36c9 3%,#0c172b8c 36%,#10172d22 70%,transparent 88%);mask-image:linear-gradient(#000 58%,transparent);z-index:-1}
+#hud #flight-telemetry,#hud #flight-mission,#hud #evolution-hud,#hud .capacitor-hud{background:none;box-shadow:none}
+#hud #flight-telemetry{border-top:0;border-bottom:1px solid #93c6ff55;padding-inline:1px}
+#hud #flight-mission{padding-left:10px;border-left-color:#a787ff}
+#hud #evolution-hud{border-left:0}
+#hud .combat-strip{background:none;box-shadow:none}
+#hud #orbital-minimap{background:linear-gradient(151deg,#172d49 1%,#0d172a 44%,#111a32 83%,#243157 100%);border-radius:12px 3px 12px 3px;border-top:1px solid #9fd3ff;box-shadow:inset 1px 0 #7dc5ff3b,0 7px 19px #03081780}
+#hud #orbital-minimap #wing-map{border-radius:0 0 10px 1px;background:radial-gradient(ellipse at 50% 47%,#2255848c,#112740b8 70%,#0a1321dd)}
+#hud #wing-console{border-top:1px solid #c8a5ff;border-radius:8px 2px 8px 2px;background:linear-gradient(143deg,#241b3eea,#101627e8 56%,#0d1d34ed);box-shadow:inset 1px 0 #b6a8ff33,0 7px 19px #03081765}
+#hud #wing-recall{background:linear-gradient(110deg,#1d304d,#192239);border-color:#8ea3d252}
+@media(max-width:550px){#hud::before{width:66vw;height:340px}#hud #flight-telemetry{padding-inline:2px}}
