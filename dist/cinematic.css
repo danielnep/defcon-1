@@ -28,3 +28,30 @@
 
 #menu .mode.selected:after{background:#caadff}
 #menu .mode.selected .mode-check{color:#e0c8ff}
+
+/* Arcade lilac HUD: compact, glowing and readable, not a military dashboard. */
+:root{--violet:#d8c3ff;--hud-lilac:#cbb4ff;--hud-soft:#a68dcf;--hud-surface:#120c22b8}
+#hud .label,#hud .hud-mission strong,#hud .evolution-hud strong{color:#eadcff;font-size:10px;letter-spacing:.07em}
+#hud .hud-left{padding:8px 12px;background:linear-gradient(100deg,#1a1235c9,transparent);border-left:2px solid #c8adff;border-radius:3px 12px 12px 3px}
+#hud .hp-track,#hud .shield-track,#hud .evolution-track,#hud .capacitor-track{height:5px;border-radius:5px;background:#38295095;overflow:hidden}
+#hud #hp-bar{background:linear-gradient(90deg,#986dec,#e4d5ff);box-shadow:0 0 8px #c6a3ff}
+#hud #shield-bar{background:linear-gradient(90deg,#7179db,#bbecff);box-shadow:0 0 8px #a4dfff}
+#hud .hud-score strong{color:#f7efff;font-size:clamp(19px,4.6vw,30px);letter-spacing:.06em;text-shadow:0 0 12px #bc97ff70}
+#hud .hud-score .label{color:#cbb4ff}
+#hud .hud-mission{background:linear-gradient(90deg,#171027a6,transparent);border-radius:8px;padding:5px 8px}
+#hud .defcon{border-radius:5px;color:#ffd3e0;border-color:#ff80aa77;background:#621e3933}
+#hud .pause-btn{color:#e4d3ff;background:#1e1538a0;border-color:#c5a8ff70}
+#hud .ability,#hud .ability.dash{background:transparent;border:0;box-shadow:none;color:#e7d8ff}
+#hud .ability i{border:1.5px solid #c6a7ffb5;background:radial-gradient(circle,#6948ad66,#160d2bc9);box-shadow:0 0 14px #ad7dff44,inset 0 0 9px #c5a9ff24;color:#f1e8ff}
+#hud .ability strong{font:700 10px system-ui,sans-serif;letter-spacing:.04em;color:#e8d8ff}
+#hud .ability small{font:500 9px system-ui,sans-serif;color:#b6a0dd}
+#hud .ability .cooldown{background:#bba0ff35}
+#hud .ability:active i{background:#aa80ff85;box-shadow:0 0 22px #d8bcff80}
+#hud .brake-control{border-radius:12px;color:#e9d9ff;background:#22163ac9;border-color:#bba0ff83;box-shadow:0 0 12px #9b6afb28;font-weight:700}
+#hud .brake-control.engaged{background:#7951bcaa;box-shadow:0 0 18px #d1b4ff66}
+#hud #evolution-bar{background:linear-gradient(90deg,#9663ed,#dfc7ff)}
+#hud .evolution-hud small,#hud #escort-status{font-size:8px;color:#c2b0e0}
+#hud .combat-strip,#hud .tier-kills,#hud .bottom-status{color:#b9a4db}
+#hud #survey-status{border-color:#cbb4ff;background:#160f2bdc;color:#e8d8ff}
+#hud #hint{border-color:#b99af5;color:#f3eaff;background:#110c22dd}
+@media(max-width:420px){#hud .hud-left{padding:5px 8px}#hud .hud-mission strong,#hud .evolution-hud strong{font-size:8px}#hud .hud-score strong{font-size:20px}}
