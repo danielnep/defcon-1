@@ -67,13 +67,20 @@ test('hostile aiming preview and first bolt share heading and muzzle',async()=>{
  assert.ok(Math.abs(shot.x-e.r*Math.cos(preview))<1e-8);
 });
 
-test('fifth campaign kill opens one rendezvous; collecting it grants temporary Vortex',()=>{
+test('pilot earns visible Vórtex support through a cleared corridor, not a kill threshold',()=>{
  const g=new Game();g.stageKills=4;
- const enemy=g.spawnEnemy('scout',0,-150);enemy.warning=0;g.damageEnemy(enemy,1000);
- assert.ok(g.rendezvous);
- Object.assign(g.player,{x:g.rendezvous.x,y:g.rendezvous.y});
- g.updateRendezvous();assert.equal(g.rendezvous,null);assert.equal(g.escorts.filter(e=>e.role==='assault').length,1);
- g.time+=19;g.updateRendezvous();assert.equal(g.escorts.filter(e=>e.role==='assault').length,0);
+ const old=g.spawnEnemy('scout',0,-150);old.warning=0;g.damageEnemy(old,1000);
+ assert.equal(g.rendezvous,undefined);
+ g.time=7;const foe=g.spawnEnemy('scout',0,-285);foe.warning=0;
+ g.updateRendezvous();const gate=g.rendezvous;assert.ok(gate);
+ Object.assign(g.player,{x:gate.x,y:gate.y,vx:160});
+ g.time=8;g.updateRendezvous();assert.equal(gate.ready,false);assert.equal(g.assaultArrival,undefined);
+ foe.x=gate.x+310;g.updateRendezvous();g.time=8.96;g.updateRendezvous();
+ assert.equal(g.rendezvous,null);assert.ok(g.assaultArrival);assert.equal(g.escorts.length,0);
+ g.time=10.02;g.updateRendezvous();g.updateRendezvous();
+ assert.equal(g.escorts.filter(e=>e.role==='assault').length,1);
+ assert.equal(g.events.filter(e=>e.type==='rendezvousDone').length,1);
+ g.time=29;g.updateRendezvous();assert.equal(g.escorts.length,0);
 });
 test('offscreen enemy waits before firing upon reentry',async()=>{
  const {attackEnemy}=await import('../dist/weaponry.mjs');
@@ -81,4 +88,15 @@ test('offscreen enemy waits before firing upon reentry',async()=>{
  const e=g.spawnEnemy('scout',290,0);e.warning=0;e.fire=0;
  attackEnemy(g,e);assert.equal(g.hostile.length,0);assert.ok(e.fire>=.65);
  e.x=120;attackEnemy(g,e);assert.equal(g.hostile.length,0);
+});
+
+test('a returning enemy closes the corridor and unqualified modes never start it',()=>{
+ for(const mode of ['flight','duel']){
+  const g=new Game({mode});g.time=8;const e=g.spawnEnemy('scout',0,-270);e.warning=0;
+  g.updateRendezvous();assert.equal(g.rendezvous,undefined);
+ }
+ const g=new Game();g.time=8;const e=g.spawnEnemy('scout',0,-270);e.warning=0;g.updateRendezvous();const gate=g.rendezvous;
+ e.x=300;g.time=9;g.updateRendezvous();g.time=10;g.updateRendezvous();assert.equal(gate.ready,true);
+ e.x=gate.x;e.y=gate.y;Object.assign(g.player,{x:gate.x,y:gate.y,vx:200});g.updateRendezvous();
+ assert.equal(gate.ready,false);assert.equal(g.assaultArrival,undefined);
 });

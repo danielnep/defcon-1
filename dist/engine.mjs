@@ -62,20 +62,47 @@ export class Game{
   get pulseRadius(){return 230+(this.progression.levels.pulse-1)*50;}
   get pulseDamage(){return 130+(this.progression.levels.pulse-1)*35+this.perks.damage*12;}
   updateRendezvous(){
-    const gate=this.rendezvous;
-    if(gate){
-      if(this.time>=gate.until)this.rendezvous=null;
-      else if(Math.hypot(this.player.x-gate.x,this.player.y-gate.y)<44){
-        this.rendezvous=null;
+    const index=this.escorts.findIndex(e=>e.supportUntil && this.time>=e.supportUntil && !this.progression.levels.assault);
+    if(index>=0)this.escorts.splice(index,1);
+    if(this.mode!=='campaign'&&this.mode!=='endless')return;
+    const p=this.player;
+    if(this.assaultArrival){
+      const arrival=this.assaultArrival,u=this.time-arrival.at;
+      arrival.x=arrival.startX+Math.cos(arrival.angle)*u*190;
+      arrival.y=arrival.startY+Math.sin(arrival.angle)*u*190;
+      if(!arrival.launched&&u>=1.05){
+        arrival.launched=true;
         let ally=this.escorts.find(e=>e.role==='assault');
-        if(!ally){ally=new Escort('assault',1,this.player);this.escorts.push(ally);}
+        if(!ally){ally=new Escort('assault',1,p);Object.assign(ally,{x:arrival.x,y:arrival.y,angle:arrival.angle});this.escorts.push(ally);}
         ally.rebuild=0;ally.hp=ally.maxHp;ally.invul=2;
         if(!this.progression.levels.assault)ally.supportUntil=this.time+18;
         this.emit('rendezvousDone');
       }
+      if(u>=2.1)this.assaultArrival=null;
+      return;
     }
-    const index=this.escorts.findIndex(e=>e.supportUntil && this.time>=e.supportUntil && !this.progression.levels.assault);
-    if(index>=0)this.escorts.splice(index,1);
+    const gate=this.rendezvous;
+    if(!gate){
+      if(this.time<(this.corridorReady??6)||this.boss||this.escorts.some(e=>e.role==='assault'&&e.supportUntil>this.time))return;
+      const foe=this.enemies.find(e=>!e.dead&&e.hp>0&&e.warning<=0&&dist(e,p)>195&&dist(e,p)<525);
+      if(!foe)return;
+      const angle=Math.atan2(foe.y-p.y,foe.x-p.x),range=Math.min(dist(foe,p),345);
+      this.rendezvous={x:p.x+Math.cos(angle)*range,y:p.y+Math.sin(angle)*range,angle,clearSince:null,ready:false,until:this.time+22};
+      this.emit('rendezvousOpen');
+      return;
+    }
+    if(this.time>=gate.until||dist(p,gate)>1050){this.rendezvous=null;this.corridorReady=this.time+9;return;}
+    const ax=Math.cos(gate.angle),ay=Math.sin(gate.angle);
+    const blocked=this.enemies.some(e=>!e.dead&&e.hp>0&&e.warning<=0&&segmentDistance(e.x,e.y,gate.x-ax*85,gate.y-ay*85,gate.x+ax*105,gate.y+ay*105)<110+e.r);
+    if(blocked){gate.ready=false;gate.clearSince=null;return;}
+    gate.clearSince??=this.time;
+    if(this.time-gate.clearSince<.95)return;
+    if(!gate.ready){gate.ready=true;this.emit('rendezvousClear');}
+    if(dist(p,gate)>=48||Math.hypot(p.vx,p.vy)<80)return;
+    this.rendezvous=null;this.corridorReady=this.time+36;
+    const startX=gate.x-ax*198,startY=gate.y-ay*198;
+    this.assaultArrival={at:this.time,angle:gate.angle,startX,startY,x:startX,y:startY,launched:false};
+    this.emit('rendezvousArrival');
   }
   syncEscorts(){if(!this.escorts)return;for(const role of ['assault','interceptor','guardian']){const level=this.progression.levels[role],existing=this.escorts.find(e=>e.role===role);if(existing)existing.upgrade(level);else if(level>0)this.escorts.push(new Escort(role,level,this.player));}}
   get dashMax(){return Math.max(2.1,4.4-this.perks.speed*.25);}
@@ -108,11 +135,6 @@ export class Game{
   damageEnemy(e,damage,chain=false,shotDistance=0){if(this.state!=='playing'||e.dead||e.warning>0)return;e.hp-=damage;e.hit=.1;if(e.hp<=0)this.killEnemy(e,chain,shotDistance);}
   killEnemy(e,chain=false,shotDistance=0){
     if(e.dead)return;e.dead=true;this.kills++;this.killsByTier[e.tier||1]++;this.stageKills++;
-    if(this.stageKills%5===0 && (this.mode==='campaign'||this.mode==='endless')){
-      const p=this.player,offset=(this.stageKills%10===0?-1:1)*.26,a=p.angle+offset;
-      this.rendezvous={x:p.x+Math.cos(a)*220,y:p.y+Math.sin(a)*220,angle:a,until:this.time+7};
-      this.emit('rendezvousOpen');
-    }
     this.combo++;this.comboTimer=4;this.multiplier=1+Math.min(4,Math.floor(this.combo/5));
     const basePoints=Math.round(e.value*this.multiplier*this.rules.score),distanceBonus=longShotBonus(basePoints,shotDistance),points=basePoints+distanceBonus;this.score+=points;this.explode(e.x,e.y,e.type==='tank'?34:20,this.player.overloadTime>0?'#ffd087':'#ff6757',e);
     this.progression.earn(e.type==='tank'?6:4,this);this.emit('kill',{enemyType:e.type,tier:e.tier||1,points,x:e.x,y:e.y,chain,distanceBonus});this.director.noteKill();this.rewards.onKill(this,e);
@@ -175,7 +197,7 @@ export class Game{
     this.player.hp=0;this.resolvePlayerDefeat('gravity-core');
   }
   explode(x,y,count,color,source=null){for(let i=0;i<count;i++){const a=this.random()*TAU,v=45+this.random()*220,life=.3+this.random()*.75;this.particles.push({x,y,vx:(source?.vx||0)+Math.cos(a)*v,vy:(source?.vy||0)+Math.sin(a)*v,life,total:life,r:1+this.random()*3,color,kind:i%5===0?'debris':'spark',angle:a});}if(count>=20&&!source)this.rings.push({x,y,r:0,max:count>=50?150:70,life:.38,total:.38,color,kind:'destruction'});if(this.particles.length>420)this.particles.splice(0,this.particles.length-420);}
-  choosePerk(key){if(this.state!=='intermission')return false;if(key==='repair')this.player.hp=Math.min(this.player.maxHp,this.player.hp+65);else if(key in this.perks)this.perks[key]++;else return false;this.stage++;this.rendezvous=null;this.stageKills=0;this.stageTime=0;this.spawnTimer=.8;this.enemies=[];this.hostile=[];this.bullets=[];this.bombs=[];this.beams=[];this.chainQueue=[];this.chainLinks=[];this.chainCount=0;restoreShield(this,this.player.maxShield*.45);this.player.invul=3;this.player.hp=Math.min(this.player.maxHp,this.player.hp+20);this.player.pulseCd=0;this.player.dashCd=0;this.state='playing';this.director.reset(this);refreshAsteroids(this);this.emit('sector',{stage:this.stage});if(this.stage===4)this.spawnBoss();return true;}
+  choosePerk(key){if(this.state!=='intermission')return false;if(key==='repair')this.player.hp=Math.min(this.player.maxHp,this.player.hp+65);else if(key in this.perks)this.perks[key]++;else return false;this.stage++;this.rendezvous=null;this.assaultArrival=null;this.corridorReady=this.time+6;this.stageKills=0;this.stageTime=0;this.spawnTimer=.8;this.enemies=[];this.hostile=[];this.bullets=[];this.bombs=[];this.beams=[];this.chainQueue=[];this.chainLinks=[];this.chainCount=0;restoreShield(this,this.player.maxShield*.45);this.player.invul=3;this.player.hp=Math.min(this.player.maxHp,this.player.hp+20);this.player.pulseCd=0;this.player.dashCd=0;this.state='playing';this.director.reset(this);refreshAsteroids(this);this.emit('sector',{stage:this.stage});if(this.stage===4)this.spawnBoss();return true;}
   update(dt){if(this.state!=='playing')return;dt=clamp(dt,0,.04);this.time+=dt;this.stageTime+=dt;if(this.mode!=='flight')this.maestro.update(dt);this.asteroidTimer-=dt;if(this.asteroidTimer<=0){refreshAsteroids(this);this.asteroidTimer=.5;}if(this.mode!=='flight')this.progression.tick(dt,this);
     if(this.time>=this.nextPowerTime&&this.unlockedPowers<Math.min(7,this.progression.index)){
       this.powerSlot=this.unlockedPowers++;this.nextPowerTime=this.unlockedPowers<this.progression.index?this.time+30:Infinity;

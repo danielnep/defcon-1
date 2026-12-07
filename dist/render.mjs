@@ -421,12 +421,22 @@ export class Renderer{
   if(game.rendezvous){
    const gate=game.rendezvous,q=this.pos(gate.x,gate.y);
    c.save();c.translate(q.x,q.y);c.rotate(gate.angle);
-   c.strokeStyle='#77edd7';c.lineWidth=2;
+   c.strokeStyle=gate.ready?'#77edd7':'#ffba81';c.lineWidth=2;
    for(const side of [-1,1]){
     c.beginPath();c.moveTo(-18,side*39);c.lineTo(2,side*34);c.lineTo(15,side*39);c.stroke();
-    c.fillStyle='#d3fff3';c.fillRect(0,side*34-2,4,4);
+    c.fillStyle=gate.ready?'#d3fff3':'#ffcfad';c.fillRect(0,side*34-2,4,4);
    }
-   c.restore();c.save();c.fillStyle='#aaf5df';c.font='bold 10px monospace';c.textAlign='center';c.fillText('VÓRTEX',q.x,q.y-46);c.restore();
+   c.restore();c.save();c.fillStyle=gate.ready?'#aaf5df':'#ffcba6';c.font='bold 10px monospace';c.textAlign='center';c.fillText(gate.ready?'CORREDOR LIVRE':'CORREDOR BLOQUEADO',q.x,q.y-46);c.restore();
+  }
+  if(game.assaultArrival){
+   const a=game.assaultArrival,where=this.pos(a.x,a.y);if(this.visible(where,100)){
+    c.save();c.translate(where.x,where.y);c.rotate(a.angle);
+    const outline=[[-56,-21],[-30,-31],[38,-24],[58,-7],[58,7],[38,24],[-30,31],[-56,21],[-43,0]];
+    polygon(c,outline,'#14283b','#a8f5dc');
+    polygon(c,[[-32,-10],[30,-10],[40,0],[30,10],[-32,10]],a.launched?'#102133':'#4e9f91','#8ecfcb');
+    for(const y of [-21,21]){c.fillStyle='#b6ffe8';c.fillRect(-53,y-2,15,4);}
+    c.restore();c.save();c.fillStyle='#a8f5dc';c.font='bold 10px monospace';c.textAlign='center';c.fillText('TRANSPORTADOR DE ASSALTO',where.x,where.y-44);c.restore();
+   }
   }
   if(game.boss&&game.boss.hp>0){const b=game.boss,s=this.pos(b.x,b.y);if(this.visible(s,150)){this.glow(s.x,s.y,110,'enemy',.5);c.save();c.translate(s.x,s.y);c.rotate(b.angle);this.ship(c,39,'boss',b.hit,b.variant?.geometry);c.restore();for(const side of [-1,1]){c.save();const mount=turretMount(b,side),point=this.pos(mount.x,mount.y);const ray=game.beams.find(beam=>beam.side===side);c.translate(point.x,point.y);c.rotate(ray?.angle??Math.atan2(p.y-mount.y,p.x-mount.x));this.ship(c,9,'gunner',b.hit);c.restore();}c.save();c.translate(s.x,s.y);c.lineWidth=.8;circle(c,0,0,54,null,'#ff725437');c.restore();}this.threat(b,p);}
   if(game.state!=='dead'){const s=this.pos(p.x,p.y);this.glow(s.x,s.y,p.overloadTime>0?65:45,p.overloadTime>0?'gold':'player',p.overloadTime>0?.5:p.dashTime>0?.7:.16);c.save();c.translate(s.x,s.y);c.rotate(p.angle);this.shieldFilm(p,game.ship?.kind||'player');
