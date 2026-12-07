@@ -1,5 +1,6 @@
 import {RockFragments,rockFragmentScale} from './rock-fragments.mjs';
 import {rayExit,impactFrame} from './impact-visual.mjs';
+import {drawPlayerAnomalies} from './gravity-player.mjs';
 import {PropulsionFX} from './propulsion-fx.mjs';
 import {PlayerWake} from './player-wake.mjs';
 import {RenderBudget,pixelRatio} from './render-budget.mjs';
@@ -410,7 +411,7 @@ export class Renderer{
  }
  draw(game,dt=1/60){
   dt=clamp(dt,0,.05);this.time+=dt;const c=this.c,oldX=this.camera.x,oldY=this.camera.y;c.setTransform(this.dpr,0,0,this.dpr,0,0);if(game){const s=1-Math.exp(-dt*10);this.camera.x+=(game.player.x-this.camera.x)*s;this.camera.y+=(game.player.y-this.camera.y)*s;}else{this.camera.x=Math.sin(this.time*.045)*160;this.camera.y=this.time*2;}
-  const moving=dt>0&&game?.state==='playing';this.background(!game,moving?(this.camera.x-oldX)/dt:0,moving?(this.camera.y-oldY)/dt:0,game?.mode==='flight'?game.player:null);if(!game)return;if(game.gravityField)this.gravityField(game.gravityField);for(const rock of game.asteroids){const a=this.pos(rock.x,rock.y);if(this.visible(a,rock.r))this.rock(a.x,a.y,rock.r,rock.seed,1,true);}const p=game.player, reduced=!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches),impact=impactFrame(game.damageImpact,game.time,reduced);c.save();this.sceneShiftX=0;this.sceneShiftY=0;if(!reduced){if(impact){this.sceneShiftX=impact.x;this.sceneShiftY=impact.y;}else if(game.shake>.1&&!game.flash){this.sceneShiftX=Math.sin(this.time*85)*game.shake*.65;this.sceneShiftY=Math.cos(this.time*97)*game.shake*.45;}c.translate(this.sceneShiftX,this.sceneShiftY);}for(const bomb of game.bombs)this.bomb(bomb);
+  const moving=dt>0&&game?.state==='playing';this.background(!game,moving?(this.camera.x-oldX)/dt:0,moving?(this.camera.y-oldY)/dt:0,game?.mode==='flight'?game.player:null);if(!game)return;if(game.gravityField)this.gravityField(game.gravityField);if(game.playerAnomalies?.length)drawPlayerAnomalies(this,game);for(const rock of game.asteroids){const a=this.pos(rock.x,rock.y);if(this.visible(a,rock.r))this.rock(a.x,a.y,rock.r,rock.seed,1,true);}const p=game.player, reduced=!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches),impact=impactFrame(game.damageImpact,game.time,reduced);c.save();this.sceneShiftX=0;this.sceneShiftY=0;if(!reduced){if(impact){this.sceneShiftX=impact.x;this.sceneShiftY=impact.y;}else if(game.shake>.1&&!game.flash){this.sceneShiftX=Math.sin(this.time*85)*game.shake*.65;this.sceneShiftY=Math.cos(this.time*97)*game.shake*.45;}c.translate(this.sceneShiftX,this.sceneShiftY);}for(const bomb of game.bombs)this.bomb(bomb);
   for(const loot of game.pickups)this.pickup(loot);
   if(game.decoy){const s=this.pos(game.decoy.x,game.decoy.y);c.save();c.translate(s.x,s.y);c.rotate(p.angle);c.globalAlpha=.48;this.ship(c,17,'player',0);c.restore();}
   this.drawPropulsion(game);for(const escort of game.escorts)this.escort(escort);for(const shot of game.bullets)this.laser(shot);for(const shot of game.hostile)this.laser(shot,true);for(const e of game.enemies)this.enemy(e);

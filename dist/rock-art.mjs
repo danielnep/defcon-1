@@ -4,11 +4,7 @@ export const ROCK_FAMILIES=Object.freeze([
  {name:'Lasca comprida',shape:[[5,63],[17,47],[31,40],[46,29],[81,16],[94,22],[86,38],[68,49],[60,67],[35,79],[17,82]],colors:['#688391','#354a57','#18252f'],mark:'vein'},
 ]);
 const randomFor=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
-function path(c,points){
- const n=points.length;const last=points[n-1],first=points[0];
- c.beginPath();c.moveTo((last[0]+first[0])/2,(last[1]+first[1])/2);
- for(let i=0;i<n;i++){const a=points[i],b=points[(i+1)%n];c.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2);}c.closePath();
-}
+function path(c,points){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();}
 export function drawScenicRock(make,index){
  const tile=make(256,256);if(!tile)return null;
  const c=tile.getContext('2d'),kind=ROCK_FAMILIES[index%ROCK_FAMILIES.length],rng=randomFor(3017+index*43);
@@ -16,10 +12,20 @@ export function drawScenicRock(make,index){
  const rotation=(rng()-.5)*.58,cos=Math.cos(rotation),sin=Math.sin(rotation);
  const outline=kind.shape.map(([x,y])=>{x+=(rng()-.5)*6-50;y+=(rng()-.5)*7-50;return [50+x*cos-y*sin,50+x*sin+y*cos]});
  c.save();path(c,outline);c.clip();
- const g=c.createRadialGradient(28,24,4,50,50,58);
+ const g=c.createLinearGradient(16,20,83,86);
  g.addColorStop(0,kind.colors[0]);g.addColorStop(.43,kind.colors[1]);g.addColorStop(1,kind.colors[2]);
  c.fillStyle=g;c.fillRect(0,0,100,100);
- // Cached continuous mineral relief, not polygon facets or pixel noise.
+ // Facets recover the original broken-stone silhouettes; texture is baked once.
+ const hubs=[[37,38],[62,43],[49,67]], planes=['#cdd5e325','#10152846','#6983a727','#00061126'];
+ for(let i=0;i<outline.length;i++){
+  const a=outline[i],b=outline[(i+1)%outline.length],h=hubs[(i+index)%hubs.length];
+  path(c,[a,b,h]);c.fillStyle=planes[(i+index)%planes.length];c.fill();
+ }
+ for(let i=0;i<22;i++){
+  const x=18+rng()*64,y=19+rng()*63,d=2+rng()*10;
+  c.beginPath();c.moveTo(x,y);c.lineTo(x+d*.59,y-d*.33);c.lineTo(x+d,y-d*.19);
+  c.lineWidth=.32+rng()*.4;c.strokeStyle=i%3===0?'#c6cad43c':'#12152154';c.stroke();
+ }
  for(let i=0;i<160;i++){
   const x=rng()*100,y=rng()*100,r=1+rng()*8;
   const light=i%3===0;
@@ -34,7 +40,7 @@ export function drawScenicRock(make,index){
   c.fillStyle=crater;c.beginPath();c.ellipse(x,y,r,r*.77,-.35,0,Math.PI*2);c.fill();
  }
  if(kind.mark!=='crater'){
-  c.beginPath();c.moveTo(23,64);c.bezierCurveTo(38,45,52,67,79,38);
+  c.beginPath();c.moveTo(23,65);c.lineTo(40,53);c.lineTo(51,59);c.lineTo(68,42);c.lineTo(79,38);
   c.strokeStyle=kind.mark==='seam'?'#130f1880':'#acbfca45';c.lineWidth=.7;c.stroke();
  }
  const shade=c.createLinearGradient(12,16,88,91);
