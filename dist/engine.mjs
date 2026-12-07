@@ -158,17 +158,7 @@ export class Game{
     if(p.hp<=0&&!p.reserveUsed){p.reserveUsed=true;p.hp=Math.max(1,Math.round(p.maxHp*.1));p.invul=2;p.reserveFlash=1.8;this.hostile=this.hostile.filter(s=>dist(p,s)>240);this.bombs=this.bombs.filter(b=>dist(p,b)>b.r+100);this.director.recover(this,4.2);this.rewards.emergency(this);this.rings.push({x:p.x,y:p.y,r:0,max:260,life:.7,total:.7,color:'#a9efff'});this.emit('reserve');}
     else if(p.hp<=0){this.state='dead';this.flightRecap.end(this.time,p,source);this.explode(p.x,p.y,50,'#95e7f4');this.emit('dead');}return true;
   }
-  explode(x,y,count,color,source=null){
-    // Cosmetic budget only. Preserve the original RNG consumption and shockwave timing.
-    const visibleCount=Math.min(count,count>=50?24:count>=30?14:count>=20?10:Math.max(1,Math.ceil(count*.5)));
-    for(let i=0;i<count;i++){
-      const a=this.random()*TAU,v=35+this.random()*125,life=.22+this.random()*.38,r=1+this.random()*3;
-      if(Math.floor((i+1)*visibleCount/count)===Math.floor(i*visibleCount/count))continue;
-      this.particles.push({x,y,vx:(source?.vx||0)+Math.cos(a)*v,vy:(source?.vy||0)+Math.sin(a)*v,life,total:life,r,color,kind:i%5===0?'debris':'spark',angle:a});
-    }
-    if(count>=20&&!source)this.rings.push({x,y,r:0,max:count>=50?150:70,life:.38,total:.38,color});
-    if(this.particles.length>128)this.particles.splice(0,this.particles.length-128);
-  }
+  explode(x,y,count,color,source=null){for(let i=0;i<count;i++){const a=this.random()*TAU,v=45+this.random()*220,life=.3+this.random()*.75;this.particles.push({x,y,vx:(source?.vx||0)+Math.cos(a)*v,vy:(source?.vy||0)+Math.sin(a)*v,life,total:life,r:1+this.random()*3,color,kind:i%5===0?'debris':'spark',angle:a});}if(count>=20&&!source)this.rings.push({x,y,r:0,max:count>=50?150:70,life:.38,total:.38,color});if(this.particles.length>420)this.particles.splice(0,this.particles.length-420);}
   choosePerk(key){if(this.state!=='intermission')return false;if(key==='repair')this.player.hp=Math.min(this.player.maxHp,this.player.hp+65);else if(key in this.perks)this.perks[key]++;else return false;this.stage++;this.rendezvous=null;this.stageKills=0;this.stageTime=0;this.spawnTimer=.8;this.enemies=[];this.hostile=[];this.bullets=[];this.bombs=[];this.beams=[];this.chainQueue=[];this.chainLinks=[];this.chainCount=0;restoreShield(this,this.player.maxShield*.45);this.player.invul=3;this.player.hp=Math.min(this.player.maxHp,this.player.hp+20);this.player.pulseCd=0;this.player.dashCd=0;this.state='playing';this.director.reset(this);refreshAsteroids(this);this.emit('sector',{stage:this.stage});if(this.stage===4)this.spawnBoss();return true;}
   update(dt){if(this.state!=='playing')return;dt=clamp(dt,0,.04);this.time+=dt;this.stageTime+=dt;if(this.mode!=='flight')this.maestro.update(dt);this.asteroidTimer-=dt;if(this.asteroidTimer<=0){refreshAsteroids(this);this.asteroidTimer=.5;}if(this.mode!=='flight')this.progression.tick(dt,this);
     if(this.time>=this.nextPowerTime&&this.unlockedPowers<Math.min(7,this.progression.index)){

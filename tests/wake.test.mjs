@@ -23,3 +23,12 @@ test('Voo Livre stays a no-enemy scene while combat still spawns opponents',()=>
  assert.deepEqual(contacts,new Set(['campaign','duel']));
  for(const game of [flight,duel,campaign])assert.ok(game.player.trail.every(p=>Number.isFinite(p.angle)&&Number.isFinite(p.turnRate)));
 });
+test('player exhaust wake uses fewer historical samples without moving the nozzles',()=>{
+ const p={x:100,y:200,angle:0,turnRate:0,overloadTime:0,trail:Array.from({length:35},(_,i)=>({x:99-i,y:200,angle:0,turnRate:0}))};
+ for(const [quality,expected] of [[1,19],[.65,10]]){
+  const paths=[];const r={effects:true,budget:{quality},wakePaths:[[],[]],trail:points=>paths.push(points)};
+  Renderer.prototype.playerWake.call(r,p,'player',14);
+  assert.equal(paths.length,2);assert.ok(paths.every(x=>x.length===expected));
+  near(paths[0][0].x,86);near(paths[1][0].x,86);
+ }
+});
