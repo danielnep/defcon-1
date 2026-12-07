@@ -175,7 +175,14 @@ function updateWingConsole(g){
  const state=wingAllocation(dock.wings.length,dock.wingAttack,dock.wingRecall);
  const status=dock.hp<=0?'BAIA INATIVA':dock.wingRecall?'REAGRUPANDO':`${state.guard} D · ${state.strike} A`;
  if(count.textContent!==status)count.textContent=status;
- if(String(range.value)!==String(dock.wingAttack))range.value=String(dock.wingAttack);
+ if(String(range.value)!==String(dock.wingAttack)){
+  range.value=String(dock.wingAttack);
+  range.style.setProperty?.('--split',range.value+'%');
+ }
+ const readout=$('wing-split-readout'),splitText=`${100-dock.wingAttack} / ${dock.wingAttack}`;
+ if(readout.textContent!==splitText)readout.textContent=splitText;
+ $('wing-guard').disabled=dock.hp<=0||dock.wingAttack<=0;
+ $('wing-strike').disabled=dock.hp<=0||dock.wingAttack>=100;
  const valueLabel=`${100-dock.wingAttack}% defesa, ${dock.wingAttack}% ataque`;
  if(range.getAttribute?.('aria-valuetext')!==valueLabel)range.setAttribute('aria-valuetext',valueLabel);
  const disabled=dock.hp<=0;if(range.disabled!==disabled)range.disabled=disabled;if(recall.disabled!==disabled)recall.disabled=disabled;
@@ -200,9 +207,9 @@ function updateWingConsole(g){
  };
  c.clearRect(0,0,w,h);
  const cx=w*.5,cy=h*.5;
- c.strokeStyle='#62baf647';c.lineWidth=1.5;
+ c.strokeStyle='#75bcf56d';c.lineWidth=1.5;
  for(const r of [30,59,88]){c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.stroke();}
- c.strokeStyle='#67b8fa60';c.beginPath();
+ c.strokeStyle='#8fc9ff8a';c.beginPath();
  for(let i=0;i<12;i++){const a=i*Math.PI/6,cs=Math.cos(a),sn=Math.sin(a),r=i%3===0?80:84;c.moveTo(cx+cs*r,cy+sn*r);c.lineTo(cx+cs*88,cy+sn*88);}
  for(const x of [9,w-9]){c.moveTo(x,cy-6);c.lineTo(x,cy+6);}
  c.stroke();
@@ -227,6 +234,8 @@ function nudgeWing(delta){
  if(dock&&orderOrbitalWing(game,'split',dock.wingAttack+delta))updateWingConsole(game);
 }
 $('wing-recall')?.addEventListener('click',recallWing);
+$('wing-guard')?.addEventListener('click',()=>nudgeWing(-10));
+$('wing-strike')?.addEventListener('click',()=>nudgeWing(10));
 function updateHUD(){if(!game)return;updateWingConsole(game);if(game.mode==="flight")updateSurvey();const count=powerCount(game);$('power-box').hidden=!count;if(count){const power=powers[game.powerSlot%count];$('power').textContent=power[1]+' · '+(game.powerReady>game.time?Math.ceil(game.powerReady-game.time)+'s':'F');$('power').disabled=game.powerReady>game.time;$('power-next').hidden=count<2;}const p=game.player;$('hp-bar').style.width=`${p.hp/p.maxHp*100}%`;$('hp-bar').style.background=p.hp/p.maxHp<.3?'linear-gradient(90deg,#ff557c,#ffd0d9)':'linear-gradient(90deg,#986dec,#e4d5ff)';$('shield-bar').style.width=`${p.shield/p.maxShield*100}%`;$('shield-num').textContent=`${Math.ceil(p.shield)} / ${p.maxShield}`;$('shield-field').classList.toggle('low',p.shield/p.maxShield<.28);$('hp-num').textContent=`${Math.ceil(p.hp)} / ${p.maxHp}`;$('score').textContent=pad(game.score);$('combo').textContent=game.multiplier>1?`×${game.multiplier} / ${game.combo} EM SEQUÊNCIA`:'';const level=game.mode==='endless'?5-Math.min(4,Math.floor(game.time/38)):5-game.stage;$('defcon').textContent=game.mode==='flight'?'VOO LIVRE':game.mode==='duel'?'DUELO':`DEFCON ${level}`;$('sector-name').textContent=game.mode==='flight'?'ESPAÇO ABERTO':game.mode==='duel'?'COMBATE OFFLINE':game.mode==='endless'?'ESPAÇO SEM FIM':game.sector.name;$('objective').textContent=game.mode==='flight'?'':game.mode==='duel'?(game.duelRival?`Oponente: ${game.duelRival.pilot}`:'Oponente a caminho.'):game.boss?'Torres travam a mira antes do laser. Desvie.':game.mode==='endless'?`${game.nearMisses} desvios por pouco`:`${game.stageKills} / ${game.sector.goal} alvos neutralizados`;$('timer').textContent=clock(game.time);$('kills').textContent=`${game.nearMisses} DESVIOS / ${game.cores} ◇ PLASMA`;$('kill-total').textContent=game.kills;$('kill-record').textContent=`RECORDE ${Math.max(game.kills,data.killRecords.total)}`;for(const tier of [1,2,3])$('kill-tier-'+tier).textContent=`N${tier} · ${game.killsByTier[tier]}`;$('speed').textContent=p.dashTime>0?'IMPULSO ATIVO':game.braking?(p.vx*Math.cos(p.angle)+p.vy*Math.sin(p.angle)<0?'RECUO ATIVO':'RETROPROPULSORES ATIVOS'):Math.abs(p.trimLevel)>.50?'DERIVA':p.targetId?'ALVO À FRENTE':p.invul>0?'PROTEÇÃO ATIVA':'VOO CONTÍNUO';$('boss-hud').classList.toggle('hidden',!game.boss);$('hud').classList.toggle('boss-active',!!game.boss);if(game.boss){$('boss-bar').style.width=`${game.boss.hp/game.boss.maxHp*100}%`;$('boss-name').textContent=game.boss.name;$('boss-phase').textContent=game.boss.phase;$('boss-percent').textContent=`${Math.ceil(game.boss.hp/game.boss.maxHp*100)}%`;}
   for(const [id,cd,max]of[['pulse',p.pulseCd,game.pulseMax],['dash',p.dashCd,game.dashMax]]){const button=$(id);button.disabled=cd>0||game.state!=='playing';button.querySelector('small').textContent=cd>0?`${cd.toFixed(1)}s`:'Pronto';button.querySelector('.cooldown').style.height=`${cd/max*100}%`;}
   $('combat-strip').dataset.phase='field';

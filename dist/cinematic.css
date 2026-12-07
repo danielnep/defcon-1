@@ -327,3 +327,42 @@
 #hud #wing-console{border-top:1px solid #c8a5ff;border-radius:8px 2px 8px 2px;background:linear-gradient(143deg,#241b3eea,#101627e8 56%,#0d1d34ed);box-shadow:inset 1px 0 #b6a8ff33,0 7px 19px #03081765}
 #hud #wing-recall{background:linear-gradient(110deg,#1d304d,#192239);border-color:#8ea3d252}
 @media(max-width:550px){#hud::before{width:66vw;height:340px}#hud #flight-telemetry{padding-inline:2px}}
+
+/* Bracketless flight instruments: marks and typography, no panel plates. */
+#hud :is(#orbital-minimap,#wing-console,#flight-telemetry,#flight-mission,#score-tile,#evolution-hud,#boss-hud,.capacitor-hud,.overload-hud,.kill-readout,#mission-signal){background:none;box-shadow:none}
+#hud #flight-telemetry{border-bottom:1px solid #b4d5ff6b}
+#hud #orbital-minimap,#hud #wing-console{border:none;border-radius:0}
+#hud #orbital-minimap .wing-caption{letter-spacing:.17em;text-shadow:0 1px 3px #020611}
+#hud #orbital-minimap #wing-map{background:radial-gradient(ellipse at 50% 50%,#17395eec 5%,#102a47bc 31%,#10243e44 63%,transparent 79%);border:0}
+#hud .scope-key{color:#ebf4ff;text-shadow:0 1px 3px #010610}
+#hud #wing-console{width:188px;padding:2px 0 0;top:250px;text-shadow:0 1px 4px #030614;gap:1px}
+#hud #wing-console .wing-order{display:grid;gap:0;padding:4px 0 0;min-height:0}
+#hud #wing-console .wing-order :is(.wing-caption-row,.wing-foot){display:flex;justify-content:space-between;align-items:center;color:#eaf1ff;font:650 10px/1.2 system-ui,sans-serif;gap:2px}
+#hud #wing-console .wing-caption-row span:last-child{color:#e2c8ff}
+#hud #wing-console .wing-caption-row span:first-child{color:#a7e7ff}
+#hud #wing-console .wing-caption-row output{font-variant-numeric:tabular-nums;white-space:nowrap}
+#hud #wing-console .wing-line{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;align-items:center;gap:3px}
+#hud #wing-balance{appearance:none;writing-mode:horizontal-tb;direction:ltr;width:100%;height:33px;cursor:ew-resize;background:transparent;touch-action:none;--split:50%}
+#hud #wing-balance::-webkit-slider-runnable-track{height:3px;border-radius:5px;background:linear-gradient(90deg,#77cbff,#efedff var(--split),#aa77ef)}
+#hud #wing-balance::-moz-range-track{height:3px;border-radius:5px;background:linear-gradient(90deg,#77cbff,#efedff var(--split),#aa77ef)}
+#hud #wing-balance::-webkit-slider-thumb{appearance:none;width:10px;height:10px;border-radius:50%;margin-top:-3.5px;background:#f5f1ff;box-shadow:0 0 8px #a7b7ff}
+#hud #wing-balance::-moz-range-thumb{width:10px;height:10px;border:0;border-radius:50%;background:#f5f1ff}
+#hud :is(#wing-guard,#wing-strike,#wing-recall,#minimap-expand){background:none;border:0;box-shadow:none}
+#hud :is(#wing-guard,#wing-strike){min-height:34px;color:#d4ecff;font:500 26px/1 system-ui,sans-serif;padding:0;cursor:pointer}
+#hud :is(#wing-guard,#wing-strike):disabled{opacity:.45}
+#hud #wing-recall{justify-self:end;min-height:29px;font:700 10px/1 system-ui,sans-serif;letter-spacing:.06em;color:#d4ecff}
+#hud #wing-recall[aria-pressed=true]{color:#f5d7ff}
+@media(max-width:550px){
+ #hud #wing-console{width:136px;top:calc(198px + var(--safe-top))}
+ #hud #wing-console .wing-caption-row{font-size:8px}
+ #hud #wing-console .wing-line{grid-template-columns:34px minmax(0,1fr) 34px;gap:0}
+ #hud #wing-console .wing-keys{display:none}
+ #hud #wing-console #wing-recall{min-height:27px}
+}
+@media(min-width:551px) and (max-height:560px){#hud #wing-console{width:146px;top:calc(153px + var(--safe-top))}}
+@media(max-width:550px) and (max-height:590px){#hud #wing-console{top:calc(190px + var(--safe-top))}}
+#hud #wing-console #wing-recall{background:none;border:0;box-shadow:none}
+@media(max-width:550px){
+ #hud[data-mode='campaign'] .combat-strip{width:calc(100% - 130px);flex-wrap:wrap;gap:2px 7px}
+ #hud[data-mode='campaign'] #reserve-status{margin-left:0}
+}
