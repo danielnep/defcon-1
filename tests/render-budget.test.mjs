@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {pixelRatio,RenderBudget} from '../dist/render-budget.mjs';
-test('pixel cap limits render resolution while preserving aspect ratio',()=>{
+test('pixel budget preserves at least CSS resolution and limits excess supersampling',()=>{
  assert.equal(pixelRatio(390,844,1),1);
- assert.ok(pixelRatio(1920,1080,2)**2*1920*1080<=1200000.001);
+ assert.ok(pixelRatio(1920,1080,2)**2*1920*1080<=2400000.001);
+ assert.equal(pixelRatio(1920,1080,1,.65),1);
+ assert.equal(pixelRatio(390,844,1,.65),1);
  assert.ok(pixelRatio(390,844,2,.65)<pixelRatio(390,844,2,1));
 });
 test('quality reduces under sustained load and recovers gradually, without simulation input',()=>{

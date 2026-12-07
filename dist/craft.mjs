@@ -25,36 +25,28 @@ export function deltaOutline(kind,variant='arco'){
  const wing=span*(variant==='delta'?1:.92);
  return [[nose,0],[.43,-.19],[sweep,-wing],[-.68,-.39],[-1.10,-.32],[-.91,0],[-1.10,.32],[-.68,.39],[sweep,wing],[.43,.19]];
 }
+// Clean, sculpted delta hulls: large continuous surfaces, one accent per wing.
 function drawDelta(c,kind,size,hit,geometry,hullShape){
  const [metal,accent]=palettes[kind]||palettes.scout;
  const [nose,span,sweep]=DELTA_CLASSES[kind]||DELTA_CLASSES.player;
  const wing=span*(hullShape==='delta'?1:.92);
- c.save();c.scale(size,size);c.lineWidth=.022;
- const body=c.createLinearGradient(0,-wing,0,wing);
- body.addColorStop(0,metal);body.addColorStop(.35,'#65748c');body.addColorStop(.55,'#344155');body.addColorStop(1,'#192234');
- path(c,deltaOutline(kind,hullShape),hit>0?'#eef8ff':body,accent+'c0');
+ c.save();c.scale(size,size);c.lineJoin='round';c.lineCap='round';c.lineWidth=.025;
+ const hull=c.createLinearGradient(0,-wing,0,wing);
+ hull.addColorStop(0,'#e0e5ef');hull.addColorStop(.38,metal);hull.addColorStop(1,'#49566e');
+ path(c,deltaOutline(kind,hullShape),hit>0?'#ffffff':hull,'#ced8eb');
+ const spine=c.createLinearGradient(-.8,0,nose,0);
+ spine.addColorStop(0,'#46546b');spine.addColorStop(.6,'#a0afc3');spine.addColorStop(1,'#edf1fa');
+ path(c,[[nose,0],[.16,-.18],[-.82,-.15],[-.93,0],[-.82,.15],[.16,.18]],spine);
  for(const side of [-1,1]){
-  path(c,[[.32,side*.15],[sweep,side*wing],[-.69,side*.39],[-.20,side*.23]],side<0?'#95a3b8':'#36465d','#dce7ff55');
-  path(c,[[.20,side*.23],[sweep+.13,side*wing*.84],[-.68,side*.46],[-.34,side*.31]],'#172438',accent+'80');
-  c.fillStyle=accent;c.fillRect(-.61,side*wing*.72-.025,.17,.05);
+  path(c,[[.28,side*.23],[sweep+.10,side*wing*.85],[-.66,side*.44]],'#29384c');
+  c.strokeStyle=accent;c.lineWidth=.052;c.beginPath();c.moveTo(-.18,side*.32);c.lineTo(sweep+.14,side*wing*.70);c.stroke();
   const [ax,ay]=aftNozzle(kind,1,side);
-  path(c,[[ax-.05,ay-.10],[ax+.55,ay-.10],[ax+.76,ay],[ax+.55,ay+.10],[ax-.05,ay+.10]],'#26364b','#aab9ce75');
-  c.fillStyle='#0a1020';c.fillRect(ax-.055,ay-.068,.18,.136);
-  c.fillStyle=accent;c.fillRect(ax-.045,ay-.040,.064,.080);
-  c.fillStyle='#f6f4ff';c.fillRect(ax-.045,ay-.019,.045,.038);
-  const gunX=kind==='lancer'?.52:.28;
-  path(c,[[gunX,side*.23],[gunX+.36,side*.23], [gunX+.25,side*.32],[-.23,side*.32],[-.30,side*.23]],'#121d31','#879bb77b');
-  c.fillStyle=accent;c.fillRect(gunX+.28,side*.25-.022,.09,.044);
-  if(['tank','bastion','gunner','guardian'].includes(kind)){
-   path(c,[[-.68,side*.48],[-.30,side*.39],[.06,side*.31],[-.45,side*.65]],metal,'#dce7ff50');
-  }
-  for(let j=0;j<3;j++){c.fillStyle='#cbd9e655';c.fillRect(-.48+j*.12,side*.39-.018,.045,.036);}
+  path(c,[[ax-.05,ay-.10],[ax+.38,ay-.10],[ax+.49,ay],[ax+.38,ay+.10],[ax-.05,ay+.10]],'#17253b');
+  c.strokeStyle=accent;c.lineWidth=.085;c.beginPath();c.moveTo(ax,ay-.055);c.lineTo(ax,ay+.055);c.stroke();
  }
- path(c,[[nose,0],[.25,-.16],[-.69,-.13],[-.83,0],[-.69,.13],[.25,.16]],hit>0?'#f5fbff':'#4f6078','#e7efff80');
- const glass=c.createLinearGradient(-.24,-.11,.48,.11);glass.addColorStop(0,'#d1e4ff');glass.addColorStop(.35,accent);glass.addColorStop(1,'#0a1022');
- path(c,[[-.24,0],[.02,-.105],[.50,0],[.02,.105]],glass,'#ddedff90');
- if(kind==='lancer'||geometry==='needle'){c.strokeStyle='#efeaff';c.lineWidth=.045;c.beginPath();c.moveTo(.40,0);c.lineTo(nose+.06,0);c.stroke();}
- if(geometry==='plate'){for(const side of [-1,1]){c.fillStyle=metal;c.fillRect(-.61,side*.45-.06,.30,.12);}}
+ const glass=c.createLinearGradient(-.24,0,.5,0);glass.addColorStop(0,'#151f35');glass.addColorStop(.75,accent);glass.addColorStop(1,'#eaf5ff');
+ path(c,[[-.30,0],[.06,-.105],[.54,0],[.06,.105]],glass);
+ if(geometry==='needle'){c.strokeStyle='#edf2ff';c.lineWidth=.035;c.beginPath();c.moveTo(.53,0);c.lineTo(nose+.06,0);c.stroke();}
  c.restore();
 }
 // Small fabricated hulls. Silhouette, moving hardware and light identify each role.

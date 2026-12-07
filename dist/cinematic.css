@@ -108,3 +108,13 @@
  #hud .ability.dash{left:auto;right:8px}
  #hud .ability:not(.dash){left:8px;right:auto}
 }
+
+/* Smooth, non-pixel-art presentation at every orientation. */
+#space,#gpu-sky{image-rendering:auto}
+
+/* Quiet, elegant arcade: fewer competing luminous borders, readable HUD. */
+#hud .hud-left{background:linear-gradient(100deg,#1a123590,transparent);border-left:1px solid #c8adff95}
+#hud .hud-score strong{text-shadow:0 0 9px #bc97ff38;letter-spacing:.025em}
+#hud .ability i{box-shadow:0 0 9px #ad7dff26;border-width:1px}
+#hud .hud-mission{background:transparent}
+#hud .label,#hud .hud-mission strong{letter-spacing:.035em}

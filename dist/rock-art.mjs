@@ -4,27 +4,42 @@ export const ROCK_FAMILIES=Object.freeze([
  {name:'Lasca comprida',shape:[[5,63],[17,47],[31,40],[46,29],[81,16],[94,22],[86,38],[68,49],[60,67],[35,79],[17,82]],colors:['#688391','#354a57','#18252f'],mark:'vein'},
 ]);
 const randomFor=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
-function path(c,points){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();}
+function path(c,points){
+ const n=points.length;const last=points[n-1],first=points[0];
+ c.beginPath();c.moveTo((last[0]+first[0])/2,(last[1]+first[1])/2);
+ for(let i=0;i<n;i++){const a=points[i],b=points[(i+1)%n];c.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2);}c.closePath();
+}
 export function drawScenicRock(make,index){
- const tile=make(100,100);if(!tile)return null;
+ const tile=make(256,256);if(!tile)return null;
  const c=tile.getContext('2d'),kind=ROCK_FAMILIES[index%ROCK_FAMILIES.length],rng=randomFor(3017+index*43);
+ c.scale(2.56,2.56);
  const rotation=(rng()-.5)*.58,cos=Math.cos(rotation),sin=Math.sin(rotation);
- const outline=kind.shape.map(([x,y])=>{x+= (rng()-.5)*6-50;y+=(rng()-.5)*7-50;return [50+x*cos-y*sin,50+x*sin+y*cos]});
+ const outline=kind.shape.map(([x,y])=>{x+=(rng()-.5)*6-50;y+=(rng()-.5)*7-50;return [50+x*cos-y*sin,50+x*sin+y*cos]});
  c.save();path(c,outline);c.clip();
- const g=c.createLinearGradient(16,23,81,76);g.addColorStop(0,kind.colors[0]);g.addColorStop(.46,kind.colors[1]);g.addColorStop(1,kind.colors[2]);
+ const g=c.createRadialGradient(28,24,4,50,50,58);
+ g.addColorStop(0,kind.colors[0]);g.addColorStop(.43,kind.colors[1]);g.addColorStop(1,kind.colors[2]);
  c.fillStyle=g;c.fillRect(0,0,100,100);
- for(let i=0;i<outline.length;i++){
-  const a=outline[i],b=outline[(i+1)%outline.length],hub=[39+rng()*21,40+rng()*17];
-  path(c,[a,b,hub]);c.fillStyle=i%3===0?'#c8c3c516':i%3===1?'#03081435':'#42607719';c.fill();
+ // Cached continuous mineral relief, not polygon facets or pixel noise.
+ for(let i=0;i<160;i++){
+  const x=rng()*100,y=rng()*100,r=1+rng()*8;
+  const light=i%3===0;
+  const spot=c.createRadialGradient(x,y,0,x,y,r);
+  spot.addColorStop(0,light?'#c6c9d32c':'#05091246');spot.addColorStop(1,'#00000000');
+  c.fillStyle=spot;c.fillRect(x-r,y-r,r*2,r*2);
  }
- if(kind.mark==='crater'){
-  const x=34+rng()*21,y=35+rng()*17;c.beginPath();c.ellipse(x,y,11,7,-.37,0,Math.PI*2);c.fillStyle='#11142162';c.fill();
-  c.beginPath();c.ellipse(x,y,11,7,-.37,.5,3.72);c.strokeStyle='#c9d0e05d';c.lineWidth=.9;c.stroke();
- }else{
-  c.beginPath();const bias=(rng()-.5)*10;
-  c.moveTo(23,64+bias);c.lineTo(41,55+bias);c.lineTo(47,60+bias);c.lineTo(68,42+bias);c.lineTo(79,38+bias);
-  c.strokeStyle=kind.mark==='seam'?'#2c1e23a0':'#9cb8c66b';c.lineWidth=1.3;c.stroke();
+ for(let i=0;i<(kind.mark==='crater'?6:3);i++){
+  const x=19+rng()*63,y=22+rng()*53,r=2+rng()*(i===0?11:4);
+  const crater=c.createRadialGradient(x-r*.2,y-r*.24,r*.1,x,y,r);
+  crater.addColorStop(0,'#090c18a0');crater.addColorStop(.58,'#11131e80');crater.addColorStop(.82,'#aab3bc4a');crater.addColorStop(1,'#10142100');
+  c.fillStyle=crater;c.beginPath();c.ellipse(x,y,r,r*.77,-.35,0,Math.PI*2);c.fill();
  }
- c.restore();path(c,outline);c.strokeStyle=kind.colors[0]+'80';c.lineWidth=.85;c.stroke();
+ if(kind.mark!=='crater'){
+  c.beginPath();c.moveTo(23,64);c.bezierCurveTo(38,45,52,67,79,38);
+  c.strokeStyle=kind.mark==='seam'?'#130f1880':'#acbfca45';c.lineWidth=.7;c.stroke();
+ }
+ const shade=c.createLinearGradient(12,16,88,91);
+ shade.addColorStop(0,'#e3e6f128');shade.addColorStop(.4,'#11121c00');shade.addColorStop(1,'#03050cbd');
+ c.fillStyle=shade;c.fillRect(0,0,100,100);
+ c.restore();path(c,outline);c.strokeStyle=kind.colors[0]+'80';c.lineWidth=.45;c.stroke();
  return tile;
 }

@@ -1,7 +1,8 @@
 // Rendering quality only. Simulation timestep and game rules never change.
 export function pixelRatio(w,h,device=1,quality=1){
- const cap=Math.min(1.5,Math.max(.75,device),Math.sqrt(1200000/Math.max(1,w*h)));
- return Math.max(.5,cap*quality);
+ const cap=Math.max(1,Math.min(2,Math.max(1,device),Math.sqrt(2400000/Math.max(1,w*h))));
+ // Never magnify a sub-CSS-resolution playfield. Shed optional FX first.
+ return Math.max(1,cap*quality);
 }
 export class RenderBudget{
  constructor(){this.quality=1;this.reset();}
