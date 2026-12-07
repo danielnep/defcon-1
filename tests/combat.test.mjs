@@ -37,11 +37,11 @@ test('apenas portadores de energia amarela deixam carga incremental',()=>{
  assert.equal(g.pickups.filter(p=>p.type==='capacitor').length,4);assert.ok(g.pickups.filter(p=>p.type==='capacitor').every(p=>p.value===25));assert.equal(g.pickups.filter(p=>p.type==='overload').length,0);assert.equal(g.player.overloadTime,0);
 });
 test('a reserva anuncia o resgate, limpa o perigo próximo e não retorna entre setores',()=>{
-  const g=isolated();g.player.hp=6;g.player.shield=0;g.player.invul=0;g.fireHostile(10,0,0);g.bombs.push({x:0,y:0,r:105,fuse:1,total:2});g.hurt(30);
+  const g=isolated({reserveEnabled:true});g.player.hp=6;g.player.shield=0;g.player.invul=0;g.fireHostile(10,0,0);g.bombs.push({x:0,y:0,r:105,fuse:1,total:2});g.hurt(30);
   assert.equal(g.state,'playing');assert.equal(g.player.hp,8);assert.equal(g.hostile.length,0);assert.equal(g.bombs.length,0);assert.equal(g.player.reserveUsed,true);assert.ok(g.player.invul>=2);
   assert.deepEqual(new Set(g.pickups.map(p=>p.type)),new Set(['repair','guard','energy']));assert.ok(g.drain().some(e=>e.type==='reserve'));
   g.state='intermission';g.choosePerk('repair');assert.equal(g.player.reserveUsed,true);
-  const resumed=isolated({reserveUsed:g.player.reserveUsed});resumed.player.invul=0;resumed.hurt(999);assert.equal(resumed.state,'dead');
+  const resumed=isolated({reserveUsed:g.player.reserveUsed,reserveEnabled:true});resumed.player.invul=0;resumed.hurt(999);assert.equal(resumed.state,'dead');
 });
 test('três canhões continuam exigindo alvo frontal e a potência acaba exatamente aos seis segundos',()=>{
   const g=isolated();g.capacitorCharge=100;g.activateOverload();const e=foe(g,0,-300,'tank');e.hp=10000;e.maxHp=10000;e.speed=0;g.update(1/60);
