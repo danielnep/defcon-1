@@ -52,18 +52,27 @@ export class Renderer{
   const s=this.surface(1024,1024);if(!s)return null;
   const c=s.getContext('2d');
   const clouds=[
-   [680,300,420,'#7651b0'],[770,490,360,'#503b87'],
-   [385,660,360,'#394c83'],[290,790,280,'#583872'],
-   [530,440,290,'#8a609e']
+   [713,247,385,'#7346c8'],[764,471,388,'#354cbb'],
+   [369,702,345,'#2b6ca6'],[286,780,256,'#484e9d'],
+   [570,516,345,'#815abc'],[650,575,225,'#386f9d'],
+   [888,520,188,'#684091'],[378,645,156,'#278d91']
   ];
   c.globalCompositeOperation='source-over';
   for(const [x,y,r,color] of clouds){
    const g=c.createRadialGradient(x,y,0,x,y,r);
-   g.addColorStop(0,color+'30');g.addColorStop(.40,color+'19');
+   g.addColorStop(0,color+'45');g.addColorStop(.40,color+'25');
    g.addColorStop(.75,color+'06');g.addColorStop(1,color+'00');
    c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);
   }
-  return s;
+  // Curved emission bands are baked into this same shared texture, not drawn per frame.
+  c.save();c.translate(520,540);c.rotate(-.56);c.scale(1,.34);
+  for(const [color,width,alpha,offset] of [['#8a56d5',148,.16,-37],['#496def',87,.17,2],['#72a0fd',26,.11,26],['#81cacf',10,.07,45]]){
+   const spread=c.createLinearGradient(-460,0,470,0);
+   spread.addColorStop(0,color+'00');spread.addColorStop(.36,color);spread.addColorStop(.66,color);spread.addColorStop(1,color+'00');
+   c.strokeStyle=spread;c.globalAlpha=alpha;c.lineWidth=width;c.beginPath();
+   c.moveTo(-480,offset+12);c.bezierCurveTo(-180,offset+210,130,offset-215,485,offset-8);c.stroke();
+  }
+  c.restore();return s;
  }
  makePlanet(){
   const s=this.surface(600,600);if(!s)return null;const c=s.getContext('2d'),cx=300,cy=300,r=228;
@@ -96,11 +105,11 @@ export class Renderer{
  baseSpace(c,w,h){
   c.fillStyle='#030206';c.fillRect(0,0,w,h);
   const base=c.createRadialGradient(w*.7,h*.25,0,w*.5,h*.5,Math.max(w,h));
-  base.addColorStop(0,'#100d1c');base.addColorStop(.48,'#080711');base.addColorStop(1,'#020307');c.fillStyle=base;c.fillRect(0,0,w,h);
+  base.addColorStop(0,'#15152c');base.addColorStop(.48,'#080e20');base.addColorStop(1,'#030612');c.fillStyle=base;c.fillRect(0,0,w,h);
   drawSideSun(c,w,h);
  }
  starfield(w,h,limit=1440){
-  const colors=['#eef5ff','#9acbff','#bb9aff','#f9f5ff','#89b5ff','#ceadff'];
+  const colors=['#eef8ff','#73c5ff','#b294ff','#e9f5ff','#78dfdb','#e5b2f5','#ffd69f'];
   const scale=Math.min(1,limit/Math.max(w,h)),tw=Math.max(1,Math.round(w*scale)),th=Math.max(1,Math.round(h*scale));
   const tiles=STAR_PLANES.map(()=>this.surface(tw,th));
   const contexts=tiles.map(tile=>tile?.getContext('2d'));
@@ -109,7 +118,16 @@ export class Renderer{
    layer.globalAlpha=s.alpha*(.67+.11*s.layer);
    layer.fillStyle=colors[(i+s.layer*2)%colors.length];
    const r=Math.max(.68,s.r*scale);
-   circle(layer,clamp(s.x*tw,r,tw-r),clamp(s.y*th,r,th-r),Math.max(.28,r*.48),layer.fillStyle);
+   const x=clamp(s.x*tw,r,tw-r),y=clamp(s.y*th,r,th-r),color=layer.fillStyle;
+   if(s.layer>=2&&i%4===0&&x>5&&y>5&&x<tw-5&&y<th-5){
+    const baseAlpha=layer.globalAlpha,reach=2.8+r*1.35;
+    layer.globalAlpha=baseAlpha*.21;circle(layer,x,y,reach,color);
+    layer.globalAlpha=baseAlpha*.34;circle(layer,x,y,reach*.55,color);
+    layer.strokeStyle=color;layer.lineWidth=.55;layer.globalAlpha=baseAlpha*.6;
+    layer.beginPath();layer.moveTo(x-reach,y);layer.lineTo(x+reach,y);layer.moveTo(x,y-reach*.65);layer.lineTo(x,y+reach*.65);layer.stroke();
+    layer.globalAlpha=baseAlpha;
+   }
+   circle(layer,x,y,Math.max(.28,r*.48),color);
   }
   return tiles;
  }

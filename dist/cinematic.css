@@ -124,3 +124,47 @@
 #hud .ability i{box-shadow:0 0 9px #ad7dff26;border-width:1px}
 #hud .hud-mission{background:transparent}
 #hud .label,#hud .hud-mission strong{letter-spacing:.035em}
+
+/* Espectro Orbital: cores de identidade e sinais de combate separados. */
+:root{--orb-black:#060919;--orb-panel:#101a35;--orb-ink:#f4f7ff;--orb-soft:#b3c3e6;--orb-line:#809bdd65;--orb-blue:#1f98ff;--orb-ice:#71ddff;--orb-violet:#bc99ff;--orb-threat:#ffa06c;--orb-good:#88efd8;--ink:var(--orb-ink);--muted:var(--orb-soft);--line:var(--orb-line)}
+#menu{background:linear-gradient(90deg,#060918b8,transparent 64%),linear-gradient(180deg,#070b1d71,transparent 30%,#070b1d47 72%,#070b1dc7)}
+#menu .mast{border-color:#889edf60}
+#menu .intro h1,.splash-lockup strong{color:var(--orb-ink);text-shadow:0 0 26px #3d8fff65,0 0 58px #7844b744}
+#menu .intro h1 span,.splash-lockup strong span{color:#b9aaff;background:linear-gradient(140deg,#d9c4ff,#a2a2ff 45%,#55cfff);background-clip:text;-webkit-text-fill-color:transparent}
+#menu .eyebrow,.splash-kicker,.tech-caption small,.menu-foot{color:#bfd5ff}
+#menu .title-line{background:linear-gradient(90deg,var(--orb-blue),var(--orb-violet) 72%,transparent);box-shadow:0 0 16px #469eff8f}
+#menu .mode{border:1px solid #7595db60;border-left:2px solid #86a4ee6b;background:linear-gradient(115deg,#141f3ce8,#101627e2 75%);color:var(--orb-ink)}
+#menu .mode small{color:#bac8e7}
+#menu .mode:hover,#menu .mode.selected{border-color:#a3bded9c;border-left-color:var(--orb-ice);background:linear-gradient(112deg,#174064ed,#292755f2 78%);box-shadow:inset 0 0 20px #4c91fd20,0 0 15px #1f98ff25}
+#menu .mode-check{color:var(--orb-violet)}
+#menu button.primary,.panel .primary{color:#080d22;background:linear-gradient(115deg,#8cdbff,#6cb8ff 42%,#c1a4ff 92%);border:1px solid #d6e4ff;box-shadow:0 0 20px #389eff46,inset 0 1px 0 #fff8;font-weight:800}
+#menu .icon-btn,.pause-btn{color:var(--orb-ink);border:1px solid #a3b7ee71;background:linear-gradient(150deg,#172646f2,#0b142af2)}
+#menu select,.panel select{color:var(--orb-ink);background-color:#131e37;border-color:#7496c981}
+#modal .panel{background:linear-gradient(155deg,#162440fa 0%,#0a1327fa 54%,#180f2bfa 100%);border:1px solid #a4afe892;box-shadow:0 18px 65px #020515b8,inset 0 1px 0 #bfdefb4c}
+#modal .panel-head{border-color:#7896d46b;color:#d7e7ff}
+#modal-kicker{color:var(--orb-violet)}
+#modal .panel :where(button:not(.primary)){border-color:#829ed277}
+#modal[data-kind="hangar"] #hangar-preview{border:1px solid #719be08c;background:radial-gradient(ellipse at 50% 82%,#255fbb36,transparent 71%),#080f21;box-shadow:inset 0 0 30px #427be72a}
+#hud :where(.hud-left,.hud-score,.hud-mission,.kill-readout,.combat-strip,.evolution-hud,.capacitor-hud,.overload-hud,#boss-hud,#wing-console){color:var(--orb-ink)}
+#hud :is(.hud-left,.hud-score,.hud-mission,.kill-readout,.evolution-hud,.capacitor-hud,.overload-hud,#boss-hud,#wing-console){border-color:#86a5e875;background:linear-gradient(138deg,#15223deb,#0a1228ed 67%,#172040ed);box-shadow:inset 0 1px 0 #c8e4ff2b,0 3px 17px #03091c69}
+#hud :is(.hud-mission,.evolution-hud,#wing-console){border-left:2px solid #7ebafa}
+#hud .label,#hud :where(.hud-mission,.kill-readout,.evolution-hud,.capacitor-hud) small,#hud #objective{color:#c2d2f5}
+#hud .defcon{color:#ffd9ba;border-color:#ffa06c90;background:#482c389e}
+#hud #hp-bar{background:linear-gradient(90deg,#41b6aa,#9df3d9);box-shadow:0 0 8px #75dcc276}
+#hud #shield-bar{background:linear-gradient(90deg,#1f98ff,#8ceaff);box-shadow:0 0 8px #55bcff8a}
+#hud #evolution-bar,#hud #capacitor-bar{background:linear-gradient(90deg,#6688ff,#c1a2ff);box-shadow:0 0 8px #a17cf385}
+#hud #boss-bar{background:linear-gradient(90deg,#ff8d77,#ffd09d);box-shadow:0 0 8px #ffa06c75}
+#hud .ability,#hud .brake-control{color:var(--orb-ink);border-color:#8bacf28c;background:linear-gradient(155deg,#1b2d50f5,#0b162df2);box-shadow:inset 0 1px 0 #cbdfff3c,0 3px 15px #06102195}
+#hud .ability i{color:var(--orb-ice);text-shadow:0 0 11px #49aaff9e}
+#hud .ability.dash i,#hud #wing-recall[aria-pressed=true]{color:#e7d6ff}
+#hud .ability.dash{border-color:#a992eab8}
+#hud #wing-map{border-color:#7594cf8a}
+#hud #wing-recall{border-color:#9bb8f7a6;background:linear-gradient(120deg,#2a466b,#3e386e)}
+#hud #wing-recall[aria-pressed=true]{background:#554484;border-color:#e2c6ff}
+#hud #mission-signal{border-color:#ab9dec9b;background:#171936eb;color:#f1e7ff}
+#hud .bottom-status{color:#b6cff0}
+#menu :is(button,select):focus-visible,#hud :is(button,input):focus-visible,#modal :is(button,input,select):focus-visible{outline:2px solid #ddcdff;outline-offset:2px}
+@media(max-width:720px){#menu{background:linear-gradient(180deg,#060c22b0,transparent 43%,#060a1bc4 84%)}}
+@media(prefers-reduced-motion:reduce){#menu .mode,#hud .ability{transition:none}}
+#hud .hud-mission{background:linear-gradient(90deg,#172442ed 0%,#101a31cf 62%,#1720409c);box-shadow:inset 0 1px 0 #a8c9ff20}
+#hud #wing-count{font-size:9px;white-space:nowrap}

@@ -41,12 +41,12 @@ export function surfaceContact(body,x,y,fx=1,fy=0){
  return {x:body.x+nx*body.r,y:body.y+ny*body.r,nx,ny};
 }
 export const contactStyles=Object.freeze({
- stone:{rgb:'#ffd3a5',hot:'#fff6e1',count:9,life:.25,reach:31},
- mineral:{rgb:'#83ffd6',hot:'#effff2',count:32,life:.56,reach:105},
- shatter:{rgb:'#ffb76d',hot:'#fff4bd',count:26,life:.45,reach:84},
- metal:{rgb:'#ffb086',hot:'#fff1c3',count:17,life:.34,reach:59},
- shield:{rgb:'#77eaff',hot:'#ecfcff',count:12,life:.28,reach:43},
- hull:{rgb:'#ff835c',hot:'#fff1cf',count:22,life:.37,reach:61}
+ stone:{rgb:'#ffc994',hot:'#fff6e1',count:14,life:.25,reach:31},
+ mineral:{rgb:'#8effde',hot:'#effff2',count:42,life:.56,reach:105},
+ shatter:{rgb:'#ffb76d',hot:'#fff4bd',count:35,life:.45,reach:84},
+ metal:{rgb:'#ffb086',hot:'#fff1c3',count:23,life:.34,reach:59},
+ shield:{rgb:'#82ddff',hot:'#ecfcff',count:20,life:.28,reach:43},
+ hull:{rgb:'#ff956c',hot:'#fff1cf',count:28,life:.37,reach:61}
 });
 const fract=n=>n-Math.floor(n);
 export class ContactBursts{
@@ -87,6 +87,23 @@ export class ContactBursts{
      c.moveTo(r.x*trail,r.y*trail);c.lineTo(r.x*lead,r.y*lead);
     }
     c.stroke();
+   }
+   // Batched secondary layer: luminous cores and short, square fragments.
+   if(!reduced&&renderer.budget.quality>=.8){
+    c.globalAlpha=.75*power*power;c.strokeStyle=e.style.hot;c.lineWidth=.8;
+    c.beginPath();
+    for(let k=0;k<e.rays.length;k+=3){
+     const r=e.rays[k],v=t*e.style.reach*r.speed;
+     c.moveTo(r.x*v,r.y*v);c.lineTo(r.x*(v+4+6*power),r.y*(v+4+6*power));
+    }
+    c.stroke();
+    if(large||e.material==='hull'){
+     c.fillStyle=e.style.rgb;c.globalAlpha=.65*power;
+     for(let k=1;k<e.rays.length;k+=4){
+      const r=e.rays[k],v=(.06+t)*e.style.reach*r.speed,sz=.7+2.6*r.tail*power;
+      c.fillRect(r.x*v,r.y*v,sz,sz*.8);
+     }
+    }
    }
    if(e.material==='shield'||e.material==='mineral'||e.material==='shatter'){
     c.save();c.rotate(Math.atan2(e.ny,e.nx));
