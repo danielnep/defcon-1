@@ -20,3 +20,14 @@ body{touch-action:auto}#space{touch-action:none}.menu{touch-action:pan-y;overscr
 
 #survey-status{display:none}
 #hud[data-mode="flight"] #survey-status{display:block;position:absolute;left:16px;top:calc(78px + env(safe-area-inset-top));color:#d6f4ff;background:#09131ed9;border-left:2px solid #95e7f4;padding:5px 9px;font:12px monospace;pointer-events:none}
+
+/* INTERSTELLAR: compact flight instruments, luminous edges and readable hull data. */
+:root{--cyan:#a4edff;--ink:#f2f6fb;--muted:#a1b6cd;--line:#8caac22c}
+.menu .title-line{background:linear-gradient(90deg,#a4edff,#699bff45,transparent)}
+.menu .mode{border-color:#9cbad22f;background:linear-gradient(140deg,#17263bcd,#070c16d9)}
+.menu .mode.selected{border-color:#a4edffb0;box-shadow:inset 0 0 18px #78c5ff16}
+.menu .primary{box-shadow:0 0 22px #83cfff25}
+.hud-top{border-color:#9bc8e838}
+.ability,.pause-btn,.brake-control{background:#0714229c;border-color:#92c5e866}
+.ability:active,.brake-control.engaged{background:#24658b9e;border-color:#c5f5ff}
+#survey-status{letter-spacing:.04em}

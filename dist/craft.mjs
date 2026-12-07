@@ -74,6 +74,27 @@ export function drawCraft(c,size,kind='player',hit=0,geometry='rail',hullShape='
    if(kind!=='lancer'){path(c,[[-.66,-.12],[.18,-.17],[.39,0],[.18,.17],[-.66,.12]],'#0b1525','#7696ac70');path(c,[[.04,-.09],[.24,-.065],[.32,0],[.24,.065],[.04,.09]],'#102e49','#bbf5ff90');c.fillStyle='#defaffaa';c.fillRect(.12,-.032,.12,.016);}
    for(const side of [-1,1]){c.fillStyle='#0b1322';c.fillRect(-.94,side*.2-.06,.14,.12);c.fillStyle=kind==='player'?'#415263':accent;c.fillRect(-.96,side*.2-.033,.06,.066);c.strokeStyle='#ddefff30';c.lineWidth=.01;c.beginPath();c.moveTo(-.65,side*.22);c.lineTo(-.25,side*.22);c.stroke();for(let i=0;i<3;i++){c.fillStyle='#bad3e155';c.fillRect(-.71+i*.08,side*.28-.011,.026,.022);}}
  }
+ // Distinct fabricated components and lighting: hull orientation remains +X.
+ const hostile=['scout','hunter','gunner','tank','boss'].includes(kind);
+ const panel=(pts,tone)=>path(c,pts,tone,'#dce9fa38');
+ if(!['interceptor','guardian'].includes(kind)){
+  const wide=kind==='boss'?.77:kind==='tank'||kind==='bastion'?.48:kind==='lancer'?.17:kind==='hunter'?.36:.30;
+  for(const side of [-1,1]){
+   const y=side*wide;
+   panel([[-.70,y],[-.43,y*.70],[.28,y*.63],[.47,y*.91],[-.18,y*1.08]],side<0?'#bbc6d47c':'#0a1526b8');
+   c.strokeStyle='#edf4ff72';c.lineWidth=.013;c.beginPath();c.moveTo(-.63,y*.93);c.lineTo(-.36,y*.78);c.lineTo(.22,y*.72);c.stroke();
+   for(let i=0;i<4;i++){c.fillStyle=i%2?'#72849b':'#122237';c.fillRect(-.64+i*.085,y*.86-.018,.038,.036);}
+   c.fillStyle=accent;c.fillRect(.16,y*.77-.023,.07,.046);
+   if(kind==='gunner'||kind==='tank'||kind==='boss'){panel([[-.43,y*1.03],[.30,y*1.03],[.54,y*.84],[.26,y*.75],[-.49,y*.78]],'#344255');c.fillStyle=accent;c.fillRect(.33,y*.88-.028,.16,.056);}
+  }
+  if(kind!=='boss'&&kind!=='lancer'){
+   const cockpit=c.createLinearGradient(-.2,-.13,.45,.14);
+   cockpit.addColorStop(0,'#c5f5ff');cockpit.addColorStop(.27,hostile?'#c66a41':'#477fa9');cockpit.addColorStop(1,'#081321');
+   path(c,[[-.24,0],[.04,-.10],[.34,-.065],[.43,0],[.34,.065],[.04,.10]],cockpit,'#d2edff8a');
+  }
+ }
+ if(kind==='hunter'){for(const side of [-1,1])panel([[-.76,side*.38],[-.20,side*.44],[.37,side*.37],[-.08,side*.22]],'#687d94');}
+ if(kind==='tank'){for(const side of [-1,1]){c.fillStyle='#172234';c.fillRect(-.28,side*.36-.1,.42,.20);c.fillStyle='#eac49d';c.fillRect(-.19,side*.36-.025,.22,.05);}}
  // Procedural hull components also reflect the functional armor/speed variant.
  if(geometry==='plate'){for(const side of [-1,1]){c.fillStyle=metal;c.fillRect(-.65,side*.55-.07,.5,.14);}}
  if(geometry==='needle'){c.strokeStyle=accent;c.beginPath();c.moveTo(.8,0);c.lineTo(1.3,0);c.stroke();}

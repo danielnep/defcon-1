@@ -87,7 +87,22 @@ export function drawDistantPlanet(c,planet,x,y,r,time){
   c.beginPath();c.ellipse(x+r*.30,y+r*.27,r*.22,r*.08,-.12,0,TAU);c.fillStyle='#a05743';c.fill();
   c.beginPath();c.ellipse(x+r*.30,y+r*.27,r*.12,r*.038,-.12,0,TAU);c.fillStyle='#d9976e';c.fill();
  }
+ // Fine terrain/band texture follows the rotating sphere; light comes from the upper left.
+ let seed=planet.name.split('').reduce((a,b)=>Math.imul(a^b.charCodeAt(0),16777619),2166136261)>>>0;
+ const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ for(let i=0;i<240;i++){
+  const phi=(rand()-.5)*Math.PI,theta=rand()*TAU+time*.018;
+  const z=Math.cos(phi)*Math.cos(theta);if(z<=0)continue;
+  const u=Math.cos(phi)*Math.sin(theta),v=Math.sin(phi),rr=r*(.008+rand()*.024);
+  c.globalAlpha=.11*z; c.fillStyle=i%3?planet.light:planet.shade;
+  c.beginPath();c.ellipse(x+u*r,y+v*r,rr*Math.max(.2,z)*(planet.bands?3:1),rr,0,0,TAU);c.fill();
+ }
+ c.globalAlpha=1;
+ const terminator=c.createLinearGradient(x-r*.75,y-r*.6,x+r*.9,y+r*.8);
+ terminator.addColorStop(0,'#ffffff0c');terminator.addColorStop(.48,'#05081500');terminator.addColorStop(1,'#02030bcc');
+ c.fillStyle=terminator;c.fillRect(x-r,y-r,2*r,2*r);
  c.restore();
+ if(planet.name!=='Mercúrio'){c.save();c.strokeStyle=planet.light+'70';c.lineWidth=Math.max(.65,r*.018);c.beginPath();c.arc(x,y,r*1.013,Math.PI*.78,Math.PI*1.75);c.stroke();c.restore();}
  if(planet.rings)ringPebbles(c,x,y,r,true);
 }
 

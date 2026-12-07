@@ -1,3 +1,4 @@
+import {endlessWave} from './endless-composer.mjs';
 import {Encounters} from './encounters.mjs';
 import {FlightRecap} from './solo-recap.mjs';
 import {moduleSpec,bendProjectile} from './solo-variant.mjs';
@@ -126,6 +127,7 @@ export class Game{
   spawnFormation(stage,limit,requested=null){
     const p=this.player,config=SECTORS[stage],count=Math.min(limit,requested??(this.director.formationSize+(stage>=2&&this.director.phase==='siege'?1:0)));if(count<=0)return;
     const policy=this.agentPolicy,wave=this.director.waves++,flank=policy.formation==='pincer',heading=p.angle+(wave===0?0:policy.flank+(this.random()-.5)*.5);
+    const composition=this.mode==='endless'&&wave>0?endlessWave({stage,wave,count,pressure:this.director.pressure,skill:this.director.momentum}):null;
     for(let i=0;i<count;i++){
       const slot=i-(count-1)/2;
       const angle=heading+slot*(flank?.48:policy.formation==='arc'?.32:.24);
@@ -135,7 +137,7 @@ export class Game{
         const ahead=Math.min(235,this.view.h*.32);
         edge.x=p.x+Math.cos(heading)*ahead;edge.y=p.y+Math.sin(heading)*ahead;
       }
-      const e=this.spawnEnemy(config.types[Math.floor(this.random()*config.types.length)],edge.x,edge.y);
+      const e=this.spawnEnemy(composition?.[i]??config.types[Math.floor(this.random()*config.types.length)],edge.x,edge.y);
       if(wave===0&&stage===0&&count===1&&this.time<1){e.warning=.42;e.entryDuration=.42;}
       e.fire=1.1+this.random()*.5;
     }
