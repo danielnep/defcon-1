@@ -52,3 +52,19 @@ body{touch-action:auto}#space{touch-action:none}.menu{touch-action:pan-y;overscr
 #hangar-preview{position:relative}
 #orbital-view{color:#b9dcff;border-color:#8cbbeb66}
 #orbital-view[aria-pressed=true]{background:#284261;color:#ecf8ff;box-shadow:inset 0 0 8px #64c9ff45}
+
+/* Compact tactical instrument, independent of the expanded orbital display. */
+#wing-console[hidden]{display:none}
+#wing-console{position:absolute;right:14px;top:252px;z-index:3;width:126px;display:grid;gap:4px;padding:6px;box-sizing:border-box;border:1px solid #7eb5f58c;border-radius:8px;background:linear-gradient(156deg,#152d49ed,#0a1528f0 70%);color:#dbedff;pointer-events:auto;font:700 10px/1.3 monospace;user-select:none}
+.wing-caption{padding-left:2px;letter-spacing:.17em;color:#9bd6ff}
+#wing-map{display:block;width:100%;height:auto;border-radius:4px;border:1px solid #83a3ef3b;box-sizing:border-box}
+.wing-order{display:flex;align-items:center;gap:5px;min-height:61px;padding:2px 0}
+.wing-order div{display:grid;gap:4px}
+.wing-order b:first-child{color:#c3bcff}.wing-order b:last-child{color:#a4e8ff}
+#wing-balance{writing-mode:vertical-lr;direction:rtl;width:33px;height:64px;margin:0;accent-color:#a6b5ff;cursor:pointer;touch-action:none}
+#wing-recall{font:inherit;min-height:34px;padding:4px 3px;color:#e7f2ff;background:#203865;border:1px solid #8cacfd9e;border-radius:4px;cursor:pointer}
+#wing-recall[aria-pressed=true]{background:#544e8f;border-color:#ece2ff}
+#wing-recall:focus-visible,#wing-balance:focus-visible{outline:2px solid #eee7ff;outline-offset:2px}
+@media(max-width:550px){#wing-console{right:7px;top:185px;width:103px;padding:5px}}
+@media(max-height:610px) and (min-width:551px){#wing-console{top:224px;width:101px}}
+@media(max-height:525px){#wing-console{top:34%;width:86px}.wing-order{min-height:47px}.wing-order div{gap:1px}#wing-balance{height:48px}#wing-recall{min-height:28px}}

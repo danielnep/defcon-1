@@ -1,8 +1,26 @@
 import {thrust,aimHull} from './navigation.mjs';
 
+export function wingAllocation(count,attack=50,recalled=false){
+ const n=Math.max(0,Math.trunc(count)||0),p=Math.max(0,Math.min(100,Number(attack)||0));
+ const strike=recalled?0:n-Math.round(n*(100-p)/100);
+ return {guard:n-strike,strike};
+}
+
+export function orderOrbitalWing(game,order,value){
+ const d=game.orbitalDock;
+ if(game.mode!=='campaign'||game.state!=='playing'||!d||d.hp<=0)return false;
+ if(order==='split'){
+  if(!Number.isFinite(value))return false;
+  d.wingAttack=Math.max(0,Math.min(100,value));d.wingRecall=false;
+ }else if(order==='recall'){
+  d.wingRecall=true;
+ }else return false;
+ return true;
+}
+
 export function createOrbitalDock(mode,stage,{x=0,y=0}={}){
  const combat=mode==='campaign'||mode==='endless';
- return {x,y:y+152,vx:0,vy:0,angle:-Math.PI/2,r:96,hp:160,maxHp:160,launches:0,wings:[],hit:0,combat,stage};
+ return {x,y:y+152,vx:0,vy:0,angle:-Math.PI/2,r:96,hp:160,maxHp:160,launches:0,wings:[],wingAttack:50,wingRecall:false,hit:0,combat,stage};
 
 }
 export function dockTarget(game,e){
@@ -38,14 +56,19 @@ export function updateDock(game,dt){
   game.emit('dockLaunch',{count:d.launches});
   game.orbitBriefUntil=game.time+2.8;
  }
- for(const w of d.wings){
+ const commanded=game.mode==='campaign',allocation=wingAllocation(d.wings.length,d.wingAttack,d.wingRecall);
+ for(const [index,w] of d.wings.entries()){
   const age=game.time-w.launchAt,side=w.slot?1:-1;
-  let tx=d.x+side*120,ty=d.y-140,best=330,target=null;
-  if(d.combat)for(const e of game.enemies){const gap=Math.hypot(e.x-w.x,e.y-w.y);if(e.dead||e.warning>0||e.hp<=0||Math.hypot(e.x-d.x,e.y-d.y)>450||gap>=best)continue;best=gap;target=e;}
+  const regroup=commanded&&d.wingRecall,strike=commanded&&index>=allocation.guard;
+  w.assignment=regroup?'recall':strike?'strike':'guard';
+  const anchor=strike?p:d;
+  let tx=regroup?d.x+side*74:anchor.x+side*(strike?88:120);
+  let ty=regroup?d.y-54:strike?p.y-Math.cos(p.angle||0)*45:d.y-140,best=regroup?0:330,target=null;
+  if(d.combat&&d.hp>0&&!regroup)for(const e of game.enemies){const gap=Math.hypot(e.x-w.x,e.y-w.y);if(e.dead||e.warning>0||e.hp<=0||Math.hypot(e.x-anchor.x,e.y-anchor.y)>450||gap>=best)continue;best=gap;target=e;}
   if(age<.91){tx=w.x;ty=w.y-120;}
   else if(target){tx=target.x+side*56;ty=target.y-35;}
-  else{tx+=Math.sin(age*1.1+w.slot)*36;ty+=Math.cos(age*.75)*26;}
-  const dx=tx-w.x,dy=ty-w.y,gap=Math.hypot(dx,dy)||1,pace=Math.min(190,gap*3);
+  else if(!regroup){tx+=Math.sin(age*1.1+w.slot)*36;ty+=Math.cos(age*.75)*26;}
+  const dx=tx-w.x,dy=ty-w.y,gap=Math.hypot(dx,dy)||1,pace=Math.min(strike?Math.max(190,Math.min(280,p.speed||190)):190,gap*3);
   thrust(w,dx/gap*pace,dy/gap*pace,510,dt);
   const a=target?Math.atan2(target.y-w.y,target.x-w.x):Math.atan2(dy,dx);
   aimHull(w,a,7,dt);w.fire=Math.max(0,w.fire-dt);
