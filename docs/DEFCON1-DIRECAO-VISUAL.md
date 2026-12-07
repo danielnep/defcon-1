@@ -23,7 +23,7 @@ Dot executa pessoalmente e não reabre chats arquivados. Publicar na VPS em lote
 
 ## Cargueiros em planos distintos
 - Usar cascos de grande escala, com malha 2,5D e faces ordenadas por profundidade. O cargueiro aliado tem hangar rebaixado, placas azul, branco e cinza e não bloqueia o voo do jogador. O inimigo tem formas próprias e sinais de baia aberta.
-- Vespeiros blindados resistem a rajadas e têm proteção extra contra pulso. Em vez de sumir após a primeira leva, lançam sucessivas alas espaçadas. O segundo contato chega de longe após engajamento sustentado; tem casco e levas próprios, com limite simultâneo de hostis para não empilhar.
+- Vespeiros blindados resistem a rajadas e têm proteção extra contra pulso. Em vez de sumir após a primeira leva, lançam sucessivas alas espaçadas. A regra mais recente substitui o segundo Vespeiro: existem só dois cascos capitais visíveis, um aliado e um inimigo. Os caças e naves médias permanecem 2D, com saída em profundidade. A vista orbital (O) mostra Terra, posições relativas e as rotas de lançamento. As levas se dividem entre atacar o cargueiro aliado e interceptar o jogador.
 
 ## Abertura, hangar e escuta
 - O navegador só inicia som após a interação; não force autoplay. O tema clássico de suspense começa no menu ou hangar, baixa na transição e dá espaço ao tema de combate. A decolagem tem uma frase breve própria.

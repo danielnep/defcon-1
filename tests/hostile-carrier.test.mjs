@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Game} from '../dist/engine.mjs';
-import {spawnHostileCarrier,hitHostileCarrier,updateHostileCarrier,carrierVariants,reliefDelay} from '../dist/hostile-carrier.mjs';
+import {spawnHostileCarrier,hitHostileCarrier,updateHostileCarrier,carrierVariants} from '../dist/hostile-carrier.mjs';
 const make=(random=()=>.2,mode='campaign')=>{const g=new Game({mode,random});g.asteroids=[];g.asteroidTimer=999;g.spawnTimer=999;return g;};
 test('three distinct hostile hull variants, present in all battle modes, but never in Voo Livre',()=>{
  for(const [n,random] of [[0,.12],[1,.5],[2,.9]]){
@@ -31,7 +31,7 @@ test('armored hull resists bursts and pulses, then keeps launching separate grou
  assert.ok(h.hp>h.maxHp*.62);
  g.time=2.62;updateHostileCarrier(g,.016);
  const first=g.enemies;
- assert.equal(first.length,4);assert.equal(new Set(first.map(e=>e.squad.slot)).size,4);
+ assert.equal(first.length,4);assert.equal(new Set(first.filter(e=>!e.orbitalRaider).map(e=>e.squad.slot)).size,3);assert.ok(first.some(e=>e.orbitalRaider));
  assert.ok(Math.hypot(first[0].x-first[1].x,first[0].y-first[1].y)>40);
  assert.ok(first.every(e=>e.hiveWing));
  g.time=7.3;updateHostileCarrier(g,.016);assert.equal(g.enemies.length,8);
@@ -41,18 +41,14 @@ test('armored hull resists bursts and pulses, then keeps launching separate grou
  hitHostileCarrier(g,99999);assert.equal(h.dead,true);
  assert.equal(hitHostileCarrier(g,999),false);
 });
-test('a second ship arrives once at long distance and can deploy independently',()=>{
- const g=make(),h=spawnHostileCarrier(g);Object.assign(g.player,{x:h.x,y:h.y+330});
- g.time=3;hitHostileCarrier(g,25);g.time=3+reliefDelay-.02;updateHostileCarrier(g,0);
- assert.equal(g.supportCarrier,undefined);
- g.time+=.05;updateHostileCarrier(g,0);const relief=g.supportCarrier;
- assert.ok(relief&&relief.variant!==h.variant);
- assert.ok(Math.hypot(relief.x-h.x,relief.y-h.y)>1400);
- assert.equal(g.events.filter(e=>e.type==='hiveRelief').length,1);
- assert.equal(g.enemies.filter(e=>!e.dead).length,4);
- Object.assign(g.player,{x:relief.x,y:relief.y-400});
- g.time+=3;updateHostileCarrier(g,.016);assert.equal(relief.wingCount,4);
- assert.ok(g.enemies.some(e=>e.squad?.id.startsWith('hive-relief')));
- const hp=relief.hp;hitHostileCarrier(g,70,'pilot',relief);
- assert.ok(relief.hp<hp&&h.hp===h.maxHp-11);
+test('exactly one hostile capital at standoff distance, with sorties directed at the pilot and dock',()=>{
+ const g=make(),h=spawnHostileCarrier(g);Object.assign(g.player,{x:h.x,y:h.y+330});g.time=3;
+ hitHostileCarrier(g,25);g.time=4;updateHostileCarrier(g,0);
+ assert.ok(Math.hypot(h.x-g.orbitalDock.x,h.y-g.orbitalDock.y)>=1149);
+ const raider=g.enemies.find(e=>e.orbitalRaider),hunter=g.enemies.find(e=>e.hiveWing&&!e.orbitalRaider);
+ assert.ok(raider&&hunter&&raider.orbitalEntry&&hunter.orbitalEntry);
+ assert.ok(raider.warning>1.2&&hunter.warning>1.2);
+ g.time=80;updateHostileCarrier(g,.016);
+ assert.equal(g.hostileCarrier,h);assert.equal(g.supportCarrier,undefined);
+ assert.equal(g.events.filter(e=>e.type==='hiveRelief').length,0);
 });

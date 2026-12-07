@@ -7,7 +7,7 @@ export function createOrbitalDock(mode,stage,{x=0,y=0}={}){
 }
 export function dockTarget(game,e){
  const d=game.orbitalDock;
- if(!d?.combat||!e.dockRaider||d.hp<=0||Math.hypot(game.player.x-d.x,game.player.y-d.y)>700)return null;
+ if(!d?.combat||!e.dockRaider||d.hp<=0||!e.orbitalRaider&&Math.hypot(game.player.x-d.x,game.player.y-d.y)>700)return null;
  return d;
 }
 export function damageDock(game,amount,point){
@@ -34,21 +34,22 @@ export function updateDock(game,dt){
  const total=d.launches;
  if(d.hp>0&&activeDistance<1250&&total<2&&game.stageTime>=[5,16][total]){
   d.launches++;const x=d.x+(total?31:-31),y=d.y-107;
-  d.wings.push({slot:total,x,y,vx:0,vy:-125,r:10,angle:-Math.PI/2,launchAt:game.time,fire:.65});
+  d.wings.push({slot:total,x,y,vx:0,vy:-125,r:10,angle:-Math.PI/2,launchAt:game.time,launchX:x,launchY:y,fire:1.12});
   game.emit('dockLaunch',{count:d.launches});
+  game.orbitBriefUntil=game.time+2.8;
  }
  for(const w of d.wings){
   const age=game.time-w.launchAt,side=w.slot?1:-1;
   let tx=d.x+side*120,ty=d.y-140,best=330,target=null;
   if(d.combat)for(const e of game.enemies){const gap=Math.hypot(e.x-w.x,e.y-w.y);if(e.dead||e.warning>0||e.hp<=0||Math.hypot(e.x-d.x,e.y-d.y)>450||gap>=best)continue;best=gap;target=e;}
-  if(age<.43){tx=w.x;ty=w.y-120;}
+  if(age<.91){tx=w.x;ty=w.y-120;}
   else if(target){tx=target.x+side*56;ty=target.y-35;}
   else{tx+=Math.sin(age*1.1+w.slot)*36;ty+=Math.cos(age*.75)*26;}
   const dx=tx-w.x,dy=ty-w.y,gap=Math.hypot(dx,dy)||1,pace=Math.min(190,gap*3);
   thrust(w,dx/gap*pace,dy/gap*pace,510,dt);
   const a=target?Math.atan2(target.y-w.y,target.x-w.x):Math.atan2(dy,dx);
   aimHull(w,a,7,dt);w.fire=Math.max(0,w.fire-dt);
-  if(target&&age>.45&&w.fire===0){
+  if(target&&age>1.05&&w.fire===0){
    const x=w.x+Math.cos(a)*12,y=w.y+Math.sin(a)*12;
    game.bullets.push({x,y,px:x,py:y,vx:Math.cos(a)*720,vy:Math.sin(a)*720,r:2,life:.56,damage:10,escort:true,color:'#81ffd8'});
    w.fire=.85+w.slot*.12;
