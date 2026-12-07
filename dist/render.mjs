@@ -245,7 +245,29 @@ export class Renderer{
  beam(beam){const c=this.c,s=this.pos(beam.x,beam.y),end=this.pos(beam.x+Math.cos(beam.angle)*beam.length,beam.y+Math.sin(beam.angle)*beam.length);c.save();c.beginPath();c.moveTo(s.x,s.y);c.lineTo(end.x,end.y);if(beam.warning>0){c.strokeStyle='#ff997522';c.lineWidth=beam.width*2+8;c.stroke();c.strokeStyle='#ffb391aa';c.lineWidth=1;c.setLineDash([9,9]);c.stroke();c.setLineDash([]);this.glow(s.x,s.y,35,'enemy',1-beam.warning/1.05);}else{c.globalCompositeOperation='lighter';c.strokeStyle='#ff654329';c.lineWidth=34;c.stroke();c.strokeStyle='#ff875f88';c.lineWidth=17;c.stroke();c.strokeStyle='#ffd2b8';c.lineWidth=7;c.stroke();c.strokeStyle='#fffdf2';c.lineWidth=2.5;c.stroke();}c.restore();}
  bomb(bomb){const c=this.c,s=this.pos(bomb.x,bomb.y);if(!this.visible(s,bomb.r))return;c.save();c.translate(s.x,s.y);const r=bomb.bodyR||9,t=1-bomb.fuse/bomb.total;this.glow(s.x,s.y,30,'gold',.35);c.save();c.rotate(this.time*1.5);polygon(c,[[r,0],[r*.4,-r*.85],[-r*.65,-r*.65],[-r,0],[-r*.65,r*.65],[r*.4,r*.85]],'#46333b','#ffac73');c.fillStyle='#ffd1a2';c.fillRect(-3,-1,6,2);c.restore();if(bomb.primed){circle(c,0,0,bomb.r,null,'#ff9a6570');c.strokeStyle='#ffbd89';c.lineWidth=2;c.beginPath();c.arc(0,0,bomb.r,-Math.PI/2,-Math.PI/2+TAU*t);c.stroke();c.font='11px monospace';c.fillStyle='#ffdfc5';c.textAlign='center';c.fillText(bomb.fuse.toFixed(1),0,-r-10);}c.restore();}
  targetMarker(game){const p=game.player;if(!p.targetId)return;const e=p.targetId==='boss'?game.boss:game.enemies.find(e=>e.id===p.targetId&&!e.dead);if(!e)return;const s=this.pos(e.x,e.y);if(!this.visible(s))return;const c=this.c,r=e.r+11;c.strokeStyle=p.overloadTime>0?'#ffe0a0':'#83f0ffbd';c.lineWidth=1.2;for(const [x,y]of[[-1,-1],[1,-1],[-1,1],[1,1]]){c.beginPath();c.moveTo(s.x+x*r,s.y+y*(r-7));c.lineTo(s.x+x*r,s.y+y*r);c.lineTo(s.x+x*(r-7),s.y+y*r);c.stroke();}}
- particle(fx){const s=this.pos(fx.x,fx.y);if(!this.visible(s,40))return;const c=this.c,t=clamp(fx.life/fx.total,0,1);if(fx.kind==='smoke'){c.save();c.globalAlpha=t*.19;circle(c,s.x,s.y,fx.r*(3+(1-t)*5),'#435267');c.restore();}else if(fx.kind==='debris'){c.save();c.globalAlpha=t;c.translate(s.x,s.y);c.rotate(fx.angle+this.time*3);c.fillStyle='#8896a8';c.fillRect(-fx.r*.6,-fx.r*.4,fx.r*1.2,fx.r*.8);c.restore();}else{c.save();c.globalCompositeOperation='lighter';c.globalAlpha=t;c.strokeStyle=fx.color;c.lineWidth=fx.r*.55;c.lineCap='round';c.beginPath();c.moveTo(s.x,s.y);c.lineTo(s.x-fx.vx*.05,s.y-fx.vy*.05);c.stroke();circle(c,s.x,s.y,fx.r*.36,'#fff5db');c.restore();}}
+ particle(fx){
+  const s=this.pos(fx.x,fx.y);if(!this.visible(s,48))return;
+  const c=this.c,t=clamp(fx.life/fx.total,0,1);
+  c.save();
+  if(fx.kind==='smoke'){
+   // Expanding ion cloud: no terrestrial buoyancy or atmospheric drag.
+   c.globalAlpha=t*.13;circle(c,s.x,s.y,fx.r*(3+(1-t)*5),'#8f6ac9');
+  }else if(fx.kind==='debris'){
+   // Solid fragments retain their world-space velocity and rotate independently.
+   c.globalAlpha=t;c.translate(s.x,s.y);c.rotate(fx.angle+this.time*3);
+   polygon(c,[[-fx.r*.7,-fx.r*.4],[fx.r*.5,-fx.r*.3],[fx.r*.6,fx.r*.5],[-fx.r*.3,fx.r*.3]],'#8997b5','#cbb4ff80');
+  }else{
+   // Two-pass additive plasma: wide soft halo, narrow hot core.
+   c.globalCompositeOperation='lighter';c.lineCap='round';
+   const dx=fx.vx*.044,dy=fx.vy*.044;
+   c.globalAlpha=t*t*.20;c.strokeStyle=fx.color;c.lineWidth=Math.max(1,fx.r*2.8);
+   c.beginPath();c.moveTo(s.x,s.y);c.lineTo(s.x-dx,s.y-dy);c.stroke();
+   c.globalAlpha=t*.82;c.lineWidth=Math.max(.65,fx.r*.65);
+   c.beginPath();c.moveTo(s.x,s.y);c.lineTo(s.x-dx,s.y-dy);c.stroke();
+   c.globalAlpha=t;circle(c,s.x,s.y,Math.max(.45,fx.r*.36),'#fff5ef');
+  }
+  c.restore();
+ }
  pickup(loot){
   const c=this.c,s=this.pos(loot.x,loot.y),power=loot.type==='capacitor',shield=loot.type==='guard',color=loot.type==='repair'?'#87f6b1':power?'#ffd087':loot.type==='core'?'#cf9bff':'#80e8ff';
   if(!this.visible(s,25))return;
