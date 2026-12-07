@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=file=>readFileSync(new URL('../dist/'+file,import.meta.url),'utf8');
+test('opening and menu identify Backstage Play and keep the creator credit',()=>{
+ const html=read('index.html');
+ assert.match(html,/BACKSTAGE PLAY \/ COMANDO ORBITAL/);
+ assert.match(html,/BACKSTAGE <span>PLAY<\/span>/);
+ assert.match(html,/CRIADO POR DANIEL XAVIER/);
+ assert.doesNotMatch(html,/XAVIER(?: <span>| )GAMES/);
+});
+test('briefing is contextual and the campaign signal is not a new overlay',()=>{
+ const app=read('app.mjs');
+ assert.match(app,/mode-brief/);
+ assert.match(app,/flight:'Explore o atlas solar.*Sem inimigos/);
+ assert.match(app,/missionSignal.hidden=mode!=='campaign'\|\|!!cp/);
+ assert.match(app,/now>=missionSignalUntil/);
+});
