@@ -24,3 +24,9 @@ Dot executa pessoalmente e não reabre chats arquivados. Publicar na VPS em lote
 ## Cargueiros em planos distintos
 - Usar cascos de grande escala, com malha 2,5D e faces ordenadas por profundidade. O cargueiro aliado tem hangar rebaixado, placas azul, branco e cinza e não bloqueia o voo do jogador. O inimigo tem formas próprias e sinais de baia aberta.
 - Vespeiros blindados resistem a rajadas e têm proteção extra contra pulso. Em vez de sumir após a primeira leva, lançam sucessivas alas espaçadas. O segundo contato chega de longe após engajamento sustentado; tem casco e levas próprios, com limite simultâneo de hostis para não empilhar.
+
+## Abertura, hangar e escuta
+- O navegador só inicia som após a interação; não force autoplay. O tema clássico de suspense começa no menu ou hangar, baixa na transição e dá espaço ao tema de combate. A decolagem tem uma frase breve própria.
+- Controles separados em Ajustes para trilha e efeitos, mais o mudo geral. As preferências ficam no aparelho. Não reagendar rampas idênticas em todos os frames.
+- Pedra, metal, laser mineral e tiros hostis têm assinaturas próprias e curtas; avisos de reforço e dano na base não fazem parte da trilha. A implosão é curta e contida, sem estrondo nem duplicação de impacto fatal. O disparo do jogador mantém o PCM já publicado.
+- Capturar saída do barramento no navegador, validar mudo e offline. Medição de sinal não substitui avaliação auditiva de timbre no aparelho do jogador.

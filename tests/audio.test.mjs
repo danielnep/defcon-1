@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {GameAudio} from '../dist/audio.mjs';
-class Param{constructor(){this.value=0;}setValueAtTime(v,t){assert.ok(Number.isFinite(v)&&t>=0);}exponentialRampToValueAtTime(v,t){assert.ok(v>0&&t>=0);}setTargetAtTime(v,t,d){assert.ok(v>=0&&t>=0&&d>0);}}
+class Param{constructor(){this.value=0;}setValueAtTime(v,t){assert.ok(Number.isFinite(v)&&t>=0);}exponentialRampToValueAtTime(v,t){assert.ok(v>0&&t>=0);}setTargetAtTime(v,t,d){assert.ok(v>=0&&t>=0&&d>0);this.value=v;}}
 class Node{constructor(c){this.c=c;this.gain=new Param();this.frequency=new Param();this.threshold=new Param();this.ratio=new Param();this.connections=[];this.ended=false;}connect(n){this.connections.push(n);}disconnect(){this.connections=[];}start(t){assert.ok(t>=this.c.currentTime);}stop(t){assert.ok(t>=this.c.currentTime);this.end=t;this.c.scheduled.push(this);}}
 class Context{constructor(){this.currentTime=0;this.state='running';this.sampleRate=8000;this.destination={};this.scheduled=[];}createGain(){return new Node(this);}createOscillator(){return new Node(this);}createBufferSource(){return new Node(this);}createBiquadFilter(){return new Node(this);}createDynamicsCompressor(){return new Node(this);}createBuffer(_,size){return {getChannelData:()=>new Float32Array(size)};}advance(t){this.currentTime=t;for(const n of this.scheduled)if(n.end<=t&&!n.ended){n.ended=true;n.onended?.();}}}
 test('trilha lenta tem harmonia e dinâmica, com agendamento e nós limitados',()=>{
@@ -14,4 +14,30 @@ test('death and escort loss reuse cinematic destruction audio',()=>{
  const previous=globalThis.AudioContext;globalThis.AudioContext=Context;
  try{const a=new GameAudio();a.init();a.effect('dead');a.effect('escortLost');assert.equal(a.nodes,4);}
  finally{globalThis.AudioContext=previous;}
+});
+
+test('front score has its own bus, intentional first gesture and independent levels',()=>{
+ const previous=globalThis.AudioContext;globalThis.AudioContext=Context;
+ try{
+  const mix={music:.4,effects:.65};
+  const a=new GameAudio({levels:()=>mix});a.music(null,'menu');assert.equal(a.ctx,null);
+  a.init();a.music(null,'menu');assert.ok(a.nodes>0);assert.equal(a.frontBus.gain.value,.83*.4);
+  assert.equal(a.scoreBus.gain.value,0);assert.equal(a.effectsBus.gain.value,.65);
+  a.music(null,'hangar');assert.equal(a.frontBus.gain.value,.66*.4);
+  const g={state:'playing',director:{phase:'assault'},player:{overloadTime:0}};a.music(g,'hangar');
+  assert.equal(a.frontBus.gain.value,0);assert.equal(a.scoreBus.gain.value,.76*.4);
+  mix.music=0;a.music(g);assert.equal(a.scoreBus.gain.value,0);assert.equal(a.effectsBus.gain.value,.65);
+  a.enabled=()=>false;a.music(null,'menu');assert.equal(a.frontBus.gain.value,0);assert.equal(a.master.gain.value,0);
+ }finally{globalThis.AudioContext=previous;}
+});
+test('menu, launch and distinct materials produce bounded sounds while mute suppresses them',()=>{
+ const previous=globalThis.AudioContext;globalThis.AudioContext=Context;
+ try{
+  const a=new GameAudio();a.init();a.effect('uiBrowse');const ui=a.nodes;
+  assert.ok(ui>0);a.effect('uiBrowse');assert.equal(a.nodes,ui);
+  for(const [name,min] of [['launchCue',8],['materialStone',2],['materialMetal',2],['materialMineral',4],['implosion',2]]){
+   const before=a.nodes;a.effect(name);assert.ok(a.nodes-before>=min,name);
+  }
+  const end=a.nodes;a.enabled=()=>false;a.effect('launchCue');assert.equal(a.nodes,end);
+ }finally{globalThis.AudioContext=previous;}
 });
