@@ -66,3 +66,37 @@
  #hud .evolution-hud>div:first-child{align-items:baseline}
  #hud .evolution-hud strong{white-space:normal}
 }
+
+/* 05B: reserve edge lanes for instruments and action controls across orientations. */
+#hud .hud-left .label{white-space:nowrap;font-size:8px;letter-spacing:.035em}
+#hud .hud-left{padding:5px 7px}
+#hud .evolution-hud,#hud .capacitor-hud{top:calc(226px + var(--safe-top))}
+#hud[data-mode="campaign"]:not(.boss-active) .evolution-hud,#hud[data-mode="campaign"]:not(.boss-active) .capacitor-hud{top:calc(182px + var(--safe-top))}
+#hud .ability,#hud .ability.dash{top:auto;bottom:calc(104px + var(--safe-bottom));transform:none}
+#hud .brake-control{bottom:calc(224px + var(--safe-bottom))}
+@media(orientation:portrait) and (max-height:700px){
+ #hud .ability,#hud .ability.dash{bottom:calc(76px + var(--safe-bottom))}
+ #hud .brake-control{bottom:calc(190px + var(--safe-bottom))}
+}
+@media(orientation:landscape) and (max-height:490px){
+ #hud .hud-left{width:190px}
+ #hud .hud-top{max-width:min(460px,65vw)}
+ #hud .hud-mission,#hud .kill-readout{max-width:min(460px,65vw)}
+ #hud .evolution-hud,#hud .capacitor-hud{top:calc(160px + var(--safe-top))}
+ #hud[data-mode="campaign"]:not(.boss-active) .evolution-hud,#hud[data-mode="campaign"]:not(.boss-active) .capacitor-hud{top:calc(128px + var(--safe-top))}
+ #hud .ability,#hud .ability.dash{bottom:calc(22px + var(--safe-bottom))}
+ #hud .brake-control{bottom:calc(128px + var(--safe-bottom))}
+ #hud .ability{left:8px}
+ #hud .ability.dash{right:8px}
+ #hud #hint{left:106px;max-width:calc(100vw - 220px)}
+ #hud #boss-hud{top:calc(12px + var(--safe-top));width:min(220px,26vw)}
+}
+@media(orientation:landscape) and (min-height:491px){
+ #hud .hud-left{display:flex;gap:12px;width:215px}
+ #hud .hud-left>div{width:95px}
+ #hud #shield-field{margin-top:0}
+ #hud .evolution-hud,#hud .capacitor-hud{top:calc(195px + var(--safe-top))}
+ #hud[data-mode="campaign"]:not(.boss-active) .evolution-hud,#hud[data-mode="campaign"]:not(.boss-active) .capacitor-hud{top:calc(150px + var(--safe-top))}
+ #hud .ability,#hud .ability.dash{bottom:calc(104px + var(--safe-bottom))}
+ #hud #hint{left:110px;max-width:calc(100vw - 230px)}
+}
