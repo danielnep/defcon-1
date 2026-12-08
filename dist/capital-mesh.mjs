@@ -8,28 +8,25 @@ function flank(points, side, bottom, top, material) {
  return hull(side < 0 ? outline.reverse() : outline, bottom, top, material);
 }
 
-function earthFlightDeck(side) {
- const plate = (points, bottom, top, material) => flank(points, side, bottom, top, material);
- return [
-  plate([[-86,23],[85,23],[90,38],[57,58],[-59,63],[-86,48]],10,33,'armor'),
-  plate([[-71,33],[68,30],[77,38],[46,48],[-55,55],[-71,47]],33,42,'white'),
-  plate([[-51,39],[31,35],[22,41],[-51,46]],42,43,'blue'),
-  plate([[-78,48],[-49,55],[-55,69],[-82,63]],12,27,'blue'),
-  plate([[49,10],[84,10],[84,25],[47,25]],17,19,'bay'),
-  plate([[55,12],[82,12],[82,14],[55,14]],19,20,'glow'),
-  ...[-34,-12,10].map(x => plate([[x,22],[x+6,22],[x+9,30],[x+2,30]],22,31,'blue'))
- ];
-}
+// Long flight platform, asymmetric observation island and recessed doors.
+// The naval reference is the visual organization of the deck, not a real hull.
 export const cargoShape = [
- box(-85,-39,168,78,2,18,'keel',16),
- box(-55,-23,135,46,18,19,'bay',3),
- ...earthFlightDeck(-1), ...earthFlightDeck(1),
- box(-77,-22,38,44,18,43,'blue',6),
- box(-71,-16,25,32,43,55,'white',5),
- box(-63,-13,14,26,55,57,'bridge',4),
- ...[-25,-3,19,41].map(x => box(x,-1,9,2,19,20,'glow'))
+ hull([[-96,-50],[-66,-65],[50,-59],[94,-30],[103,-9],[96,30],[58,53],[-77,56],[-96,41]],2,18,'keel'),
+ hull([[-87,-46],[-63,-60],[49,-55],[95,-29],[100,-6],[91,29],[51,51],[-71,51],[-87,36]],17,30,'armor'),
+ hull([[-87,-39],[-66,-55],[46,-50],[86,-25],[95,-5],[86,24],[48,42],[-68,46],[-87,33]],30,33,'deck'),
+ hull([[-82,-34],[-61,-50],[45,-45],[83,-22],[88,-12],[77,-10],[41,-35],[-63,-39],[-80,-28]],33,34,'white'),
+ hull([[-83,28],[-68,40],[46,37],[78,24],[83,18],[72,17],[43,28],[-64,33],[-82,23]],33,34,'white'),
+ hull([[-86,-21],[56,-18],[83,-10],[88,0],[81,8],[54,10],[-86,14]],33,34,'blue'),
+ box(-83,-16,33,27,34,36,'bay',3),
+ box(-80,-14,6,23,36,37,'glow',0),
+ ...[-43,-26,-9,8,25,42,59].map(x=>box(x,-3,9,2,34,35,'lane',0)),
+ box(-36,-11,105,1.4,34,35,'lane'),box(-39,5,111,1.4,34,35,'lane'),
+ ...[-65,-42,-19,6,29,53].flatMap(x=>[box(x,-35,3,1.6,34,35,'glow'),box(x,26,3,1.6,34,35,'glow')]),
+ box(-38,21,47,21,33,50,'island',5),
+ box(-30,24,29,15,50,61,'white',4),
+ box(-24,26,17,11,61,64,'bridge',3),
+ box(-6,27,3,3,57,66,'blue',0),
 ];
-
 function hiveCarapace(side, wing, tip) {
  const plate = (points, bottom, top, material) => flank(points, side, bottom, top, material);
  return [
@@ -86,6 +83,6 @@ export function drawCapital(ctx,key,scale,pose,colors){
   ctx.beginPath();face.points.forEach(([x,y],i)=>i?ctx.lineTo(x*scale,y*scale+25*scale):ctx.moveTo(x*scale,y*scale+25*scale));ctx.closePath();
   ctx.fillStyle=colors[face.material]||colors.armor;ctx.fill();
   if(face.shade){ctx.fillStyle='rgba(4,12,25,'+face.shade+')';ctx.fill();}
-  if(face.face==='top'&&['armor','white','ridge','bridge','bay'].includes(face.material)){ctx.strokeStyle=colors.edge;ctx.lineWidth=.7;ctx.stroke();}
+  if(face.face==='top'&&['armor','white','ridge','bridge','bay','deck','island'].includes(face.material)){ctx.strokeStyle=colors.edge;ctx.lineWidth=.7;ctx.stroke();}
  }
 }

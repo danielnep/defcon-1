@@ -515,7 +515,7 @@ export class Renderer{
   const pose=capitalPose(d.angle,relation,game.time,reduced);
   this.glow(q.x,q.y,145,'player',active?.22:.04);
   c.save();c.translate(q.x,q.y);
-  drawCapital(c,'cargo',d.r/64,pose,{keel:'#27394c',armor:d.hit?'#536e97':'#254567',blue:'#193c66',white:'#a8b9cc',bridge:'#6d94ba',bay:'#101a31',glow:active?'#c5f0ff':'#ec9d8f',edge:'#8ed1ffb0'});
+  drawCapital(c,'cargo',d.r/64,pose,{keel:'#27394c',armor:d.hit?'#536e97':'#254567',blue:'#193c66',white:'#b7c6d8',bridge:'#95bbd6',bay:'#101a31',deck:'#31435d',island:'#355479',lane:'#96b1cb',glow:active?'#c5f0ff':'#ec9d8f',edge:'#8ed1ffb0'});
   c.restore();
   c.save();c.fillStyle='#0e203d';c.fillRect(q.x-38,q.y+d.r+18,76,5);
   c.fillStyle=d.hp/d.maxHp<.45?'#ff9276':'#a1dcff';c.fillRect(q.x-38,q.y+d.r+18,76*d.hp/d.maxHp,4);
