@@ -309,10 +309,12 @@ function processEvents(){
     else if(e.type==='hiveAlarm')banner('ALARME HOSTIL / CAÇAS DO VESPEIRO A CAMINHO');
     else if(e.type==='hiveWing')renderer.floating(e.x,e.y,'VESPEIRO / '+e.count+' EM VOO','#ffbe9a');
     else if(e.type==='hiveDown')banner('VESPEIRO NEUTRALIZADO / CAÇAS AINDA NO SETOR');
+    else if(e.type==='contactDistress')contactRadio('Plataforma Terra: casco avariado. Afaste os caças do Vespeiro das baias.');
+    else if(e.type==='courierBrief')contactRadio('Central de Inteligência: Mensageiro prestes a partir. Prepare a interceptação.');
     else if(e.type==='contactSortie')contactRadio(e.label+' · Proteja o cargueiro');
     else if(e.type==='contactClear')contactRadio('Cargueiro seguro · Vespeiro em retirada');
     else if(e.type==='contactLost')results(false);
-    else if(e.type==='interceptLaunch')contactRadio('Sinal âmbar no radar · Intercepte antes da baia do Vespeiro');
+    else if(e.type==='interceptLaunch')contactRadio('Central de Inteligência: Mensageiro em voo. Siga o sinal âmbar no radar.');
     else if(e.type==='interceptClear')contactRadio('Transmissão interrompida');
     else if(e.type==='interceptEscaped')results(false);
     else if(e.type==='siegeStart')contactRadio('Sinal verde no radar · Atravesse o bloqueio');

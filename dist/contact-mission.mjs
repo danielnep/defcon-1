@@ -30,7 +30,7 @@ export function settleContactMission(g){
   if(g.hostileCarrier&&!g.hostileCarrier.dead){g.hostileCarrier.retreatAt=g.time;g.hostileCarrier.retreatFromY=g.hostileCarrier.y;}
   g.emit('contactClear');
  }
- if(g.time-m.withdrawAt>=2.6){m.done=true;return 'clear';}
+ if(g.time-m.withdrawAt>=2.6){m.done=true;g.emit('courierBrief');return 'clear';}
  return null;
 }
 export function contactStatus(g){

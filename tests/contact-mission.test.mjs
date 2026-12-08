@@ -27,3 +27,14 @@ test('só a abertura nova da campanha tem o objetivo especial',()=>{
   assert.equal(new Game({orbitalIntro:true,...options}).contactMission,null);
  }
 });
+test('cargueiro começa avariado e a Central só revela o Mensageiro depois do resgate',()=>{
+ const g=new Game({orbitalIntro:true,campaignObjectives:true,random:()=>.51});
+ assert.ok(g.orbitalDock.hp<g.orbitalDock.maxHp);
+ assert.equal(g.drain().filter(e=>e.type==='contactDistress').length,1);
+ step(g,14);assert.equal(g.drain().some(e=>e.type==='courierBrief'),false);
+ for(const e of g.contactMission.raiders){e.dead=true;e.hp=0;}
+ step(g,.1);assert.equal(g.drain().some(e=>e.type==='courierBrief'),false);
+ step(g,3);assert.equal(g.drain().filter(e=>e.type==='courierBrief').length,1);
+ g.choosePerk('repair');step(g,1);assert.equal(g.interceptMission.courier,null);
+ step(g,2);assert.equal(g.drain().filter(e=>e.type==='interceptLaunch').length,1);
+});
