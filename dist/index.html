@@ -19,14 +19,14 @@
   </main>
   <pre id="frame-diagnostics" hidden aria-label="Diagnóstico de quadros"></pre>
   <section id="hud" class="hidden"><div class="hud-top"><div id="flight-telemetry" class="hud-left"><div id="hull-field"><span class="label">CASCO</span><div class="hp-track"><div id="hp-bar"></div></div><span id="hp-num">78 / 78</span></div><div id="shield-field"><span class="label">ESCUDO</span><div class="shield-track"><i id="shield-bar"></i></div><span id="shield-num">110 / 110</span></div></div><div id="score-tile" class="hud-score"><span class="label">PONTUAÇÃO</span><strong id="score">000000</strong><small id="combo"></small></div><button id="orbital-view" class="pause-btn orbital-view" type="button" aria-pressed="false" aria-label="Mostrar visão orbital" title="Visão orbital · O">◎</button><button id="field-manual" class="pause-btn manual-btn" aria-label="Abrir manual visual" title="Manual visual">?</button><button id="pause" class="pause-btn" aria-label="Pausar">Ⅱ</button></div><aside id="orbital-minimap" hidden aria-label="Minimapa orbital permanente">
- <div class="wing-caption"><span>ÓRBITA</span><button id="minimap-expand" type="button" aria-pressed="false" aria-keyshortcuts="O" aria-label="Alternar vista orbital ampliada" title="Vista orbital ampliada · O"><span aria-hidden="true">↗</span><kbd>O</kbd></button></div>
- <canvas id="wing-map" width="352" height="190" role="img" aria-label="Posição da Terra, da sua nave e de contatos na região"></canvas>
- <div class="scope-key"><span><i class="own"></i>Você</span><span><i class="ally"></i>Aliado</span><span><i class="hostile"></i>Hostil</span></div>
+ <div class="wing-caption"><span>RADAR</span><button id="minimap-expand" type="button" aria-pressed="false" aria-keyshortcuts="O" aria-label="Alternar vista orbital ampliada" title="Vista orbital ampliada · O"><span aria-hidden="true">↗</span><kbd>O</kbd></button></div>
+ <canvas id="wing-map" width="352" height="190" role="img" aria-label="Radar da Terra, da sua nave, de aliados, hostis e do objetivo atual"></canvas>
+ <div class="scope-key"><span><i class="earth"></i>Terra</span><span><i class="ally"></i>Aliado</span><span><i class="hostile"></i>Hostil</span><span><i class="target"></i>Objetivo</span></div>
  </aside>
  <aside id="wing-console" hidden aria-label="Ajustador da ala">
  <span class="wing-caption">AJUSTADOR DA ALA</span>
  <div class="wing-order">
-  <div class="wing-caption-row"><span>DEFESA</span><output id="wing-split-readout" aria-live="off">50 / 50</output><span>ATAQUE</span></div>
+  <div class="wing-caption-row"><span>Defesa</span><output id="wing-split-readout" aria-live="off">50 / 50</output><span>Ataque</span></div>
   <div class="wing-line"><button id="wing-guard" type="button" aria-label="Destacar mais caças para defesa" aria-keyshortcuts="J" title="Mais defesa · J">‹</button><input id="wing-balance" type="range" min="0" max="100" step="10" value="50" aria-label="Percentual da ala destacado para ataque" aria-keyshortcuts="J K"><button id="wing-strike" type="button" aria-label="Destacar mais caças para ataque" aria-keyshortcuts="K" title="Mais ataque · K">›</button></div>
   <div class="wing-foot"><output id="wing-count" aria-live="off">0 D · 0 A</output><span class="wing-keys"><kbd>J</kbd> / <kbd>K</kbd></span></div>
  </div>
