@@ -68,8 +68,52 @@ function drawDelta(c,kind,size,hit,geometry,hullShape){
  if(geometry==='needle'){c.strokeStyle='#edf2ff';c.lineWidth=.035;c.beginPath();c.moveTo(.53,0);c.lineTo(nose+.06,0);c.stroke();}
  c.restore();
 }
+// Vanguarda: light belongs to the hardware, not to the outside contour.
+function drawVanguarda(c,size,hit,variant){
+ const outline=deltaOutline('player',variant),wing=.82*(variant==='delta'?1:.92);
+ c.save();c.scale(size,size);c.lineJoin='bevel';c.lineCap='butt';
+ const ceramic=c.createLinearGradient(-.48,-wing,.32,wing);
+ ceramic.addColorStop(0,'#eff5ff');ceramic.addColorStop(.34,'#aabbd0');ceramic.addColorStop(.58,'#687e9b');ceramic.addColorStop(1,'#344e6e');
+ path(c,outline,hit>0?'#f0f9ff':ceramic);
+ c.save();
+ c.clip();
+ for(const side of [-1,1]){
+  const lit=side<0;
+  path(c,[[.47,side*.18],[-.77,side*wing],[-.65,side*.40],[-.21,side*.26]],lit?'#a5bed616':'#151c3d55');
+  const vent=c.createLinearGradient(-.72,0,.24,0);
+  vent.addColorStop(0,'#0c1427');vent.addColorStop(1,'#354d6c');
+  path(c,[[.27,side*.26],[-.64,side*(wing-.105)],[-.61,side*.47],[-.10,side*.27]],vent);
+  c.strokeStyle=lit?'#e5f6ff89':'#98b4dc75';c.lineWidth=.018;
+  c.beginPath();c.moveTo(.55,side*.145);c.lineTo(.22,side*.22);c.lineTo(-.59,side*(wing-.095));c.stroke();
+  c.strokeStyle='#1c2d4a';c.lineWidth=.020;c.beginPath();c.moveTo(-.08,side*.30);c.lineTo(-.20,side*.24);c.lineTo(-.49,side*.26);c.stroke();
+  if(size>=50){
+   c.fillStyle=lit?'#c0d6eb':'#96a7cc';for(let i=0;i<3;i++)c.fillRect(-.53+i*.064,side*.42-.008,.034,.016);
+  }
+  c.strokeStyle=lit?'#84dcff':'#aaa3ff';c.lineWidth=.035;
+  c.beginPath();c.moveTo(-.47,side*.50);c.lineTo(-.28,side*.39);c.stroke();
+ }
+ const nose=c.createLinearGradient(-.43,0,1.24,0);
+ nose.addColorStop(0,'#2a3955');nose.addColorStop(.48,'#778aa5');nose.addColorStop(1,'#e6f1fc');
+ path(c,[[1.24,0],[.24,-.14],[-.42,-.12],[-.72,0],[-.42,.12],[.24,.14]],nose);
+ const glass=c.createLinearGradient(-.19,-.08,.39,.08);
+ glass.addColorStop(0,'#101a31');glass.addColorStop(.62,'#1e5270');glass.addColorStop(1,'#8abed7');
+ path(c,[[.44,0],[.12,-.095],[-.25,-.077],[-.36,0],[-.25,.077],[.12,.095]],glass);
+ c.fillStyle='#a0eeff';c.fillRect(.03,-.022,.12,.044);
+ c.restore();
+ for(const side of [-1,1]){
+  const [x,y]=aftNozzle('player',1,side);
+  path(c,[[x-.073,y-.075],[x+.23,y-.085],[x+.34,y],[x+.23,y+.085],[x-.073,y+.075]],'#17233a');
+  const light=c.createRadialGradient(x,y,0,x,y,.19);
+  light.addColorStop(0,side<0?'#91f3ffc9':'#b3aeffd0');light.addColorStop(1,'#768dff00');
+  c.fillStyle=light;c.fillRect(x-.19,y-.19,.38,.38);
+  c.fillStyle='#e8faff';c.fillRect(x-.034,y-.046,.085,.092);
+ }
+ c.restore();
+}
+
 // Small fabricated hulls. Silhouette, moving hardware and light identify each role.
 export function drawCraft(c,size,kind='player',hit=0,geometry='rail',hullShape='arco'){
+ if(kind==='player'){drawVanguarda(c,size,hit,hullShape);return;}
  if(kind!=='boss'){drawDelta(c,kind,size,hit,geometry,hullShape);return;}
  const [metal,accent]=palettes[kind]||palettes.scout;c.save();c.scale(size,size);c.lineWidth=.018;const g=c.createLinearGradient(0,-.75,0,.7);g.addColorStop(0,metal);g.addColorStop(.25,'#3b4354');g.addColorStop(.55,'#161d2c');g.addColorStop(1,metal);const fill=hit>0?'#f3fbff':g;
  const rail=(x,y,w,h)=>{c.fillStyle=fill;c.fillRect(x,y,w,h);c.strokeStyle=accent+'85';c.strokeRect(x,y,w,h);c.fillStyle='#0a1325';c.fillRect(x+.045,y+.035,w-.22,Math.max(.015,h-.07));c.strokeStyle='#e3f5ff55';c.lineWidth=.012;c.beginPath();c.moveTo(x+.03,y+.018);c.lineTo(x+w-.04,y+.018);c.stroke();c.fillStyle='#b8d1e5';c.fillRect(x+.065,y+h*.45,.12,.025);c.fillStyle=accent;c.fillRect(x+w-.14,y+.035,.09,h-.07);};

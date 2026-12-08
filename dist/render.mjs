@@ -15,7 +15,7 @@ import {visualSettings} from './orbital-style.mjs';
 import {createGpuSky} from './gpu-sky.mjs';
 import {TAU,clamp,dist} from './engine.mjs';
 import {shipSpec} from './fleet.mjs';
-import {drawCraft,drawEnemyCraft,aftNozzle,aftWake,deltaOutline} from './craft.mjs';
+import {drawCraft,drawEnemyCraft,aftNozzle,aftWake} from './craft.mjs';
 import {drawScenicRock} from './rock-art.mjs';
 import {STAR_PLANES,ROCK_PLANES,starTrail,repeatTile} from './scenery.mjs';
 import {earthTexture,earthDisc,drawEarthAndMoon,drawMoon} from './earth.mjs';
@@ -254,22 +254,11 @@ export class Renderer{
   const x=compactLandscape?w*.27:portrait?w*.85:w*.75;
   const y=compactLandscape?h*.78:portrait?h*.23:h*.43;
   const s=compactLandscape?Math.min(h*.105,44):portrait?Math.min(w*.106,46):Math.min(w*.085,128);this.glow(x,y,s*2,'player',.2);c.save();c.translate(x,y+Math.sin(this.time*.8)*4);c.rotate(-1.95+Math.sin(this.time*.3)*.025);this.exhaust(s,1,'player',ship.kind);this.ship(c,s,ship.kind);c.restore();c.font='8px monospace';c.fillStyle='#88cadd80';c.textAlign='left';c.fillText(ship.code,x+s*.52,y+s*1.52);}
- ship(c,s,kind='player',hit=0,geometry='rail',pilot=false){
-  const key=[kind,geometry,this.hullShape||'arco',hit>0?1:0,pilot?1:0].join(':');
+ ship(c,s,kind='player',hit=0,geometry='rail'){
+  const key=[kind,geometry,this.hullShape||'arco',hit>0?1:0].join(':');
   let sprite=this.craftSprites.get(key);
-  if(!sprite){const asset=this.surface(448,448);if(!asset){drawCraft(c,s,kind,hit,geometry,this.hullShape);if(pilot)this.pilotSignature(c,s,kind);return;}const ctx=asset.getContext('2d');ctx.translate(224,224);drawCraft(ctx,154,kind,hit,geometry,this.hullShape);if(pilot)this.pilotSignature(ctx,154,kind);if(this.craftSprites.size>=48)this.craftSprites.delete(this.craftSprites.keys().next().value);this.craftSprites.set(key,asset);sprite=asset;}
+  if(!sprite){const asset=this.surface(448,448);if(!asset){drawCraft(c,s,kind,hit,geometry,this.hullShape);return;}const ctx=asset.getContext('2d');ctx.translate(224,224);drawCraft(ctx,154,kind,hit,geometry,this.hullShape);if(this.craftSprites.size>=48)this.craftSprites.delete(this.craftSprites.keys().next().value);this.craftSprites.set(key,asset);sprite=asset;}
   const span=s*448/154;c.drawImage(sprite,-span/2,-span/2,span,span);
- }
-
- pilotSignature(c,s,kind){
-  c.save();c.scale(s,s);c.lineJoin='round';c.lineCap='round';
-  const outline=deltaOutline(kind,this.hullShape);
-  c.beginPath();outline.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.clip();
-  c.strokeStyle='#101b30';c.lineWidth=.22;c.stroke();
-  c.strokeStyle='#e7f8ff';c.lineWidth=.095;c.stroke();
-  c.strokeStyle='#142c43';c.lineWidth=.23;c.beginPath();c.moveTo(-.62,0);c.lineTo(.48,0);c.stroke();
-  c.strokeStyle='#a4f5ff';c.lineWidth=.115;c.stroke();
-  c.restore();
  }
 
  // Preview-only exhaust: discrete points, never a painted triangular flame.
@@ -695,7 +684,7 @@ export class Renderer{
   }
   if(game.boss&&game.boss.hp>0){const b=game.boss,s=this.pos(b.x,b.y);if(this.visible(s,150)){this.glow(s.x,s.y,110,'enemy',.5);c.save();c.translate(s.x,s.y);c.rotate(b.angle);this.ship(c,39,'boss',b.hit,b.variant?.geometry);c.restore();for(const side of [-1,1]){c.save();const mount=turretMount(b,side),point=this.pos(mount.x,mount.y);const ray=game.beams.find(beam=>beam.side===side);c.translate(point.x,point.y);c.rotate(ray?.angle??Math.atan2(p.y-mount.y,p.x-mount.x));this.ship(c,9,'gunner',b.hit);c.restore();}c.save();c.translate(s.x,s.y);c.lineWidth=.8;circle(c,0,0,54,null,'#ff725437');c.restore();}this.threat(b,p);}
   if(game.state!=='dead'){const s=this.pos(p.x,p.y);this.glow(s.x,s.y,p.overloadTime>0?65:45,p.overloadTime>0?'gold':'player',p.overloadTime>0?.5:p.dashTime>0?.7:.16);c.save();c.translate(s.x,s.y);if(game.playerLaunch&&game.time<.78){const t=clamp(game.time/.78,0,1),size=.34+.66*t;c.scale(size,size);}c.rotate(p.angle);this.shieldFilm(p,game.ship?.kind||'player');
-    c.save();c.scale(1,1-Math.abs(p.turnRate)*.022);this.ship(c,14,game.ship?.kind||'player',0,'rail',true);this.reactionJets(14,p);c.restore();if(game.progression.levels.weapon>1){c.strokeStyle=p.overloadTime>0?'#ffe0a0':'#9af3ff';c.lineWidth=1.5;for(const side of [-1,1]){c.beginPath();c.moveTo(-6,side*9);c.lineTo(13,side*9);c.stroke();}}if(p.muzzle>0){c.globalAlpha=p.muzzle/.08;for(const y of p.overloadTime>0?(game.progression.levels.weapon>=3?[-16,-8,0,8,16]:[-12,0,12]):game.progression.levels.weapon>=3?[-14,-5,5,14]:game.progression.levels.weapon>=2?[-11,0,11]:[-7,7])polygon(c,[[26,y-3],[p.overloadTime>0?46:40,y],[26,y+3]],p.overloadTime>0?'#ffefbc':'#dfffff');}c.restore();c.save();c.globalAlpha=.45;c.strokeStyle='#a4eaff';c.lineWidth=.8;const fx=Math.cos(p.angle),fy=Math.sin(p.angle);c.beginPath();c.moveTo(s.x+fx*45-fy*3,s.y+fy*45+fx*3);c.lineTo(s.x+fx*49,s.y+fy*49);c.lineTo(s.x+fx*45+fy*3,s.y+fy*45-fx*3);c.stroke();c.restore();}
+    c.save();c.scale(1,1-Math.abs(p.turnRate)*.022);this.ship(c,14,game.ship?.kind||'player');this.reactionJets(14,p);c.restore();if(game.progression.levels.weapon>1){c.strokeStyle=p.overloadTime>0?'#ffe0a0':'#9af3ff';c.lineWidth=1.5;for(const side of [-1,1]){c.beginPath();c.moveTo(-6,side*9);c.lineTo(13,side*9);c.stroke();}}if(p.muzzle>0){c.globalAlpha=p.muzzle/.08;for(const y of p.overloadTime>0?(game.progression.levels.weapon>=3?[-16,-8,0,8,16]:[-12,0,12]):game.progression.levels.weapon>=3?[-14,-5,5,14]:game.progression.levels.weapon>=2?[-11,0,11]:[-7,7])polygon(c,[[26,y-3],[p.overloadTime>0?46:40,y],[26,y+3]],p.overloadTime>0?'#ffefbc':'#dfffff');}c.restore();c.save();c.globalAlpha=.45;c.strokeStyle='#a4eaff';c.lineWidth=.8;const fx=Math.cos(p.angle),fy=Math.sin(p.angle);c.beginPath();c.moveTo(s.x+fx*45-fy*3,s.y+fy*45+fx*3);c.lineTo(s.x+fx*49,s.y+fy*49);c.lineTo(s.x+fx*45+fy*3,s.y+fy*45-fx*3);c.stroke();c.restore();}
   for(const link of game.chainLinks){const a=this.pos(link.x,link.y),b=this.pos(link.tx,link.ty);c.save();c.globalAlpha=link.life/link.total;c.strokeStyle='#ffdf96';c.lineWidth=this.effects?2:1;if(this.effects){c.globalCompositeOperation='lighter';c.shadowColor='#ffc66f';c.shadowBlur=8;}c.beginPath();c.moveTo(a.x,a.y);c.lineTo((a.x+b.x)*.5+9,(a.y+b.y)*.5-7);c.lineTo(b.x,b.y);c.stroke();c.restore();}
   if(game.state==='dead'&&Number.isFinite(game.implosionAge))drawImplosion(this,game,game.implosionAge,reduced);
   this.drawRockLaser(game);this.contactBursts.draw(this,game,reduced,this.visual.impacts/100);
