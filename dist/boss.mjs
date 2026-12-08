@@ -45,6 +45,7 @@ export function updateBoss(game,b,dt){
 }
 export function updateBeams(game,dt){
  const p=game.player;
+ let justLocked=false;
  for(const beam of game.beams){beam.life-=dt;beam.warning-=dt;
    if(beam.side!=null){
     if(!game.boss||game.boss.hp<=0){beam.life=0;continue;}
@@ -52,7 +53,7 @@ export function updateBeams(game,dt){
     const target=Math.atan2(p.y-mount.y,p.x-mount.x);
     const delta=Math.atan2(Math.sin(target-beam.angle),Math.cos(target-beam.angle));
     const step=dt*(beam.warning>0?1.55:.87);
-    if(beam.lockWindow&&beam.warning<=beam.lockWindow)beam.locked=true;
+    if(!beam.locked&&beam.lockWindow&&beam.warning<=beam.lockWindow){beam.locked=true;justLocked=true;}
     if(!beam.locked)beam.angle+=clamp(delta,-step,step);
     beam.x=mount.x+Math.cos(beam.angle)*10;
     beam.y=mount.y+Math.sin(beam.angle)*10;
@@ -61,5 +62,6 @@ export function updateBeams(game,dt){
    const dx=p.x-beam.x,dy=p.y-beam.y,along=dx*Math.cos(beam.angle)+dy*Math.sin(beam.angle),across=Math.abs(dx*Math.sin(beam.angle)-dy*Math.cos(beam.angle));
    if(along>0&&along<beam.length&&across<p.r+beam.width){beam.hit=true;game.hurt(30,'laser',beam);}
  }
+ if(justLocked)game.emit('laserLock');
  game.beams=game.beams.filter(b=>b.life>0).slice(-6);
 }

@@ -64,13 +64,18 @@ export class GameAudio{
   else if(type==='shieldEmpty'){this.noiseHit(.35,.15,t,1500,'lowpass');[98,73.4].forEach((f,i)=>this.note(f,.22,'triangle',.08,t+i*.12));}
   else if(type==='shieldLow'){[440,440].forEach((f,i)=>this.note(f,.08,'sine',.075,t+i*.17));}
   else if(type==='laserCharge'){this.noiseHit(1,.065,t,1800,'bandpass');this.note(180,.95,'sawtooth',.05,t,1200,1600,.35);}
+  else if(type==='laserLock'){
+   this.note(1060,.086,'triangle',.16,t,830,2600,.007);
+   this.note(440,.105,'sine',.084,t+.007,0,0,.009);
+  }
   else if(type==='pickup'){[784,1174].forEach((f,i)=>this.note(f,.15,'sine',.06,t+i*.025));}
   else if(['evolution','overload','sector','reserve','victory','commanderDefeated'].includes(type)){[293.66,440,587.33].forEach((f,i)=>this.note(f,.5,'triangle',.07,t+i*.1,0,2000));this.noiseHit(.3,.06,t,3200);}
  }
  combatCue(type){
   if(!this.ctx||!this.enabled())return;
   if(['kill','graze','pickup'].includes(type))this.rewardPending=true;
-  if(['laserCharge','shieldLow','shieldEmpty','hurt','hiveAlarm','hiveRelief','dockOffline'].includes(type)){
+  if(type==='laserLock')this.duckUntil=Math.max(this.duckUntil,this.ctx.currentTime+.44);
+  else if(['laserCharge','shieldLow','shieldEmpty','hurt','hiveAlarm','hiveRelief','dockOffline'].includes(type)){
    this.duckUntil=this.ctx.currentTime+(type==='laserCharge'?1:.55);
   }
  }

@@ -5,9 +5,10 @@ import {updateBeams} from '../dist/boss.mjs';
 
 function scene(lockWindow){
  const hits=[];
+ const events=[];
  const beam={side:1,angle:0,warning:.55,active:.36,length:850,width:7,hit:false,life:.91,lockWindow};
- const game={boss:{x:0,y:0,angle:0,hp:100},player:{x:260,y:95,r:12},beams:[beam],hurt:(...args)=>hits.push(args)};
- return {game,beam,hits};
+ const game={boss:{x:0,y:0,angle:0,hp:100},player:{x:260,y:95,r:12},beams:[beam],emit:type=>events.push(type),hurt:(...args)=>hits.push(args)};
+ return {game,beam,hits,events};
 }
 test('Núcleo acompanha durante o aviso e fixa o rumo antes do tiro',()=>{
  const {game,beam,hits}=scene(.4);
@@ -46,4 +47,13 @@ test('só a Nêmesis do Núcleo anuncia a janela de esquiva',()=>{
   assert.equal(game.beams[0].lockWindow,expected);
   assert.equal(game.beams[0].locked,undefined);
  }
+});
+test('a transição para esquiva avisa uma vez mesmo com dois feixes',()=>{
+ const {game,beam,events}=scene(.4);
+ game.beams.push({...beam,side:-1});
+ updateBeams(game,.1);
+ assert.deepEqual(events,[]);
+ updateBeams(game,.1);
+ updateBeams(game,.1);
+ assert.deepEqual(events,['laserLock']);
 });
