@@ -443,3 +443,15 @@ html[data-layout="mobile"] #hud #pause{min-width:44px;min-height:44px}
 @media(max-height:490px) and (orientation:landscape){
  html[data-layout="mobile"] #menu #start{left:auto;transform:none;right:max(14px,env(safe-area-inset-right));width:min(420px,43vw)}
 }
+
+/* IRIS-01: Contact objective only; no additional panel or input surface. */
+#hud #flight-mission.contact-objective{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:6px;padding:4px 8px;pointer-events:none;background:none;box-shadow:none;border-radius:0;width:min(340px,46vw)}
+#hud #flight-mission.contact-objective>div{display:flex;flex-direction:column;min-width:0;gap:2px}
+#hud #flight-mission.contact-objective #objective{order:-1;margin:0;font:750 19px/1.15 system-ui,sans-serif;color:#f3f5ff;text-shadow:0 1px 3px #050914,0 0 5px #050914;overflow-wrap:normal}
+#hud #flight-mission.contact-objective #sector-name{font:600 9px/1.1 system-ui,sans-serif;color:#c2d2f5;letter-spacing:.08em}
+#hud #flight-mission.contact-objective #objective-detail{margin:0;font:600 11px/1.2 system-ui,sans-serif;color:#d5e1f8;text-shadow:0 1px 3px #050914,0 0 4px #050914}
+#hud #objective-detail[hidden]{display:none}
+#hud #flight-mission.contact-objective.objective-changed #objective{color:#dec6ff;text-shadow:0 1px 3px #050914,0 0 5px #050914}
+@media(min-width:551px) and (max-height:560px){#hud #flight-mission.contact-objective #objective{font-size:16px}#hud #flight-mission.contact-objective #objective-detail{font-size:10px}}
+@media(max-width:550px){#hud #flight-mission.contact-objective{width:calc(100% - 150px);grid-template-columns:minmax(0,1fr) auto;gap:3px;padding:4px 5px}#hud #flight-mission.contact-objective .defcon{grid-column:1;grid-row:1;justify-self:start}#hud #flight-mission.contact-objective>div{grid-column:1/-1;grid-row:2}#hud #flight-mission.contact-objective #timer{grid-column:2;grid-row:1}#hud #flight-mission.contact-objective #objective{font-size:16px}#hud #flight-mission.contact-objective #objective-detail{font-size:10px}}
+@media(prefers-reduced-motion:reduce){#hud #flight-mission.contact-objective.objective-changed #objective{color:#f3f5ff}}
