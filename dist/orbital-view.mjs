@@ -23,3 +23,27 @@ export function projectRadarContact(point,pilot,w,h){
  const scale=d?radius*fraction/d:0;
  return {x:w*.5+dx*scale,y:h*.5+dy*scale,angle:d?Math.atan2(dy,dx):0,out};
 }
+
+export function fleetCameraTarget(pilot,carrier,w,h,enabled=true){
+ if(!enabled||!carrier||carrier.dead||w<200||h<220)return {x:pilot.x,y:pilot.y,zoom:1};
+ const dx=carrier.x-pilot.x,dy=carrier.y-pilot.y,r=Math.min(154,carrier.r??112);
+ const distance=Math.hypot(dx,dy),reach=Math.max(800,Math.min(1250,Math.max(w,h)*1.19));
+ const weight=1-clamp01((distance-reach*.81)/(reach*.19));
+ if(!weight)return {x:pilot.x,y:pilot.y,zoom:1};
+ const zoomFloor=.54;
+ const ideal=Math.min(1,(w-70)/(Math.abs(dx)+r+38),(h-123)/(Math.abs(dy)+r+62));
+ const zoom=1-(1-Math.max(zoomFloor,ideal))*weight;
+ const left=Math.min(pilot.x-25,carrier.x-r),right=Math.max(pilot.x+25,carrier.x+r);
+ const top=Math.min(pilot.y-24,carrier.y-r),bottom=Math.max(pilot.y+24,carrier.y+r);
+ const limit=(n,max)=>Math.min(max,Math.max(-max,n));
+ const center=Math.max((1-zoom)*1.4,weight*.84*clamp01((distance-110)/390));
+ return {x:pilot.x+limit((left+right)*.5-pilot.x,w*.40/zoom)*center,
+         y:pilot.y+limit((top+bottom)*.5-pilot.y,h*.30/zoom)*center,zoom};
+}
+export function easeFleetCamera(current,target,dt){
+ const position=1-Math.exp(-Math.max(0,dt)*8),zoom=1-Math.exp(-Math.max(0,dt)*3.5),previous=Number.isFinite(current.zoom)?current.zoom:1;
+ return {x:current.x+(target.x-current.x)*position,y:current.y+(target.y-current.y)*position,
+  zoom:previous+(target.zoom-previous)*zoom};
+}
+export function fleetScreenPoint(x,y,w,h,zoom=1){const a=w*.5,b=h*.56;return {x:a+(x-a)*zoom,y:b+(y-b)*zoom};}
+export function fleetUnprojectPoint(x,y,w,h,zoom=1){const a=w*.5,b=h*.56;return {x:a+(x-a)/zoom,y:b+(y-b)/zoom};}
