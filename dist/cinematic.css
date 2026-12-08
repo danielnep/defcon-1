@@ -467,3 +467,6 @@ html[data-layout="mobile"] #hud #pause{min-width:44px;min-height:44px}
 /* The status strip is constrained to the left instrument column in Contact. */
 #hud:has(#flight-mission.contact-objective) .combat-strip{max-width:min(340px,46vw)}
 @media(max-width:550px){#hud #flight-mission.contact-objective{width:calc(100% - 130px)}#hud:has(#flight-mission.contact-objective) .combat-strip{max-width:calc(100% - 130px)}#hud #flight-mission.contact-objective #objective-detail{font-size:10px;letter-spacing:0}}
+
+/* The G/touch cable control takes no cockpit space unless equipped. */
+#cable-kit[hidden]{display:none}

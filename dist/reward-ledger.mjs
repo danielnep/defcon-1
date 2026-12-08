@@ -1,6 +1,7 @@
+import {ARSENAL} from './hangar-arsenal.mjs';
 export const DEPOSIT_IDS=Object.freeze(['orbital-01','orbital-02','orbital-03','orbital-04','orbital-05']);
 export const FLIGHT_CONFIGS=Object.freeze(['original','interceptor','bastiao']);
-const empty=()=>({blackBox:false,selectionPending:false,config:'original',deposits:[]});
+const empty=()=>({blackBox:false,selectionPending:false,config:'original',deposits:[],arsenal:'none',weapons:[]});
 const rejected=(state,reason)=>({state,changed:false,reason});
 const depositSet=new Set(DEPOSIT_IDS);
 const HULLS=Object.freeze(['vanguard','lancer','cyclone','bastion']);
@@ -31,6 +32,18 @@ export function applyReward(current,action){
   if(!price)return rejected(s,'max-level');
   if(w.cores<price)return rejected(s,'insufficient');
   return withWallet(s,{...w,cores:w.cores-price,fleet:{...w.fleet,[a.ship]:{...installed,[a.key]:level+1}}},'purchased');
+ }
+ if(a.type==='wallet:weapon'){
+  if(!w||!Object.hasOwn(ARSENAL,a.id))return rejected(s,'ineligible');
+  const owned=s.weapons??[];
+  if(owned.includes(a.id))return rejected(s,'already-purchased');
+  if(w.cores<ARSENAL[a.id].price)return rejected(s,'insufficient');
+  return {state:{...s,weapons:[...owned,a.id],arsenal:a.id,wallet:{...w,cores:w.cores-ARSENAL[a.id].price}},changed:true,reason:'purchased'};
+ }
+ if(a.type==='equip-weapon'){
+  if(a.id!=='none'&&!(s.weapons??[]).includes(a.id))return rejected(s,'locked');
+  if((s.arsenal??'none')===a.id)return rejected(s,'unchanged');
+  return {state:{...s,arsenal:a.id},changed:true,reason:'equipped'};
  }
  if(a.type==='claim-vespeiro'){
   if(a.mode!=='campaign'||a.target!=='vespeiro'||a.destroyed!==true||a.playerAlive!==true||!Number.isFinite(a.effectiveDamage)||a.effectiveDamage<=0)return rejected(s,'ineligible');

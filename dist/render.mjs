@@ -279,6 +279,16 @@ export class Renderer{
  drawPropulsion(game){
   if(game.playerLaunch&&game.time<.74)return;
   this.playerWakeFX.draw(this.c,game,(x,y)=>this.pos(x,y),this.visual.wake/100);
+  if(game.cable?.active?.phase==='hold'){
+   const a=this.pos(game.player.x,game.player.y),b=this.pos(game.cable.active.x,game.cable.active.y),ctx=this.c;
+   ctx.save();ctx.lineWidth=1.3;ctx.strokeStyle='#b5e8ff';ctx.setLineDash([5,3]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.restore();
+  }
+  if(game.mode==='flight'&&game.rewardMarkers?.length){
+   const ctx=this.c;ctx.save();ctx.textAlign='center';ctx.font='10px monospace';
+   for(const item of game.rewardMarkers){const q=this.pos(item.x,item.y);if(!this.visible(q,30))continue;
+    ctx.strokeStyle='#9fe8ec';ctx.lineWidth=1.2;ctx.fillStyle='#385163';ctx.beginPath();ctx.moveTo(q.x,q.y-8);ctx.lineTo(q.x+6,q.y);ctx.lineTo(q.x,q.y+8);ctx.lineTo(q.x-6,q.y);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#cbf5ff';ctx.fillText('DEPÓSITO',q.x,q.y-14);
+   }ctx.restore();
+  }
   this.propulsionFX.step(game,this.budget.quality);
   const c=this.c;c.save();c.globalCompositeOperation='lighter';
   for(const fx of this.propulsionFX.particles){
