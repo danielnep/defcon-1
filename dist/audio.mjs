@@ -13,7 +13,10 @@ export class GameAudio{
  effect(type){
   if(!this.ctx||!this.enabled())return;
   if(type==='shot'){if(this.ctx.state==='running'){this.pulseShot??=createPulse(this.ctx,this.effectsBus||this.master);if(this.pulseShot.shot())this.shotUntil=this.ctx.currentTime+.050;}return;}
-  const t=this.ctx.currentTime,interval={kill:.09,pickup:.12,shieldHit:.12,enemyShot:.20,materialStone:.12,materialMetal:.095,materialMineral:.23,uiBrowse:.075,dockHit:.22}[type]||0;if(t-(this.last[type]??-10)<interval)return;this.last[type]=t;
+  const group=type==='shieldBlock'?'shieldHit':type;
+  const t=this.ctx.currentTime,interval={kill:.09,pickup:.12,shieldHit:.12,hurt:.14,implosion:.16,enemyShot:.20,materialStone:.12,materialMetal:.095,materialMineral:.23,uiBrowse:.075,dockHit:.22}[group]||0;
+  if(t-(this.last[group]??-10)<interval)return;
+  this.last[group]=t;
   const motif=(notes,dur=.28,mix=.05,gap=.07)=>{
    for(const [i,n] of notes.entries()){
     const f=440*2**((n-69)/12),at=t+i*gap;
@@ -39,11 +42,12 @@ export class GameAudio{
    motif(type==='hiveRelief'?[45,51,45]:[50,51,45],.36,.072,.105);
   }
   else if(type==='rendezvousClear'){motif([57,62],.27,.063,.085);}
-  else if(type==='implosion'){this.noiseHit(.11,.034,t,490,'lowpass');this.note(64,.23,'sine',.047,t,44,350,.07);}
-  else if(['kill','bombBurst','hurt','dead','escortLost'].includes(type)){this.noiseHit(type==='hurt'?.28:.4,.22,t,950,'lowpass');this.note(75,.28,'sine',.25,t,30);}
+  else if(type==='implosion'){this.noiseHit(.10,.029,t,650,'bandpass');this.note(104,.24,'sine',.044,t,39,350,.045);}
+  else if(type==='hurt'){this.noiseHit(.071,.083,t,920,'lowpass');this.note(173,.105,'triangle',.085,t,87,610,.004);}
+  else if(['kill','bombBurst','dead','escortLost'].includes(type)){this.noiseHit(.4,.22,t,950,'lowpass');this.note(75,.28,'sine',.25,t,30);}
   else if(type==='missile'||type==='dash'){this.noiseHit(.28,.11,t,1600,'bandpass');this.note(95,.23,'sawtooth',.03,t,380,1200);}
   else if(type==='pulse'){this.noiseHit(.75,.15,t,1500,'lowpass');this.note(48,.8,'sine',.34,t,160);this.note(392,.65,'triangle',.045,t,1568,1800);}
-  else if(type==='shieldHit'||type==='shieldBlock'){this.noiseHit(.13,.09,t,2100,'bandpass');[620,930].forEach(f=>this.note(f,.2,'sine',.035,t,0));}
+  else if(type==='shieldHit'||type==='shieldBlock'){this.note(720,.094,'sine',.052,t,945,0,.004);this.note(1110,.135,'sine',.023,t,1050,0,.011);}
   else if(type==='shieldEmpty'){this.noiseHit(.35,.15,t,1500,'lowpass');[98,73.4].forEach((f,i)=>this.note(f,.22,'triangle',.08,t+i*.12));}
   else if(type==='shieldLow'){[440,440].forEach((f,i)=>this.note(f,.08,'sine',.075,t+i*.17));}
   else if(type==='laserCharge'){this.noiseHit(1,.065,t,1800,'bandpass');this.note(180,.95,'sawtooth',.05,t,1200,1600,.35);}

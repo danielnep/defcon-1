@@ -41,3 +41,17 @@ test('menu, launch and distinct materials produce bounded sounds while mute supp
   const end=a.nodes;a.enabled=()=>false;a.effect('launchCue');assert.equal(a.nodes,end);
  }finally{globalThis.AudioContext=previous;}
 });
+
+test('escudo, casco e implosão limitam rajadas e liberam suas vozes',()=>{
+ const previous=globalThis.AudioContext;globalThis.AudioContext=Context;
+ try{
+  const audio=new GameAudio();audio.init();
+  for(let i=0;i<40;i++)
+   for(const type of ['shieldBlock','shieldHit','hurt','implosion'])audio.effect(type);
+  assert.equal(audio.nodes,6);
+  audio.ctx.advance(.32);
+  assert.equal(audio.nodes,0);
+  audio.effect('shieldHit');audio.effect('shieldBlock');
+  assert.equal(audio.nodes,2);
+ }finally{globalThis.AudioContext=previous;}
+});
