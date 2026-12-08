@@ -7,7 +7,7 @@ export class PropulsionFX{
   if(this.run!==game){this.run=game;this.particles=[];this.clock=0;this.lastTime=game.time;}
   const dt=Math.max(0,Math.min(.08,game.time-this.lastTime));this.lastTime=game.time;
   for(const p of this.particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;}
-  this.particles=this.particles.filter(p=>p.life>0);
+  let live=0;for(const p of this.particles)if(p.life>0)this.particles[live++]=p;this.particles.length=live;
   if(game.state!=='playing')return;
   this.clock+=dt;const period=quality<.8?.075:.045;
   if(this.clock<period)return;this.clock%=period;

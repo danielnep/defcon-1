@@ -18,3 +18,10 @@ test('quality reduces under sustained load and recovers gradually, without simul
  for(let i=0;i<90;i++)b.observe(500);
  assert.equal(b.quality,.75);
 });
+test('repeated frame spikes trigger adaptation even when the mean appears smooth',()=>{
+ const b=new RenderBudget();
+ for(let i=0;i<90;i++)b.observe(i%10===0?34:16);
+ assert.equal(b.quality,.88);
+ for(let i=0;i<90;i++)b.observe(i===0?34:16);
+ assert.equal(b.quality,.88);
+});

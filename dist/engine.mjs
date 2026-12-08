@@ -314,7 +314,7 @@ export class Game{
     if(this.state==='playing')this.rewards.update(dt,this);
     for(const fx of this.particles){fx.x+=fx.vx*dt;fx.y+=fx.vy*dt;fx.life-=dt;}for(const ring of this.rings){ring.life-=dt;ring.r=ring.max*(1-ring.life/ring.total);}
     for(const link of this.chainLinks)link.life-=dt;
-    this.enemies=this.enemies.filter(e=>!e.dead&&(this.contactMission&&e.openingRaider||this.interceptMission&&e.interceptCourier||e.screenGuard||this.siegeMission&&e.siegePatrol||dist(p,e)<2000));this.bullets=this.bullets.filter(s=>s.life>0).slice(-120);this.hostile=this.hostile.filter(s=>s.life>0).slice(-160);this.pickups=this.pickups.filter(s=>s.life>0).slice(-128);this.particles=this.particles.filter(s=>s.life>0);this.rings=this.rings.filter(s=>s.life>0).slice(-48);this.bombs=this.bombs.filter(b=>b.fuse>0&&dist(p,b)<1500).slice(-20);this.chainLinks=this.chainLinks.filter(l=>l.life>0).slice(-64);
+    this.enemies=this.enemies.filter(e=>!e.dead&&(this.contactMission&&e.openingRaider||this.interceptMission&&e.interceptCourier||e.screenGuard||this.siegeMission&&e.siegePatrol||dist(p,e)<2000));this.bullets=this.bullets.filter(s=>s.life>0).slice(-120);this.hostile=this.hostile.filter(s=>s.life>0).slice(-160);this.pickups=this.pickups.filter(s=>s.life>0).slice(-128);let liveParticles=0;for(const fx of this.particles)if(fx.life>0)this.particles[liveParticles++]=fx;this.particles.length=liveParticles;this.rings=this.rings.filter(s=>s.life>0).slice(-48);this.bombs=this.bombs.filter(b=>b.fuse>0&&dist(p,b)<1500).slice(-20);this.chainLinks=this.chainLinks.filter(l=>l.life>0).slice(-64);
     const ruptureClear=stepRupture(this);
     const siegeClear=stepSiege(this);
     const intercepted=settleIntercept(this);
