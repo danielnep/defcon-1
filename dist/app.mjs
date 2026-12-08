@@ -81,7 +81,7 @@ function loadSurvey(){
  surveyed=new Set(surveyNames.filter(name=>Array.isArray(entries)&&entries.includes(name)));
 }
 function updateSurvey(){
- const {sighting,next}=surveyRoute(game.player.x,game.player.y,surveyed);
+ const {sighting,next}=surveyRoute(game.player.x,game.player.y,surveyed,game.time);
  if(sighting&&!surveyed.has(sighting)){
   surveyed.add(sighting);
   try{localStorage.setItem('defcon1-survey-'+memory.current.id,JSON.stringify([...surveyed]));}catch{}

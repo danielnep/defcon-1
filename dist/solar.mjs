@@ -1,4 +1,13 @@
 const TAU=2*Math.PI;
+// NASA NSSDCA Planetary Fact Sheet, metric table.
+// Diameter (km), heliocentric semimajor distance (million km), inclination (degrees).
+const OBSERVATIONS=Object.freeze({
+ 'Mercúrio':[4879,57.9,7], 'Vênus':[12104,108.2,3.4], Terra:[12756,149.6,0], Marte:[6792,228,1.8],
+ 'Júpiter':[142984,778.5,1.3], Saturno:[120536,1432,2.5], Urano:[51118,2867,.8], Netuno:[49528,4515,1.8],
+});
+export const SURVEY_UNITS_PER_AU=900;
+export function planetRadiusRatio(name){return (OBSERVATIONS[name]?.[0]??12756)/12756;}
+
 // Orbital periods (Earth days) and eccentricities from the NASA Planetary Fact Sheet.
 // The on-screen system compresses both space and time for the flight mode.
 export const ORBITS = Object.freeze({
@@ -41,22 +50,27 @@ export function planetScreenPosition(camera,w,h,menu,planet,orbit,r){
  return {x:w*(menu?.70:.72)-(camera.x-ax)*PLANET_PARALLAX+orbit.x*r*.32,
          y:h*(menu?.20:.29)-(camera.y-ay)*PLANET_PARALLAX+orbit.y*r*.10};
 }
-export function surveySky(x,y){
+export function surveySky(x,y,seconds=0){
  const result=[];
- for(const site of surveySites){
-  const gap=Math.hypot(x-site.x,y-site.y),earth=!site.planet,outer=earth?1150:800;
+ for(const site of surveyOrbitSites(seconds)){
+  const gap=Math.hypot(x-site.x,y-site.y),earth=!site.planet;
+  const outer=earth?1150:site.semiMajor<SURVEY_UNITS_PER_AU?650:site.semiMajor<2000?800:1200;
   if(gap>=outer)continue;
-  result.push({x:site.x,y:site.y,planet:site.planet,earth,gap,
-   opacity:Math.min(1,(outer-gap)/(earth?430:490))});
+  result.push({...site,earth,gap,opacity:Math.min(1,(outer-gap)/(earth?430:outer-310))});
  }
  return result;
+}
+// One zoom factor preserves relative sizes for all bodies in the visible scene.
+export function surveyEarthRadius(reference,objects){
+ const ratio=objects.reduce((max,p)=>Math.max(max,planetRadiusRatio(p.name)*p.opacity),1);
+ return reference*(1+.09*Math.min(9,ratio-1))/ratio;
 }
 export function projectSurveyPlanet(camera,w,h,anchor){
  const projection=Math.min(.27,w/2050,h/2200);
  return {x:w*.72+(anchor.x-camera.x)*projection,y:h*.29+(anchor.y-camera.y)*projection};
 }
-export function solarBackdrop(x,y){
- const nearest=surveySky(x,y).reduce((best,p)=>!best||p.gap<best.gap?p:best,null);
+export function solarBackdrop(x,y,seconds=0){
+ const nearest=surveySky(x,y,seconds).reduce((best,p)=>!best||p.gap<best.gap?p:best,null);
  if(!nearest)return null;
  return nearest.earth?{earth:true,opacity:nearest.opacity}:{planet:nearest.planet,opacity:nearest.opacity};
 }
@@ -122,13 +136,27 @@ export function drawDistantPlanet(c,planet,x,y,r,time){
  if(planet.rings)ringPebbles(c,x,y,r,true);
 }
 
-const surveySites = [{name:'Terra',distance:0,angle:0}, ...DESTINATIONS].map(site => ({
- name:site.name, planet:site.name==='Terra'?null:site, x:Math.cos(site.angle)*site.distance, y:Math.sin(site.angle)*site.distance
-}));
-export const surveyNames = surveySites.map(site => site.name);
-export function surveyRoute(x,y,found){
- const sky=solarBackdrop(x,y);
+const surveyBodies=[{name:'Terra',angle:0,planet:null}, ...DESTINATIONS.map(planet=>({name:planet.name,angle:planet.angle,planet}))];
+const focusX=-SURVEY_UNITS_PER_AU*(1-ORBITS.Terra[1]);
+let lastSeconds=null,lastSites=null;
+export const surveyNames=surveyBodies.map(site=>site.name);
+export function surveyOrbitSites(seconds=0){
+ const now=Number.isFinite(seconds)?seconds:0;
+ if(now===lastSeconds)return lastSites;
+ lastSeconds=now;
+ lastSites=surveyBodies.map(site=>{
+  const [,distance,inclination]=OBSERVATIONS[site.name];
+  const semiMajor=distance/OBSERVATIONS.Terra[1]*SURVEY_UNITS_PER_AU;
+  // The starting phases are arranged for exploration, not tied to an astronomical date.
+  const {x,y}=orbitalPosition(site.name,now+site.angle/TAU*ORBITS[site.name][0]/5);
+  return {...site,semiMajor,x:focusX+x*semiMajor,y:y*semiMajor*Math.cos(inclination*Math.PI/180)};
+ });
+ return lastSites;
+}
+export function surveyRoute(x,y,found,seconds=0){
+ const sky=solarBackdrop(x,y,seconds);
  const sighting=sky && sky.opacity>=0.75 ? (sky.earth?'Terra':sky.planet.name) : null;
+ const surveySites=surveyOrbitSites(seconds);
  let next=null, remaining=Infinity;
  for(const site of surveySites){
   if(found.has(site.name)||site.name===sighting)continue;

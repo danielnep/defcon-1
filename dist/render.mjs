@@ -18,7 +18,7 @@ import {drawCraft,aftNozzle,aftWake} from './craft.mjs';
 import {drawScenicRock} from './rock-art.mjs';
 import {STAR_PLANES,ROCK_PLANES,starTrail,repeatTile} from './scenery.mjs';
 import {earthTexture,earthDisc,drawEarthAndMoon} from './earth.mjs';
-import {surveySky,projectSurveyPlanet,drawSideSun,drawDistantPlanet,orbitalPosition,planetScreenPosition} from './solar.mjs';
+import {surveySky,projectSurveyPlanet,surveyEarthRadius,planetRadiusRatio,drawSideSun,drawDistantPlanet,orbitalPosition,planetScreenPosition} from './solar.mjs';
 const wrap=(n,m)=>((n%m)+m)%m;
 const SPRITES={player:[95,5,272,415],scout:[490,32,273,356],hunter:[888,0,285,412],gunner:[32,420,400,374],tank:[434,412,389,394],boss:[812,400,429,413],assault:[89,791,290,433],interceptor:[439,817,377,395],guardian:[821,814,419,380]};
 function polygon(c,points,fill,stroke){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}}
@@ -142,7 +142,7 @@ export class Renderer{
   const key=this.effects?Math.floor(this.time):0;
   if(asset.key!==key){
    const ctx=asset.canvas.getContext('2d');ctx.clearRect(0,0,188,188);
-   drawDistantPlanet(ctx,planet,94,94,48,this.time);
+   drawDistantPlanet(ctx,{...planet,scale:1},94,94,48,this.time);
    ctx.save();ctx.globalCompositeOperation='source-atop';ctx.fillStyle='#00000054';ctx.fillRect(0,0,188,188);ctx.restore();asset.key=key;
   }
   return asset.canvas;
@@ -181,7 +181,7 @@ export class Renderer{
    this.drawSkyPlanes(c,w,h,this.starTiles,wake);
   }
  }
- background(menu,vx=0,vy=0,flight=null){
+ background(menu,vx=0,vy=0,flight=null,orbitalSeconds=0){
   const c=this.c,w=this.w,h=this.h;
   if(this.backdrop===null){const scale=Math.min(1,1440/Math.max(w,h)),asset=this.surface(Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)));if(asset)this.baseSpace(asset.getContext('2d'),asset.width,asset.height);this.backdrop=asset||false;}
   if(this.effects&&this.nebula===null)this.nebula=this.makeNebula()||false;
@@ -191,16 +191,17 @@ export class Renderer{
    this.skyBackend='WebGL';c.clearRect(0,0,w,h);
   }else{this.skyBackend='2D';this.fallbackSky(c,w,h,wake);}
   c.globalAlpha=1;
-  const skyObjects=flight?surveySky(flight.x,flight.y):[{earth:true,opacity:1}];
+  const skyObjects=flight?surveySky(flight.x,flight.y,orbitalSeconds):[{name:'Terra',earth:true,opacity:1}];
+  const reference=Math.min(65,Math.max(27,Math.min(w,h)*.099)),earthR=flight?surveyEarthRadius(reference,skyObjects):reference;
   for(const lazyPlanet of skyObjects){
-   const r=Math.min(65,Math.max(27,Math.min(w,h)*.099)),orbit=orbitalPosition(lazyPlanet.planet?.name||'Terra',this.time);
+   const r=earthR*planetRadiusRatio(lazyPlanet.name),orbit=orbitalPosition(lazyPlanet.planet?.name||'Terra',this.time);
    const {x:px,y:py}=flight?projectSurveyPlanet(this.camera,w,h,lazyPlanet):planetScreenPosition(this.camera,w,h,menu,lazyPlanet.planet,orbit,r);
    // Darken with luminance, not transparency: the planet hides the stars behind it.
    c.save();c.globalAlpha=lazyPlanet.opacity;
    if(lazyPlanet.earth&&this.earthAtlas)drawEarthAndMoon(c,null,px,py,r,this.effects?this.time:Math.floor(this.time*2)/2,null,this.earthAtlas);
    else if(lazyPlanet.earth){if(this.planet===null)this.planet=earthTexture(this.surface)||false;if(this.planet){const key=Math.floor(this.time*(this.effects?6:2));if(this.earthTick!==key){this.earthTick=key;this.earthDisc=earthDisc(this.surface,this.planet,this.time,this.earthDisc);}drawEarthAndMoon(c,this.planet,px,py,r,this.time,this.earthDisc);}}
    if(lazyPlanet.earth){c.font='bold 9px monospace';c.textAlign='center';c.fillStyle='#aacdff';c.fillText('TERRA',px,py+r*1.36);}
-   if(lazyPlanet.planet){const sprite=this.cachedPlanet(lazyPlanet.planet),size=r*188/48;if(sprite)c.drawImage(sprite,px-size*.5,py-size*.5,size,size);else drawDistantPlanet(c,lazyPlanet.planet,px,py,r,this.time);c.font='9px monospace';c.textAlign='center';c.fillStyle='#d6ddff';c.fillText(lazyPlanet.planet.name.toUpperCase(),px,py+r*1.46);}
+   if(lazyPlanet.planet){const sprite=this.cachedPlanet(lazyPlanet.planet),size=r*188/48;if(sprite)c.drawImage(sprite,px-size*.5,py-size*.5,size,size);else drawDistantPlanet(c,{...lazyPlanet.planet,scale:1},px,py,r,this.time);c.font='9px monospace';c.textAlign='center';c.fillStyle='#d6ddff';c.fillText(lazyPlanet.planet.name.toUpperCase(),px,py+r*1.46);}
    c.restore();
   }
   for(const rock of this.decorativeRocks){const factor=ROCK_PLANES[rock.layer],x=wrap(rock.x*(w+150)-this.camera.x*factor,w+150)-75,y=wrap(rock.y*(h+150)-this.camera.y*factor,h+150)-75;if(x>-rock.r*1.2&&y>-rock.r*1.2&&x<w+rock.r*1.2&&y<h+rock.r*1.2)this.rock(x,y,rock.r,rock.sprite,1,false,[.15,.26,.38][rock.layer]);}
@@ -566,7 +567,7 @@ export class Renderer{
  }
  draw(game,dt=1/60){
   dt=clamp(dt,0,.05);this.time+=dt;const c=this.c,oldX=this.camera.x,oldY=this.camera.y;c.setTransform(this.dpr,0,0,this.dpr,0,0);if(game){const s=1-Math.exp(-dt*10);this.camera.x+=(game.player.x-this.camera.x)*s;this.camera.y+=(game.player.y-this.camera.y)*s;}else{this.camera.x=Math.sin(this.time*.045)*160;this.camera.y=this.time*2;}
-  const moving=dt>0&&game?.state==='playing';this.background(!game,moving?(this.camera.x-oldX)/dt:0,moving?(this.camera.y-oldY)/dt:0,game?.mode==='flight'?game.player:null);if(!game)return;if(game.gravityField)this.gravityField(game.gravityField);if(game.playerAnomalies?.length)drawPlayerAnomalies(this,game);this.drawOrbitalDock(game,!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches));for(const rock of game.asteroids){const a=this.pos(rock.x,rock.y);if(this.visible(a,rock.r))this.rock(a.x,a.y,rock.r,rock.seed,1,true);}const p=game.player, reduced=!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches),impact=impactFrame(game.damageImpact,game.time,reduced);c.save();this.sceneShiftX=0;this.sceneShiftY=0;if(!reduced){if(impact){this.sceneShiftX=impact.x;this.sceneShiftY=impact.y;}else if(game.shake>.1&&!game.flash){this.sceneShiftX=Math.sin(this.time*85)*game.shake*.65;this.sceneShiftY=Math.cos(this.time*97)*game.shake*.45;}c.translate(this.sceneShiftX,this.sceneShiftY);}for(const bomb of game.bombs)this.bomb(bomb);
+  const moving=dt>0&&game?.state==='playing';this.background(!game,moving?(this.camera.x-oldX)/dt:0,moving?(this.camera.y-oldY)/dt:0,game?.mode==='flight'?game.player:null,game?.time??0);if(!game)return;if(game.gravityField)this.gravityField(game.gravityField);if(game.playerAnomalies?.length)drawPlayerAnomalies(this,game);this.drawOrbitalDock(game,!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches));for(const rock of game.asteroids){const a=this.pos(rock.x,rock.y);if(this.visible(a,rock.r))this.rock(a.x,a.y,rock.r,rock.seed,1,true);}const p=game.player, reduced=!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches),impact=impactFrame(game.damageImpact,game.time,reduced);c.save();this.sceneShiftX=0;this.sceneShiftY=0;if(!reduced){if(impact){this.sceneShiftX=impact.x;this.sceneShiftY=impact.y;}else if(game.shake>.1&&!game.flash){this.sceneShiftX=Math.sin(this.time*85)*game.shake*.65;this.sceneShiftY=Math.cos(this.time*97)*game.shake*.45;}c.translate(this.sceneShiftX,this.sceneShiftY);}for(const bomb of game.bombs)this.bomb(bomb);
   for(const loot of game.pickups)this.pickup(loot);
   if(game.decoy){const s=this.pos(game.decoy.x,game.decoy.y);c.save();c.translate(s.x,s.y);c.rotate(p.angle);c.globalAlpha=.48;this.ship(c,17,'player',0);c.restore();}
   this.drawHostileCarrier(game,reduced,game.hostileCarrier);this.drawPropulsion(game);this.drawDefenseWings(game);for(const escort of game.escorts)this.escort(escort);for(const shot of game.bullets)this.laser(shot);for(const shot of game.hostile)this.laser(shot,true);for(const e of game.enemies)this.enemy(e);
