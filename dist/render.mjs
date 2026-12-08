@@ -356,17 +356,23 @@ export class Renderer{
   c.restore();
  }
  reactionJets(size,p){
-  const c=this.c,retro=p.retroLevel||0,trim=p.trimLevel||0;
-  if(retro<.08&&Math.abs(trim)<.18)return;
+  const c=this.c,retro=p.retroLevel||0,lateral=p.rcsLevel||0;
+  if(retro<.08&&Math.abs(lateral)<.08)return;
   c.save();
-  for(const side of [-1,1]){
-   const strength=Math.max(retro,side*trim*.72);
-   if(strength<.12)continue;
-   const x=size*.02,y=side*size*.49,n=size*(.22+.44*strength),width=Math.max(1,size*.067);
-   c.fillStyle='#91cced';c.fillRect(x-width,y-width,width*2,width*2);
-   const g=c.createLinearGradient(x,y,x+n,y+side*n*.26);
-   g.addColorStop(0,'#f0fbffe8');g.addColorStop(.27,'#93ddffb5');g.addColorStop(1,'#a88bff00');
-   polygon(c,[[x,y-width],[x+n,y+side*n*.26],[x,y+width]],g);
+  const plume=(x,y,dx,dy)=>{
+   const length=Math.hypot(dx,dy)||1,w=Math.max(1,size*.075),nx=-dy/length*w,ny=dx/length*w;
+   c.fillStyle='#b0dbfa';c.fillRect(x-w*.66,y-w*.66,w*1.32,w*1.32);
+   const g=c.createLinearGradient(x,y,x+dx,y+dy);
+   g.addColorStop(0,'#f0fbfff0');g.addColorStop(.32,'#93ddffac');g.addColorStop(1,'#ac8bff00');
+   polygon(c,[[x+nx,y+ny],[x+dx,y+dy],[x-nx,y-ny]],g);
+  };
+  // Exhaust points away from the impulse. Axial reverse and lateral correction are distinct.
+  if(retro>=.08)for(const side of [-1,1]){
+   const n=size*(.20+.50*retro);plume(size*.12,side*size*.49,n,0);
+  }
+  if(Math.abs(lateral)>=.08){
+   const side=Math.sign(lateral),n=size*(.20+.47*Math.abs(lateral));
+   plume(-size*.12,side*size*.67,0,side*n);
   }
   c.restore();
  }

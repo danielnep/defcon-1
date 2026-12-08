@@ -6,10 +6,10 @@ export const FLEET=Object.freeze([
 ]);
 // Separate steering response from weapon balance and saved upgrades.
 const HANDLING=Object.freeze({
- vanguard:Object.freeze({turn:1,grip:1,style:'Curva equilibrada · deriva moderada'}),
- lancer:Object.freeze({turn:.92,grip:.79,style:'Preserva a deriva por mais tempo · favorece alinhar o tiro antes da curva'}),
- cyclone:Object.freeze({turn:1.16,grip:1.15,style:'Gira mais rápido · muda de linha com facilidade'}),
- bastion:Object.freeze({turn:.82,grip:1.35,style:'Gira mais devagar · segura a trajetória quando alinha'})
+ vanguard:Object.freeze({turn:1,grip:1,style:'Curva e freio equilibrados'}),
+ lancer:Object.freeze({turn:.92,grip:.79,style:'Freio lateral mais leve · mantenha o deslizamento enquanto alinha o tiro'}),
+ cyclone:Object.freeze({turn:1.16,grip:1.15,style:'Gira mais rápido · freio lateral mais forte'}),
+ bastion:Object.freeze({turn:.82,grip:1.35,style:'Gira mais devagar · freio lateral mais forte da frota'})
 });
 export const hullHandling=id=>HANDLING[id]??HANDLING.vanguard;
 export const emptyUpgrades=()=>({hull:0,cannon:0,pulse:0,magnet:0});

@@ -48,6 +48,6 @@ export function releaseTouchPilot(s,now){
 }
 export function mobileBriefing(mode,count){
  const training=count<3;
- const description=(mode==='joystick'?'Arraste o joystick para virar.':'Toque à esquerda ou à direita para virar.')+' Toque no centro para frear; segure para continuar. Deslize para cima para dar impulso.';
+ const description=(mode==='joystick'?'Arraste o joystick para virar.':'Toque à esquerda ou à direita para virar.')+' Virar o bico não freia. Segure no centro para corrigir a deriva. Deslize para cima para dar impulso.';
  return {training,seconds:training?6.8:3,description,mode};
 }

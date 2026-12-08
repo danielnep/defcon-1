@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {flightThrust, aimHull} from '../dist/navigation.mjs';
 import {Game} from '../dist/engine.mjs';
-test('regular turn preserves sideways drift but dash damps it faster',()=>{
+test('regular turn preserves sideways momentum indefinitely; dash applies active correction',()=>{
  const p={x:0,y:0,vx:0,vy:-230},d={...p};
  flightThrust(p,0,230,false,1/60);
  flightThrust(d,0,920,true,1/60);
@@ -11,7 +11,7 @@ test('regular turn preserves sideways drift but dash damps it faster',()=>{
  for(let i=0;i<17;i++) flightThrust(p,0,230,false,1/60);
  assert.ok(Math.abs(p.vy)>150);
  for(let i=0;i<48;i++) flightThrust(p,0,230,false,1/60);
- assert.ok(Math.abs(p.vy)<.001);
+ assert.equal(p.vy,-230);
 });
 test('enemy hull cannot snap directly to a new course',()=>{
  const e={angle:0}; aimHull(e,Math.PI/2,4,1/60);
@@ -24,25 +24,25 @@ test('player shots carry some sideways velocity while the hull aims forward',()=
  g.update(1/60);assert.ok(g.bullets.length);
  assert.ok(g.bullets.every(s=>s.vx>30&&s.vy<0));
 });
-test('curva fechada mantém o vetor antigo por mais tempo e converge sem virar gelo',()=>{
+test('curva fechada mantém a velocidade lateral e muda o rumo por empuxo',()=>{
  const p={x:0,y:0,vx:0,vy:-230};
  for(let i=0;i<18;i++)flightThrust(p,0,230,false,1/60);
  assert.ok(p.vy<-178&&p.vx>90);
  assert.ok(p.y<-55);
  for(let i=0;i<57;i++)flightThrust(p,0,230,false,1/60);
- assert.ok(Math.abs(p.vy)<1&&p.vx>215);
+ assert.equal(p.vy,-230);assert.ok(p.vx>215);
 });
 test('na inversão, o motor empurra contra o deslocamento em vez de virar a velocidade instantaneamente',()=>{
  const p={x:0,y:0,vx:230,vy:0};
  for(let i=0;i<24;i++)flightThrust(p,Math.PI,230,false,1/60);
- assert.ok(p.vx>65&&p.x>48&&p.retroLevel>.5);
+ assert.ok(p.vx>65&&p.x>48&&p.retroLevel===0);
  for(let i=0;i<21;i++)flightThrust(p,Math.PI,230,false,1/60);
  assert.ok(p.vx<0);
 });
-test('Vetor desliza mais que Padrão; Âncora ainda recupera a linha primeiro',()=>{
+test('Vetor e Âncora mudam a força de correção quando o freio é acionado',()=>{
  const modes=[.70,1,1.55].map(grip=>{
   const p={x:0,y:0,vx:0,vy:-230};
-  for(let i=0;i<27;i++)flightThrust(p,0,230,false,1/60,grip);
+  for(let i=0;i<27;i++)flightThrust(p,0,230,false,1/60,grip,true);
   return Math.abs(p.vy);
  });
  assert.ok(modes[0]>modes[1]+8&&modes[1]>modes[2]+13);

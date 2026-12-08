@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {flightThrust} from '../dist/navigation.mjs';
 import {Game} from '../dist/engine.mjs';
-test('retro braking lowers forward speed while extending sideways drift',()=>{
+test('retro braking applies both axial and lateral force rather than ambient damping',()=>{
  const p={x:0,y:0,vx:230,vy:140},q={...p};
  flightThrust(p,0,230,false,.04,1,true);
  flightThrust(q,0,230,false,.04,1,false);
- assert.ok(p.vx<q.vx&&p.vy>q.vy&&p.retroLevel>.2&&p.trimLevel>0);
+ assert.ok(p.vx<q.vx&&p.vy<q.vy&&p.vy>100&&p.retroLevel>.2&&p.trimLevel>0);
 });
 test('assault ship travels a different path from the pilot and changes heading gradually',()=>{
  const g=new Game({random:()=>.51});g.asteroids=[];g.player.invul=500;g.fireTimer=500;
