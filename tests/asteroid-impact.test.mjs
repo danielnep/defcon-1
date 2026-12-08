@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Game} from '../dist/engine.mjs';
 import {refreshAsteroids,contact,separate} from '../dist/navigation.mjs';
-import {playerRockContacts,rockMaxHp,ROCK_IMPACT} from '../dist/asteroid-impact.mjs';
+import {playerRockContacts,damageRock,rockMaxHp,ROCK_IMPACT} from '../dist/asteroid-impact.mjs';
 const make=(mode='campaign',reserveEnabled=false)=>{
  const g=new Game({mode,reserveEnabled,random:()=>.99});
  g.asteroids=[];g.asteroidTimer=999;g.spawnTimer=999;g.escorts=[];g.player.invul=0;g.drain();return g;
@@ -13,27 +13,23 @@ const place=(g,r,vx,vy=0)=>Object.assign(g.player,{x:r.x-r.r-g.player.r+.5,y:r.y
 const events=(g,type)=>g.events.filter(e=>e.type===type);
 const hit=(g,r,vx,vy=0)=>{place(g,r,vx,vy);playerRockContacts(g);};
 const release=(g,r,seconds=.4)=>{g.player.x=r.x-300;g.time+=seconds;playerRockContacts(g);};
-test('glancing impact is light, preserves tangential drift, orientation and control',()=>{
+test('contato raspando quebra sem cortar o deslocamento lateral ou mudar a proa',()=>{
  const g=make(),r=rock();g.asteroids=[r];g.setInput(.4,.2);
  const input={...g.input},shield=g.player.shield,hp=g.player.hp;
  hit(g,r,100,200);
- near(g.player.vx,-65);near(g.player.vy,200);near(g.player.angle,.73);near(g.player.turnRate,.31);
- assert.deepEqual(g.input,input);
- assert.ok(Math.hypot(g.player.vx,g.player.vy)>Math.hypot(100,200)*.9);
+ near(g.player.vx,100*ROCK_IMPACT.breakRetention);near(g.player.vy,200);
+ near(g.player.angle,.73);near(g.player.turnRate,.31);assert.deepEqual(g.input,input);
  assert.equal(g.player.shield,shield);assert.equal(g.player.hp,hp);
- assert.ok(r.hp<r.maxHp&&r.hp>0);assert.equal(events(g,'rock:impact').length,1);
+ assert.equal(r.hp,0);assert.equal(events(g,'rock:break').length,1);
 });
-test('continuous contact, even after cooldown, does not repeatedly consume HP',()=>{
- const g=make(),r=rock();g.asteroids=[r];hit(g,r,215);const hp=r.hp;
- for(let i=0;i<120;i++){g.time+=1/60;hit(g,r,215);}
- assert.equal(r.hp,hp);assert.equal(events(g,'rock:impact').length,1);
- release(g,r);hit(g,r,215);assert.equal(events(g,'rock:impact').length,2);assert.ok(r.hp<hp);
-});
-test('separation inside cooldown does not reapply damage until a new contact',()=>{
- const g=make(),r=rock();g.asteroids=[r];hit(g,r,215);const hp=r.hp;
- release(g,r,.05);hit(g,r,215);assert.equal(r.hp,hp);
- g.time+=1;hit(g,r,215);assert.equal(r.hp,hp);
- release(g,r);hit(g,r,215);assert.ok(r.hp<hp);
+test('a menor aproximação válida quebra até a pedra maior uma vez',()=>{
+ const g=make(),r=rock(0,0,40);g.asteroids=[r];
+ hit(g,r,.01);
+ assert.equal(r.hp,0);
+ assert.equal(g.asteroids.length,0);
+ assert.equal(events(g,'rock:break')[0].hullR,g.player.r);
+ g.asteroids=[r];hit(g,r,10);
+ assert.equal(events(g,'rock:break').length,1);
 });
 test('heavy impact breaks a rock once, permits forward momentum and leaves enemies/loot unchanged',()=>{
  const g=make(),r=rock();g.asteroids=[r];const loot={x:200,y:300};g.pickups=[loot];const enemies=g.enemies;
@@ -48,7 +44,7 @@ test('heavy impact breaks a rock once, permits forward momentum and leaves enemi
 test('cell reload preserves partial HP and never resurrects a broken field rock in the same run',()=>{
  const g=make();g.asteroidCell=null;refreshAsteroids(g);
  const original=g.asteroids[0],id=original.rockId,origin={x:g.player.x,y:g.player.y};
- hit(g,original,215);const hp=original.hp;assert.ok(hp>0&&hp<rockMaxHp(original));
+ damageRock(g,original,15,{source:'laser'});const hp=original.hp;assert.ok(hp>0&&hp<rockMaxHp(original));
  Object.assign(g.player,{x:100000,y:100000});g.time+=1;playerRockContacts(g);refreshAsteroids(g);
  Object.assign(g.player,origin);refreshAsteroids(g);
  let r=g.asteroids.find(r=>r.rockId===id);assert.equal(r.hp,hp);
@@ -97,58 +93,15 @@ test('resting or separating overlaps are resolved without damage or impact event
  hit(g,r,0);hit(g,r,-100);
  assert.equal(events(g,'rock:impact').length,0);assert.equal(g.player.hp,hp);
 });
-test('two seconds of head-on thrust do not rearm contact; steering away and a genuine return break the same rock once',()=>{
- const g=make('flight'),r=rock();g.asteroids=[r];
- const p=g.player;Object.assign(p,{x:-36,y:0,vx:215,vy:0,angle:0,speed:215,invul:0});
- const tick=()=>g.update(1/60);
- for(let i=0;i<120;i++)tick();
- assert.equal(events(g,'rock:impact').length,1);
- assert.equal(r.hp,75);assert.equal(p.hp,78);assert.equal(p.shield,110);
- assert.ok(g.rockContacts.has(r.rockId));assert.ok(Math.hypot(p.x,p.y)>=p.r+r.r);
- g.setInput(0,1);
- let escaped=false;
- for(let i=0;i<90;i++){tick();if(!g.rockContacts.has(r.rockId)&&Math.hypot(p.vx,p.vy)>150){escaped=true;break;}}
- assert.ok(escaped,'real separation with recovered velocity');assert.equal(events(g,'rock:impact').length,1);
- // Turn back with the genuine flight controller, then use its normal dash.
- for(let i=0;i<240&&g.asteroids.length;i++){
-  g.setInput(-p.x,-p.y);
-  const a=Math.atan2(-p.y,-p.x),distance=Math.hypot(p.x,p.y);
-  if(Math.abs(Math.atan2(Math.sin(a-p.angle),Math.cos(a-p.angle)))<.1&&distance>70&&distance<190&&p.dashCd===0)g.dash();
-  tick();
- }
- assert.equal(g.asteroids.length,0);assert.equal(events(g,'rock:impact').length,2);
- assert.equal(events(g,'rock:break').length,1);assert.equal(p.hp,78);
- assert.equal(p.shield,110,'existing dash invulnerability remains intact');
- assert.equal(g.enemies.length,0);assert.equal(g.state,'playing');
-});
-test('small edge excursions after cooldown do not rearm the contact; tangential velocity remains free',()=>{
- const g=make('flight'),r=rock();g.asteroids=[r];hit(g,r,215);
- g.time+=.5;g.player.x=-44;g.player.y=0;playerRockContacts(g);
- assert.ok(g.rockContacts.has(r.rockId));
- hit(g,r,100,180);near(g.player.vx,0);near(g.player.vy,180);
- assert.equal(events(g,'rock:impact').length,1);assert.equal(r.hp,75);
-});
-
-test('head-on boost can break the largest playable rock but a glancing hit does not',()=>{
- const g=make('flight'),r=rock(0,0,40);g.asteroids=[r];
- hit(g,r,100,300);assert.ok(r.hp>0&&r.hp<r.maxHp);
- release(g,r);hit(g,r,g.ship.speed*1.65,200);
- assert.equal(r.hp,0);near(g.player.vx,g.ship.speed*1.65*ROCK_IMPACT.breakRetention);near(g.player.vy,200);
-});
-test('enemy movement separation uses the same rock physics and an independent contact latch',()=>{
+test('caça inimigo quebra no toque com a mesma perda pequena de velocidade normal',()=>{
  const g=make('endless'),r=rock(150,0,40);g.asteroids=[r];
  const e=g.spawnEnemy('scout',90,0);e.warning=0;
- const position=(speed,across=0)=>Object.assign(e,{x:r.x-r.r-e.r+.5,y:r.y,vx:speed,vy:across});
- position(e.speed,40);const hp=e.hp;separate(e,g);
- assert.ok(r.hp>0&&r.hp<r.maxHp);near(e.vy,40);assert.equal(e.hp,hp);
- assert.equal(events(g,'rock:impact')[0].owner,'enemy');
- for(let i=0;i<90;i++){g.time+=1/60;position(e.speed,40);separate(e,g);}
- assert.equal(events(g,'rock:impact').length,1);
- g.time+=.35;Object.assign(e,{x:0,y:0});separate(e,g);
- position(e.speed*1.7,40);separate(e,g);
- assert.equal(r.hp,0);assert.equal(g.asteroids.length,0);assert.equal(e.hp,hp-1);
- const breaks=events(g,'rock:break');assert.equal(breaks.length,1);assert.equal(breaks[0].source,'collision');assert.equal(breaks[0].owner,'enemy');
- near(e.vx,e.speed*1.7*ROCK_IMPACT.breakRetention);near(e.vy,40);
+ Object.assign(e,{x:r.x-r.r-e.r+.5,y:r.y,vx:2,vy:40});
+ const hp=e.hp;separate(e,g);
+ assert.equal(r.hp,0);assert.equal(g.asteroids.length,0);assert.equal(e.hp,hp);
+ assert.equal(events(g,'rock:break').length,1);
+ assert.equal(events(g,'rock:break')[0].owner,'enemy');
+ near(e.vx,2*ROCK_IMPACT.breakRetention);near(e.vy,40);
 });
 
 test('field has more reachable destructible variety, stable placement and bounded bodies',()=>{

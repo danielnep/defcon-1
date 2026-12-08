@@ -24,3 +24,19 @@ test('many breaks have a bounded presentation budget',()=>{
  const f=new RockFragments();for(let i=0;i<600;i++)f.accept({...event,rockId:String(i)});
  assert.equal(f.items.length,64);assert.ok(f.seen.size<=384);
 });
+test('estilhaços saem sem sobrepor o casco e ricocheteiam em um encontro rápido',()=>{
+ const cloud=new RockFragments(),ship={x:-15,y:0,vx:0,vy:0,r:12};
+ cloud.accept({type:'rock:break',rockId:'slow',x:0,y:0,r:36,hullX:ship.x,hullY:ship.y,hullR:ship.r,hullVx:0,hullVy:0});
+ const clear=f=>Math.hypot(f.x-ship.x,f.y-ship.y)>ship.r+f.r;
+ assert.ok(cloud.items.every(clear));
+ cloud.items=[{x:-40,y:0,vx:900,vy:47,r:3,life:.5,z:0,vz:0,angle:0,spin:0}];
+ cloud.step(.055,[ship]);const f=cloud.items[0];
+ assert.ok(f.vx<0&&f.vy>0&&clear(f));
+});
+test('casco em movimento transfere impulso para o estilhaço sem sobreposição',()=>{
+ const cloud=new RockFragments(),moving={x:13,y:0,vx:600,vy:0,r:12};
+ cloud.items=[{x:7,y:0,vx:0,vy:0,r:3,life:.5,z:0,vz:0,angle:0,spin:0}];
+ cloud.step(.05,[moving]);const f=cloud.items[0];
+ assert.ok(f.vx>600);
+ assert.ok(f.x>moving.x+moving.r+f.r);
+});
