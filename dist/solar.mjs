@@ -41,16 +41,24 @@ export function planetScreenPosition(camera,w,h,menu,planet,orbit,r){
  return {x:w*(menu?.70:.72)-(camera.x-ax)*PLANET_PARALLAX+orbit.x*r*.32,
          y:h*(menu?.20:.29)-(camera.y-ay)*PLANET_PARALLAX+orbit.y*r*.10};
 }
-export function solarBackdrop(x,y){
- const d=Math.hypot(x,y);
- if(d<720)return {earth:true,opacity:1};
- if(d<1150)return {earth:true,opacity:1-(d-720)/430};
- let nearest=null,gap=620;
- for(const planet of DESTINATIONS){
-  const delta=Math.hypot(x-Math.cos(planet.angle)*planet.distance,y-Math.sin(planet.angle)*planet.distance);
-  if(delta<gap){nearest=planet;gap=delta;}
+export function surveySky(x,y){
+ const result=[];
+ for(const site of surveySites){
+  const gap=Math.hypot(x-site.x,y-site.y),earth=!site.planet,outer=earth?1150:800;
+  if(gap>=outer)continue;
+  result.push({x:site.x,y:site.y,planet:site.planet,earth,gap,
+   opacity:Math.min(1,(outer-gap)/(earth?430:490))});
  }
- return nearest?{planet:nearest,opacity:Math.min(1,(620-gap)/310)}:null;
+ return result;
+}
+export function projectSurveyPlanet(camera,w,h,anchor){
+ const projection=Math.min(.27,w/2050,h/2200);
+ return {x:w*.72+(anchor.x-camera.x)*projection,y:h*.29+(anchor.y-camera.y)*projection};
+}
+export function solarBackdrop(x,y){
+ const nearest=surveySky(x,y).reduce((best,p)=>!best||p.gap<best.gap?p:best,null);
+ if(!nearest)return null;
+ return nearest.earth?{earth:true,opacity:nearest.opacity}:{planet:nearest.planet,opacity:nearest.opacity};
 }
 export function drawSideSun(c,w,h){
  // An offscreen reflection, baked into the background. No luminous disc or wash.
@@ -115,7 +123,7 @@ export function drawDistantPlanet(c,planet,x,y,r,time){
 }
 
 const surveySites = [{name:'Terra',distance:0,angle:0}, ...DESTINATIONS].map(site => ({
- name:site.name, x:Math.cos(site.angle)*site.distance, y:Math.sin(site.angle)*site.distance
+ name:site.name, planet:site.name==='Terra'?null:site, x:Math.cos(site.angle)*site.distance, y:Math.sin(site.angle)*site.distance
 }));
 export const surveyNames = surveySites.map(site => site.name);
 export function surveyRoute(x,y,found){

@@ -18,7 +18,7 @@ import {drawCraft,aftNozzle,aftWake} from './craft.mjs';
 import {drawScenicRock} from './rock-art.mjs';
 import {STAR_PLANES,ROCK_PLANES,starTrail,repeatTile} from './scenery.mjs';
 import {earthTexture,earthDisc,drawEarthAndMoon} from './earth.mjs';
-import {solarBackdrop,drawSideSun,drawDistantPlanet,orbitalPosition,planetScreenPosition} from './solar.mjs';
+import {surveySky,projectSurveyPlanet,drawSideSun,drawDistantPlanet,orbitalPosition,planetScreenPosition} from './solar.mjs';
 const wrap=(n,m)=>((n%m)+m)%m;
 const SPRITES={player:[95,5,272,415],scout:[490,32,273,356],hunter:[888,0,285,412],gunner:[32,420,400,374],tank:[434,412,389,394],boss:[812,400,429,413],assault:[89,791,290,433],interceptor:[439,817,377,395],guardian:[821,814,419,380]};
 function polygon(c,points,fill,stroke){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}}
@@ -191,10 +191,10 @@ export class Renderer{
    this.skyBackend='WebGL';c.clearRect(0,0,w,h);
   }else{this.skyBackend='2D';this.fallbackSky(c,w,h,wake);}
   c.globalAlpha=1;
-  const lazyPlanet=flight?solarBackdrop(flight.x,flight.y):{earth:true,opacity:1};
-  if(lazyPlanet){
+  const skyObjects=flight?surveySky(flight.x,flight.y):[{earth:true,opacity:1}];
+  for(const lazyPlanet of skyObjects){
    const r=Math.min(65,Math.max(27,Math.min(w,h)*.099)),orbit=orbitalPosition(lazyPlanet.planet?.name||'Terra',this.time);
-   const {x:px,y:py}=planetScreenPosition(this.camera,w,h,menu,lazyPlanet.planet,orbit,r);
+   const {x:px,y:py}=flight?projectSurveyPlanet(this.camera,w,h,lazyPlanet):planetScreenPosition(this.camera,w,h,menu,lazyPlanet.planet,orbit,r);
    // Darken with luminance, not transparency: the planet hides the stars behind it.
    c.save();c.globalAlpha=lazyPlanet.opacity;
    if(lazyPlanet.earth&&this.earthAtlas)drawEarthAndMoon(c,null,px,py,r,this.effects?this.time:Math.floor(this.time*2)/2,null,this.earthAtlas);

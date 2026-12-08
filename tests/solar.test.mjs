@@ -32,3 +32,15 @@ test('distant planet position follows a fixed world anchor, slower than scenic r
  const mars=DESTINATIONS[0],world={x:Math.cos(mars.angle)*mars.distance,y:Math.sin(mars.angle)*mars.distance};
  assert.deepEqual(planetScreenPosition(world,1000,750,false,mars,orbit,55),before);
 });
+import * as solar from '../dist/solar.mjs';
+test('free flight retains both fixed landmarks in overlapping approaches',()=>{
+ const a=DESTINATIONS.at(-2),b=DESTINATIONS.at(-1);
+ const xy=p=>({x:Math.cos(p.angle)*p.distance,y:Math.sin(p.angle)*p.distance});
+ const ax=xy(a),bx=xy(b),mid={x:(ax.x+bx.x)*.5,y:(ax.y+bx.y)*.5};
+ assert.equal(typeof solar.surveySky,'function');
+ const now=solar.surveySky(mid.x,mid.y);const later=solar.surveySky(mid.x,mid.y,3600);
+ assert.ok(now.some(x=>x.planet===a)&&now.some(x=>x.planet===b));
+ assert.deepEqual(now,later);
+ assert.notDeepEqual(solar.projectSurveyPlanet(mid,1000,750,now.find(x=>x.planet===a)),solar.projectSurveyPlanet(mid,1000,750,now.find(x=>x.planet===b)));
+ assert.equal(solar.surveyRoute(ax.x,ax.y,new Set()).sighting,a.name);
+});
