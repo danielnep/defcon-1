@@ -10,11 +10,23 @@ export class GameAudio{
  noiseHit(duration,volume,time,frequency=2000,type='highpass',output=this.effectsBus||this.master){
   if(!this.ctx||!this.enabled()||this.ctx.state!=='running')return;const c=this.ctx,s=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter();s.buffer=this.noise;f.type=type;f.frequency.setValueAtTime(frequency,time);g.gain.setValueAtTime(.0001,time);g.gain.exponentialRampToValueAtTime(volume,time+.006);g.gain.exponentialRampToValueAtTime(.0001,time+duration);s.connect(f);f.connect(g);g.connect(output);s.start(time,.1);this.track(s,[s,f,g],time+duration);
  }
- effect(type){
+ destruction(size,t,pressurized=false){
+  // Larger hulls decay more slowly and resonate lower at similar peak levels.
+  const [frequency,duration]=[[186,.115],[143,.19],[99,.31],[72,.49]][size];
+  this.note(frequency,duration,'sine',.055,t,frequency*.57,frequency*4,.009+size*.005);
+  this.noiseHit(duration*.45,.035,t,frequency*4,'bandpass');
+  if(pressurized){
+   this.noiseHit(.17,.047,t+.045,550,'lowpass');
+   this.note(116,.24,'sine',.027,t+.065,83,390,.014);
+  }
+ }
+ effect(type,event={}){
   if(!this.ctx||!this.enabled())return;
   if(type==='shot'){if(this.ctx.state==='running'){this.pulseShot??=createPulse(this.ctx,this.effectsBus||this.master);if(this.pulseShot.shot())this.shotUntil=this.ctx.currentTime+.050;}return;}
-  const group=type==='shieldBlock'?'shieldHit':type;
-  const t=this.ctx.currentTime,interval={kill:.09,pickup:.12,shieldHit:.12,hurt:.14,implosion:.16,enemyShot:.20,materialStone:.12,materialMetal:.095,materialMineral:.23,uiBrowse:.075,dockHit:.22}[group]||0;
+  const size=type==='hiveDown'||type==='dockOffline'||event.enemyType==='boss'?3:
+   event.enemyType==='tank'?2:['gunner','hunter'].includes(event.enemyType)?1:0;
+  const group=type==='kill'?'kill'+size:type==='shieldBlock'?'shieldHit':type;
+  const t=this.ctx.currentTime,interval={kill0:.12,kill1:.16,kill2:.24,kill3:.40,hiveDown:.45,dockOffline:.45,escortLost:.14,pickup:.12,shieldHit:.12,hurt:.14,implosion:.16,enemyShot:.20,materialStone:.12,materialMetal:.095,materialMineral:.23,uiBrowse:.075,dockHit:.22}[group]||0;
   if(t-(this.last[group]??-10)<interval)return;
   this.last[group]=t;
   const motif=(notes,dur=.28,mix=.05,gap=.07)=>{
@@ -38,13 +50,14 @@ export class GameAudio{
   else if(type==='enemyShot'){this.noiseHit(.067,.054,t,1480,'bandpass');this.note(183,.088,'triangle',.049,t,0,950);}
   else if(type==='dockHit'){this.noiseHit(.19,.081,t,440,'lowpass');this.note(145,.19,'sine',.051,t);}
   else if(type==='dockLaunch'||type==='rendezvousDone'){motif([50,57,62],.32,.065,.085);}
-  else if(type==='hiveAlarm'||type==='hiveRelief'||type==='dockOffline'){
+  else if(type==='hiveAlarm'||type==='hiveRelief'){
    motif(type==='hiveRelief'?[45,51,45]:[50,51,45],.36,.072,.105);
   }
   else if(type==='rendezvousClear'){motif([57,62],.27,.063,.085);}
   else if(type==='implosion'){this.noiseHit(.093,.032,t,470,'lowpass');this.note(88,.24,'sine',.044,t+.025,38,290,.033);}
   else if(type==='hurt'){this.noiseHit(.045,.074,t,1430,'bandpass');this.note(141,.127,'sine',.067,t+.002,116,430,.003);}
-  else if(['kill','bombBurst','dead','escortLost'].includes(type)){this.noiseHit(.4,.22,t,950,'lowpass');this.note(75,.28,'sine',.25,t,30);}
+  else if(['kill','hiveDown','dockOffline','escortLost'].includes(type)){this.destruction(size,t,type==='dockOffline');}
+  else if(['bombBurst','dead'].includes(type)){this.noiseHit(.4,.22,t,950,'lowpass');this.note(75,.28,'sine',.25,t,30);}
   else if(type==='missile'||type==='dash'){this.noiseHit(.28,.11,t,1600,'bandpass');this.note(95,.23,'sawtooth',.03,t,380,1200);}
   else if(type==='pulse'){this.noiseHit(.75,.15,t,1500,'lowpass');this.note(48,.8,'sine',.34,t,160);this.note(392,.65,'triangle',.045,t,1568,1800);}
   else if(type==='shieldHit'||type==='shieldBlock'){this.noiseHit(.065,.047,t,1770,'bandpass');this.note(825,.119,'sine',.024,t,773,0,.009);}

@@ -11,9 +11,9 @@ test('salva real do Game.update chega ao efeito shot, passando pelo controle de 
  const previous=globalThis.AudioContext;globalThis.AudioContext=Context;try{
  let enabled=true;const audio=new GameAudio({enabled:()=>enabled});audio.init();const game=new Game({random:()=>.5});game.drain();
  const p=game.player;game.asteroids=[];const enemy=game.spawnEnemy('scout',p.x+Math.cos(p.angle)*180,p.y+Math.sin(p.angle)*180);enemy.warning=0;game.fireTimer=0;game.drain();
- const app=readFileSync(new URL('../dist/app.mjs',import.meta.url),'utf8');assert.match(app,/for\(const e of events\)\{\s*audio\.combatCue\(e\.type\);\s*if\(shouldPlayCombatEffect\(e\.type,fatal\)\)audio\.effect\(e\.type\);/);
+ const app=readFileSync(new URL('../dist/app.mjs',import.meta.url),'utf8');assert.match(app,/for\(const e of events\)\{\s*audio\.combatCue\(e\.type\);\s*if\(shouldPlayCombatEffect\(e\.type,fatal\)\)audio\.effect\(e\.type,e\);/);
  game.update(1/60);const events=game.drain();assert.ok(events.some(e=>e.type==='shot'&&e.count>0));
- for(const e of events){audio.combatCue(e.type);audio.effect(e.type)}assert.ok(audio.pulseShot);assert.equal(audio.ctx.shots.length,1);assert.equal(audio.ctx.shots[0].output.output.output,audio.effectsBus);assert.equal(audio.effectsBus.output,audio.master);
+ for(const e of events){audio.combatCue(e.type);audio.effect(e.type,e)}assert.ok(audio.pulseShot);assert.equal(audio.ctx.shots.length,1);assert.equal(audio.ctx.shots[0].output.output.output,audio.effectsBus);assert.equal(audio.effectsBus.output,audio.master);
  const shot=audio.ctx.shots[0],samples=shot.buffer.getChannelData(0);
  const peak=Math.max(...samples.map(Math.abs));
  assert.ok(peak>.1 && peak*shot.output.gain.value*MAX_VOICES<.40);

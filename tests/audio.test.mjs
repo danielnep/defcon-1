@@ -55,3 +55,15 @@ test('escudo, casco e implosão limitam rajadas e liberam suas vozes',()=>{
   assert.equal(audio.nodes,2);
  }finally{globalThis.AudioContext=previous;}
 });
+
+test('destruições por porte e ruptura interna do cargueiro',()=>{
+ const audio=new GameAudio();audio.ctx={currentTime:1,state:'running'};
+ const tones=[],noise=[];audio.note=(...v)=>tones.push(v);audio.noiseHit=(...v)=>noise.push(v);
+ for(const enemyType of ['scout','hunter','tank','boss'])audio.effect('kill',{enemyType});
+ assert.equal(tones.length,4);
+ for(let i=1;i<4;i++){assert.ok(tones[i][0]<tones[i-1][0]);assert.ok(tones[i][1]>tones[i-1][1]);}
+ audio.effect('kill',{enemyType:'boss'});assert.equal(tones.length,4);
+ audio.effect('hiveDown');assert.equal(noise.length,5);
+ audio.effect('dockOffline');assert.equal(noise.length,7);assert.ok(noise.at(-1)[2]>1);
+ audio.enabled=()=>false;audio.ctx.currentTime=2;audio.effect('dockOffline');assert.equal(noise.length,7);
+});

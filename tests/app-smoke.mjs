@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Game} from '../dist/engine.mjs';
 import {GameAudio} from '../dist/audio.mjs';
+import {damageDock} from '../dist/orbital-defense.mjs';
 import {RockFragments} from '../dist/rock-fragments.mjs';
 const acceptRock=RockFragments.prototype.accept;let rockCalls=0,rockAccepted=0;RockFragments.prototype.accept=function(e){rockCalls++;const accepted=acceptRock.call(this,e);if(accepted)rockAccepted++;return accepted;};
-const actualEffect=GameAudio.prototype.effect;let shotDispatches=0;
-GameAudio.prototype.effect=function(type){if(type==='shot')shotDispatches++;return actualEffect.call(this,type);};
+const actualEffect=GameAudio.prototype.effect;let shotDispatches=0;const destructionCues=[];
+GameAudio.prototype.effect=function(type,event){if(type==='shot')shotDispatches++;if(['kill','dockOffline'].includes(type))destructionCues.push([type,event?.enemyType]);return actualEffect.call(this,type,event);};
 let activeGame;const originalUpdate=Game.prototype.update;Game.prototype.update=function(dt){activeGame=this;return originalUpdate.call(this,dt);};
 const elements=new Map(),noop=()=>{},ctx=new Proxy({}, {get:(o,k)=>k.startsWith('create')?()=>({addColorStop:noop}):o[k]??noop,set:(o,k,v)=>(o[k]=v,true)});
 class Element{
@@ -78,3 +79,13 @@ assert.match(elements.get('modal-content').innerHTML,/Nave abatida/);click('retr
 click('pause');click('exit');click('settings');elements.get('new-pilot-name').value='Dani';click('create-pilot');assert.equal(saved().cores,0);assert.equal(saved().upgrades.cannon,0);assert.equal(saved().killRecords.total,0);const newProfile=JSON.parse(cache.get('defcon1-agents-v1')).active;assert.equal(newProfile,'pilot-2');click('modal-close');elements.get('pilot-profile').onchange({target:{value:'pilot-1'}});assert.equal(saved().upgrades.cannon,1);assert.ok(saved().killRecords[3]>=1);assert.ok(JSON.parse(cache.get('defcon1-agents-v1')).profiles['pilot-1'].history.length>=1);
 elements.get('survival-mode').onchange({target:{value:'normal'}});assert.equal(saved().reserveEnabled,false);click('endless-mode');click('start');advance(3);assert.equal(activeGame.reserveEnabled,false);assert.equal(elements.get('reserve-status').textContent,'SEM RESERVA');activeGame.escorts=[];activeGame.asteroids=[];activeGame.player.hp=1;activeGame.player.shield=0;activeGame.player.invul=0;activeGame.fireHostile(activeGame.player.x,activeGame.player.y,0,1);advance(44);assert.equal(activeGame.player.hp,0);assert.equal(activeGame.state,'dead');assert.match(elements.get('modal-content').innerHTML,/Nave abatida/);click('result-home');assert.equal(elements.get('survival-mode').value,'normal');click('flight-mode');assert.ok(elements.get('survival-choice').classes.has('hidden'));click('duel-mode');assert.ok(!elements.get('survival-choice').classes.has('hidden'));
 console.log('App smoke passed: immediate flight, nonblocking explanatory unlocks, repeat evolution notifications, profile creation and isolation, manual navigation, checkpoint XP, touch, overload/shield HUD, pause, abilities, delayed selection plus separate OK confirmation, consumed reserve persistence, checkpoint resume, death, honest upgrade progress, purchase, settings, endless and retry.');
+
+click('endless-mode');click('start');advance(4);assert.equal(activeGame.state,'playing');
+destructionCues.length=0;
+for(const kind of ['scout','hunter','tank']){
+ const e=activeGame.spawnEnemy(kind,activeGame.player.x+300,activeGame.player.y);
+ e.warning=0;activeGame.damageEnemy(e,10000);
+}
+const dock=activeGame.orbitalDock;damageDock(activeGame,dock.hp,{x:dock.x,y:dock.y});advance(2);
+assert.deepEqual(destructionCues,[['kill','scout'],['kill','hunter'],['kill','tank'],['dockOffline',undefined]]);
+console.log('Game events routed to audio with scout, hunter, tank and orbital hull avaria.');

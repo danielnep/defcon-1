@@ -258,7 +258,7 @@ function processEvents(){
   if(fatal)audio.effect('implosion');
   for(const e of events){
     audio.combatCue(e.type);
-    if(shouldPlayCombatEffect(e.type,fatal))audio.effect(e.type);
+    if(shouldPlayCombatEffect(e.type,fatal))audio.effect(e.type,e);
     if(e.type==='visualContact'){
       renderer.contactBursts.accept(game,e);
       if(e.material==='stone'||e.material==='metal')audio.effect(e.material==='stone'?'materialStone':'materialMetal');
