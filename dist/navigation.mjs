@@ -3,7 +3,7 @@ import {hash,seeded} from './agents/shared/index.mjs';
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export function avoidance(ship,game,{includePlayer=true}={}){let x=0,y=0;const obstacles=[...game.asteroids,...game.enemies.filter(e=>!e.dead),...game.escorts.filter(e=>e.role==='assault'&&e.hp>0)];if(includePlayer)obstacles.push(game.player);if(game.boss)obstacles.push(game.boss);for(const o of obstacles){if(o===ship)continue;const dx=ship.x-o.x,dy=ship.y-o.y,d=Math.hypot(dx,dy),safe=(ship.r||9)+(o.r||12)+34;if(d<safe){const force=(1-d/safe)*3.4,a=d>.01?Math.atan2(dy,dx):((ship.id||1)*2.4);x+=Math.cos(a)*force;y+=Math.sin(a)*force;}}return {x,y};}
 
-export function flightThrust(body,heading,speed,dashing,dt,grip=1,braking=false){
+export function flightThrust(body,heading,speed,dashing,dt,grip=1,braking=false,assist=false){
  const cx=Math.cos(heading),sy=Math.sin(heading),vx=body.vx||0,vy=body.vy||0;
  const forward=vx*cx+vy*sy,lateral=-vx*sy+vy*cx;
  const limit=(value,max)=>Math.max(-max,Math.min(max,value));
@@ -22,9 +22,16 @@ export function flightThrust(body,heading,speed,dashing,dt,grip=1,braking=false)
   const driveLimit=Math.min(speed,Math.sqrt(Math.max(0,ceiling*ceiling-lateral*lateral)));
   const thrust=forward<0?365:forward<speed*.78?385:590;
   axial=Math.max(0,Math.min(driveLimit-forward,thrust*dt));
+  // Flight computer: limited active RCS, not ambient friction or a velocity snap.
+  // The unassisted physics contract remains available for deterministic comparisons.
+  if(assist){
+   const overspeed=forward-speed;
+   if(overspeed>Math.max(2,speed*.035))axial=-Math.min(overspeed,overspeed*5*dt,1050*dt);
+   side=-limit(lateral,Math.min(165*grip*dt,Math.abs(lateral)*3.2*grip*dt));
+  }
  }
- body.retroLevel=!dashing&&braking?clamp01(-axial/Math.max(.001,320*dt)):0;
- body.rcsLevel=!dashing&&braking?limit(-side/Math.max(.001,197*dt),1):0;
+ body.retroLevel=!dashing&&(braking||assist)?clamp01(-axial/Math.max(.001,(braking?320:1050)*dt)):0;
+ body.rcsLevel=!dashing&&(braking||assist)?limit(-side/Math.max(.001,(braking?197:165)*dt),1):0;
  body.trimLevel=limit(lateral/120,1);
  // Never reconstruct the original momentum from projections; rotate only the impulse.
  body.vx=vx+cx*axial-sy*side;body.vy=vy+sy*axial+cx*side;

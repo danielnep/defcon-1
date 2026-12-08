@@ -69,6 +69,19 @@ export function combatCameraTarget(pilot,base,threats,blast,w,h,enabled=true){
  const ty=pilot.y+limit((loY+hiY)*.5-pilot.y,h*.22/zoom)*pull;
  return {x:tx,y:ty,zoom};
 }
+// Quiet flight gets a modest close-up; high speed opens the frame.
+ // A capital, courier or explosion framing request takes priority over this layer.
+export function adaptivePilotCamera(pilot,framed,threats,w,h,enabled=true){
+ if(!enabled||w<225||h<255)return framed;
+ if(framed.zoom<.965||Math.hypot(framed.x-pilot.x,framed.y-pilot.y)>25)return framed;
+ const speed=Math.hypot(pilot.vx||0,pilot.vy||0),boost=pilot.dashTime>0||speed>360;
+ let near=0;
+ for(const e of threats||[])if(e&&!e.dead&&e.hp>0&&e.warning<=.7&&Math.hypot(e.x-pilot.x,e.y-pilot.y)<430)near++;
+ const zoom=boost?.86:near===0?1.10:near===1?1.035:1;
+ const limit=(v,b)=>Math.max(-b,Math.min(b,v));
+ const lead=boost?.075:.055;
+ return {x:pilot.x+limit((pilot.vx||0)*lead,w*.09/zoom),y:pilot.y+limit((pilot.vy||0)*lead,h*.08/zoom),zoom};
+}
 export function easeFleetCamera(current,target,dt){
  const position=1-Math.exp(-Math.max(0,dt)*8),zoom=1-Math.exp(-Math.max(0,dt)*3.5),previous=Number.isFinite(current.zoom)?current.zoom:1;
  return {x:current.x+(target.x-current.x)*position,y:current.y+(target.y-current.y)*position,

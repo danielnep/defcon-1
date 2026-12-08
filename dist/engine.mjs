@@ -265,7 +265,7 @@ export class Game{
     if(control>.03){const wanted=Math.atan2(this.input.y,this.input.x),delta=Math.atan2(Math.sin(wanted-p.angle),Math.cos(wanted-p.angle));turn=clamp(delta*15*this.flight.turn,-maxTurn,maxTurn)*Math.min(1,control*2.5);}
     if(gravity)turn=turn*gravity.control+(gravity.torsion||0);
     p.angle=Math.atan2(Math.sin(p.angle+turn*dt),Math.cos(p.angle+turn*dt));p.turnRate+=(turn-p.turnRate)*(1-Math.exp(-dt*12));p.muzzle=Math.max(0,p.muzzle-dt);
-    const wantedSpeed=p.dashTime>0?920:(this.ship.speed+this.perks.speed*20)*this.flight.pace;p.speed+=(wantedSpeed-p.speed)*(1-Math.exp(-dt*18));flightThrust(p,p.angle,p.speed,p.dashTime>0,dt,this.flight.grip,this.braking);
+    const wantedSpeed=p.dashTime>0?920:(this.ship.speed+this.perks.speed*20)*this.flight.pace;p.speed+=(wantedSpeed-p.speed)*(1-Math.exp(-dt*18));flightThrust(p,p.angle,p.speed,p.dashTime>0,dt,this.flight.grip,this.braking,true);
     if(gravity){afterPlayerGravity(this,gravity.previous);if(this.state!=='playing')return;}
     this.cable.step(this,dt);playerRockContacts(this);if(this.state!=='playing')return;this.rockLaser.updatePlayer(this);
     if(this.orbitalDock)updateDock(this,dt);
