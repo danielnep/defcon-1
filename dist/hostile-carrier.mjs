@@ -78,5 +78,5 @@ export function updateHostileCarrier(g,dt){
   for(const side of [-1,1])g.fireHostile(h.x+side*57,h.y+43,a+side*.15,238,4,'bullet',5);
   h.nextShot=g.time+3.7;g.emit('enemyShot');
  }
- if(h.alarm!==null&&h.wingCount<(g.mode==='duel'?10:24)&&g.time>=h.nextWing&&close(g.player,h)<1250)dispatchHiveWing(g,h);
+ if(!g.contactMission&&h.alarm!==null&&h.wingCount<(g.mode==='duel'?10:24)&&g.time>=h.nextWing&&close(g.player,h)<1250)dispatchHiveWing(g,h);
 }

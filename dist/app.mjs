@@ -62,7 +62,7 @@ function showMissionCard(source,title,copy,tone='alert'){
  $('mission-card-copy').textContent=copy;
  missionCard.dataset.tone=tone;
  missionCard.hidden=false;
- missionCardUntil=performance.now()+(title==='Mensageiro em voo'?1500:3600);audio.radioDuck?.();
+ missionCardUntil=performance.now()+(title==='Mensageiro em voo'?1500:source==='ALERTA VERMELHO'?1880:3600);audio.radioDuck?.();
 }
 function contactRadio(text){if(!missionSignal)return;missionSignal.textContent=text;missionSignal.hidden=false;missionSignalUntil=performance.now()+2900;}
 function readHullShape(){
@@ -326,8 +326,10 @@ function processEvents(){
     else if(e.type==='hiveAlarm')banner('ALARME HOSTIL / CAÇAS DO VESPEIRO A CAMINHO');
     else if(e.type==='hiveWing')renderer.floating(e.x,e.y,'VESPEIRO / '+e.count+' EM VOO','#ffbe9a');
     else if(e.type==='hiveDown')banner('VESPEIRO NEUTRALIZADO / CAÇAS AINDA NO SETOR');
-    else if(e.type==='contactDistress')showMissionCard('COMANDO ORBITAL','Proteja o cargueiro','Casco avariado. Afaste os caças do Vespeiro das baias.');
+    else if(e.type==='contactDistress')contactRadio('Alerta vermelho · Saída da baia');
+    else if(e.type==='contactLaunch')showMissionCard('ALERTA VERMELHO','Proteja o cargueiro','Intercepte os caças do Vespeiro antes que destruam a plataforma.');
     else if(e.type==='courierBrief')contactRadio('Central de Inteligência: Mensageiro prestes a partir. Prepare a interceptação.');
+    else if(e.type==='contactSectorSecured')contactRadio('Primeira ala repelida · Mantenha o perímetro');
     else if(e.type==='contactSortie')contactRadio(e.label+' · Proteja o cargueiro');
     else if(e.type==='contactClear')contactRadio('Cargueiro seguro · Vespeiro em retirada');
     else if(e.type==='contactLost')results(false);

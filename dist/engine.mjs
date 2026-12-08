@@ -245,7 +245,7 @@ export class Game{
       const rival=this.spawnEnemy('hunter',p.x+dx*365-dy*65,p.y+dy*365+dx*65);
       rival.duelist=true;rival.pilot=DUEL_PILOTS[rival.id%DUEL_PILOTS.length];this.duelRival=rival;
     }
-    if(this.mode!=='duel'&&this.spawnTimer<=0&&this.ruptureMission?.clearAt==null&&!this.siegeMission&&(!this.interceptMission||this.stageTime>=6&&this.interceptMission.clearAt===null)&&(!this.contactMission||this.stageTime>=6.8&&this.contactMission.withdrawAt===null)&&!(this.mode==='campaign'&&this.stage===4)){const stage=this.mode==='endless'?Math.min(3,Math.floor(this.time/38)):this.stage;this.encounters.update(this,stage);this.spawnTimer=.18;if(this.mode==='endless'&&stage!==Math.min(this.stage,3)){this.stage=stage;this.emit('sector',{stage});}}
+    if(this.mode!=='duel'&&this.spawnTimer<=0&&this.ruptureMission?.clearAt==null&&!this.siegeMission&&(!this.interceptMission||this.stageTime>=6&&this.interceptMission.clearAt===null)&&!this.contactMission&&!(this.mode==='campaign'&&this.stage===4)){const stage=this.mode==='endless'?Math.min(3,Math.floor(this.time/38)):this.stage;this.encounters.update(this,stage);this.spawnTimer=.18;if(this.mode==='endless'&&stage!==Math.min(this.stage,3)){this.stage=stage;this.emit('sector',{stage});}}
     updateHostileCarrier(this,dt);updateContactSorties(this);updateIntercept(this);
     for(const e of this.enemies){if(e.dead)continue;e.age+=dt;e.hit=Math.max(0,e.hit-dt);e.warning-=dt;if(e.warning>0)continue;if(e.interceptCourier){moveCourier(this,e,dt);continue;}e.slow=Math.max(0,(e.slow||0)-dt);e.fire-=dt;moveEnemy(this,e,dt);if(!e.dead)attackEnemy(this,e);}
     this.rockLaser.updateEnemies(this);
