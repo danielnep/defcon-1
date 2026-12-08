@@ -1,3 +1,4 @@
+import {drawLilasCraft} from './lilas-craft.mjs';
 const palettes={lancer:['#d9d4ef','#cdb3ff'],cyclone:['#e5d5c3','#ffcb87'],bastion:['#c4ded7','#81ffd8'],player:['#d9e8f0','#80e8ff'],assault:['#bdcedf','#9ef2ff'],scout:['#ffd7aa','#ff8863'],hunter:['#eed3bb','#ff975f'],gunner:['#81778b','#ff756b'],tank:['#a3949b','#ffc27d'],boss:['#9c8f9d','#ff7866'],interceptor:['#b4a9cb','#cfb2ff'],guardian:['#b0c7c7','#81ffd8']};
 const path=(c,points,fill,stroke)=>{c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.stroke();}};
 const aftPorts={
@@ -113,6 +114,9 @@ function drawVanguarda(c,size,hit,variant){
 
 // Small fabricated hulls. Silhouette, moving hardware and light identify each role.
 export function drawCraft(c,size,kind='player',hit=0,geometry='rail',hullShape='arco'){
+ // Initial candidate: use approved visual direction in the default player/ally hull only.
+ // Alternate geometry and boss/capital mechanics remain unchanged until visual regression QA.
+ if(kind==='player'&&hullShape==='arco'&&drawLilasCraft(c,size,kind,hit))return;
  if(kind==='player'){drawVanguarda(c,size,hit,hullShape);return;}
  if(kind!=='boss'){drawDelta(c,kind,size,hit,geometry,hullShape);return;}
  const [metal,accent]=palettes[kind]||palettes.scout;c.save();c.scale(size,size);c.lineWidth=.018;const g=c.createLinearGradient(0,-.75,0,.7);g.addColorStop(0,metal);g.addColorStop(.25,'#3b4354');g.addColorStop(.55,'#161d2c');g.addColorStop(1,metal);const fill=hit>0?'#f3fbff':g;
