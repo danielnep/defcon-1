@@ -564,3 +564,6 @@ html[data-layout="mobile"] #hud #dash{left:auto;}
 #hud #orbital-minimap .radar-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px;min-width:0}
 #hud #radar-anomaly{font:650 10px/1.18 system-ui;letter-spacing:0;white-space:nowrap}
 #hud #radar-anomaly[hidden]{display:none}
+
+.modal[data-kind="hangar"] .ship-handling{margin:-3px 0 12px;padding:3px 0 3px 9px;border-left:2px solid #a9ccef8c;font:500 12px/1.4 system-ui;color:#cfdcf1}
+.modal[data-kind="hangar"] .ship-handling span{font:700 9px monospace;letter-spacing:.08em;color:#a6e7ff;margin-right:5px}

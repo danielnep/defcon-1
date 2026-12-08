@@ -4,6 +4,14 @@ export const FLEET=Object.freeze([
  {id:'cyclone',name:'Ciclone',code:'XF—03',kind:'cyclone',role:'Controle de formações',copy:'Três feixes em leque estreito. Cobre uma área maior à frente.',color:'#ffcb87',weapon:'fan',damage:12,rate:.3,speed:230,shield:95,stats:[78,90,63]},
  {id:'bastion',name:'Bastião',code:'XF—04',kind:'bastion',role:'Defesa de campo',copy:'Escudo de alta capacidade e dois canhões de impacto. Avança mais devagar.',color:'#81ffd8',weapon:'impact',damage:21,rate:.34,speed:205,shield:150,stats:[82,67,100]}
 ]);
+// Separate steering response from weapon balance and saved upgrades.
+const HANDLING=Object.freeze({
+ vanguard:Object.freeze({turn:1,grip:1,style:'Curva equilibrada · deriva moderada'}),
+ lancer:Object.freeze({turn:.92,grip:.79,style:'Preserva a deriva por mais tempo · favorece alinhar o tiro antes da curva'}),
+ cyclone:Object.freeze({turn:1.16,grip:1.15,style:'Gira mais rápido · muda de linha com facilidade'}),
+ bastion:Object.freeze({turn:.82,grip:1.35,style:'Gira mais devagar · segura a trajetória quando alinha'})
+});
+export const hullHandling=id=>HANDLING[id]??HANDLING.vanguard;
 export const emptyUpgrades=()=>({hull:0,cannon:0,pulse:0,magnet:0});
 export const shipSpec=id=>FLEET.find(s=>s.id===id)||FLEET[0];
 export function normalizeFleet(inventory){
