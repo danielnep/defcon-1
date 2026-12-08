@@ -588,6 +588,15 @@ export class Renderer{
   if(game.state==='dead'&&Number.isFinite(game.implosionAge))drawImplosion(this,game,game.implosionAge,reduced);
   this.drawRockLaser(game);this.contactBursts.draw(this,game,reduced);this.drawOrbitalView(game);
   if(game.state==='playing')this.rockFragments.step(dt);for(const layer of ['far','near'])for(const fx of this.rockFragments.items)if(fx.layer===layer&&(this.effects&&this.budget.quality>=.8||fx.r>=2.5))this.particle(fx);
+  const courier=game.interceptMission?.courier;
+  if(courier&&!courier.dead&&courier.hp>0){
+   const q=this.pos(courier.x,courier.y);
+   if(q.x>26&&q.x<this.w-26&&q.y>67&&q.y<this.h-34){
+    c.save();c.strokeStyle='#ffc675';c.fillStyle='#ffe4be';c.lineWidth=1.3;
+    for(const side of [-1,1]){const x=q.x+side*28;c.beginPath();c.moveTo(x-side*7,q.y-11);c.lineTo(x,q.y-11);c.lineTo(x,q.y+11);c.lineTo(x-side*7,q.y+11);c.stroke();}
+    c.font='700 10px monospace';c.textAlign='center';c.shadowColor='#03040a';c.shadowBlur=4;c.fillText('MENSAGEIRO',q.x,q.y-34);c.restore();
+   }
+  }
   this.targetMarker(game);for(const e of game.enemies)this.threat(e,p);if(this.effects){const step=this.budget.quality<.8?2:1;for(let i=0;i<game.particles.length;i+=step)this.particle(game.particles[i]);}for(const ring of game.rings){const s=this.pos(ring.x,ring.y);if(ring.kind==='destruction'){this.glow(s.x,s.y,ring.max*.45,'gold',Math.pow(Math.max(0,ring.life/ring.total),3));continue;}c.save();c.globalAlpha=Math.max(0,ring.life/ring.total);c.strokeStyle=ring.color;c.lineWidth=ring.max>150?2:1.2;circle(c,s.x,s.y,ring.r,null,c.strokeStyle);if(this.effects&&ring.max<160){c.globalAlpha*=.3;c.lineWidth=5;circle(c,s.x,s.y,ring.r,null,c.strokeStyle);}c.restore();}
   for(const label of this.labels){label.life-=dt;const s=this.pos(label.x,label.y);c.globalAlpha=clamp(label.life*2,0,1);c.fillStyle=label.color;c.textAlign='center';c.font='10px monospace';c.fillText(label.text,s.x,s.y-(1.1-label.life)*35);}this.labels=this.labels.filter(l=>l.life>0);c.globalAlpha=1;c.restore();if(impact){const s=this.pos(p.x,p.y),hull=impact.kind==='hull';c.save();c.globalAlpha=.45+.55*impact.fade;c.strokeStyle=hull?'#ff8069':'#93e8ff';c.lineWidth=hull?3:2;circle(c,s.x+this.sceneShiftX,s.y+this.sceneShiftY,hull?25:32,null,c.strokeStyle);c.fillStyle=c.strokeStyle;c.font='bold 12px monospace';c.textAlign='center';c.fillText(hull?'CASCO ATINGIDO':'ESCUDO ATINGIDO',this.w*.5,Math.max(90,this.h*.18));c.restore();}if(p.hp/p.maxHp<.28){const g=c.createRadialGradient(this.w*.5,this.h*.5,Math.min(this.w,this.h)*.3,this.w*.5,this.h*.5,Math.max(this.w,this.h)*.6);g.addColorStop(0,'#ff554500');g.addColorStop(1,`rgba(180,35,25,${.14+.05*Math.sin(this.time*5)})`);c.fillStyle=g;c.fillRect(0,0,this.w,this.h);}
  }
