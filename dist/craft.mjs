@@ -25,27 +25,46 @@ export function deltaOutline(kind,variant='arco'){
  const wing=span*(variant==='delta'?1:.92);
  return [[nose,0],[.43,-.19],[sweep,-wing],[-.68,-.39],[-1.10,-.32],[-.91,0],[-1.10,.32],[-.68,.39],[sweep,wing],[.43,.19]];
 }
+const finish=(signature,marks,hostile=false)=>Object.freeze({signature,marks,hostile});
+const FINISH=Object.freeze({
+ player:finish('ceramic',1),lancer:finish('rail',2),cyclone:finish('swept',3),bastion:finish('shielding',2),
+ scout:finish('signal',1,true),hunter:finish('ribs',2,true),gunner:finish('weapons',3,true),tank:finish('plating',2,true),
+ assault:finish('patrol',1),interceptor:finish('pursuit',2),guardian:finish('guard',2),
+});
+export const craftFinish=kind=>Object.hasOwn(FINISH,kind)?FINISH[kind]:FINISH.player;
 // Clean, sculpted delta hulls: large continuous surfaces, one accent per wing.
 function drawDelta(c,kind,size,hit,geometry,hullShape){
  const [metal,accent]=palettes[kind]||palettes.scout;
  const [nose,span,sweep]=DELTA_CLASSES[kind]||DELTA_CLASSES.player;
- const wing=span*(hullShape==='delta'?1:.92);
+ const wing=span*(hullShape==='delta'?1:.92),finish=craftFinish(kind);
  c.save();c.scale(size,size);c.lineJoin='round';c.lineCap='round';c.lineWidth=.025;
+ const outline=deltaOutline(kind,hullShape);
+ c.save();c.translate(-.035,.05);path(c,outline,'#0b1224');c.restore();
  const hull=c.createLinearGradient(0,-wing,0,wing);
- hull.addColorStop(0,'#e0e5ef');hull.addColorStop(.38,metal);hull.addColorStop(1,'#49566e');
- path(c,deltaOutline(kind,hullShape),hit>0?'#ffffff':hull,'#ced8eb');
+ hull.addColorStop(0,finish.hostile?'#e6c7bc':'#e4ecf6');hull.addColorStop(.42,metal);hull.addColorStop(1,finish.hostile?'#594157':'#425872');
+ path(c,outline,hit>0?'#ffffff':hull,finish.hostile?'#dcb9be':'#ceddef');
  const spine=c.createLinearGradient(-.8,0,nose,0);
  spine.addColorStop(0,'#46546b');spine.addColorStop(.6,'#a0afc3');spine.addColorStop(1,'#edf1fa');
  path(c,[[nose,0],[.16,-.18],[-.82,-.15],[-.93,0],[-.82,.15],[.16,.18]],spine);
  for(const side of [-1,1]){
-  path(c,[[.28,side*.23],[sweep+.10,side*wing*.85],[-.66,side*.44]],'#29384c');
-  c.strokeStyle=accent;c.lineWidth=.052;c.beginPath();c.moveTo(-.18,side*.32);c.lineTo(sweep+.14,side*wing*.70);c.stroke();
+  const root=wing*.37, shoulder=wing*(finish.marks===3?.62:.68);
+  const inset=c.createLinearGradient(-.7,side*root,.23,side*shoulder);
+  inset.addColorStop(0,finish.hostile?'#2b2334':'#20334b');inset.addColorStop(1,finish.hostile?'#733d4a':'#4a6884');
+  path(c,[[.25,side*.216],[sweep+.095,side*wing*.86],[-.64,side*wing*.46]],inset);
+  c.strokeStyle='#ecf3fc72';c.lineWidth=.027;c.beginPath();c.moveTo(.22,side*.217);c.lineTo(-.22,side*root);c.stroke();
+  c.strokeStyle=accent;c.lineWidth=.047;c.beginPath();
+  for(let i=0;i<finish.marks;i++){
+   const start=-.27-i*.095,outer=side*(root+i*wing*.10);
+   c.moveTo(start,outer);c.lineTo(start-.135-i*.009,outer+side*wing*.13);
+  }
+  c.stroke();
   const [ax,ay]=aftNozzle(kind,1,side);
   path(c,[[ax-.05,ay-.10],[ax+.38,ay-.10],[ax+.49,ay],[ax+.38,ay+.10],[ax-.05,ay+.10]],'#17253b');
   c.strokeStyle=accent;c.lineWidth=.085;c.beginPath();c.moveTo(ax,ay-.055);c.lineTo(ax,ay+.055);c.stroke();
  }
  const glass=c.createLinearGradient(-.24,0,.5,0);glass.addColorStop(0,'#151f35');glass.addColorStop(.75,accent);glass.addColorStop(1,'#eaf5ff');
- path(c,[[-.30,0],[.06,-.105],[.54,0],[.06,.105]],glass);
+ path(c,[[-.31,0],[.05,-.125],[.57,0],[.05,.125]],'#132239');
+ path(c,[[-.22,0],[.07,-.078],[.48,0],[.07,.078]],glass);
  if(geometry==='needle'){c.strokeStyle='#edf2ff';c.lineWidth=.035;c.beginPath();c.moveTo(.53,0);c.lineTo(nose+.06,0);c.stroke();}
  c.restore();
 }

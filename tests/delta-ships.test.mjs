@@ -12,3 +12,12 @@ test('all eleven small craft have a distinct swept triangular silhouette and aft
   assert.ok(aftNozzle(kind,1,1)[0]<0);
  }
 });
+test('craft surface treatment differentiates combat roles, preserves silhouettes and stays bounded',async()=>{
+ const {craftFinish}=await import('../dist/craft.mjs');
+ assert.equal(typeof craftFinish,'function');
+ const profiles=['player','lancer','cyclone','bastion','scout','hunter','gunner','tank'].map(craftFinish);
+ assert.equal(new Set(profiles.map(p=>p.signature)).size,profiles.length);
+ assert.ok(profiles.slice(0,4).every(p=>!p.hostile));assert.ok(profiles.slice(4).every(p=>p.hostile));
+ assert.ok(profiles.every(p=>p.marks>=1&&p.marks<=3));
+ assert.deepEqual(craftFinish('invalid'),craftFinish('player'));
+});
