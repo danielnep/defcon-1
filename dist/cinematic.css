@@ -387,3 +387,25 @@
  #hud #wing-console .wing-line{grid-template-columns:36px minmax(0,1fr) 36px}
  #hud #wing-recall{min-height:32px}
 }
+
+/* Orbital B — shared surfaces, with the existing mode-specific layout. */
+#hud,.orbital-settings{--orbital-blue:#1F98FF;--orbital-lilac:#8B5CF6}
+#hud :is(#flight-telemetry,#flight-mission,#score-tile,#boss-hud,#evolution-hud,.capacitor-hud){
+ background:linear-gradient(110deg,#091320ed,#050810bc);
+ border-radius:5px;box-shadow:inset 0 0 0 1px #7891bd48;
+}
+#hud #flight-mission{border-left-color:var(--orbital-lilac)}
+#hud #shield-bar,#hud #evolution-bar{background:linear-gradient(90deg,var(--orbital-blue),var(--orbital-lilac));box-shadow:none}
+#hud #orbital-minimap #wing-map{background:radial-gradient(ellipse,#10223cde,#050915d6 75%);border-radius:5px}
+#hud #wing-balance::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--orbital-blue),#eef1ff var(--split),var(--orbital-lilac))}
+#hud #wing-balance::-moz-range-track{background:linear-gradient(90deg,var(--orbital-blue),#eef1ff var(--split),var(--orbital-lilac))}
+.orbital-settings{margin:1rem 0;color:#eef2fc}
+.orbital-settings h3{margin:0 0 .6rem}
+.orbital-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px}
+.orbital-card{display:grid;align-content:start;grid-template-columns:minmax(0,1fr) auto;gap:4px 7px;padding:10px 12px;border:1px solid #7085ac68;border-radius:7px;background:linear-gradient(140deg,#122136,#080d17)}
+.orbital-card strong,.orbital-card span{grid-column:1/-1}
+.orbital-card span,.orbital-settings p{font-size:.8rem;color:#c4cfe2}
+.orbital-card input{min-width:0;width:100%;height:26px;margin:0;accent-color:var(--orbital-blue)}
+.orbital-card output{align-self:center;font-variant-numeric:tabular-nums}
+.orbital-settings button{border-color:var(--orbital-blue);color:#edf6ff;background:#0b3158}
+#visual-status{margin-inline-start:.7em}

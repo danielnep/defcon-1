@@ -63,24 +63,24 @@ export class ContactBursts{
   });
   this.items.push({style,x:event.x,y:event.y,nx:event.nx,ny:event.ny,material:event.material,time:game.time,rays});
  }
- draw(renderer,game,reduced=false){
+ draw(renderer,game,reduced=false,brightness=1){
   if(game!==this.game)return;
   const c=renderer.c;
   for(let i=this.items.length-1;i>=0;i--){
    const e=this.items[i],t=(game.time-e.time)/e.style.life;
    if(t>=1){this.items.splice(i,1);continue;}
    const q=renderer.pos(e.x,e.y);if(!renderer.visible(q,e.style.reach+20))continue;
-   const power=1-t,step=reduced||renderer.budget.quality<.8?3:1;
+   const power=1-t,light=brightness,step=reduced||renderer.budget.quality<.8?3:1;
    const large=e.material==='mineral'||e.material==='shatter';
    c.save();c.translate(q.x,q.y);
    if(large&&!reduced){
     const span=17+39*t;
-    c.fillStyle=e.style.rgb;c.globalAlpha=.16*power*power;
+    c.fillStyle=e.style.rgb;c.globalAlpha=light*.16*power*power;
     c.beginPath();c.arc(0,0,span,0,Math.PI*2);c.fill();
-    c.strokeStyle=e.style.hot;c.globalAlpha=.57*power*power;c.lineWidth=1.4;
+    c.strokeStyle=e.style.hot;c.globalAlpha=light*.57*power*power;c.lineWidth=1.4;
     c.beginPath();c.moveTo(-span,0);c.lineTo(span,0);c.moveTo(0,-span*.6);c.lineTo(0,span*.6);c.stroke();
    }
-   c.strokeStyle=e.style.rgb;c.globalAlpha=power*.9;c.lineWidth=1.65;c.lineCap='round';
+   c.strokeStyle=e.style.rgb;c.globalAlpha=light*power*.9;c.lineWidth=1.65;c.lineCap='round';
    if(!reduced||t<.35){
     c.beginPath();
     for(let k=0;k<e.rays.length;k+=step){const r=e.rays[k],trail=(reduced?.25:large?.11+t:t)*e.style.reach*r.speed,lead=trail+3+13*r.tail*power;
@@ -90,7 +90,7 @@ export class ContactBursts{
    }
    // Batched secondary layer: luminous cores and short, square fragments.
    if(!reduced&&renderer.budget.quality>=.8){
-    c.globalAlpha=.75*power*power;c.strokeStyle=e.style.hot;c.lineWidth=.8;
+    c.globalAlpha=light*.75*power*power;c.strokeStyle=e.style.hot;c.lineWidth=.8;
     c.beginPath();
     for(let k=0;k<e.rays.length;k+=3){
      const r=e.rays[k],v=t*e.style.reach*r.speed;
@@ -98,7 +98,7 @@ export class ContactBursts{
     }
     c.stroke();
     if(large||e.material==='hull'){
-     c.fillStyle=e.style.rgb;c.globalAlpha=.65*power;
+     c.fillStyle=e.style.rgb;c.globalAlpha=light*.65*power;
      for(let k=1;k<e.rays.length;k+=4){
       const r=e.rays[k],v=(.06+t)*e.style.reach*r.speed,sz=.7+2.6*r.tail*power;
       c.fillRect(r.x*v,r.y*v,sz,sz*.8);
@@ -107,10 +107,10 @@ export class ContactBursts{
    }
    if(e.material==='shield'||e.material==='mineral'||e.material==='shatter'){
     c.save();c.rotate(Math.atan2(e.ny,e.nx));
-    c.globalAlpha=.75*power;c.lineWidth=e.material==='shield'?2.1:1.3;c.beginPath();
+    c.globalAlpha=light*.75*power;c.lineWidth=e.material==='shield'?2.1:1.3;c.beginPath();
     c.ellipse(1,0,5+(reduced?4:12*t),11+(reduced?5:21*t),0,-1.05,e.material==='shield'?1.05:Math.PI*1.45);c.stroke();c.restore();
    }
-   c.fillStyle=e.style.hot;c.globalAlpha=.85*power*power;
+   c.fillStyle=e.style.hot;c.globalAlpha=light*.85*power*power;
    c.beginPath();c.arc(0,0,1+4.5*power,0,Math.PI*2);c.fill();c.restore();
   }
  }

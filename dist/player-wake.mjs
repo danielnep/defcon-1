@@ -19,7 +19,9 @@ export class PlayerWake {
   this.trail.sample(t,active?[-1,1].map(side=>aftWake(p,kind,SIZE,side)):[],active);
   if(active)for(const lane of this.trail.lanes)if(lane[0]?.t===t)lane[0].generation=this.generation;
  }
- draw(c,game,project){
+ draw(c,game,project,length=.4){
+  this.trail.life=length<=.4?LIFE*length/.4:LIFE+(length-.4)*(.5-LIFE)/.6;
+  if(length<=0)return;
   if(this.game!==game||game.state==='dead')return;
   const t=game.time;this.trail.prune(t);
   c.save();c.globalCompositeOperation='source-over';c.lineCap='round';c.lineJoin='round';
@@ -28,11 +30,11 @@ export class PlayerWake {
     const f=1-(band+.5)/BANDS;let drawn=false;c.beginPath();
     for(let i=1;i<lane.length;i++){
      const a=lane[i-1],b=lane[i];if(a.generation!==b.generation)continue;
-     const age=(t-(a.t+b.t)/2)/LIFE;if(Math.min(BANDS-1,Math.max(0,Math.floor(age*BANDS)))!==band)continue;
+     const age=(t-(a.t+b.t)/2)/this.trail.life;if(Math.min(BANDS-1,Math.max(0,Math.floor(age*BANDS)))!==band)continue;
      const u=project(a.x,a.y),v=project(b.x,b.y);if(![u.x,u.y,v.x,v.y].every(Number.isFinite))continue;
      c.moveTo(u.x,u.y);c.lineTo(v.x,v.y);drawn=true;
     }
-    if(drawn){c.strokeStyle=this.gold?'#ffd087':'#74c9ff';c.globalAlpha=.90*f;c.lineWidth=(3.8*f+.35)*this.widthScale;c.stroke();c.strokeStyle=this.gold?'#fff0c2':'#e5f5ff';c.globalAlpha=.80*f;c.lineWidth=(1.25*f+.25)*this.widthScale;c.stroke();}
+    if(drawn){c.strokeStyle=this.gold?'#ffd087':'#1F98FF';c.globalAlpha=.90*f;c.lineWidth=(3.8*f+.35)*this.widthScale;c.stroke();c.strokeStyle=this.gold?'#fff0c2':'#e5f5ff';c.globalAlpha=.80*f;c.lineWidth=(1.25*f+.25)*this.widthScale;c.stroke();}
    }
   }c.restore();
  }

@@ -10,6 +10,7 @@ import {PropulsionFX} from './propulsion-fx.mjs';
 import {PlayerWake} from './player-wake.mjs';
 import {RenderBudget,pixelRatio} from './render-budget.mjs';
 import {turretMount} from './boss.mjs';
+import {visualSettings} from './orbital-style.mjs';
 import {createGpuSky} from './gpu-sky.mjs';
 import {TAU,clamp,dist} from './engine.mjs';
 import {shipSpec} from './fleet.mjs';
@@ -25,9 +26,14 @@ function circle(c,x,y,r,fill,stroke){c.beginPath();c.arc(x,y,Math.max(.1,r),0,TA
 function seeded(seed=9217){return()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};}
 export class Renderer{
  constructor(canvas,{createCanvas,skyCanvas}={}){
-  this.rockFragments=new RockFragments();this.contactBursts=new ContactBursts();this.propulsionFX=new PropulsionFX();this.playerWakeFX=new PlayerWake();this.budget=new RenderBudget();this.deviceDpr=1;this.canvas=canvas;this.gpuSky=createGpuSky(skyCanvas);this.c=canvas.getContext('2d',{alpha:!!this.gpuSky});this.w=430;this.h=820;this.dpr=1;this.time=0;this.camera={x:0,y:0};this.effects=true;this.wakePaths=[[],[]];this.labels=[];this.atlas=null;
+  this.visual=visualSettings();this.rockFragments=new RockFragments();this.contactBursts=new ContactBursts();this.propulsionFX=new PropulsionFX();this.playerWakeFX=new PlayerWake();this.budget=new RenderBudget();this.deviceDpr=1;this.canvas=canvas;this.gpuSky=createGpuSky(skyCanvas);this.c=canvas.getContext('2d',{alpha:!!this.gpuSky});this.w=430;this.h=820;this.dpr=1;this.time=0;this.camera={x:0,y:0};this.effects=true;this.wakePaths=[[],[]];this.labels=[];this.atlas=null;
   this.surface=createCanvas||((w,h)=>{if(typeof OffscreenCanvas!=='undefined')return new OffscreenCanvas(w,h);if(typeof document!=='undefined'&&document.createElement){const s=document.createElement('canvas');s.width=w;s.height=h;return s;}return null;});
-  const random=seeded();this.stars=[104,64,44,28,16].flatMap((count,layer)=>Array.from({length:count},()=>({x:random(),y:random(),r:.45+layer*.17+random()*.4,layer,alpha:.22+random()*.5})));this.nebula=null;this.planet=null;this.backdrop=null;this.starTiles=null;this.sky2d=null;this.sky2dTiles=null;this.rockShades=new WeakMap();this.distantPlanetSprites=new Map();this.glows={};for(const [key,color]of Object.entries({player:'#80e8ff',enemy:'#ff6655',gold:'#ffd087',plasma:'#cf9bff',mint:'#81ffd8'}))this.glows[key]=this.makeGlow(color);
+  const random=seeded();
+  const starLayers=(counts,rng)=>counts.flatMap((count,layer)=>Array.from({length:count},()=>({
+   x:rng(),y:rng(),r:.45+layer*.17+rng()*.4,layer,alpha:.22+rng()*.5
+  })));
+  this.stars=starLayers([104,64,44,28,16],random).concat(starLayers([316,176,121,57,32],seeded(7231)));
+  this.nebula=null;this.planet=null;this.backdrop=null;this.starTiles=null;this.sky2d=null;this.sky2dTiles=null;this.rockShades=new WeakMap();this.distantPlanetSprites=new Map();this.glows={};for(const [key,color]of Object.entries({player:'#80e8ff',enemy:'#ff6655',gold:'#ffd087',plasma:'#cf9bff',mint:'#81ffd8'}))this.glows[key]=this.makeGlow(color);
   this.rocks=Array.from({length:12},(_,i)=>this.makeRock(1231+i*11));this.scenicRocks=null;
   this.decorativeRocks=[8,5,2].flatMap((count,layer)=>Array.from({length:count},(_,i)=>{
    const anchors=[[.18,.28],[.73,.22],[.58,.77],[.93,.53]];
@@ -39,6 +45,12 @@ export class Renderer{
    bitmap.onload=()=>{this.earthAtlas=bitmap;};
    bitmap.src=new URL('./earth-rotation.webp',import.meta.url).href;
   }
+ }
+ setVisualSettings(values){
+  const next=visualSettings(values);
+  if(next.stars!==this.visual.stars){this.starTiles=null;this.sky2d=null;this.sky2dTiles=null;}
+  if(next.nebula!==this.visual.nebula)this.nebula=null;
+  this.visual=next;
  }
  resize(w,h,dpr=1){this.w=w;this.h=h;this.deviceDpr=dpr;this.backdrop=null;this.starTiles=null;this.sky2d=null;this.sky2dTiles=null;this.budget.reset();this.applyRenderBudget();}
  applyRenderBudget(){this.dpr=pixelRatio(this.w,this.h,this.deviceDpr,this.budget.quality);this.canvas.width=Math.round(this.w*this.dpr);this.canvas.height=Math.round(this.h*this.dpr);this.c.imageSmoothingEnabled=true;this.c.imageSmoothingQuality='high';this.gpuSky?.resize(this.w,this.h,this.dpr*this.budget.quality);}
@@ -58,6 +70,7 @@ export class Renderer{
    [530,440,290,'#8a609e']
   ];
   c.globalCompositeOperation='source-over';
+  c.globalAlpha=this.visual.nebula/250;
   for(const [x,y,r,color] of clouds){
    const g=c.createRadialGradient(x,y,0,x,y,r);
    g.addColorStop(0,color+'30');g.addColorStop(.40,color+'19');
@@ -97,19 +110,20 @@ export class Renderer{
  baseSpace(c,w,h){
   c.fillStyle='#030206';c.fillRect(0,0,w,h);
   const base=c.createRadialGradient(w*.7,h*.25,0,w*.5,h*.5,Math.max(w,h));
-  base.addColorStop(0,'#100d1c');base.addColorStop(.48,'#080711');base.addColorStop(1,'#020307');c.fillStyle=base;c.fillRect(0,0,w,h);
+  base.addColorStop(0,'#070913');base.addColorStop(.48,'#04060c');base.addColorStop(1,'#020307');c.fillStyle=base;c.fillRect(0,0,w,h);
   drawSideSun(c,w,h);
  }
  starfield(w,h,limit=1440){
   const colors=[
-   ['#edf4ff','#b2c5ea','#b0a0e4'],['#9acbff','#d1e4ff','#b4d7ff'],
-   ['#bb9aff','#ecd1ff','#a7a5fc'],['#f9f5ff','#b7e9ff','#ede0ff'],
-   ['#89b5ff','#ceadff','#fff0dd']
+   ['#1F98FF','#8B5CF6','#adc6ef'],['#8B5CF6','#1F98FF','#bea5f7'],
+   ['#1F98FF','#8B5CF6','#c5d6ff'],['#accfff','#1F98FF','#af8bff'],
+   ['#8B5CF6','#a6cfff','#fff0dd']
   ];
   const scale=Math.min(1,limit/Math.max(w,h)),tw=Math.max(1,Math.round(w*scale)),th=Math.max(1,Math.round(h*scale));
   const tiles=STAR_PLANES.map(()=>this.surface(tw,th));
   const contexts=tiles.map(tile=>tile?.getContext('2d'));
   for(const [i,s] of this.stars.entries()){
+   if(((i*61)%101)>=this.visual.stars*1.01)continue;
    const layer=contexts[s.layer];if(!layer)continue;
    layer.globalAlpha=s.alpha*(.67+.14*s.layer);
    layer.fillStyle=colors[s.layer][i%3];
@@ -234,7 +248,7 @@ export class Renderer{
  capturePlayerWake(game){this.playerWakeFX.capture(game);}
  drawPropulsion(game){
   if(game.playerLaunch&&game.time<.74)return;
-  this.playerWakeFX.draw(this.c,game,(x,y)=>this.pos(x,y));
+  this.playerWakeFX.draw(this.c,game,(x,y)=>this.pos(x,y),this.visual.wake/100);
   this.propulsionFX.step(game,this.budget.quality);
   const c=this.c;c.save();c.globalCompositeOperation='lighter';
   for(const fx of this.propulsionFX.particles){
@@ -587,7 +601,7 @@ export class Renderer{
     c.save();c.scale(1,1-Math.abs(p.turnRate)*.022);this.ship(c,14,game.ship?.kind||'player');this.reactionJets(14,p);c.restore();if(game.progression.levels.weapon>1){c.strokeStyle=p.overloadTime>0?'#ffe0a0':'#9af3ff';c.lineWidth=1.5;for(const side of [-1,1]){c.beginPath();c.moveTo(-6,side*9);c.lineTo(13,side*9);c.stroke();}}if(p.muzzle>0){c.globalAlpha=p.muzzle/.08;for(const y of p.overloadTime>0?(game.progression.levels.weapon>=3?[-16,-8,0,8,16]:[-12,0,12]):game.progression.levels.weapon>=3?[-14,-5,5,14]:game.progression.levels.weapon>=2?[-11,0,11]:[-7,7])polygon(c,[[26,y-3],[p.overloadTime>0?46:40,y],[26,y+3]],p.overloadTime>0?'#ffefbc':'#dfffff');}c.restore();c.save();c.globalAlpha=.45;c.strokeStyle='#a4eaff';c.lineWidth=.8;const fx=Math.cos(p.angle),fy=Math.sin(p.angle);c.beginPath();c.moveTo(s.x+fx*45-fy*3,s.y+fy*45+fx*3);c.lineTo(s.x+fx*49,s.y+fy*49);c.lineTo(s.x+fx*45+fy*3,s.y+fy*45-fx*3);c.stroke();c.restore();}
   for(const link of game.chainLinks){const a=this.pos(link.x,link.y),b=this.pos(link.tx,link.ty);c.save();c.globalAlpha=link.life/link.total;c.strokeStyle='#ffdf96';c.lineWidth=this.effects?2:1;if(this.effects){c.globalCompositeOperation='lighter';c.shadowColor='#ffc66f';c.shadowBlur=8;}c.beginPath();c.moveTo(a.x,a.y);c.lineTo((a.x+b.x)*.5+9,(a.y+b.y)*.5-7);c.lineTo(b.x,b.y);c.stroke();c.restore();}
   if(game.state==='dead'&&Number.isFinite(game.implosionAge))drawImplosion(this,game,game.implosionAge,reduced);
-  this.drawRockLaser(game);this.contactBursts.draw(this,game,reduced);this.drawOrbitalView(game);
+  this.drawRockLaser(game);this.contactBursts.draw(this,game,reduced,this.visual.impacts/100);this.drawOrbitalView(game);
   if(game.state==='playing')this.rockFragments.step(dt);for(const layer of ['far','near'])for(const fx of this.rockFragments.items)if(fx.layer===layer&&(this.effects&&this.budget.quality>=.8||fx.r>=2.5))this.particle(fx);
   const gate=siegeGate(game);
   if(gate){

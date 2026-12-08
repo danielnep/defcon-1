@@ -58,6 +58,19 @@ export function drawSideSun(c,w,h){
  const glow=c.createRadialGradient(x,y,0,x,y,r);
  glow.addColorStop(0,'#dca87233');glow.addColorStop(.30,'#9c603124');glow.addColorStop(.73,'#8c4e2110');glow.addColorStop(1,'#60300b00');
  c.fillStyle=glow;c.fillRect(0,0,w,h);
+ // Painted once into the cached sky, from the same source as the sun glow.
+ c.translate(x,y);
+ for(const [angle,span,tint] of [[-.25,.74,'#8B5CF6'],[-.11,.86,'#1F98FF'],[.08,.66,'#b797ff']]){
+  const reach=w*span;
+  c.save();c.rotate(angle);
+  const veil=c.createLinearGradient(0,0,reach,0);
+  veil.addColorStop(0,'#ffdfae34');veil.addColorStop(.19,tint+'24');
+  veil.addColorStop(.55,tint+'10');veil.addColorStop(1,tint+'00');
+  c.fillStyle=veil;c.beginPath();c.moveTo(0,0);
+  c.bezierCurveTo(reach*.22,-h*.03,reach*.63,-h*.14,reach,-h*.2);
+  c.bezierCurveTo(reach*.63,-h*.09,reach*.28,h*.015,0,0);
+  c.fill();c.restore();
+ }
  c.restore();
 }
 export function drawDistantPlanet(c,planet,x,y,r,time){
