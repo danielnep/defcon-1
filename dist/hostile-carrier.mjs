@@ -58,7 +58,7 @@ function dispatchHiveWing(g,h,raid=false){
 }
 export function updateHostileCarrier(g,dt){
  if(g.mode==='flight'||g.mode==='campaign'&&g.stage>=4)return;
- const delay=g.mode==='endless'?16:g.mode==='duel'?7:g.stage===0?2.25:8;
+ const delay=g.ruptureMission?1.8:g.mode==='endless'?16:g.mode==='duel'?7:g.stage===0?2.25:8;
  if(!g.hostileCarrier&&g.stageTime>=delay)spawnHostileCarrier(g);
  const h=g.hostileCarrier;if(!h||h.dead)return;
  h.hit=Math.max(0,h.hit-dt);
