@@ -29,3 +29,22 @@ test('configuration is a single choice, free to replace, and original remains av
  }
  assert.equal(depositCredits(s),0);
 });
+test('existing balance is imported once; a deposited crystal can fund a real hangar upgrade',()=>{
+ const init=applyReward(null,{type:'wallet:init',legacy:{cores:29}}).state;
+ const same=applyReward(init,{type:'wallet:init',legacy:{cores:200}});assert.equal(same.state.wallet.cores,29);
+ const purchase={type:'wallet:upgrade',ship:'vanguard',key:'cannon',expectedLevel:0};
+ assert.equal(applyReward(init,purchase).reason,'insufficient');
+ const earned=applyReward(init,{type:'deposit',mode:'flight',id:DEPOSIT_IDS[0]}).state;
+ const bought=applyReward(earned,purchase);
+ assert.equal(bought.state.wallet.cores,0);assert.equal(bought.state.wallet.fleet.vanguard.cannon,1);
+ assert.equal(applyReward(bought.state,purchase).reason,'stale');
+ assert.equal(applyReward(bought.state,{type:'deposit',mode:'flight',id:DEPOSIT_IDS[0]}).changed,false);
+});
+test('a reloaded checkpoint credits only new crystals without resetting the profile wallet',()=>{
+ let s=applyReward(null,{type:'wallet:init',legacy:{cores:40}}).state;
+ const action={type:'wallet:credit',runId:'pilot-1-run',earned:13,baseline:10};
+ s=applyReward(s,action).state;assert.equal(s.wallet.cores,43);
+ assert.equal(applyReward(s,{...action,baseline:0}).changed,false);
+ assert.equal(applyReward(s,{...action,earned:16,baseline:13}).state.wallet.cores,46);
+ assert.equal(applyReward(s,{...action,runId:'__proto__'}).state.wallet.cores,46);
+});

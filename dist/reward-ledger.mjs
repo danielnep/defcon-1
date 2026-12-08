@@ -3,10 +3,35 @@ export const FLIGHT_CONFIGS=Object.freeze(['original','interceptor','bastiao']);
 const empty=()=>({blackBox:false,selectionPending:false,config:'original',deposits:[]});
 const rejected=(state,reason)=>({state,changed:false,reason});
 const depositSet=new Set(DEPOSIT_IDS);
+const HULLS=Object.freeze(['vanguard','lancer','cyclone','bastion']);
+export const UPGRADE_PRICES=Object.freeze({hull:Object.freeze([25,50,85]),cannon:Object.freeze([30,60,100]),pulse:Object.freeze([25,50,90]),magnet:Object.freeze([15,35,60])});
+const qty=(v,limit=1000000)=>Number.isFinite(v)?Math.min(limit,Math.max(0,Math.floor(v))):0;
+const walletFrom=(legacy,depositCount)=>({
+ cores:qty(qty(legacy?.cores)+depositCount),
+ fleet:Object.fromEntries(HULLS.map(h=>[h,Object.fromEntries(Object.keys(UPGRADE_PRICES).map(k=>[k,qty(legacy?.fleet?.[h]?.[k],3)]))])),
+ runs:{},
+});
+const withWallet=(s,w,reason)=>({state:{...s,wallet:w},changed:true,reason});
 // The ledger is not a checkpoint. A run can only propose a reward; eligibility
 // and atomic deduplication are decided by the profile ledger.
 export function applyReward(current,action){
- const s=current??empty(),a=action??{};
+ const s=current??empty(),a=action??{},w=s.wallet;
+ if(a.type==='wallet:init')return w?rejected(s,'ready'):withWallet(s,walletFrom(a.legacy,s.deposits.length),'initialized');
+ if(a.type==='wallet:credit'){
+  if(!w||typeof a.runId!=='string'||!/^[-\w:]{1,144}$/.test(a.runId))return rejected(s,'ineligible');
+  const incoming=qty(a.earned),baseline=qty(a.baseline);
+  const previous=Object.hasOwn(w.runs,a.runId)?w.runs[a.runId]:baseline;
+  if(incoming<=previous)return rejected(s,'already-credited');
+  return withWallet(s,{...w,cores:qty(w.cores+incoming-previous),runs:{...w.runs,[a.runId]:incoming}},'credited');
+ }
+ if(a.type==='wallet:upgrade'){
+  if(!w||!HULLS.includes(a.ship)||!Object.hasOwn(UPGRADE_PRICES,a.key))return rejected(s,'ineligible');
+  const installed=w.fleet[a.ship],level=installed[a.key],price=UPGRADE_PRICES[a.key][level];
+  if(level!==a.expectedLevel)return rejected(s,'stale');
+  if(!price)return rejected(s,'max-level');
+  if(w.cores<price)return rejected(s,'insufficient');
+  return withWallet(s,{...w,cores:w.cores-price,fleet:{...w.fleet,[a.ship]:{...installed,[a.key]:level+1}}},'purchased');
+ }
  if(a.type==='claim-vespeiro'){
   if(a.mode!=='campaign'||a.target!=='vespeiro'||a.destroyed!==true||a.playerAlive!==true||!Number.isFinite(a.effectiveDamage)||a.effectiveDamage<=0)return rejected(s,'ineligible');
   if(s.blackBox)return rejected(s,'already-claimed');
@@ -15,7 +40,7 @@ export function applyReward(current,action){
  if(a.type==='deposit'){
   if(a.mode!=='flight'||!depositSet.has(a.id))return rejected(s,'ineligible');
   if(s.deposits.includes(a.id))return rejected(s,'already-claimed');
-  return {state:{...s,deposits:[...s.deposits,a.id]},changed:true,reason:'deposit'};
+  return {state:{...s,deposits:[...s.deposits,a.id],...(w?{wallet:{...w,cores:qty(w.cores+1)}}:{})},changed:true,reason:'deposit'};
  }
  if(a.type==='equip'){
   if(!FLIGHT_CONFIGS.includes(a.id)||(a.id!=='original'&&!s.blackBox))return rejected(s,'locked');
