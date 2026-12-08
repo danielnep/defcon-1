@@ -47,3 +47,23 @@ export function easeFleetCamera(current,target,dt){
 }
 export function fleetScreenPoint(x,y,w,h,zoom=1){const a=w*.5,b=h*.56;return {x:a+(x-a)*zoom,y:b+(y-b)*zoom};}
 export function fleetUnprojectPoint(x,y,w,h,zoom=1){const a=w*.5,b=h*.56;return {x:a+(x-a)/zoom,y:b+(y-b)/zoom};}
+
+export const EARTH_CHANNEL_SPAN=.94;
+export function earthChannelArrival(game){
+ const dock=game.orbitalDock;
+ if(game.mode!=='campaign'||!(dock?.hp>0))return null;
+ for(let i=dock.wings.length-1;i>=0;i--){
+  const wing=dock.wings[i],age=game.time-wing.launchAt;
+  if(age>=0&&age<EARTH_CHANNEL_SPAN)return {age,slot:wing.slot};
+ }
+ return game.stage===0&&game.playerLaunch&&game.time>=0&&game.time<.74?{age:game.time,slot:null}:null;
+}
+export function earthChannelPoint(from,to,t,phase,filament,width=17){
+ const dx=to.x-from.x,dy=to.y-from.y,d=Math.hypot(dx,dy);
+ if(d<1e-8)return {x:from.x,y:from.y};
+ const theta=t*Math.PI*5-phase*8+filament*Math.PI*2/3;
+ const taper=Math.sin(Math.PI*t),depth=Math.sin(theta);
+ const wing=Math.cos(theta)*width*taper*(.77+.23*depth);
+ const along=depth*width*taper*.21,bend=Math.min(30,d*.095)*taper;
+ return {x:from.x+dx*t+(dx*along-dy*(wing+bend))/d,y:from.y+dy*t+(dy*along+dx*(wing+bend))/d};
+}
