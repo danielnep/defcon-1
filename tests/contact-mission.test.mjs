@@ -38,3 +38,11 @@ test('cargueiro começa avariado e a Central só revela o Mensageiro depois do r
  g.choosePerk('repair');step(g,1);assert.equal(g.interceptMission.courier,null);
  step(g,2);assert.equal(g.drain().filter(e=>e.type==='interceptLaunch').length,1);
 });
+test('cada caça tem função visível, sem travar o Ajustador da Ala',()=>{
+ const g=new Game({orbitalIntro:true,campaignObjectives:true,random:()=>.51});
+ step(g,14);
+ assert.deepEqual(g.orbitalDock.wings.map(w=>w.mission),['Defesa','Cobertura']);
+ const h=new Game({stage:1,orbitalIntro:true,campaignObjectives:true,random:()=>.51});
+ step(h,17);
+ assert.ok(h.orbitalDock.wings.some(w=>w.mission==='Interceptação'));
+});

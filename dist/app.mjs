@@ -321,6 +321,7 @@ function processEvents(){
     else if(e.type==='siegeCrossed')contactRadio('Primeiro sinal cruzado · Siga para o segundo');
     else if(e.type==='siegeClear')contactRadio('Rota aberta · A Terra está atrás de nós');
     else if(e.type==='dockOffline')banner('CARGUEIRO AVARIADO / LANÇAMENTOS INTERROMPIDOS');
+    else if(e.type==='dockLaunch'&&game.contactMission)contactRadio(e.count===1?'Caça 1: vou proteger as baias.':'Caça 2: vou cobrir sua aproximação.');
     else if(e.type==='dockLaunch')banner('DEFESA ORBITAL / CAÇA ALIADO EM FORMAÇÃO');
     else if(e.type==='rendezvousOpen')banner('CORREDOR DE CHEGADA / AFASTE OS HOSTIS');
     else if(e.type==='rendezvousClear')banner('CORREDOR LIVRE / CRUZE O SINAL VERDE');

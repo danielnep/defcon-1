@@ -546,7 +546,7 @@ export class Renderer{
    const p=this.pos(e.x,e.y);if(!this.visible(p,45))continue;
    const scale=clamp(.31+(game.time-e.launchAt)*.68,.31,1),c=this.c;this.glow(p.x,p.y,32*scale,'mint',.22);
    c.save();c.translate(p.x,p.y);c.scale(scale,scale);c.rotate(e.angle);this.exhaust(12,.85,'mint','player');this.ship(c,12,'player',0);c.restore();
-   c.fillStyle='#9ce4d4';c.font='bold 8px monospace';c.textAlign='center';c.fillText('DEFESA '+(e.slot+1),p.x,p.y+18);
+   c.fillStyle='#9ce4d4';c.font='bold 8px monospace';c.textAlign='center';c.fillText((e.mission||'Defesa').toUpperCase()+' '+(e.slot+1),p.x,p.y+18);
   }
  }
  drawOrbitalView(game){

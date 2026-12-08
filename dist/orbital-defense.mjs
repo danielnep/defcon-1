@@ -61,10 +61,14 @@ export function updateDock(game,dt){
   const age=game.time-w.launchAt,side=w.slot?1:-1;
   const regroup=commanded&&d.wingRecall,strike=commanded&&index>=allocation.guard;
   w.assignment=regroup?'recall':strike?'strike':'guard';
+  const courier=strike?game.interceptMission?.courier:null;
+  const pursuit=courier&&!courier.dead&&courier.hp>0&&courier.warning<=0;
+  w.mission=regroup?'Reagrupar':!strike?'Defesa':pursuit?'Interceptação':'Cobertura';
   const anchor=strike?p:d;
   let tx=regroup?d.x+side*74:anchor.x+side*(strike?88:120);
   let ty=regroup?d.y-54:strike?p.y-Math.cos(p.angle||0)*45:d.y-140,best=regroup?0:330,target=null;
   if(d.combat&&d.hp>0&&!regroup)for(const e of game.enemies){const gap=Math.hypot(e.x-w.x,e.y-w.y);if(e.dead||e.warning>0||e.hp<=0||Math.hypot(e.x-anchor.x,e.y-anchor.y)>450||gap>=best)continue;best=gap;target=e;}
+  if(pursuit&&Math.hypot(courier.x-p.x,courier.y-p.y)<780&&Math.hypot(courier.x-w.x,courier.y-w.y)<640)target=courier;
   if(age<.91){tx=w.x;ty=w.y-120;}
   else if(target){tx=target.x+side*56;ty=target.y-35;}
   else if(!regroup){tx+=Math.sin(age*1.1+w.slot)*36;ty+=Math.cos(age*.75)*26;}
