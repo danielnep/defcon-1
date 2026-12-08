@@ -62,7 +62,7 @@ function showMissionCard(source,title,copy,tone='alert'){
  $('mission-card-copy').textContent=copy;
  missionCard.dataset.tone=tone;
  missionCard.hidden=false;
- missionCardUntil=performance.now()+3600;audio.radioDuck?.();
+ missionCardUntil=performance.now()+(title==='Mensageiro em voo'?1500:3600);audio.radioDuck?.();
 }
 function contactRadio(text){if(!missionSignal)return;missionSignal.textContent=text;missionSignal.hidden=false;missionSignalUntil=performance.now()+2900;}
 function readHullShape(){
@@ -267,7 +267,7 @@ function updateWingConsole(g){
  const groups=new Map();
  let singles=0;
  for(const e of g.enemies){if(e.dead||e.hp<=0)continue;
-  if(e.interceptCourier){mark(e,'courier',8,'#ffc675');continue;}
+  if(e.interceptCourier)continue;
   if(e.openingRaider){mark(e,'hostile',8,'#ffb49b');continue;}
   if(!(e.hiveWing||e.squad)){if(singles<14&&!loc(e).out){mark(e,'hostile',5,'#f5acd8');singles++;}continue;}const key=e.squad?.id||(e.orbitalRaider?'raiders':'hostile');if(!groups.has(key)&&groups.size>=8)continue;const cell=groups.get(key)||{x:0,y:0,n:0};cell.x+=e.x;cell.y+=e.y;cell.n++;groups.set(key,cell);}
  for(const cell of groups.values())mark({x:cell.x/cell.n,y:cell.y/cell.n},'hostile',Math.min(6,2.5+cell.n*.5),'#eda9d4');
@@ -276,6 +276,13 @@ function updateWingConsole(g){
  const objective=siegeGate(g) || ruptureTarget(g) || (courier&&!courier.dead&&courier.hp>0?courier:null)
   || (g.contactMission&&dock.hp>0?dock:null) || (g.boss?.hp>0?g.boss:null);
  if(objective)mark(objective,'objective',13,'#fff396');
+ if(courier&&!courier.dead&&courier.hp>0){
+  mark(courier,'courier',9,'#ffd08b');
+  const target=loc(courier),toLeft=target.x>w*.51;
+  c.textAlign=toLeft?'right':'left';c.font='bold 13px monospace';c.fillStyle='#ffd28f';c.strokeStyle='#0c101b';c.lineWidth=4;
+  const x=target.x+(toLeft?-13:13),y=Math.max(17,Math.min(h-9,target.y+(target.y<h*.55?17:-12)));
+  c.strokeText('MENSAGEIRO',x,y);c.fillText('MENSAGEIRO',x,y);
+ }
  const q=loc(pilot);c.save();c.translate(q.x,q.y);c.rotate(pilot.angle||0);c.fillStyle='#fff';c.beginPath();c.moveTo(13,0);c.lineTo(-8,-7);c.lineTo(-4,0);c.lineTo(-8,7);c.closePath();c.fill();c.restore();
 }
 $('wing-balance')?.addEventListener('input',e=>{if(game&&orderOrbitalWing(game,'split',Number(e.target.value)))updateWingConsole(game);});

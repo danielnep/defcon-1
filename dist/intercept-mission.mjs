@@ -1,6 +1,6 @@
 import {spawnHostileCarrier} from './hostile-carrier.mjs';
 const launchAt=2.7;
-export function createIntercept(){return {courier:null,destination:null,sentAt:null,clearAt:null,result:null};}
+export function createIntercept(){return {courier:null,destination:null,escorts:[],sentAt:null,clearAt:null,result:null};}
 export function updateIntercept(g){
  const m=g.interceptMission;
  if(!m||m.courier||g.stageTime<launchAt||g.state!=='playing')return;
@@ -13,11 +13,12 @@ export function updateIntercept(g){
  const endX=x+Math.cos(endAngle)*1880,endY=y+Math.sin(endAngle)*1880;
  Object.assign(destination,{x:endX,y:endY,baseX:endX,baseY:endY});
  const e=g.spawnEnemy('hunter',x,y);
- Object.assign(e,{interceptCourier:true,dockRaider:false,weapon:null,carrier:false,angle,warning:.7,entryDuration:.7,hp:205,maxHp:205,r:20,value:300});
+ Object.assign(e,{interceptCourier:true,dockRaider:false,weapon:null,carrier:false,angle,warning:.7,entryDuration:.7,hp:205,maxHp:205,r:20,value:300,counterFire:2.8});
  m.courier=e;m.destination=destination;m.sentAt=g.stageTime;
  for(const side of [-1,1]){
-  const ally=g.spawnEnemy('scout',x-ux*105-uy*side*82,y-uy*105+ux*side*82);
-  ally.warning=1.15;ally.entryDuration=1.15;ally.fire=1.8;
+  const escort=g.spawnEnemy(side<0?'scout':'hunter',x-ux*80-uy*side*118,y-uy*80+ux*side*118);
+  Object.assign(escort,{courierEscort:side,dockRaider:false,carrier:false,movement:'flank',warning:.95,entryDuration:.95,fire:1.85});
+  m.escorts.push(escort);
  }
  g.emit('interceptLaunch');
 }
@@ -27,7 +28,21 @@ export function moveCourier(g,e,dt){
  const dx=h.x-e.x,dy=h.y-e.y,range=Math.hypot(dx,dy);
  const heading=Math.atan2(dy,dx)+Math.sin(elapsed*.72)*.27*Math.min(1,Math.max(0,(range-h.r-50)/475)),speed=(g.difficulty==='ace'?139:g.difficulty==='cadet'?105:123);
  e.vx=Math.cos(heading)*speed;e.vy=Math.sin(heading)*speed;
- e.x+=e.vx*dt;e.y+=e.vy*dt;e.angle=heading;e.aimAngle=heading;
+ e.x+=e.vx*dt;e.y+=e.vy*dt;e.angle=heading;
+ const p=g.player,rangeToPilot=Math.hypot(p.x-e.x,p.y-e.y);
+ e.aimAngle=Math.atan2(p.y-e.y,p.x-e.x);
+ if(rangeToPilot<480&&rangeToPilot>57){
+  e.counterFire-=dt;
+  if(e.counterFire<=0&&g.hostile.length<16){
+   const a=e.aimAngle,cos=Math.cos(a),sin=Math.sin(a);
+   for(const spread of [-.07,.07]){
+    const shot=g.fireHostile(e.x+cos*e.r,e.y+sin*e.r,a+spread,330,3,'bullet',8);shot.courierShot=true;
+   }
+   e.counterFire=g.difficulty==='ace'?2.05:2.65;
+   g.emit('enemyShot');
+  }
+ }else e.counterFire=Math.max(.67,e.counterFire);
+ e.fire=e.counterFire;
 }
 export function settleIntercept(g){
  const m=g.interceptMission;

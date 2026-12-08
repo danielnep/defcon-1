@@ -1,6 +1,6 @@
 import {siegeGate} from './siege-mission.mjs';
-import {orbitalEye,orbitalProjection,routePoint,fleetCameraTarget,easeFleetCamera,fleetScreenPoint,fleetUnprojectPoint,earthChannelArrival,earthChannelPoint,EARTH_CHANNEL_SPAN} from './orbital-view.mjs';
-import {drawCapital,hostileCapitalPose,drawEarthDispenser,earthDispenserExits} from './capital-mesh.mjs';
+import {orbitalEye,orbitalProjection,routePoint,courierCameraTarget,fleetCameraTarget,easeFleetCamera,fleetScreenPoint,fleetUnprojectPoint,earthChannelArrival,earthChannelPoint,EARTH_CHANNEL_SPAN} from './orbital-view.mjs';
+import {drawHostilePlanform,drawEarthDispenser,earthDispenserExits} from './capital-mesh.mjs';
 import {ROCK_LASER} from './rock-laser.mjs';
 import {RockFragments,rockFragmentScale} from './rock-fragments.mjs';
 import {rayExit,impactFrame,ContactBursts} from './impact-visual.mjs';
@@ -14,7 +14,7 @@ import {visualSettings} from './orbital-style.mjs';
 import {createGpuSky} from './gpu-sky.mjs';
 import {TAU,clamp,dist} from './engine.mjs';
 import {shipSpec} from './fleet.mjs';
-import {drawCraft,aftNozzle,aftWake} from './craft.mjs';
+import {drawCraft,drawEnemyCraft,aftNozzle,aftWake} from './craft.mjs';
 import {drawScenicRock} from './rock-art.mjs';
 import {STAR_PLANES,ROCK_PLANES,starTrail,repeatTile} from './scenery.mjs';
 import {earthTexture,earthDisc,drawEarthAndMoon,drawMoon} from './earth.mjs';
@@ -363,7 +363,7 @@ export class Renderer{
    const prev=routePoint(orbital,Math.max(0,1-e.warning/(e.entryDuration||1.3)-.15)),tail=this.pos(prev.x,prev.y);
    c.save();c.strokeStyle='#d5adff9b';c.lineWidth=Math.max(1,scale*1.9);c.beginPath();c.moveTo(tail.x,tail.y);c.lineTo(p.x,p.y);c.stroke();c.restore();
   }
-  this.glow(p.x,p.y,e.r*2*scale,'enemy',.11*scale);c.save();c.translate(p.x,p.y);c.scale(scale,scale);c.rotate(e.angle);this.ship(c,e.r*(e.tier===3?.95:e.tier===2?.88:.8),e.type,e.hit,e.geometry);c.rotate((e.aimAngle??e.angle)-e.angle);
+  this.glow(p.x,p.y,e.r*2*scale,'enemy',.11*scale);c.save();c.translate(p.x,p.y);c.scale(scale,scale);c.rotate(e.angle);drawEnemyCraft(c,e.r*(e.tier===3?.95:e.tier===2?.88:.8),e.type,e.hit,e.geometry);c.rotate((e.aimAngle??e.angle)-e.angle);
   c.fillStyle='#d8abba';c.fillRect(e.r*.32,-1.1,e.r*.68,2.2);
   if(e.fire<.78 && e.warning<=0){
    const charge=clamp(1-e.fire/.78,0,1);
@@ -494,10 +494,9 @@ export class Renderer{
    return;
   }
   const lit=game.time<h.bayUntil;
-  const pose=hostileCapitalPose(h.angle);
   this.glow(q.x,q.y,145,h.alarm!==null?'enemy':'plasma',lit?.46:.28);
   c.save();c.translate(q.x,q.y);
-  drawCapital(c,v.id,h.r/64,pose,{keel:'#181a2e',armor:h.hit?'#885663':'#293344',blue:'#23364a',bridge:'#718aa1',ridge:v.id==='manta'?'#566786':v.id==='forja'?'#725b51':'#654e5c',bay:lit?'#292b47':'#101c2a',glow:lit?v.hot:v.accent,edge:v.accent+'a8'});
+  drawHostilePlanform(c,v.id,h.r/64,h.angle,{keel:'#181a2e',armor:h.hit?'#885663':'#293344',blue:'#23364a',bridge:'#718aa1',ridge:v.id==='manta'?'#566786':v.id==='forja'?'#725b51':'#654e5c',bay:lit?'#292b47':'#101c2a',glow:lit?v.hot:v.accent,edge:v.accent+'a8'});
   c.restore();
   c.save();c.font='bold 9px monospace';c.textAlign='center';c.fillStyle=v.hot;c.fillText(h.relief?'2º '+v.label:v.label,q.x,q.y+h.r*.91+12);
   c.fillStyle='#1b1322';c.fillRect(q.x-42,q.y+h.r*.91+17,84,4);c.fillStyle=v.accent;c.fillRect(q.x-42,q.y+h.r*.91+17,84*h.hp/h.maxHp,3);c.restore();
@@ -548,6 +547,24 @@ export class Renderer{
    c.save();c.translate(p.x,p.y);c.scale(scale,scale);c.rotate(e.angle);this.exhaust(12,.85,'mint','player');this.ship(c,12,'player',0);c.restore();
    c.fillStyle='#9ce4d4';c.font='bold 8px monospace';c.textAlign='center';c.fillText((e.mission||'Defesa').toUpperCase()+' '+(e.slot+1),p.x,p.y+18);
   }
+ }
+ courierMarker(game){
+  const courier=game.interceptMission?.courier;if(!courier||courier.dead||courier.hp<=0||game.state==='dead')return;
+  const c=this.c,q=this.screen(this.pos(courier.x,courier.y));
+  const edgeX=this.w<500?42:57,top=80,bottom=this.h-42;
+  const x=clamp(q.x,edgeX,this.w-edgeX),y=clamp(q.y,top,bottom),on=Math.abs(x-q.x)<.01&&Math.abs(y-q.y)<.01;
+  c.save();c.translate(x,y);c.strokeStyle='#ffc46e';c.lineWidth=2;c.fillStyle='#ffe7bd';
+  if(on){
+   const r=Math.max(12,courier.r*(this.camera.zoom||1)*.88),a=r+5;
+   for(const side of [-1,1]){
+    c.beginPath();c.moveTo(side*(a-6),-r);c.lineTo(side*a,-r);c.lineTo(side*a,r);c.lineTo(side*(a-6),r);c.stroke();
+   }
+  }else{
+   c.save();c.rotate(Math.atan2(q.y-y,q.x-x));polygon(c,[[10,0],[-4,-7],[-1,0],[-4,7]],'#ffca76','#401d28');c.restore();
+  }
+  const wy=on ? (y>(this.w<560&&this.h>this.w?350:118)?-Math.max(24,courier.r*this.camera.zoom+14):28) : (y<120?24:-14);
+  c.font='bold 11px monospace';c.textAlign='center';c.strokeStyle='#120c1b';c.lineWidth=3.6;
+  c.strokeText('MENSAGEIRO',0,wy);c.fillText('MENSAGEIRO',0,wy);c.restore();
  }
  drawOrbitalView(game){
   if(!game.orbitPinned&&(game.mode==='campaign'||game.orbitDismissed||!(game.time<(game.orbitBriefUntil||0))))return;
@@ -600,7 +617,9 @@ export class Renderer{
  }
  draw(game,dt=1/60){
   dt=clamp(dt,0,.05);this.time+=dt;const c=this.c,oldX=this.camera.x,oldY=this.camera.y;c.setTransform(this.dpr,0,0,this.dpr,0,0);if(game){const reducedMotion=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-   const target=fleetCameraTarget(game.player,game.hostileCarrier,this.w,this.h,game.mode!=='flight'&&!reducedMotion);Object.assign(this.camera,easeFleetCamera(this.camera,target,dt));
+   const departure=courierCameraTarget(game.player,game.interceptMission,game.stageTime,this.w,this.h,!reducedMotion);
+   const target=departure??fleetCameraTarget(game.player,game.hostileCarrier,this.w,this.h,game.mode!=='flight'&&!reducedMotion);
+   Object.assign(this.camera,easeFleetCamera(this.camera,target,departure?dt*1.95:dt));
   }else{this.camera.x=Math.sin(this.time*.045)*160;this.camera.y=this.time*2;this.camera.zoom=1;}
   const moving=dt>0&&game?.state==='playing';this.background(!game,moving?(this.camera.x-oldX)/dt:0,moving?(this.camera.y-oldY)/dt:0,game?.mode==='flight'?game.player:null,game?.time??0);if(!game)return;c.save();c.translate(this.w*.5,this.h*.56);c.scale(this.camera.zoom,this.camera.zoom);c.translate(-this.w*.5,-this.h*.56);if(game.gravityField)this.gravityField(game.gravityField);if(game.playerAnomalies?.length)drawPlayerAnomalies(this,game);this.drawEarthChannel(game,typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches);this.drawOrbitalDock(game,!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches));for(const rock of game.asteroids){const a=this.pos(rock.x,rock.y);if(this.visible(a,rock.r))this.rock(a.x,a.y,rock.r,rock.seed,1,true);}const p=game.player, reduced=!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches),impact=impactFrame(game.damageImpact,game.time,reduced);c.save();this.sceneShiftX=0;this.sceneShiftY=0;if(!reduced){if(impact){this.sceneShiftX=impact.x;this.sceneShiftY=impact.y;}else if(game.shake>.1&&!game.flash){this.sceneShiftX=Math.sin(this.time*85)*game.shake*.65;this.sceneShiftY=Math.cos(this.time*97)*game.shake*.45;}c.translate(this.sceneShiftX,this.sceneShiftY);}for(const bomb of game.bombs)this.bomb(bomb);
   for(const loot of game.pickups)this.pickup(loot);
@@ -649,16 +668,7 @@ export class Renderer{
     c.save();c.font='700 10px monospace';c.textAlign='center';c.fillStyle='#defff8';c.shadowColor='#03040a';c.shadowBlur=4;c.fillText('SINAL '+(game.siegeMission.crossed+1)+'/2',q.x,q.y-24);c.restore();
    }
   }
-  const courier=game.interceptMission?.courier;
-  if(courier&&!courier.dead&&courier.hp>0){
-   const q=this.pos(courier.x,courier.y);
-   if(q.x>26&&q.x<this.w-26&&q.y>67&&q.y<this.h-34){
-    c.save();c.strokeStyle='#ffc675';c.fillStyle='#ffe4be';c.lineWidth=1.3;
-    for(const side of [-1,1]){const x=q.x+side*28;c.beginPath();c.moveTo(x-side*7,q.y-11);c.lineTo(x,q.y-11);c.lineTo(x,q.y+11);c.lineTo(x-side*7,q.y+11);c.stroke();}
-    c.font='700 10px monospace';c.textAlign='center';c.shadowColor='#03040a';c.shadowBlur=4;c.fillText('MENSAGEIRO',q.x,q.y-34);c.restore();
-   }
-  }
   this.targetMarker(game);if(this.effects){const step=this.budget.quality<.8?2:1;for(let i=0;i<game.particles.length;i+=step)this.particle(game.particles[i]);}for(const ring of game.rings){const s=this.pos(ring.x,ring.y);if(ring.kind==='destruction'){this.glow(s.x,s.y,ring.max*.45,'gold',Math.pow(Math.max(0,ring.life/ring.total),3));continue;}c.save();c.globalAlpha=Math.max(0,ring.life/ring.total);c.strokeStyle=ring.color;c.lineWidth=ring.max>150?2:1.2;circle(c,s.x,s.y,ring.r,null,c.strokeStyle);if(this.effects&&ring.max<160){c.globalAlpha*=.3;c.lineWidth=5;circle(c,s.x,s.y,ring.r,null,c.strokeStyle);}c.restore();}
-  for(const label of this.labels){label.life-=dt;const s=this.pos(label.x,label.y);c.globalAlpha=clamp(label.life*2,0,1);c.fillStyle=label.color;c.textAlign='center';c.font='10px monospace';c.fillText(label.text,s.x,s.y-(1.1-label.life)*35);}this.labels=this.labels.filter(l=>l.life>0);c.globalAlpha=1;c.restore();c.restore();this.rewardBeacons(game);for(const e of game.enemies)this.threat(e,p);this.drawOrbitalView(game);if(impact){const s=this.screen({x:this.pos(p.x,p.y).x+this.sceneShiftX,y:this.pos(p.x,p.y).y+this.sceneShiftY}),hull=impact.kind==='hull';c.save();c.globalAlpha=.45+.55*impact.fade;c.strokeStyle=hull?'#ff8069':'#93e8ff';c.lineWidth=hull?3:2;circle(c,s.x,s.y,hull?25:32,null,c.strokeStyle);c.fillStyle=c.strokeStyle;c.font='bold 12px monospace';c.textAlign='center';c.fillText(hull?'CASCO ATINGIDO':'ESCUDO ATINGIDO',this.w*.5,Math.max(90,this.h*.18));c.restore();}if(p.hp/p.maxHp<.28){const g=c.createRadialGradient(this.w*.5,this.h*.5,Math.min(this.w,this.h)*.3,this.w*.5,this.h*.5,Math.max(this.w,this.h)*.6);g.addColorStop(0,'#ff554500');g.addColorStop(1,`rgba(180,35,25,${.14+.05*Math.sin(this.time*5)})`);c.fillStyle=g;c.fillRect(0,0,this.w,this.h);}
+  for(const label of this.labels){label.life-=dt;const s=this.pos(label.x,label.y);c.globalAlpha=clamp(label.life*2,0,1);c.fillStyle=label.color;c.textAlign='center';c.font='10px monospace';c.fillText(label.text,s.x,s.y-(1.1-label.life)*35);}this.labels=this.labels.filter(l=>l.life>0);c.globalAlpha=1;c.restore();c.restore();this.rewardBeacons(game);this.courierMarker(game);for(const e of game.enemies)this.threat(e,p);this.drawOrbitalView(game);if(impact){const s=this.screen({x:this.pos(p.x,p.y).x+this.sceneShiftX,y:this.pos(p.x,p.y).y+this.sceneShiftY}),hull=impact.kind==='hull';c.save();c.globalAlpha=.45+.55*impact.fade;c.strokeStyle=hull?'#ff8069':'#93e8ff';c.lineWidth=hull?3:2;circle(c,s.x,s.y,hull?25:32,null,c.strokeStyle);c.fillStyle=c.strokeStyle;c.font='bold 12px monospace';c.textAlign='center';c.fillText(hull?'CASCO ATINGIDO':'ESCUDO ATINGIDO',this.w*.5,Math.max(90,this.h*.18));c.restore();}if(p.hp/p.maxHp<.28){const g=c.createRadialGradient(this.w*.5,this.h*.5,Math.min(this.w,this.h)*.3,this.w*.5,this.h*.5,Math.max(this.w,this.h)*.6);g.addColorStop(0,'#ff554500');g.addColorStop(1,`rgba(180,35,25,${.14+.05*Math.sin(this.time*5)})`);c.fillStyle=g;c.fillRect(0,0,this.w,this.h);}
  }
 }

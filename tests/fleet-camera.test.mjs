@@ -28,3 +28,18 @@ test('portrait frames a visible capital without losing the player to a screen ed
  assert.ok(projected.x+116*zoom<390&&projected.y-116*zoom>0);
  assert.ok(pilot.x>12&&pilot.x<378&&pilot.y>12&&pilot.y<832);
 });
+test('enquadramento de saída inclui piloto e Mensageiro mesmo em retrato',async()=>{
+ const {courierCameraTarget,fleetScreenPoint}=await import('../dist/orbital-view.mjs');
+ for(const [w,h] of [[390,844],[1366,768]]){
+  for(const courier of [{x:780,y:20,warning:0,hp:30},{x:-40,y:-690,warning:0,hp:30}]){
+   const pilot={x:0,y:0},mission={courier,sentAt:3};
+   const t=courierCameraTarget(pilot,mission,4,w,h);
+   for(const p of [pilot,courier]){
+    const q=fleetScreenPoint(w*.5+p.x-t.x,h*.56+p.y-t.y,w,h,t.zoom);
+    assert.ok(q.x>40&&q.x<w-40&&q.y>72&&q.y<h-72);
+   }
+   assert.equal(courierCameraTarget(pilot,mission,10,w,h),null);
+   assert.equal(courierCameraTarget(pilot,mission,4,w,h,false),null);
+  }
+ }
+});

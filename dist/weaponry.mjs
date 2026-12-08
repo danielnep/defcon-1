@@ -21,6 +21,13 @@ export function moveEnemy(game,e,dt){const p=dockTarget(game,e)??(game.decoy?{..
  if(e.type==='hunter'&&d<175&&dx*Math.cos(e.angle)+dy*Math.sin(e.angle)<-.58*d&&-dx*Math.cos(p.angle)-dy*Math.sin(p.angle)>.67*d){
  const evade=e.id%2?1:-1;sx+=(-dx/d-dy/d*evade)*.8;sy+=(-dy/d+dx/d*evade)*.8;
  }
+ if(e.courierEscort&&game.interceptMission?.courier&&!game.interceptMission.courier.dead){
+  const courier=game.interceptMission.courier,lanes=Math.atan2(p.y-courier.y,p.x-courier.x);
+  const axisX=Math.cos(lanes),axisY=Math.sin(lanes),sign=e.courierEscort;
+  const ax=p.x-axisX*130-axisY*sign*150,ay=p.y-axisY*130+axisX*sign*150;
+  const n=Math.max(120,Math.hypot(ax-e.x,ay-e.y));
+  sx=sx*.43+(ax-e.x)/n*.82;sy=sy*.43+(ay-e.y)/n*.82;
+ }
  if(e.leaderId!=null){
   const leader=game.enemies.find(other=>other.id===e.leaderId&&!other.dead);
   if(leader){
@@ -68,7 +75,7 @@ export function attackEnemy(game,e){const p=game.decoy?{...game.player,...game.d
  e.aimAngle=a;
  // The attacker must have room on the playfield for its pre-shot muzzle light.
  const dx=e.x-game.player.x,dy=e.y-game.player.y;
- if(Math.abs(dx)>game.view.w*.46 || dy < -game.view.h*.44 || dy>game.view.h*.36){
+ if(!e.courierEscort&&(Math.abs(dx)>game.view.w*.46 || dy < -game.view.h*.44 || dy>game.view.h*.36)){
   e.fire=Math.max(e.fire,.65);return;
  }
  if(e.fire>0||d>600||d<85||e.squad&&game.time<e.squad.fireAt)return;

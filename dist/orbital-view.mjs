@@ -67,3 +67,14 @@ export function earthChannelPoint(from,to,t,phase,filament,width=17){
  const along=depth*width*taper*.21,bend=Math.min(30,d*.095)*taper;
  return {x:from.x+dx*t+(dx*along-dy*(wing+bend))/d,y:from.y+dy*t+(dy*along+dx*(wing+bend))/d};
 }
+
+// Brief opening shot, then control returns to the standard pilot camera.
+export function courierCameraTarget(pilot,mission,stageTime,w,h,enabled=true){
+ const courier=mission?.courier;
+ if(!enabled||!courier||courier.dead||courier.hp<=0||mission.result||stageTime-mission.sentAt>4.2||w<230||h<285)return null;
+ const dx=courier.x-pilot.x,dy=courier.y-pilot.y;
+ const portrait=w<560&&h>w;
+ const top=portrait?Math.min(322,h*.40):105,bottom=h-(portrait?96:75),middle=(top+bottom)*.5;
+ const zoom=Math.max(.18,Math.min(1,(w-112)/(Math.abs(dx)+24),(bottom-top-38)/(Math.abs(dy)+30)));
+ return {x:pilot.x+dx*.50,y:pilot.y+dy*.50+(h*.56-middle)/zoom,zoom};
+}

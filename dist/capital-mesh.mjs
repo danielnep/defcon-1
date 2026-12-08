@@ -87,7 +87,7 @@ export function drawCapital(ctx,key,scale,pose,colors){
  }
 }
 
-export const earthDispenserOutline=[[-46,-82],[46,-82],[79,-48],[79,48],[46,80],[-46,80],[-79,48],[-79,-48]];
+export const earthDispenserOutline=[[-34,-82],[34,-82],[82,-34],[82,34],[34,82],[-34,82],[-82,34],[-82,-34]];
 export const earthDispenserExits=[[-31,-79],[31,-79]];
 export const hostileCapitalPose=angle=>({angle,tilt:0});
 
@@ -107,8 +107,8 @@ export function drawEarthDispenser(c,{active,hit,integrity,time,damaged,reduced}
  plate2d(c,[[-35,-73],[35,-73],[51,-39],[51,49],[28,68],[-28,68],[-51,49],[-51,-39]],'#192745','#7594d1');
  for(const side of [-1,1]){
   const p=ps=>ps.map(([x,y])=>[x*side,y]);
-  plate2d(c,p([[55,-46],[67,-36],[67,34],[56,48],[53,41],[53,-40]]),'#2872b4','#75c8ff');
-  plate2d(c,p([[53,-47],[73,-35],[73,-11],[69,-11],[69,-33],[52,-42]]),'#a389ed');
+  plate2d(c,p([[53,-44],[67,-32],[67,30],[56,45],[53,39],[53,-38]]),'#2872b4','#75c8ff');
+  plate2d(c,p([[53,-42],[73,-25],[73,-11],[69,-11],[69,-24],[52,-39]]),'#a389ed');
  }
  for(const [x] of earthDispenserExits){
   plate2d(c,[[x-19,-77],[x+19,-77],[x+17,-40],[x+11,-29],[x-11,-29],[x-17,-40]],'#10172c','#a6bbee');
@@ -135,5 +135,25 @@ export function drawEarthDispenser(c,{active,hit,integrity,time,damaged,reduced}
    c.globalAlpha=1;
   }
  }
+ c.restore();
+}
+
+// The alien matrix is an asymmetric open crescent, not a copy of Earth's dispenser.
+export const hostilePlanform=kind=>kind==='manta'
+ ? [[-85,-39],[-54,-69],[-1,-81],[65,-73],[105,-44],[44,-41],[8,-25],[-6,-2],[12,13],[55,15],[91,6],[63,48],[21,69],[-31,60],[-69,44],[-84,16]]
+ : kind==='forja'
+ ? [[-89,-46],[-48,-72],[20,-64],[51,-88],[108,-51],[60,-29],[25,-32],[-5,-15],[-2,6],[29,29],[69,22],[79,53],[27,69],[-35,63],[-74,36],[-84,16]]
+ : [[-84,-45],[-40,-72],[29,-75],[88,-48],[104,-16],[63,-35],[35,-29],[7,-9],[12,10],[47,23],[83,14],[74,52],[31,75],[-35,60],[-72,31],[-86,3]];
+export function drawHostilePlanform(c,kind,scale,angle,colors){
+ c.save();c.rotate(angle);c.scale(scale,scale);c.lineWidth=1.35;c.lineJoin='round';
+ const shell=c.createLinearGradient(-70,-56,53,57);
+ shell.addColorStop(0,colors.ridge);shell.addColorStop(.38,colors.armor);shell.addColorStop(1,colors.keel);
+ const outline=hostilePlanform(kind);
+ c.save();c.translate(-3,3);plate2d(c,outline,'#090d19');c.restore();
+ plate2d(c,outline,shell,colors.edge);
+ plate2d(c,[[-75,-24],[-48,-51],[-13,-51],[15,-43],[-13,-28],[-28,-4],[-49,8],[-70,0]],colors.bridge,colors.edge);
+ plate2d(c,[[-62,19],[-45,11],[-26,-7],[-14,-9],[-12,17],[30,41],[50,40],[31,54],[-28,45]],colors.bay,colors.edge);
+ c.strokeStyle=colors.glow;c.lineWidth=2;c.beginPath();c.moveTo(-51,20);c.lineTo(-25,15);c.lineTo(-13,25);c.lineTo(29,46);c.stroke();
+ for(let i=0;i<3;i++){c.fillStyle=colors.glow;c.fillRect(-61+i*7,-28-i*4,2.8,6);}
  c.restore();
 }

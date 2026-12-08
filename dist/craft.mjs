@@ -157,3 +157,23 @@ export function drawCraft(c,size,kind='player',hit=0,geometry='rail',hullShape='
  if(geometry==='split'){c.strokeStyle=accent;c.beginPath();c.moveTo(-.9,-.7);c.lineTo(.15,-.7);c.moveTo(-.9,.7);c.lineTo(.15,.7);c.stroke();}
  c.restore();
 }
+
+// Art study: fighter-only shapes. Do not route turret or allied calls here.
+const ENEMY_ART={"comum":{"juncao":"round","terminacao":"butt","bordaCasco":"#f1cfcb","bordaPainel":"#cfadb0","larguraBordas":0.03,"corPainel":"#3c3243","bocais":"M-.98 -.30v.07 M-.98 .23v.07","larguraTracoBocais":0.06},"scout":{"corCasco":"#cfa28f","corLuz":"#ffa682","casco":"M1.28 0 .12 -.18 -.37 -.39 -.79 -.39 -.45 -.18 -.98 -.15 -1.01 -.29 -.83 -.36 -1.03 -.35 -1.03 .35 -.83 .36 -1.01 .29 -.98 .15 -.45 .18 -.79 .39 -.37 .39 .12 .18Z","painel":"M.95 0 -.31 -.09 -.60 0 -.31 .09Z","luz":"M-.42 -.13 -.14 -.08 .11 0 -.24 -.02Z"},"hunter":{"corCasco":"#c28480","corLuz":"#ffab83","casco":"M1.12 -.53 .80 -.52 .15 -.39 -.31 -.24 -.56 -.13 -.56 .13 -.31 .24 .15 .39 .80 .52 1.12 .53 .58 .23 .29 .16 .87 .20 1.17 .37 .90 .12 .32 .03 -.10 0 .32 -.03 .90 -.12 1.17 -.37 .87 -.20 .29 -.16 .58 -.23Z","painel":"M-1.01 -.32 -.66 -.38 -.20 -.21 .11 0 -.20 .21 -.66 .38 -1.01 .32 -.78 0Z","luz":"M-.54 -.07 -.27 -.05 -.16 0 -.27 .05 -.54 .07Z"},"gunner":{"corCasco":"#ba97a3","corLuz":"#ff8b79","casco":"M.54 -.19 .22 -.25 .09 -.78 .67 -.82 .74 -1.04 -.34 -1.04 -.58 -.86 -.41 -.45 -.70 -.25 -.99 -.32 -.99 .32 -.70 .25 -.41 .45 -.58 .86 -.34 1.04 .74 1.04 .67 .82 .09 .78 .22 .25 .54 .19Z","painel":"M-.74 0 -.46 -.17 .26 -.15 .48 0 .26 .15 -.46 .17Z","luz":"M.24 -.97 .63 -.97 .60 -.89 .25 -.89Z M.24 .97 .63 .97 .60 .89 .25 .89Z"},"tank":{"corCasco":"#a594ac","corLuz":"#ffbd82","casco":"M.68 -.56 .38 -.76 -.48 -.76 -.84 -.57 -.84 -.34 -1.02 -.31 -1.02 .31 -.84 .34 -.84 .57 -.48 .76 .38 .76 .68 .56 .68 .30 .83 .20 .83 -.20 .68 -.30Z","painel":"M-.65 -.30 -.39 -.51 .33 -.51 .54 -.31 .54 .31 .33 .51 -.39 .51 -.65 .30Z","luz":"M.48 -.19 .64 -.14 .64 .14 .48 .19Z"}};
+export const enemyCraftOutline=kind=>Object.hasOwn(ENEMY_ART,kind)&&kind!=='comum'?ENEMY_ART[kind].casco:null;
+const enemyPaths=new Map();
+export function drawEnemyCraft(c,size,kind,hit=0,geometry='rail'){
+ const art=enemyCraftOutline(kind)&&ENEMY_ART[kind];
+ if(!art||typeof Path2D!=='function')return drawCraft(c,size,kind,hit,geometry);
+ if(!enemyPaths.has(kind)){
+  enemyPaths.set(kind,[art.casco,art.painel,art.luz,ENEMY_ART.comum.bocais].map(d=>new Path2D(d)));
+ }
+ const [hull,panel,light,ports]=enemyPaths.get(kind);
+ c.save();c.scale(size,size);c.lineJoin='round';c.lineWidth=.03;
+ const metal=c.createLinearGradient(-.35,-.8,.35,.8);
+ metal.addColorStop(0,'#eed3d7');metal.addColorStop(.37,art.corCasco);metal.addColorStop(1,'#4b354e');
+ c.fillStyle=hit>0?'#fff4ee':metal;c.fill(hull);c.strokeStyle='#f1cfcb';c.stroke(hull);
+ c.fillStyle='#3c3243';c.fill(panel);c.strokeStyle='#cfadb0';c.stroke(panel);
+ c.fillStyle=art.corLuz;c.fill(light);c.strokeStyle=art.corLuz;c.lineWidth=.065;c.stroke(ports);
+ c.restore();
+}

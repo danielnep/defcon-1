@@ -28,3 +28,11 @@ test('a missão entra ao avançar a Campanha e ao reabrir checkpoint do setor',(
  g.choosePerk('repair');assert.ok(g.interceptMission);assert.ok(make().interceptMission);
  assert.equal(new Game({mode:'duel',stage:1,campaignObjectives:true}).interceptMission,null);
 });
+test('Mensageiro dispara em fuga e as duas escoltas entram por lados opostos',()=>{
+ const g=make();step(g,3.8);const m=g.interceptMission,c=m.courier;
+ const es=m.escorts;assert.deepEqual(es.map(e=>e.courierEscort),[-1,1]);
+ assert.ok(es.every(e=>!e.dockRaider));
+ Object.assign(g.player,{x:c.x-240,y:c.y,angle:0});c.counterFire=.3;
+ step(g,.38);assert.ok(g.hostile.some(b=>b.courierShot));
+ assert.ok(Math.hypot(c.vx,c.vy)>80);
+});
