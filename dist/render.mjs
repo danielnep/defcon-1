@@ -1,6 +1,6 @@
 import {siegeGate} from './siege-mission.mjs';
 import {orbitalEye,orbitalProjection,routePoint,fleetCameraTarget,easeFleetCamera,fleetScreenPoint,fleetUnprojectPoint,earthChannelArrival,earthChannelPoint,EARTH_CHANNEL_SPAN} from './orbital-view.mjs';
-import {drawCapital,capitalPose} from './capital-mesh.mjs';
+import {drawCapital,hostileCapitalPose,drawEarthDispenser,earthDispenserExits} from './capital-mesh.mjs';
 import {ROCK_LASER} from './rock-laser.mjs';
 import {RockFragments,rockFragmentScale} from './rock-fragments.mjs';
 import {rayExit,impactFrame,ContactBursts} from './impact-visual.mjs';
@@ -493,8 +493,8 @@ export class Renderer{
    }
    return;
   }
-  const player=game.player,relative=Math.atan2(player.y-h.y,player.x-h.x),lit=game.time<h.bayUntil;
-  const pose=capitalPose(h.angle,relative,game.time,reduced);
+  const lit=game.time<h.bayUntil;
+  const pose=hostileCapitalPose(h.angle);
   this.glow(q.x,q.y,145,h.alarm!==null?'enemy':'plasma',lit?.46:.28);
   c.save();c.translate(q.x,q.y);
   drawCapital(c,v.id,h.r/64,pose,{keel:'#181a2e',armor:h.hit?'#885663':'#293344',blue:'#23364a',bridge:'#718aa1',ridge:v.id==='manta'?'#566786':v.id==='forja'?'#725b51':'#654e5c',bay:lit?'#292b47':'#101c2a',glow:lit?v.hot:v.accent,edge:v.accent+'a8'});
@@ -505,7 +505,7 @@ export class Renderer{
  drawEarthChannel(game,reduced){
   const window=earthChannelArrival(game),earth=this.earthChannelSource;
   if(!window||!earth)return;
-  const d=game.orbitalDock,c=this.c,outlet=this.pos(d.x+(window.slot==null?0:window.slot?31:-31),d.y-79);
+  const d=game.orbitalDock,c=this.c,[ox,oy]=earthDispenserExits[window.slot]??[0,-79],outlet=this.pos(d.x+ox,d.y+oy);
   if(!this.visible(outlet,64))return;
   const end=this.screen(outlet),dx=end.x-earth.x,dy=end.y-earth.y,length=Math.hypot(dx,dy);
   if(length<earth.r+20)return;
@@ -533,11 +533,9 @@ export class Renderer{
    }
    return;
   }
-  const relation=Math.atan2(player.y-d.y,player.x-d.x);
-  const pose=capitalPose(d.angle,relation,game.time,reduced);
-  this.glow(q.x,q.y,145,'player',active?.22:.04);
+  this.glow(q.x,q.y,137,'player',active?.2:.04);
   c.save();c.translate(q.x,q.y);
-  drawCapital(c,'cargo',d.r/64,pose,{keel:'#27394c',armor:d.hit?'#536e97':'#254567',blue:'#193c66',white:'#b7c6d8',bridge:'#95bbd6',bay:'#101a31',deck:'#31435d',island:'#355479',lane:'#96b1cb',glow:active?'#c5f0ff':'#ec9d8f',edge:'#8ed1ffb0'});
+  drawEarthDispenser(c,{active,hit:d.hit>0,integrity:d.hp/d.maxHp,time:game.time,damaged:!!game.contactMission&&!game.contactMission.done,reduced});
   c.restore();
   c.save();c.fillStyle='#0e203d';c.fillRect(q.x-38,q.y+d.r+18,76,5);
   c.fillStyle=d.hp/d.maxHp<.45?'#ff9276':'#a1dcff';c.fillRect(q.x-38,q.y+d.r+18,76*d.hp/d.maxHp,4);

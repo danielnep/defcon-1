@@ -86,3 +86,54 @@ export function drawCapital(ctx,key,scale,pose,colors){
   if(face.face==='top'&&['armor','white','ridge','bridge','bay','deck','island'].includes(face.material)){ctx.strokeStyle=colors.edge;ctx.lineWidth=.7;ctx.stroke();}
  }
 }
+
+export const earthDispenserOutline=[[-46,-82],[46,-82],[79,-48],[79,48],[46,80],[-46,80],[-79,48],[-79,-48]];
+export const earthDispenserExits=[[-31,-79],[31,-79]];
+export const hostileCapitalPose=angle=>({angle,tilt:0});
+
+function plate2d(c,points,fill,edge){
+ c.beginPath();
+ for(const [i,p] of points.entries()) i?c.lineTo(...p):c.moveTo(...p);
+ c.closePath();c.fillStyle=fill;c.fill();
+ if(edge){c.strokeStyle=edge;c.stroke();}
+}
+
+export function drawEarthDispenser(c,{active,hit,integrity,time,damaged,reduced}){
+ c.save();c.lineWidth=1.2;
+ const armor=c.createLinearGradient(-65,-75,76,72);
+ armor.addColorStop(0,'#fcfdff');armor.addColorStop(.47,hit?'#becff7':'#e5ecfa');armor.addColorStop(1,'#8299c7');
+ plate2d(c,earthDispenserOutline,'#172d53','#6187cd');
+ plate2d(c,earthDispenserOutline.map(([x,y])=>[x*.94,y*.94]),armor,'#e0e8ff');
+ plate2d(c,[[-35,-73],[35,-73],[51,-39],[51,49],[28,68],[-28,68],[-51,49],[-51,-39]],'#192745','#7594d1');
+ for(const side of [-1,1]){
+  const p=ps=>ps.map(([x,y])=>[x*side,y]);
+  plate2d(c,p([[55,-46],[67,-36],[67,34],[56,48],[53,41],[53,-40]]),'#2872b4','#75c8ff');
+  plate2d(c,p([[53,-47],[73,-35],[73,-11],[69,-11],[69,-33],[52,-42]]),'#a389ed');
+ }
+ for(const [x] of earthDispenserExits){
+  plate2d(c,[[x-19,-77],[x+19,-77],[x+17,-40],[x+11,-29],[x-11,-29],[x-17,-40]],'#10172c','#a6bbee');
+  const g=c.createLinearGradient(x,-78,x,-31);
+  g.addColorStop(0,active?'#9271ea':'#453455');g.addColorStop(.65,'#25375b');g.addColorStop(1,'#17243d');
+  c.fillStyle=g;c.fillRect(x-12,-74,24,36);
+  for(const side of [-1,1]){
+   c.fillStyle=active?'#b5e4ff':'#713957';c.fillRect(x+side*11-1,-75,2,27);
+   c.fillStyle='#b39eff';c.fillRect(x+side*11-1,-44,2,5);
+  }
+ }
+ plate2d(c,[[-22,2],[22,2],[33,15],[33,41],[22,54],[-22,54],[-33,41],[-33,15]],'#354f7e','#b7caff');
+ plate2d(c,[[-12,15],[12,15],[20,22],[20,34],[12,42],[-12,42],[-20,34],[-20,22]],'#151b34','#aa8dea');
+ c.fillStyle=active?'#a6c8ff':'#78536c';c.fillRect(-10,26,20,3);
+ if(damaged||integrity<.82){
+  for(const [j,x,y] of [[0,-59,22],[1,59,-22],[2,36,51]]){
+   plate2d(c,[[x-8,y-6],[x+5,y-5],[x+8,y-1],[x+4,y+5],[x-6,y+3]],'#31374e','#816da8');
+   c.fillStyle=!reduced&&(time*2+j*.37)%1<.29?'#ffe0a9':'#df8d91';c.fillRect(x-3,y-1,6,2);
+   for(let i=0;i<(reduced?0:5);i++){
+    const t=(time*(.66+i*.05)+j*.31+i*.18)%1;
+    c.globalAlpha=(1-t)*.72;c.fillStyle=i%2?'#fbc2ff':'#ffe2aa';
+    c.fillRect(x+(j===0?-1:1)*t*(10+i*3),y-t*(14+i*4),i%2?1.2:2,1.4);
+   }
+   c.globalAlpha=1;
+  }
+ }
+ c.restore();
+}
