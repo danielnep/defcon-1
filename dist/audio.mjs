@@ -42,12 +42,12 @@ export class GameAudio{
    motif(type==='hiveRelief'?[45,51,45]:[50,51,45],.36,.072,.105);
   }
   else if(type==='rendezvousClear'){motif([57,62],.27,.063,.085);}
-  else if(type==='implosion'){this.noiseHit(.10,.029,t,650,'bandpass');this.note(104,.24,'sine',.044,t,39,350,.045);}
-  else if(type==='hurt'){this.noiseHit(.071,.083,t,920,'lowpass');this.note(173,.105,'triangle',.085,t,87,610,.004);}
+  else if(type==='implosion'){this.noiseHit(.093,.032,t,470,'lowpass');this.note(88,.24,'sine',.044,t+.025,38,290,.033);}
+  else if(type==='hurt'){this.noiseHit(.045,.074,t,1430,'bandpass');this.note(141,.127,'sine',.067,t+.002,116,430,.003);}
   else if(['kill','bombBurst','dead','escortLost'].includes(type)){this.noiseHit(.4,.22,t,950,'lowpass');this.note(75,.28,'sine',.25,t,30);}
   else if(type==='missile'||type==='dash'){this.noiseHit(.28,.11,t,1600,'bandpass');this.note(95,.23,'sawtooth',.03,t,380,1200);}
   else if(type==='pulse'){this.noiseHit(.75,.15,t,1500,'lowpass');this.note(48,.8,'sine',.34,t,160);this.note(392,.65,'triangle',.045,t,1568,1800);}
-  else if(type==='shieldHit'||type==='shieldBlock'){this.note(720,.094,'sine',.052,t,945,0,.004);this.note(1110,.135,'sine',.023,t,1050,0,.011);}
+  else if(type==='shieldHit'||type==='shieldBlock'){this.noiseHit(.065,.047,t,1770,'bandpass');this.note(825,.119,'sine',.024,t,773,0,.009);}
   else if(type==='shieldEmpty'){this.noiseHit(.35,.15,t,1500,'lowpass');[98,73.4].forEach((f,i)=>this.note(f,.22,'triangle',.08,t+i*.12));}
   else if(type==='shieldLow'){[440,440].forEach((f,i)=>this.note(f,.08,'sine',.075,t+i*.17));}
   else if(type==='laserCharge'){this.noiseHit(1,.065,t,1800,'bandpass');this.note(180,.95,'sawtooth',.05,t,1200,1600,.35);}
