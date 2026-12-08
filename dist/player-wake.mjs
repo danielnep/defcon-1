@@ -1,6 +1,8 @@
 import {Trail} from './trail.mjs';
 import {aftWake,aftNozzle} from './craft.mjs';
-const SIZE=14, LIFE=.25, BANDS=5;
+const SIZE=14, LIFE=.22, LONG_LIFE=.43, BANDS=6;
+const clamp01=x=>Math.max(0,Math.min(1,x));
+const midpoint=(a,b)=>({x:(a.x+b.x)*.5,y:(a.y+b.y)*.5});
 // Only the player. Simulation samples are immutable world-space nozzle positions.
 export class PlayerWake {
  constructor(){this.trail=new Trail(LIFE);this.game=null;this.active=false;this.generation=0;this.last=-Infinity;this.kind=null;this.gold=false;this.widthScale=1;}
@@ -20,21 +22,43 @@ export class PlayerWake {
   if(active)for(const lane of this.trail.lanes)if(lane[0]?.t===t)lane[0].generation=this.generation;
  }
  draw(c,game,project,length=.4){
-  this.trail.life=length<=.4?LIFE*length/.4:LIFE+(length-.4)*(.5-LIFE)/.6;
-  if(length<=0)return;
-  if(this.game!==game||game.state==='dead')return;
-  const t=game.time;this.trail.prune(t);
-  c.save();c.globalCompositeOperation='source-over';c.lineCap='round';c.lineJoin='round';
+  this.trail.life=length<=.4?LIFE*length/.4:LIFE+(length-.4)*(LONG_LIFE-LIFE)/.6;
+  if(length<=0||this.game!==game||game.state==='dead')return;
+  const t=game.time,life=this.trail.life;this.trail.prune(t);
+  c.save();c.globalCompositeOperation='source-over';c.lineCap='butt';c.lineJoin='round';
   for(const lane of this.trail.lanes){
-   for(let band=BANDS-1;band>=0;band--){
-    const f=1-(band+.5)/BANDS;let drawn=false;c.beginPath();
-    for(let i=1;i<lane.length;i++){
-     const a=lane[i-1],b=lane[i];if(a.generation!==b.generation)continue;
-     const age=(t-(a.t+b.t)/2)/this.trail.life;if(Math.min(BANDS-1,Math.max(0,Math.floor(age*BANDS)))!==band)continue;
-     const u=project(a.x,a.y),v=project(b.x,b.y);if(![u.x,u.y,v.x,v.y].every(Number.isFinite))continue;
-     c.moveTo(u.x,u.y);c.lineTo(v.x,v.y);drawn=true;
+   const bands=Array.from({length:BANDS},()=>[]);
+   let sections=[],section=[];
+   for(const point of lane){
+    const p=project(point.x,point.y);
+    if(!Number.isFinite(p.x)||!Number.isFinite(p.y)){section=[];continue;}
+    if(!section.length||point.generation!==section[0].generation){section=[];sections.push(section);}
+    section.push({x:p.x,y:p.y,t:point.t,generation:point.generation});
+   }
+   for(const run of sections){
+    if(run.length<2)continue;
+    for(let i=0;i<run.length;i++){
+     const p=run[i],prior=run[i-1],next=run[i+1];
+     const from=prior?midpoint(prior,p):p,to=next?midpoint(p,next):p;
+     const band=Math.min(BANDS-1,Math.floor(clamp01((t-p.t)/life)*BANDS)),batch=bands[band];
+     if(!i||batch.at(-1)?.run!==run||batch.at(-1)?.i!==i-1)batch.push({from,p,to,run,i});
+     else batch.push({p,to,run,i});
     }
-    if(drawn){c.strokeStyle=this.gold?'#ffd087':'#1F98FF';c.globalAlpha=.90*f;c.lineWidth=(3.8*f+.35)*this.widthScale;c.stroke();c.strokeStyle=this.gold?'#fff0c2':'#e5f5ff';c.globalAlpha=.80*f;c.lineWidth=(1.25*f+.25)*this.widthScale;c.stroke();}
+   }
+   for(let band=BANDS-1;band>=0;band--){
+    const f=1-(band+.5)/BANDS;
+    // For each uninterrupted burn, batch adjacent curves in each age band.
+    // The same midpoint ends one curve and starts the next, so no round-cap dots.
+    const batch=bands[band];
+    for(let start=0;start<batch.length;){
+     const first=batch[start];
+     c.beginPath();c.moveTo(first.from.x,first.from.y);
+     let end=start;
+     do{const {p,to}=batch[end++];c.quadraticCurveTo(p.x,p.y,to.x,to.y);}while(end<batch.length&&!batch[end].from);
+     c.strokeStyle=this.gold?'#f1ad55':'#579aff';c.globalAlpha=.28*f*f;c.lineWidth=(4.1*f+.42)*this.widthScale;c.stroke();
+     c.strokeStyle=this.gold?'#ffeece':'#c1e7ff';c.globalAlpha=.65*f*f;c.lineWidth=(1.45*f+.24)*this.widthScale;c.stroke();
+     start=end;
+    }
    }
   }c.restore();
  }
