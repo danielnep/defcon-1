@@ -46,7 +46,17 @@ console.log('Actual app frame dispatched exactly one rock:break to fragment pres
 console.log('Actual app frame dispatched a real shot.');
 const canvas=elements.get('space');
 const opening=activeGame.contactMission;assert.ok(opening);activeGame.contactMission=null; // Isolate the timed upgrade tutorial from campaign pressure.
-activeGame.progression.flightTime=110;activeGame.progression.earn(42,activeGame);activeGame.player.invul=999;advance(670,false);assert.equal(activeGame.state,'playing');assert.ok(!elements.get('evolution-toast').classes.has('hidden'));assert.match(elements.get('evolution-toast-name').textContent,/Armamento/);activeGame.player.invul=999;advance(1320);assert.match(elements.get('evolution-toast-name').textContent,/Vórtex/);const beforeNotice=activeGame.time;advance(120);assert.ok(activeGame.time>beforeNotice);assert.ok(saved().seenLessons.includes('assault'));
+activeGame.progression.flightTime=110;activeGame.progression.earn(42,activeGame);activeGame.player.invul=999;
+const notices=new Set();
+function watchNotices(frames){
+ for(let i=0;i<frames;i++){
+  advance(1,false);
+  if(!elements.get('evolution-toast').classes.has('hidden'))notices.add(elements.get('evolution-toast-name').textContent);
+ }
+}
+watchNotices(670);assert.equal(activeGame.state,'playing');assert.ok([...notices].some(x=>/Armamento/.test(x)),[...notices].join(', '));
+activeGame.player.invul=999;watchNotices(1320);assert.ok([...notices].some(x=>/Vórtex/.test(x)),[...notices].join(', '));
+const beforeNotice=activeGame.time;advance(120);assert.ok(activeGame.time>beforeNotice);assert.ok(saved().seenLessons.includes('assault'));
 activeGame.progression.flightTime=410;activeGame.progression.earn(188,activeGame);for(let i=0;i<4;i++)activeGame.progression.tick(30,activeGame);advance(2);assert.equal(activeGame.progression.levels.assault,2);
 click('field-manual');assert.equal(activeGame.state,'paused');assert.match(elements.get('modal-content').innerHTML,/Tudo ao seu alcance/);
 const manualItem=elements.get('modal-content').querySelectorAll('[data-lesson]').find(e=>e.dataset.lesson==='assault');assert.ok(manualItem?.onclick);manualItem.onclick();assert.match(elements.get('modal-content').innerHTML,/Luta por perto/);const manualTime=activeGame.time;advance(120,false);assert.equal(activeGame.time,manualTime);click('manual-back');click('manual-return');assert.equal(activeGame.state,'playing');

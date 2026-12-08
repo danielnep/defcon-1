@@ -70,3 +70,27 @@ export function contactStatus(g){
  if(pressure)return `${hull} · Intercepte ${pressure} ${pressure===1?'invasor':'invasores'}`;
  return `${hull} · Caças lançados ${d.launches}/2`;
 }
+
+// The objective view derives from mission state, never from translated strings.
+function liveRaiders(g){return g.contactMission.raiders.filter(e=>!e.dead&&e.hp>0);}
+export function contactThreat(g){
+ const m=g.contactMission,d=g.orbitalDock;if(!m||!d?.hp||m.done||m.withdrawAt!==null)return null;
+ let threat=null,range=Infinity;
+ for(const e of liveRaiders(g)){
+  const score=Math.hypot(e.x-d.x,e.y-d.y)+Math.max(0,e.warning||0)*88;
+  if(score<range){range=score;threat=e;}
+ }
+ return threat;
+}
+export function contactFocus(g){
+ const m=g.contactMission,d=g.orbitalDock;if(!m||!d)return null;
+ const wave=m.sent+'/'+m.sorties.length,hull='Cargueiro '+Math.ceil(100*d.hp/d.maxHp)+'%';
+ const view=(key,title,context='')=>({key,title,detail:context?hull+' · '+context:hull,wave});
+ if(m.withdrawAt!==null)return view('withdraw','Cargueiro seguro','Vespeiro em retirada');
+ if(g.stageTime<1.08)return view('launch','Saia da baia','A plataforma está avariada');
+ if(Math.hypot(g.player.x-d.x,g.player.y-d.y)>=1250)return view('return','Volte ao cargueiro','Mantenha a defesa ao alcance');
+ const alive=liveRaiders(g).length;
+ if(alive)return view('intercept',m.sent===1?'Intercepte a primeira ala':'Intercepte a ala '+m.sent,'Ala '+wave+' · '+alive+(alive===1?' hostil':' hostis'));
+ if(m.lastClearAt!==null)return view('reforming','Reforme a defesa','Ala '+wave+' repelida');
+ return view('protect','Proteja o cargueiro',m.sent?'Mantenha a baia livre':'Primeira ala a caminho');
+}
