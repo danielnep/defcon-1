@@ -29,3 +29,23 @@ test('wake fades on release, never connects separate burns, and respects off',()
  wake.draw(c,game,(x,y)=>({x,y}),.4);
  assert.ok(c.paths.every(s=>Math.max(...s.parts.map(p=>p.x))-Math.min(...s.parts.map(p=>p.x))<100));
 });
+
+test('nearby brake and restart remain separate without relying on teleport detection',()=>{
+ const wake=new PlayerWake(),plot=makePlot();
+ const game={state:'playing',time:0,ship:{kind:'player'},player:{x:0,y:0,vx:240,vy:0,angle:0,turnRate:0}};
+ for(let i=0;i<=9;i++){
+  game.time=i/60;game.player.x=i*4;game.braking=i===4||i===5;
+  wake.capture(game);
+ }
+ const lanes=wake.trail.lanes;
+ assert.deepEqual(lanes.map(l=>[...new Set(l.map(p=>p.generation))]),[[2,1],[2,1]]);
+ wake.draw(plot,game,(x,y)=>({x,y}),.4);
+ const oldEnd=lanes[0].filter(p=>p.generation===1)[0].x;
+ const newStart=lanes[0].filter(p=>p.generation===2).at(-1).x;
+ assert.ok(newStart-oldEnd<100);
+ assert.ok(plot.paths.every(({parts})=>parts.every(p=>p.x<=oldEnd)||parts.every(p=>p.x>=newStart)));
+ for(const side of [-1,1]){
+  const nozzle=aftWake(game.player,'player',14,side);
+  assert.ok(plot.paths.some(({parts:[first]})=>Math.hypot(first.x-nozzle.x,first.y-nozzle.y)<.001));
+ }
+});
