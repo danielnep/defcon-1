@@ -8,7 +8,10 @@ export function ruptureTarget(g){
 export function ruptureStatus(g){
  const m=g.ruptureMission,h=ruptureTarget(g);
  if(m.clearAt!==null)return 'Vespeiro abatido · Acesso ao Núcleo';
- if(!h)return 'Localize o Vespeiro';
+ if(!h){
+  const escorts=g.extendedCampaign&&g.hostileCarrier?.dead?g.enemies.filter(e=>e.hiveWing&&!e.dead).length:0;
+  return escorts?'Vespeiro abatido · Elimine a última ala ('+escorts+')':'Localize o Vespeiro';
+ }
  const percent=Math.max(1,Math.ceil(h.hp/h.maxHp*100));
  if(g.time<h.bayUntil)return `Baia exposta · Casco ${percent}%`;
  return `Vespeiro · Casco ${percent}%`;
@@ -19,6 +22,7 @@ export function stepRupture(g){
  if(!m.located){m.located=true;g.emit('ruptureContact');}
  if(!h.dead&&!m.baySeen&&g.time<h.bayUntil){m.baySeen=true;g.emit('ruptureBay');}
  if(!h.dead)return false;
+ if(g.extendedCampaign&&g.enemies.some(e=>e.hiveWing&&!e.dead))return false;
  if(m.clearAt===null){m.clearAt=g.time;g.emit('ruptureClear');}
  return g.time-m.clearAt>=1.8;
 }

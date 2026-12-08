@@ -3,7 +3,7 @@ import {siegeGate} from './siege-mission.mjs';
 import {orbitalEye,orbitalProjection,routePoint,courierCameraTarget,fleetCameraTarget,easeFleetCamera,fleetScreenPoint,fleetUnprojectPoint,earthChannelArrival,earthChannelPoint,EARTH_CHANNEL_SPAN} from './orbital-view.mjs';
 import {drawHostilePlanform,drawEarthDispenser,earthDispenserExits} from './capital-mesh.mjs';
 import {ROCK_LASER} from './rock-laser.mjs';
-import {RockFragments,rockFragmentScale} from './rock-fragments.mjs';
+import {RockFragments,rockFragmentScale,rockFragmentOpacity} from './rock-fragments.mjs';
 import {rayExit,impactFrame,ContactBursts} from './impact-visual.mjs';
 import {drawPlayerAnomalies} from './gravity-player.mjs';
 import {drawImplosion} from './player-implosion.mjs';
@@ -25,6 +25,16 @@ const SPRITES={player:[95,5,272,415],scout:[490,32,273,356],hunter:[888,0,285,41
 function polygon(c,points,fill,stroke){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}}
 function circle(c,x,y,r,fill,stroke){c.beginPath();c.arc(x,y,Math.max(.1,r),0,TAU);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}}
 function seeded(seed=9217){return()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};}
+const PEARL_PALETTE={
+ core:['#e8baff','#332445','#9769cc','plasma'],guard:['#8cefff','#153d54','#43adc4','player'],
+ repair:['#aaffc1','#193e38','#42b684','player'],capacitor:['#ffe1a0','#553621','#da973c','gold'],
+ energy:['#a8b9ff','#202c53','#617ceb','plasma'],coolant:['#abfff2','#124640','#34a28c','player'],
+};
+const PEARL_MARK={
+ core:[[[0,-4],[3,0],[0,4],[-3,0],[0,-4]]],guard:[[[-4,-2],[0,-4],[4,-2],[3,2],[0,4],[-3,2],[-4,-2]]],
+ repair:[[[-4,0],[4,0]],[[0,-4],[0,4]]],capacitor:[[[1,-4],[-2,0],[2,0],[-1,4]]],
+ energy:[[[-4,1],[-1,-2],[2,1],[4,-1]]],coolant:[[[0,-4],[0,4]],[[-3.5,-2],[3.5,2]],[[-3.5,2],[3.5,-2]]],
+};
 export class Renderer{
  constructor(canvas,{createCanvas,skyCanvas,sky2dCanvas}={}){
   this.visual=visualSettings();this.rockFragments=new RockFragments();this.contactBursts=new ContactBursts();this.propulsionFX=new PropulsionFX();this.playerWakeFX=new PlayerWake();this.budget=new RenderBudget();this.deviceDpr=1;this.canvas=canvas;this.gpuSky=createGpuSky(skyCanvas);
@@ -423,11 +433,12 @@ export class Renderer{
    if(img)c.drawImage(img,s.x-r,s.y-r,2*r,2*r);
   }else if(fx.kind==='asteroid-fragment'){
    const scale=rockFragmentScale(fx.z),r=Math.min(10,fx.r*scale),q=fx.shape;
-   c.globalAlpha=t*t*(fx.layer==='far'?.62:.92);
+   c.globalAlpha=rockFragmentOpacity(fx);
    c.translate(s.x,s.y);c.rotate(fx.angle);
-   polygon(c,[[-r,-r*.24],[-r*.49,-r*q],[r*.68,-r*.5],[r*.85,r*.3],[r*.06,r*q],[-r*.73,r*.57]],fx.color);
-   c.globalAlpha*=.48;c.strokeStyle='#dad2e0';c.lineWidth=.65;
-   c.beginPath();c.moveTo(-r*.49,-r*q);c.lineTo(r*.68,-r*.5);c.stroke();
+   const a=[-r*.96,-r*q*.65],b=[-r*.54,-r*q],d=[r*.83,r*q*.69],e=[-r*.63,r*q];
+   polygon(c,[a,b,[r*.73,-r*q*.79],[r*.97,-r*q*.30],d,[r*.32,r*q],e,[-r*.89,r*q*.58]],fx.color);
+   polygon(c,[a,b,[r*.73,-r*q*.79],[r*.10,-r*q*.21]],'#e3d0e56b');
+   polygon(c,[[r*.10,-r*q*.21],[r*.97,-r*q*.30],d,[r*.32,r*q],e],'#25243c79');
   }else if(fx.kind==='debris'){
    c.globalAlpha=t;c.translate(s.x,s.y);c.rotate(fx.angle+this.time*(2+fx.r));
    const r=fx.r;
@@ -442,14 +453,18 @@ export class Renderer{
   c.restore();
  }
  pickup(loot){
-  const c=this.c,s=this.pos(loot.x,loot.y),power=loot.type==='capacitor',shield=loot.type==='guard',color=loot.type==='repair'?'#87f6b1':power?'#ffd087':loot.type==='core'?'#cf9bff':'#80e8ff';
-  if(!this.visible(s,25))return;
-  this.glow(s.x,s.y,power?40:22,power?'gold':loot.type==='core'?'plasma':'player',power?.9:.6);c.save();c.translate(s.x,s.y);c.globalAlpha=loot.life<4?.4+.5*Math.sin(this.time*9):1;c.strokeStyle=color;c.fillStyle=color;c.lineWidth=1.4;
-  if(loot.type==='repair'){circle(c,0,0,9,null,color+'65');c.fillRect(-5,-1.5,10,3);c.fillRect(-1.5,-5,3,10);}
-  else if(power){c.save();c.rotate(this.time*.6);polygon(c,Array.from({length:6},(_,i)=>[Math.cos(i*TAU/6)*17,Math.sin(i*TAU/6)*17]),'#292010dd','#ffd087');c.restore();polygon(c,[[2,-10],[-6,1],[-1,1],[-3,10],[7,-2],[2,-2]],'#fff0bb');c.lineWidth=.8;circle(c,0,0,23+Math.sin(this.time*4)*2,null,'#ffcd8b55');}
-  else if(shield)polygon(c,[[0,-10],[9,-6],[7,5],[0,11],[-7,5],[-9,-6]],'#152e43',color);
-  else{c.rotate(this.time*.7);polygon(c,[[0,-10],[7,-4],[5,6],[0,11],[-5,6],[-7,-4]],'#221b3c',color);c.lineWidth=1;polygon(c,[[0,-6],[3,0],[0,7],[-3,0]],color+'55',color);}
-  c.restore();
+  const c=this.c,s=this.pos(loot.x,loot.y),kind=loot.type;
+  if(!this.visible(s,28))return;
+  const [rim,body,facet,glow]=PEARL_PALETTE[kind]??PEARL_PALETTE.energy;
+  this.glow(s.x,s.y,23,glow,.58);
+  c.save();c.translate(s.x,s.y);c.globalAlpha=loot.life<4?.65+.30*Math.sin(this.time*9):1;
+  c.lineWidth=1.05;polygon(c,[[0,-10],[7,-7],[10,-1],[7,7],[0,10],[-7,7],[-10,-1],[-7,-7]],body,rim);
+  polygon(c,[[0,-8],[6,-5],[7,0],[3,5],[0,8],[-6,4],[-7,-1],[-5,-5]],facet);
+  polygon(c,[[-7,-1],[-5,-5],[0,-8],[6,-5],[1,-3],[-3,1]],'#f6f8ff88');
+  c.strokeStyle='#f6f8ff';c.lineWidth=1.15;c.lineCap='round';c.lineJoin='round';c.beginPath();
+  const mark=PEARL_MARK[kind]??PEARL_MARK.energy;
+  for(const [[x,y],...rest] of mark){c.moveTo(x,y);for(const [tx,ty] of rest)c.lineTo(tx,ty);}
+  c.stroke();c.restore();
  }
  rewardBeacons(game){
   const p=game.player,c=this.c,items=game.pickups.filter(l=>l.life>3&&!this.visible(this.pos(l.x,l.y),25)).sort((a,b)=>(a.type==='guard'&&p.shield<p.maxShield*.4?-10000:0)+dist(p,a)-((b.type==='guard'&&p.shield<p.maxShield*.4?-10000:0)+dist(p,b))).slice(0,3);
@@ -715,7 +730,7 @@ export class Renderer{
      c.fillRect(-2,y-side*11-2,4,4);
     }
     c.setLineDash([3,9]);c.globalAlpha=.32;c.beginPath();c.moveTo(0,-gate.r+15);c.lineTo(0,gate.r-15);c.stroke();c.restore();
-    c.save();c.font='700 10px monospace';c.textAlign='center';c.fillStyle='#defff8';c.shadowColor='#03040a';c.shadowBlur=4;c.fillText('SINAL '+(game.siegeMission.crossed+1)+'/2',q.x,q.y-24);c.restore();
+    c.save();c.font='700 10px monospace';c.textAlign='center';c.fillStyle='#defff8';c.shadowColor='#03040a';c.shadowBlur=4;c.fillText('SINAL '+(game.siegeMission.crossed+1)+'/'+game.siegeMission.gates.length,q.x,q.y-24);c.restore();
    }
   }
   this.targetMarker(game);if(this.effects){const step=this.budget.quality<.8?2:1;for(let i=0;i<game.particles.length;i+=step)this.particle(game.particles[i]);}for(const ring of game.rings){const s=this.pos(ring.x,ring.y);if(ring.kind==='destruction'){this.glow(s.x,s.y,ring.max*.45,'gold',Math.pow(Math.max(0,ring.life/ring.total),3));continue;}c.save();c.globalAlpha=Math.max(0,ring.life/ring.total);c.strokeStyle=ring.color;c.lineWidth=ring.max>150?2:1.2;circle(c,s.x,s.y,ring.r,null,c.strokeStyle);if(this.effects&&ring.max<160){c.globalAlpha*=.3;c.lineWidth=5;circle(c,s.x,s.y,ring.r,null,c.strokeStyle);}c.restore();}

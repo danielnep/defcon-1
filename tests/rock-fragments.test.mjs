@@ -5,10 +5,10 @@ const event={type:'rock:break',rockId:'field:0:1',x:100,y:200,r:30,nx:1,ny:0};
 test('rock break emits short-lived angular fragments exactly once, with no smoke',()=>{
  const f=new RockFragments();assert.equal(f.accept({...event,type:'rock:impact'}),false);
  assert.equal(f.accept(event),true);assert.equal(f.accept(event),false);
- assert.equal(f.items.length,8);assert.ok(f.items.every(p=>p.kind==='asteroid-fragment'&&p.life<.5));
+ assert.equal(f.items.length,8);assert.ok(f.items.every(p=>p.kind==='asteroid-fragment'&&p.life>=.64&&p.life<.90));
  const [,x,z,a]=[0,f.items[0].x,f.items[0].z,f.items[0].angle];f.step(.1);
  assert.notEqual(f.items[0].x,x);assert.notEqual(f.items[0].z,z);assert.notEqual(f.items[0].angle,a);
- f.step(.5);assert.equal(f.items.length,0);assert.equal(f.accept(event),false);
+ f.step(.85);assert.equal(f.items.length,0);assert.equal(f.accept(event),false);
  f.reset();assert.equal(f.accept(event),true);
 });
 test('large rocks scatter large and small fragments around the full circle with two depth bands',()=>{

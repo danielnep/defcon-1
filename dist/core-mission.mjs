@@ -12,11 +12,18 @@ export function beginEscape(game) {
   game.coreMission.phase = 'escape';
   game.coreMission.origin = {x: game.player.x, y: game.player.y};
   game.player.pulseCd = 0;
+  if(game.extendedCampaign){
+    const a=game.player.angle+.9;
+    for(const side of [-1,1]){
+      const pt=game.entryPoint(a+side*.5,35);
+      const e=game.spawnEnemy('hunter',pt.x,pt.y);e.fire=1.6;
+    }
+  }
 }
 
 function distanceRemaining(game) {
   const {x, y} = game.coreMission.origin;
-  return Math.max(0, Math.ceil(escapeDistance - Math.hypot(game.player.x - x, game.player.y - y)));
+  return Math.max(0, Math.ceil((game.extendedCampaign?795:escapeDistance) - Math.hypot(game.player.x - x, game.player.y - y)));
 }
 
 export function coreStatus(game) {

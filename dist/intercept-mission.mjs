@@ -3,7 +3,7 @@ const launchAt=2.7;
 export function createIntercept(){return {courier:null,destination:null,escorts:[],sentAt:null,clearAt:null,result:null};}
 export function updateIntercept(g){
  const m=g.interceptMission;
- if(!m||m.courier||g.stageTime<launchAt||g.state!=='playing')return;
+ if(!m||m.courier||g.campaignScreen?.ready===false||g.stageTime<launchAt||g.state!=='playing')return;
  const p=g.player,angle=p.angle+.28,ux=Math.cos(angle),uy=Math.sin(angle);
  const entry=g.entryPoint(angle,80),distance=Math.max(545,Math.min(790,Math.hypot(entry.x-p.x,entry.y-p.y)));
  const x=p.x+ux*distance,y=p.y+uy*distance;
@@ -13,9 +13,9 @@ export function updateIntercept(g){
  const endX=x+Math.cos(endAngle)*1880,endY=y+Math.sin(endAngle)*1880;
  Object.assign(destination,{x:endX,y:endY,baseX:endX,baseY:endY});
  const e=g.spawnEnemy('hunter',x,y);
- Object.assign(e,{interceptCourier:true,dockRaider:false,weapon:null,carrier:false,angle,warning:.7,entryDuration:.7,hp:205,maxHp:205,r:20,value:300,counterFire:2.8});
+ Object.assign(e,{interceptCourier:true,dockRaider:false,weapon:null,carrier:false,angle,warning:.7,entryDuration:.7,hp:g.extendedCampaign?275:205,maxHp:g.extendedCampaign?275:205,r:20,value:300,counterFire:2.8});
  m.courier=e;m.destination=destination;m.sentAt=g.stageTime;
- for(const side of [-1,1]){
+ for(const side of g.extendedCampaign?[-1,1,-2,2]:[-1,1]){
   const escort=g.spawnEnemy(side<0?'scout':'hunter',x-ux*80-uy*side*118,y-uy*80+ux*side*118);
   Object.assign(escort,{courierEscort:side,dockRaider:false,carrier:false,movement:'flank',warning:.95,entryDuration:.95,fire:1.85});
   m.escorts.push(escort);
