@@ -116,7 +116,7 @@
 }
 
 /* Smooth, non-pixel-art presentation at every orientation. */
-#space,#gpu-sky{image-rendering:auto}
+#space,#gpu-sky,#sky-2d{image-rendering:auto}
 
 /* Quiet, elegant arcade: fewer competing luminous borders, readable HUD. */
 #hud .hud-left{background:linear-gradient(100deg,#1a123590,transparent);border-left:1px solid #c8adff95}

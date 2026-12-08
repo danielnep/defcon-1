@@ -38,7 +38,7 @@ const inventoryKeys=['cores','upgrades','fleet','selectedShip','killRecords','re
 if(data.controlsVersion===3&&data.checkpoint?.progression)data.checkpoint.progression=migrateLegacySnapshot(data.checkpoint.progression);
 let storageOK=true;const save=()=>{try{localStorage.setItem(STORAGE,JSON.stringify(data));memory.inventory(inventory());storageOK=memory.flush();}catch{storageOK=false;}};
 const escapeText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const renderer=new Renderer($('space'),{skyCanvas:document.querySelector?.('#gpu-sky')});renderer.visual=data.visual=visualSettings(data.visual);
+const renderer=new Renderer($('space'),{skyCanvas:document.querySelector?.('#gpu-sky'),sky2dCanvas:document.querySelector?.('#sky-2d')});renderer.visual=data.visual=visualSettings(data.visual);
 renderer.effects=data.effects;let game=null,mode='campaign',modalKind='',last=performance.now(),accumulator=0,paidCores=0,hudTime=0,started=false,keys=new Set(),stick=null,bannerUntil=0,summaryDone=false,brakeTouch=false,guideDemo=null,lessonQueue=[],manualReturn='menu',nextLessonAt=0,evolutionUntil=0,evolutionQueue=[],perkReadyAt=0,selectedPerk=null,hangarPreview=null,shieldAlertUntil=0,activeEvolution=null,walletSaveAt=0;
 let hangarBackdropDirty=true;
 const frameProbe=new LocalPerformance(),framePanel=document.querySelector?.('#frame-diagnostics');

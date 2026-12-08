@@ -26,8 +26,11 @@ function polygon(c,points,fill,stroke){c.beginPath();points.forEach(([x,y],i)=>i
 function circle(c,x,y,r,fill,stroke){c.beginPath();c.arc(x,y,Math.max(.1,r),0,TAU);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}}
 function seeded(seed=9217){return()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};}
 export class Renderer{
- constructor(canvas,{createCanvas,skyCanvas}={}){
-  this.visual=visualSettings();this.rockFragments=new RockFragments();this.contactBursts=new ContactBursts();this.propulsionFX=new PropulsionFX();this.playerWakeFX=new PlayerWake();this.budget=new RenderBudget();this.deviceDpr=1;this.canvas=canvas;this.gpuSky=createGpuSky(skyCanvas);this.c=canvas.getContext('2d',{alpha:!!this.gpuSky});this.w=430;this.h=820;this.dpr=1;this.time=0;this.camera={x:0,y:0,zoom:1};this.effects=true;this.wakePaths=[[],[]];this.labels=[];this.atlas=null;
+ constructor(canvas,{createCanvas,skyCanvas,sky2dCanvas}={}){
+  this.visual=visualSettings();this.rockFragments=new RockFragments();this.contactBursts=new ContactBursts();this.propulsionFX=new PropulsionFX();this.playerWakeFX=new PlayerWake();this.budget=new RenderBudget();this.deviceDpr=1;this.canvas=canvas;this.gpuSky=createGpuSky(skyCanvas);
+  const sky2dContext=sky2dCanvas?.getContext?.('2d',{alpha:false});
+  this.sky2dLayer=sky2dContext?{canvas:sky2dCanvas,ctx:sky2dContext}:null;
+  this.c=canvas.getContext('2d',{alpha:!!this.gpuSky||!!this.sky2dLayer});this.w=430;this.h=820;this.dpr=1;this.time=0;this.camera={x:0,y:0,zoom:1};this.effects=true;this.wakePaths=[[],[]];this.labels=[];this.atlas=null;
   this.surface=createCanvas||((w,h)=>{if(typeof OffscreenCanvas!=='undefined')return new OffscreenCanvas(w,h);if(typeof document!=='undefined'&&document.createElement){const s=document.createElement('canvas');s.width=w;s.height=h;return s;}return null;});
   const random=seeded();
   const starLayers=(counts,rng)=>counts.flatMap((count,layer)=>Array.from({length:count},()=>({
@@ -160,8 +163,23 @@ export class Renderer{
   }
  }
  fallbackSky(c,w,h,wake){
-  // Only the soft distant layers share a smaller raster. Planet, rocks, ships,
-  // trails of exhaust, projectiles and HUD retain the main display resolution.
+  // Composite the inexpensive-resolution sky as its own visual layer, not a mutable
+  // source copied into the playfield every frame. Keep the standalone canvas fallback.
+  if(this.sky2dLayer){
+   const {canvas,ctx}=this.sky2dLayer;
+   if(this.sky2dTiles===null||this.sky2dTiles===undefined){
+    const scale=Math.min(1,720/Math.max(w,h,1));
+    const pw=Math.max(1,Math.round(w*scale)),ph=Math.max(1,Math.round(h*scale));
+    if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}
+    this.sky2dTiles=this.starfield(w,h,720);
+   }
+   ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
+   ctx.imageSmoothingQuality='low';ctx.globalAlpha=1;
+   this.drawSkyPlanes(ctx,w,h,this.sky2dTiles,wake);
+   if(canvas.hidden)canvas.hidden=false;
+   c.clearRect(0,0,w,h);
+   return;
+  }
   if(this.sky2d===null){
    const scale=Math.min(1,720/Math.max(w,h,1));
    if(scale===1)this.sky2d=false;
@@ -190,7 +208,7 @@ export class Renderer{
   if(this.gpuSky&&this.starTiles===null)this.starTiles=this.starfield(w,h);
   const wake=this.effects&&!menu?starTrail(vx,vy,STAR_PLANES[STAR_PLANES.length-1]):null;
   if(this.gpuSky?.draw({w,h,base:this.backdrop,nebula:this.nebula,stars:this.starTiles,camera:this.camera,effects:this.effects,wake})){
-   this.skyBackend='WebGL';c.clearRect(0,0,w,h);
+   this.skyBackend='WebGL';if(this.sky2dLayer&&!this.sky2dLayer.canvas.hidden)this.sky2dLayer.canvas.hidden=true;c.clearRect(0,0,w,h);
   }else{this.skyBackend='2D';this.fallbackSky(c,w,h,wake);}
   c.globalAlpha=1;
   this.earthChannelSource=null;
