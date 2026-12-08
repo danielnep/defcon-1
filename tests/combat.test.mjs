@@ -55,7 +55,7 @@ test('pausa congela reserva, escudo, sobrecarga e o relógio do diretor',()=>{
 });
 test('reações em cadeia atingem grupos, poupam avisos e creditam cada abate uma vez',()=>{
   const g=isolated();g.capacitorCharge=100;g.activateOverload();const group=Array.from({length:8},(_,i)=>foe(g,80+i*25,-100));const warning=g.spawnEnemy('scout',90,-100);g.damageEnemy(group[0],100);g.processChains();
-  assert.equal(g.kills,8);assert.equal(g.maxChain,8);assert.equal(warning.hp,warning.maxHp);assert.equal(g.pickups.filter(p=>p.type==='core').length,8);assert.ok(g.drain().some(e=>e.type==='chain'&&e.count===8));
+  assert.equal(g.kills,8);assert.equal(g.maxChain,8);assert.equal(warning.hp,warning.maxHp);assert.equal(g.pickups.filter(p=>p.type==='tech').length,8);assert.ok(g.drain().some(e=>e.type==='chain'&&e.count===8));
   const score=g.score;g.processChains();g.damageEnemy(group[0],999);assert.equal(g.kills,8);assert.equal(g.score,score);assert.ok(g.chainLinks.length<=64);
 });
 test('campo de escudo usa energia e reparo respeita o novo casco máximo',()=>{

@@ -17,7 +17,10 @@ export function damageRock(game,rock,amount,detail={}){
  ledger.set(id,{hp:rock.hp,lastImpact:detail.source==='laser'?previous?.lastImpact:game.time});
  const event={rockId:id,x:rock.x,y:rock.y,r:rock.r,hp:rock.hp,maxHp:rock.maxHp,damage:loss,...detail};
  game.emit('rock:impact',event);
- if(rock.hp===0)game.emit('rock:break',event);
+ if(rock.hp===0){
+   game.emit('rock:break',event);
+   if(detail.owner==='player'&&detail.source==='laser')game.rewards?.drop(game,rock.x,rock.y,'ore',Math.max(1,Math.min(5,Math.round(rock.r/22))));
+ }
  return rock.hp===0;
 }
 export function playerRockContacts(game){hullRockContacts(game,game.player,game.ship.speed);}

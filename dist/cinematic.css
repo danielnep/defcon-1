@@ -567,3 +567,31 @@ html[data-layout="mobile"] #hud #dash{left:auto;}
 
 .modal[data-kind="hangar"] .ship-handling{margin:-3px 0 12px;padding:3px 0 3px 9px;border-left:2px solid #a9ccef8c;font:500 12px/1.4 system-ui;color:#cfdcf1}
 .modal[data-kind="hangar"] .ship-handling span{font:700 9px monospace;letter-spacing:.08em;color:#a6e7ff;margin-right:5px}
+
+/* Continuous progression: a single compact, noninteractive instrument in the left flow. */
+#hud:is([data-mode="campaign"],[data-mode="endless"]) #evolution-hud{
+ display:block!important;position:static;transform:none;margin:10px 0 0;padding:0;width:min(205px,var(--flight-left));max-width:var(--flight-left);background:none;border:0;box-shadow:none;
+}
+#hud #evolution-hud>div:first-child{display:block}
+#hud #evolution-hud>div:first-child>span{display:block;font:650 8px/1.2 system-ui;color:#c8acef;letter-spacing:.04em}
+#hud #evolution-hud #evolution-name{display:block;font:650 11px/1.2 system-ui;color:#eee3ff}
+#hud #evolution-hud #evolution-xp{font:600 10px/1.2 system-ui;color:#d8c4fc}
+#hud #evolution-hud #escort-status{display:none}
+#hud #evolution-hud .evolution-track{height:3px;background:#40315f;margin:4px 0}
+#hud #evolution-hud #evolution-bar{background:linear-gradient(90deg,#8b5cf6,#22ddee)}
+
+/* The voluntary guide is a real cutout, not a translucent overlay on the target. */
+#spotlight-guide[hidden]{display:none}
+#spotlight-guide{position:fixed;inset:0;z-index:10000;overflow:hidden;isolation:isolate;touch-action:none}
+#spotlight-hole{position:absolute;box-shadow:0 0 0 200vmax #03040cf0,0 0 18px #b6a0ff70;outline:1px solid #b8afff;outline-offset:0;border-radius:8px;pointer-events:none;transition:left .18s ease,top .18s ease,width .18s ease,height .18s ease}
+#spotlight-card{position:absolute;box-sizing:border-box;width:min(320px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:14px;border:1px solid #a498df;background:#101224;color:#f0edff;border-radius:12px;box-shadow:0 8px 32px #0008;font:500 13px/1.45 system-ui,sans-serif;transition:left .18s ease,top .18s ease}
+#spotlight-card h2{font:700 18px/1.2 system-ui,sans-serif;margin:8px 0}
+#spotlight-card p{margin:0 0 12px;color:#cdd2ee}
+.spotlight-head,.spotlight-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#spotlight-step{color:#bcb0f7;font:700 10px/1.2 system-ui,sans-serif;letter-spacing:.07em}
+#spotlight-card button{min-height:44px;min-width:44px;padding:8px 12px;border:1px solid #7b85b8;border-radius:6px;background:#181d38;color:#e9e8ff;font:700 11px/1 system-ui,sans-serif}
+#spotlight-card button:disabled{opacity:.4}
+#spotlight-card button:focus-visible{outline:2px solid #9ee8ff;outline-offset:2px}
+#spotlight-next{background:linear-gradient(115deg,#ad9af3,#83cfff)!important;color:#10162d!important}
+#hud .hud-top #field-manual{display:block;position:fixed;left:auto;right:calc(var(--cockpit-margin) + 52px);top:auto;bottom:calc(var(--safe-bottom) + 12px);margin:0;width:44px;height:44px;min-width:44px;min-height:44px;z-index:5}
+@media(prefers-reduced-motion:reduce){#spotlight-hole,#spotlight-card{transition:none}}

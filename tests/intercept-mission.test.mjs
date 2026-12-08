@@ -8,7 +8,7 @@ test('apenas o mensageiro encerra Interceptação; abates comuns continuam sendo
  const g=make();g.stageKills=90;step(g,3.8);assert.equal(g.state,'playing');assert.match(interceptStatus(g),/mensageiro/);
  const c=g.interceptMission.courier;assert.ok(c?.interceptCourier);const x=c.x,y=c.y;step(g,.2);assert.ok(Math.hypot(c.x-x,c.y-y)>5);
  g.damageEnemy(c,999);step(g,.5);assert.equal(g.state,'playing');assert.match(interceptStatus(g),/bloqueado/);
- step(g,2);assert.equal(g.state,'intermission');assert.ok(g.choosePerk('repair'));assert.equal(g.stage,2);assert.equal(g.interceptMission,null);
+ step(g,2);assert.equal(g.state,'playing');assert.equal(g.stage,2);assert.equal(g.interceptMission,null);
 });
 test('só atracar ao cargueiro móvel encerra a Interceptação como derrota',()=>{
  const g=make();step(g,3);const m=g.interceptMission,h=m.destination;

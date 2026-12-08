@@ -9,10 +9,10 @@ test('a migração preserva habilidades já conquistadas em checkpoints da ediç
  const migrated=migrateLegacySnapshot({xp:138,flightTime:150});const g=new Game({progression:migrated});assert.equal(g.progression.levels.guardian,1);assert.equal(g.escorts.length,3);assert.equal(g.progression.levels.pulse,2);assert.deepEqual(migrateLegacySnapshot(g.progression.snapshot()),g.progression.snapshot());const fresh=new Game();assert.equal(fresh.progression.index,0);
 });
 
-test('progression is earned from kills and near misses, never from idle flight or low HP',()=>{
+test('progression is earned from collected enemy technology and skill, never idle flight or low HP',()=>{
  const g=new Game();safe(g);g.rewards.nextSalvageAt=999;step(g,30);assert.equal(g.progression.xp,0);g.player.hp=1;step(g,10);assert.equal(g.progression.xp,0);
- const e=target(g,'scout',g.player.x+100,g.player.y);g.damageEnemy(e,1000);assert.equal(g.progression.xp,4);g.killEnemy(e);assert.equal(g.progression.xp,4);
- const bomber=target(g,'tank',g.player.x+100,g.player.y);g.damageEnemy(bomber,1000);assert.equal(g.progression.xp,10);
+ const e=target(g,'scout',g.player.x+100,g.player.y);g.damageEnemy(e,1000);assert.equal(g.progression.xp,4);assert.equal(g.pickups.filter(p=>p.type==='tech').length,1);g.killEnemy(e);assert.equal(g.pickups.filter(p=>p.type==='tech').length,1);const tech=g.pickups.find(p=>p.type==='tech');Object.assign(tech,{x:g.player.x,y:g.player.y});g.update(1/60);assert.equal(g.progression.xp,5);
+ const bomber=target(g,'tank',g.player.x+100,g.player.y);g.damageEnemy(bomber,1000);assert.equal(g.progression.xp,11);const tech2=g.pickups.find(p=>p.type==='tech');Object.assign(tech2,{x:g.player.x,y:g.player.y});g.update(1/60);assert.equal(g.progression.xp,12);
 });
 test('fixed thresholds unlock visible upgrades in order and do not emit duplicates',()=>{
  const g=new Game();g.drain();g.progression.flightTime=600;g.progression.earn(138,g);assert.equal(g.progression.index,1);g.progression.earn(0,g);assert.equal(g.progression.index,1);for(let i=0;i<4;i++)g.progression.tick(30,g);assert.deepEqual(g.escorts.map(e=>e.role),['assault','interceptor','guardian']);

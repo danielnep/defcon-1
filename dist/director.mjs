@@ -43,13 +43,13 @@ export class CombatDirector{
 export class RewardController{
   constructor(){this.repairMisses=0;this.lastRepairAt=-20;this.nextSupplyAt=0;this.criticalTime=0;this.nextSalvageAt=4;this.nextShieldAt=0;}
   pending(game,type){return game.pickups.some(p=>p.type===type&&p.life>3&&distance(game.player,p)<420);}
-  drop(game,x,y,type,value){const loot={x,y,type,value,life:type==='core'?35:26,r:type==='capacitor'?8:10};game.pickups.push(loot);return loot;}
+  drop(game,x,y,type,value){const loot={x,y,type,value,life:['core','tech','ore'].includes(type)?35:26,r:type==='capacitor'?8:10};game.pickups.push(loot);return loot;}
   pack(game,x,y){
     this.drop(game,x-20,y,'repair',40);this.drop(game,x+20,y,'guard',game.player.maxShield*.7);this.drop(game,x,y+24,'energy',1);this.lastRepairAt=game.time;this.repairMisses=0;this.nextSupplyAt=game.time+20;
     game.emit('supply',{x,y});
   }
   onKill(game,e){
-    this.drop(game,e.x,e.y,'core',e.tier===3?5:e.tier===2?3:1);
+    this.drop(game,e.x,e.y,'tech',1);
     if(game.player.shield<game.player.maxShield*.8&&game.random()<.24)this.drop(game,e.x-25,e.y,'guard',game.player.maxShield*.55);
     if(e.carrier){this.drop(game,e.x,e.y-14,'capacitor',25);game.emit('powerDrop',{x:e.x,y:e.y,value:25});}
     const ratio=game.player.hp/game.player.maxHp,danger=game.director.pressure,roll=game.random();

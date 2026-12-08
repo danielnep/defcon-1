@@ -11,8 +11,8 @@ test('Cerco libera a rota só ao atravessar os dois sinais em ordem',()=>{
  visit(g,gates[0]);assert.equal(g.siegeMission.crossed,1);assert.equal(g.state,'playing');
  visit(g,gates[0]);assert.equal(g.siegeMission.crossed,1);
  visit(g,gates[1]);assert.equal(g.siegeMission.crossed,2);
- step(g,2);assert.equal(g.state,'intermission');assert.equal(g.cores,24);
- assert.ok(g.choosePerk('repair'));assert.equal(g.stage,3);assert.equal(g.siegeMission,null);
+ step(g,2);assert.equal(g.state,'playing');assert.equal(g.cores,24);
+ assert.equal(g.stage,3);assert.equal(g.siegeMission,null);
 });
 test('cada sinal tem uma patrulha distinta sem acumular spawns em pausa',()=>{
  const g=game();step(g,1.2);assert.equal(g.enemies.filter(e=>e.siegePatrol===1).length,3);

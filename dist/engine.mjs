@@ -235,7 +235,16 @@ export class Game{
     this.player.hp=0;this.resolvePlayerDefeat('gravity-core');
   }
   explode(x,y,count,color,source=null,presentation=null){for(let i=0;i<count;i++){const a=this.random()*TAU,v=45+this.random()*220,life=.3+this.random()*.75;this.particles.push({x,y,vx:(source?.vx||0)+Math.cos(a)*v,vy:(source?.vy||0)+Math.sin(a)*v,life,total:life,r:1+this.random()*3,color,kind:i%5===0?'debris':'spark',angle:a,presentation});}if(count>=20&&!source)this.rings.push({x,y,r:0,max:count>=50?150:70,life:.38,total:.38,color,kind:'destruction',presentation});if(this.particles.length>420)this.particles.splice(0,this.particles.length-420);}
-  choosePerk(key){if(this.state!=='intermission')return false;if(key==='repair')this.player.hp=Math.min(this.player.maxHp,this.player.hp+65);else if(key in this.perks)this.perks[key]++;else return false;this.stage++;this.campaignScreen=this.createCampaignScreen();this.ruptureMission=createRupture(this);this.contactMission=null;this.interceptMission=this.campaignObjectives&&this.stage===1?createIntercept():null;this.siegeMission=this.campaignObjectives&&this.stage===2?createSiege(this.player,this.extendedCampaign):null;this.missionFailure=null;this.hostileCarrier=null;this.orbitalDock=createOrbitalDock(this.mode,this.stage,this.player);this.rendezvous=null;this.assaultArrival=null;this.corridorReady=this.time+6;this.stageKills=0;this.stageTime=0;this.spawnTimer=.8;this.enemies=[];this.hostile=[];this.bullets=[];this.bombs=[];this.beams=[];this.chainQueue=[];this.chainLinks=[];this.chainCount=0;restoreShield(this,this.player.maxShield*.45);this.player.invul=3;this.player.hp=Math.min(this.player.maxHp,this.player.hp+20);this.player.pulseCd=0;this.player.dashCd=0;this.state='playing';this.director.reset(this);refreshAsteroids(this);this.coreMission=createCoreMission(this);this.emit('sector',{stage:this.stage});if(this.stage===4&&!this.campaignScreen)this.spawnBoss();return true;}
+  // Preserve the existing sector transition contract; no intermission is exposed to the player.
+  completeSector(){
+    if(this.mode!=='campaign'||this.state!=='playing'||this.stage>=4)return false;
+    const stage=this.stage,reward=this.sector.reward;
+    this.cores+=reward;this.score+=1000*(stage+1);
+    this.state='intermission';this.choosePerk('none');
+    this.emit('sectorReward',{stage,reward,nextStage:this.stage});
+    return true;
+  }
+  choosePerk(key){if(this.state!=='intermission')return false;if(key==='repair')this.player.hp=Math.min(this.player.maxHp,this.player.hp+65);else if(key in this.perks)this.perks[key]++;else if(key!=='none')return false;this.stage++;this.campaignScreen=this.createCampaignScreen();this.ruptureMission=createRupture(this);this.contactMission=null;this.interceptMission=this.campaignObjectives&&this.stage===1?createIntercept():null;this.siegeMission=this.campaignObjectives&&this.stage===2?createSiege(this.player,this.extendedCampaign):null;this.missionFailure=null;this.hostileCarrier=null;this.orbitalDock=createOrbitalDock(this.mode,this.stage,this.player);this.rendezvous=null;this.assaultArrival=null;this.corridorReady=this.time+6;this.stageKills=0;this.stageTime=0;this.spawnTimer=.8;this.enemies=[];this.hostile=[];this.bullets=[];this.bombs=[];this.beams=[];this.chainQueue=[];this.chainLinks=[];this.chainCount=0;restoreShield(this,this.player.maxShield*.45);this.player.invul=3;this.player.hp=Math.min(this.player.maxHp,this.player.hp+20);this.player.pulseCd=0;this.player.dashCd=0;this.state='playing';this.director.reset(this);refreshAsteroids(this);this.coreMission=createCoreMission(this);this.emit('sector',{stage:this.stage});if(this.stage===4&&!this.campaignScreen)this.spawnBoss();return true;}
   update(dt){if(this.state!=='playing')return;if(this.coreMission?.phase==='transmitting'){finishTransmission(this);return;}dt=clamp(dt,0,.04);this.time+=dt;this.stageTime+=dt;if(this.mode!=='flight')this.maestro.update(dt);this.asteroidTimer-=dt;if(this.asteroidTimer<=0){refreshAsteroids(this);this.asteroidTimer=.5;}if(this.mode!=='flight')this.progression.tick(dt,this);
     if(this.time>=this.nextPowerTime&&this.unlockedPowers<Math.min(7,this.progression.index)){
       this.powerSlot=this.unlockedPowers++;this.nextPowerTime=this.unlockedPowers<this.progression.index?this.time+30:Infinity;
@@ -299,10 +308,11 @@ export class Game{
         if(body&&body.hp>0&&!body.dead&&!(body.warning>0))contact(loot,body);
       for(const bomb of this.bombs)if(bomb.fuse>0)contact(loot,bomb);
       for(let j=0;j<lootIndex;j++)if(this.pickups[j].life>0)contact(loot,this.pickups[j]);
-      loot.life-=dt;if(loot.life<=0||this.state!=='playing')continue;const d=dist(p,loot),magnet=(this.powerMode==='campo'?620:p.overloadTime>0?340:loot.type==='capacitor'?260:loot.type==='guard'?180:145)+30*(this.upgrades.magnet||0);
+      loot.life-=dt;if(loot.life<=0||this.state!=='playing')continue;const d=dist(p,loot),magnet=(this.powerMode==='campo'?620:p.overloadTime>0?340:loot.type==='capacitor'?260:loot.type==='guard'?180:loot.type==='tech'?210:145)+30*(this.upgrades.magnet||0);
       if(d<magnet){const a=Math.atan2(p.y-loot.y,p.x-loot.x),pull=Math.min(d,Math.min(p.overloadTime>0?680:450,Math.max(p.speed+80,d*8))*dt);loot.x+=Math.cos(a)*pull;loot.y+=Math.sin(a)*pull;}
       if(dist(p,loot)<p.r+loot.r+5){loot.life=0;
-        if(loot.type==='core'){this.progression.earn(1,this);this.cores+=loot.value;this.score+=loot.value*25;}
+        if(loot.type==='core'||loot.type==='ore'){this.cores+=loot.value;this.score+=loot.value*25;}
+        else if(loot.type==='tech'){this.progression.earn(loot.value,this);}
         else if(loot.type==='repair')p.hp=Math.min(p.maxHp,p.hp+loot.value);
         else if(loot.type==='capacitor'){this.capacitorCharge=clamp(this.capacitorCharge+loot.value,0,100);if(this.capacitorCharge>=100)this.activateOverload();}
         else if(loot.type==='guard'){restoreShield(this,loot.value||p.maxShield*.65);}
@@ -321,6 +331,6 @@ export class Game{
     if(intercepted==='escaped'){this.state='dead';this.setInput(0,0);this.missionFailure='transmission';this.emit('interceptEscaped');return;}
     const openingResult=settleContactMission(this);
     if(openingResult==='lost'){this.state='dead';this.setInput(0,0);this.missionFailure='dock';this.emit('contactLost');return;}
-    if(this.mode==='campaign'&&this.stage<4&&(this.contactMission?openingResult==='clear':this.interceptMission?intercepted==='clear':this.siegeMission?siegeClear:this.ruptureMission?ruptureClear:this.stageKills>=this.sector.goal)&&this.state==='playing'){this.state='intermission';this.setInput(0,0);this.cores+=this.sector.reward;this.score+=1000*(this.stage+1);this.emit('intermission',{stage:this.stage,reward:this.sector.reward});}
+    if(this.mode==='campaign'&&this.stage<4&&(this.contactMission?openingResult==='clear':this.interceptMission?intercepted==='clear':this.siegeMission?siegeClear:this.ruptureMission?ruptureClear:this.stageKills>=this.sector.goal)&&this.state==='playing'){this.completeSector();}
   }
 }

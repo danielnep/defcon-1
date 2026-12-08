@@ -13,9 +13,9 @@ test('CONTATO não avança por abates; lança duas alas e só encerra depois da 
  step(g,9);assert.equal(g.contactMission.sent,2);assert.equal(g.orbitalDock.launches,2);
  for(const e of g.contactMission.raiders){e.dead=true;e.hp=0;}
  step(g,.1);assert.match(contactStatus(g),/recuando/);
- assert.equal(g.state,'playing');step(g,3);assert.equal(g.state,'intermission');
- assert.equal(g.drain().filter(e=>e.type==='intermission').length,1);
- g.choosePerk('repair');assert.equal(g.stage,1);assert.equal(g.contactMission,null);
+ assert.equal(g.state,'playing');step(g,3);assert.equal(g.state,'playing');
+ assert.equal(g.drain().filter(e=>e.type==='sectorReward').length,1);
+ assert.equal(g.stage,1);assert.equal(g.contactMission,null);
 });
 test('perder o cargueiro encerra a missão sem abater o jogador nem gastar reserva',()=>{
  const g=new Game({orbitalIntro:true,reserveEnabled:true,random:()=>.22});
@@ -37,7 +37,7 @@ test('cargueiro começa avariado e a Central só revela o Mensageiro depois do r
  for(const e of g.contactMission.raiders){e.dead=true;e.hp=0;}
  step(g,.1);assert.equal(g.drain().some(e=>e.type==='courierBrief'),false);
  step(g,3);assert.equal(g.drain().filter(e=>e.type==='courierBrief').length,1);
- g.choosePerk('repair');step(g,1);assert.equal(g.interceptMission.courier,null);
+ assert.equal(g.stage,1);step(g,1);assert.equal(g.interceptMission.courier,null);
  step(g,2);assert.equal(g.drain().filter(e=>e.type==='interceptLaunch').length,1);
 });
 test('cada caça tem função visível, sem travar o Ajustador da Ala',()=>{

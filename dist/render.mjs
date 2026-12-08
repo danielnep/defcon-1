@@ -26,12 +26,12 @@ function polygon(c,points,fill,stroke){c.beginPath();points.forEach(([x,y],i)=>i
 function circle(c,x,y,r,fill,stroke){c.beginPath();c.arc(x,y,Math.max(.1,r),0,TAU);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}}
 function seeded(seed=9217){return()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};}
 const PEARL_PALETTE={
- core:['#e8baff','#332445','#9769cc','plasma'],guard:['#8cefff','#153d54','#43adc4','player'],
+ core:['#e8baff','#332445','#9769cc','plasma'],tech:['#a4f4ff','#12456d','#358bdb','player'],ore:['#ffe2a0','#52351e','#d99c3e','gold'],guard:['#8cefff','#153d54','#43adc4','player'],
  repair:['#aaffc1','#193e38','#42b684','player'],capacitor:['#ffe1a0','#553621','#da973c','gold'],
  energy:['#a8b9ff','#202c53','#617ceb','plasma'],coolant:['#abfff2','#124640','#34a28c','player'],
 };
 const PEARL_MARK={
- core:[[[0,-4],[3,0],[0,4],[-3,0],[0,-4]]],guard:[[[-4,-2],[0,-4],[4,-2],[3,2],[0,4],[-3,2],[-4,-2]]],
+ core:[],tech:[[[-3,-3],[3,-3],[3,3],[-3,3],[-3,-3]]],ore:[],guard:[[[-4,-2],[0,-4],[4,-2],[3,2],[0,4],[-3,2],[-4,-2]]],
  repair:[[[-4,0],[4,0]],[[0,-4],[0,4]]],capacitor:[[[1,-4],[-2,0],[2,0],[-1,4]]],
  energy:[[[-4,1],[-1,-2],[2,1],[4,-1]]],coolant:[[[0,-4],[0,4]],[[-3.5,-2],[3.5,2]],[[-3.5,2],[3.5,-2]]],
 };
@@ -494,7 +494,8 @@ export class Renderer{
   const [rim,body,facet,glow]=PEARL_PALETTE[kind]??PEARL_PALETTE.energy;
   this.glow(s.x,s.y,23,glow,.58);
   c.save();c.translate(s.x,s.y);c.globalAlpha=loot.life<4?.65+.30*Math.sin(this.time*9):1;
-  c.lineWidth=1.05;polygon(c,[[0,-10],[7,-7],[10,-1],[7,7],[0,10],[-7,7],[-10,-1],[-7,-7]],body,rim);
+  c.lineWidth=.8;const shape=kind==='core'?[[0,-12],[7,-5],[7,5],[0,12],[-7,5],[-7,-5]]:kind==='tech'?[[-6,-8],[6,-8],[9,-5],[9,5],[6,8],[-6,8],[-9,5],[-9,-5]]:kind==='ore'?[[-8,-5],[-2,-10],[7,-7],[10,1],[3,10],[-7,7]]:kind==='guard'?[[0,-10],[9,-6],[7,5],[0,11],[-7,5],[-9,-6]]:[[0,-10],[7,-7],[10,-1],[7,7],[0,10],[-7,7],[-10,-1],[-7,-7]];
+  polygon(c,shape,body,rim);
   polygon(c,[[0,-8],[6,-5],[7,0],[3,5],[0,8],[-6,4],[-7,-1],[-5,-5]],facet);
   polygon(c,[[-7,-1],[-5,-5],[0,-8],[6,-5],[1,-3],[-3,1]],'#f6f8ff88');
   c.strokeStyle='#f6f8ff';c.lineWidth=1.15;c.lineCap='round';c.lineJoin='round';c.beginPath();
@@ -504,8 +505,8 @@ export class Renderer{
  }
  rewardBeacons(game){
   const p=game.player,c=this.c,items=game.pickups.filter(l=>l.life>3&&!this.visible(this.pos(l.x,l.y),25)).sort((a,b)=>(a.type==='guard'&&p.shield<p.maxShield*.4?-10000:0)+dist(p,a)-((b.type==='guard'&&p.shield<p.maxShield*.4?-10000:0)+dist(p,b))).slice(0,3);
-  const center=this.screen(this.pos(p.x,p.y));for(const l of items){const target=this.screen(this.pos(l.x,l.y)),dx=target.x-center.x,dy=target.y-center.y,a=Math.atan2(dy,dx),rx=(this.w*.5-27)/Math.max(.001,Math.abs(Math.cos(a))),ry=(dy<0?center.y-245:this.h-105-center.y)/Math.max(.001,Math.abs(Math.sin(a))),len=Math.max(35,Math.min(rx,ry)),x=clamp(center.x+Math.cos(a)*len,27,this.w-27),y=clamp(center.y+Math.sin(a)*len,245,this.h-95),color=l.type==='guard'?'#80e8ff':l.type==='core'?'#cf9bff':l.type==='repair'?'#87f6b1':'#ffd087';
-    this.glow(x,y,23,l.type==='core'?'plasma':l.type==='capacitor'?'gold':'player',.8);c.save();c.translate(x,y);c.rotate(a);polygon(c,[[8,0],[-3,-5],[-1,0],[-3,5]],color);c.restore();c.font='8px monospace';c.textAlign='center';c.fillStyle=color;c.fillText(l.type==='guard'?'⬡':l.type==='core'?'◇':'ϟ',x,y+18);c.fillText(l.type==='guard'?'ESCUDO':l.type==='core'?'PLASMA':'ENERGIA',clamp(x,38,this.w-38),y+30);
+  const center=this.screen(this.pos(p.x,p.y));for(const l of items){const target=this.screen(this.pos(l.x,l.y)),dx=target.x-center.x,dy=target.y-center.y,a=Math.atan2(dy,dx),rx=(this.w*.5-27)/Math.max(.001,Math.abs(Math.cos(a))),ry=(dy<0?center.y-245:this.h-105-center.y)/Math.max(.001,Math.abs(Math.sin(a))),len=Math.max(35,Math.min(rx,ry)),x=clamp(center.x+Math.cos(a)*len,27,this.w-27),y=clamp(center.y+Math.sin(a)*len,245,this.h-95),color=l.type==='guard'?'#80e8ff':l.type==='core'?'#cf9bff':l.type==='tech'?'#9deeff':l.type==='repair'?'#87f6b1':'#ffd087';
+    this.glow(x,y,23,l.type==='core'?'plasma':l.type==='capacitor'?'gold':'player',.8);c.save();c.translate(x,y);c.rotate(a);polygon(c,[[8,0],[-3,-5],[-1,0],[-3,5]],color);c.restore();c.font='8px monospace';c.textAlign='center';c.fillStyle=color;c.fillText(l.type==='guard'?'⬡':l.type==='core'?'◇':'ϟ',x,y+18);c.fillText(({guard:'ESCUDO',core:'PLASMA',tech:'TECNOLOGIA',ore:'MINÉRIO',repair:'REPARO',capacitor:'CAPACITOR',coolant:'RECARGA',energy:'ENERGIA'})[l.type]||'ITEM',clamp(x,38,this.w-38),y+30);
   }
  }
  paintHangarDeck(c,ship){
