@@ -2,29 +2,54 @@
 const rect=(x,y,w,h,bevel=0)=>[[x+bevel,y],[x+w-bevel,y],[x+w,y+bevel],[x+w,y+h-bevel],[x+w-bevel,y+h],[x+bevel,y+h],[x,y+h-bevel],[x,y+bevel]];
 const box=(x,y,w,h,z,l,id,b=0)=>({poly:rect(x,y,w,h,b),z,l,id});
 const hull=(poly,z,l,id)=>({poly,z,l,id});
-export const cargoShape=[
- box(-82,-39,156,78,2,22,'keel',19),
- box(-82,-61,153,38,17,34,'armor',12),box(-82,23,153,38,17,34,'armor',12),
- box(-65,-55,111,24,32,44,'white',7),box(-65,31,111,24,32,44,'white',7),
- box(-54,-20,122,40,18,19,'bay',3),
- box(-75,-20,35,40,19,48,'blue',4),box(-71,-13,26,26,48,60,'bridge',3),
- box(-29,-18,59,4,19,21,'white'),box(-29,14,59,4,19,21,'white'),
- box(-22,-2,18,4,19,21,'glow'),box(3,-2,15,4,19,21,'glow'),box(28,-2,12,4,19,21,'glow'),
- ...[-1,1].flatMap(s=>[...[-39,-21,-3,15].map(x=>box(x,s<0?-48:37,4,10,44,45,'blue')),box(-60,s<0?-71:62,40,9,15,29,'blue',3),box(-71,s<0?-62:41,14,21,29,39,'glow',2),box(37,s<0?-48:34,18,14,36,48,'bridge',3)])
-];
-const hostileShape=kind=>{
- const wing=kind==='manta'?79:kind==='forja'?61:72,tip=kind==='manta'?66:kind==='forja'?82:90;
+// Mirrored armor keeps a consistent winding for side-face culling.
+function flank(points, side, bottom, top, material) {
+ const outline = points.map(([x,y]) => [x, side*y]);
+ return hull(side < 0 ? outline.reverse() : outline, bottom, top, material);
+}
+
+function earthFlightDeck(side) {
+ const plate = (points, bottom, top, material) => flank(points, side, bottom, top, material);
  return [
-  hull([[-89,-36],[-49,-52],[37,-45],[tip,-14],[tip,14],[37,45],[-49,52],[-89,36]],2,23,'keel'),
-  ...[-1,1].flatMap(side=>[
-   hull([[-84,side*56],[-49,side*wing],[kind==='manta'?-12:19,side*(wing-9)],[tip-12,side*21],[35,side*16],[-49,side*28]],18,42,'armor'),
-   hull([[-76,side*53],[-48,side*(wing-10)],[22,side*(wing-20)],[tip-24,side*23],[-25,side*32]],42,47,'ridge'),
-   box(-68,side<0?-65:49,27,16,22,34,'glow',4),
-   box(21,side<0?-34:16,31,18,24,30,'bay',5),
-   ...[-42,-27,-12].map((x,i)=>box(x,side<0?-wing+15+i*2:wing-25-i*2,4,10,47,48,'keel'))
-  ]),
-  box(-45,-24,90,48,20,38,'blue',12),box(-28,-18,66,36,38,52,'ridge',10),
-  box(-10,-9,37,18,52,62,'bridge',5),box(68,-7,17,14,23,29,'glow',3)
+  plate([[-86,23],[85,23],[90,38],[57,58],[-59,63],[-86,48]],10,33,'armor'),
+  plate([[-71,33],[68,30],[77,38],[46,48],[-55,55],[-71,47]],33,42,'white'),
+  plate([[-51,39],[31,35],[22,41],[-51,46]],42,43,'blue'),
+  plate([[-78,48],[-49,55],[-55,69],[-82,63]],12,27,'blue'),
+  plate([[49,10],[84,10],[84,25],[47,25]],17,19,'bay'),
+  plate([[55,12],[82,12],[82,14],[55,14]],19,20,'glow'),
+  ...[-34,-12,10].map(x => plate([[x,22],[x+6,22],[x+9,30],[x+2,30]],22,31,'blue'))
+ ];
+}
+export const cargoShape = [
+ box(-85,-39,168,78,2,18,'keel',16),
+ box(-55,-23,135,46,18,19,'bay',3),
+ ...earthFlightDeck(-1), ...earthFlightDeck(1),
+ box(-77,-22,38,44,18,43,'blue',6),
+ box(-71,-16,25,32,43,55,'white',5),
+ box(-63,-13,14,26,55,57,'bridge',4),
+ ...[-25,-3,19,41].map(x => box(x,-1,9,2,19,20,'glow'))
+];
+
+function hiveCarapace(side, wing, tip) {
+ const plate = (points, bottom, top, material) => flank(points, side, bottom, top, material);
+ return [
+  plate([[-87,34],[-39,22],[tip,17],[tip-17,36],[14,wing-9],[-53,wing],[-77,61]],12,37,'armor'),
+  plate([[-83,43],[-40,31],[12,38],[-14,wing-12],[-53,wing-4]],37,48,'ridge'),
+  plate([[0,41],[tip-7,21],[tip-20,35],[-12,wing-12]],37,42,'ridge'),
+  plate([[-36,28],[27,14],[56,17],[22,28],[-22,37]],37,38,'bay'),
+  plate([[-29,31],[14,21],[9,24],[-28,34]],38,39,'glow'),
+  ...[-60,-45,-30].map(x => plate([[x,48],[x+5,46],[x+11,57],[x+7,60]],48,49,'keel'))
+ ];
+}
+const hostileShape = kind => {
+ const wing=kind==='manta'?79:kind==='forja'?61:72;
+ const tip=kind==='manta'?66:kind==='forja'?82:90;
+ return [
+  hull([[-89,-34],[-43,-48],[30,-40],[71,-12],[71,12],[30,40],[-43,48],[-89,34]],2,22,'keel'),
+  ...hiveCarapace(-1,wing,tip), ...hiveCarapace(1,wing,tip),
+  hull([[-66,0],[-37,-19],[7,-14],[42,0],[7,14],[-37,19]],22,44,'ridge'),
+  hull([[-41,0],[-21,-9],[3,-6],[20,0],[3,6],[-21,9]],44,53,'bridge'),
+  hull([[-29,0],[-15,-3],[8,0],[-15,3]],53,54,'glow')
  ];
 };
 const shape={cargo:cargoShape,vespa:hostileShape('vespa'),manta:hostileShape('manta'),forja:hostileShape('forja')};
