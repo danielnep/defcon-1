@@ -1,7 +1,9 @@
 import {Trail} from './trail.mjs';
 import {aftWake,aftNozzle} from './craft.mjs';
-const SIZE=14, LIFE=.22, LONG_LIFE=.43, BANDS=6;
+const SIZE=14, LIFE=.13, LONG_LIFE=.28, BANDS=6;
 const clamp01=x=>Math.max(0,Math.min(1,x));
+// Bound the visible world-space exhaust even when vacuum preserves dash velocity.
+export function wakeDistanceLimit(length,boost=false){return (boost?56:32)*Math.max(0,Math.min(1,length/.4));}
 const midpoint=(a,b)=>({x:(a.x+b.x)*.5,y:(a.y+b.y)*.5});
 // Only the player. Simulation samples are immutable world-space nozzle positions.
 export class PlayerWake {
@@ -22,18 +24,24 @@ export class PlayerWake {
   if(active)for(const lane of this.trail.lanes)if(lane[0]?.t===t)lane[0].generation=this.generation;
  }
  draw(c,game,project,length=.4){
-  this.trail.life=length<=.4?LIFE*length/.4:LIFE+(length-.4)*(LONG_LIFE-LIFE)/.6;
+  const boost=game.player.dashTime>0;
+  this.trail.life=(length<=.4?LIFE*length/.4:LIFE+(length-.4)*(LONG_LIFE-LIFE)/.6)*(boost?1.35:1);
   if(length<=0||this.game!==game||game.state==='dead')return;
   const t=game.time,life=this.trail.life;this.trail.prune(t);
   c.save();c.globalCompositeOperation='source-over';c.lineCap='butt';c.lineJoin='round';
   for(const lane of this.trail.lanes){
    const bands=Array.from({length:BANDS},()=>[]);
-   let sections=[],section=[];
+   let sections=[],section=[],distance=0;const cap=wakeDistanceLimit(length,boost);
    for(const point of lane){
     const p=project(point.x,point.y);
     if(!Number.isFinite(p.x)||!Number.isFinite(p.y)){section=[];continue;}
-    if(!section.length||point.generation!==section[0].generation){section=[];sections.push(section);}
-    section.push({x:p.x,y:p.y,t:point.t,generation:point.generation});
+    if(!section.length||point.generation!==section[0].generation){section=[];sections.push(section);distance=0;}
+    const prior=section.at(-1),seg=prior?Math.hypot(p.x-prior.x,p.y-prior.y):0;
+    if(distance+seg>cap){
+     if(prior&&seg>0&&distance<cap){const f=(cap-distance)/seg;section.push({x:prior.x+(p.x-prior.x)*f,y:prior.y+(p.y-prior.y)*f,t:prior.t+(point.t-prior.t)*f,generation:point.generation});}
+     break;
+    }
+    distance+=seg;section.push({x:p.x,y:p.y,t:point.t,generation:point.generation});
    }
    for(const run of sections){
     if(run.length<2)continue;
@@ -55,8 +63,8 @@ export class PlayerWake {
      c.beginPath();c.moveTo(first.from.x,first.from.y);
      let end=start;
      do{const {p,to}=batch[end++];c.quadraticCurveTo(p.x,p.y,to.x,to.y);}while(end<batch.length&&!batch[end].from);
-     c.strokeStyle=this.gold?'#f1ad55':'#579aff';c.globalAlpha=.28*f*f;c.lineWidth=(4.1*f+.42)*this.widthScale;c.stroke();
-     c.strokeStyle=this.gold?'#ffeece':'#c1e7ff';c.globalAlpha=.65*f*f;c.lineWidth=(1.45*f+.24)*this.widthScale;c.stroke();
+     c.strokeStyle=this.gold?'#f1ad55':'#579aff';c.globalAlpha=(boost?.28:.18)*f*f;c.lineWidth=((boost?3.5:2.1)*f+.30)*this.widthScale;c.stroke();
+     c.strokeStyle=this.gold?'#ffeece':'#c1e7ff';c.globalAlpha=(boost?.65:.46)*f*f;c.lineWidth=((boost?1.3:.85)*f+.18)*this.widthScale;c.stroke();
      start=end;
     }
    }

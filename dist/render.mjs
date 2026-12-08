@@ -320,9 +320,9 @@ export class Renderer{
   for(const fx of this.propulsionFX.particles){
    const p=this.pos(fx.x,fx.y);if(!this.visible(p,20))continue;
    const t=fx.life/fx.total,r=fx.r*(1.1-t*.25);
-   c.globalAlpha=t*.82;const img=this.glows[fx.color];
+   c.globalAlpha=t*.82*(fx.intensity??1);const img=this.glows[fx.color];
    if(this.effects&&img)c.drawImage(img,p.x-r*3,p.y-r*3,r*6,r*6);
-   c.globalAlpha=t*.9;circle(c,p.x,p.y,r*.52,fx.color==='enemy'?'#ffd8be':fx.color==='gold'?'#fff0c2':'#e3faff');
+   c.globalAlpha=t*.9*(fx.intensity??1);circle(c,p.x,p.y,r*.52,fx.color==='enemy'?'#ffd8be':fx.color==='gold'?'#fff0c2':'#e3faff');
   }c.restore();
  }
 
