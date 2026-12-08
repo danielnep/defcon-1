@@ -15,9 +15,10 @@ export function spawnHostileCarrier(g){
  return g.hostileCarrier={id:'hive-carrier',variant:v,x,y,side,baseX:x,baseY:y,r:v.r,vx:0,vy:0,angle:Math.PI/2,hp:v.hp,maxHp:v.hp,warning:0,hit:0,alarm:null,nextWing:Infinity,wingCount:0,cycles:0,dead:false,nextShot:g.time+3,raidSent:false,created:g.time};
 }
 export function hitHostileCarrier(g,damage,driver='pilot',h=g.hostileCarrier){
- if(!h||h.dead||damage<=0||driver==='ally')return false;
+ if(!h||h.dead||!Number.isFinite(damage)||damage<=0||driver==='ally')return false;
  const factor=driver==='pulse'?.26:g.time<h.bayUntil?.63:.43;
- h.hp=Math.max(0,h.hp-Math.max(1,Math.round(damage*factor)));h.hit=.24;
+ const hpBefore=h.hp;h.hp=Math.max(0,h.hp-Math.max(1,Math.round(damage*factor)));h.hit=.24;
+ if(g.mode==='campaign'&&(driver==='pilot'||driver==='pulse'))h.pilotDamage=(h.pilotDamage||0)+hpBefore-h.hp;
  if(h.alarm===null){
   h.alarm=g.time;h.nextWing=g.time+.60;
   g.emit('hiveAlarm',{x:h.x,y:h.y,variant:h.variant.id});
@@ -25,7 +26,7 @@ export function hitHostileCarrier(g,damage,driver='pilot',h=g.hostileCarrier){
  if(h.hp===0){
   h.dead=true;h.defeatedAt=g.time;h.nextWing=Infinity;
   g.score+=950;
-  g.emit('hiveDown',{x:h.x,y:h.y,accent:h.variant.hot});
+  g.emit('hiveDown',{x:h.x,y:h.y,accent:h.variant.hot,reward:{type:'claim-vespeiro',mode:g.mode,target:'vespeiro',destroyed:true,playerAlive:g.state==='playing'&&g.player.hp>0,effectiveDamage:h.pilotDamage||0}});
  }
  return true;
 }

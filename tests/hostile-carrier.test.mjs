@@ -52,3 +52,20 @@ test('exactly one hostile capital at standoff distance, with sorties directed at
  assert.equal(g.hostileCarrier,h);assert.equal(g.supportCarrier,undefined);
  assert.equal(g.events.filter(e=>e.type==='hiveRelief').length,0);
 });
+test('Vespeiro reward event records actual pilot damage without changing existing points or granting a reward',()=>{
+ const g=make(),h=spawnHostileCarrier(g);
+ const before=g.score;
+ hitHostileCarrier(g,19,'pilot');
+ hitHostileCarrier(g,999999,'pulse');
+ const e=g.events.find(x=>x.type==='hiveDown');
+ assert.equal(g.score-before,950);
+ assert.equal(e.reward.effectiveDamage,h.maxHp);
+ assert.equal(e.reward.mode,'campaign');
+ assert.equal(e.reward.playerAlive,true);
+ assert.equal(e.reward.destroyed,true);
+ assert.equal(hitHostileCarrier(g,999),false);
+ assert.equal(g.events.filter(x=>x.type==='hiveDown').length,1);
+ const duel=make(()=>.4,'duel'),other=spawnHostileCarrier(duel);
+ hitHostileCarrier(duel,999999,'pilot',other);
+ assert.equal(duel.events.find(x=>x.type==='hiveDown').reward.effectiveDamage,0);
+});
