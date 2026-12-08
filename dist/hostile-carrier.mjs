@@ -26,7 +26,7 @@ export function hitHostileCarrier(g,damage,driver='pilot',h=g.hostileCarrier){
  if(h.hp===0){
   h.dead=true;h.defeatedAt=g.time;h.nextWing=Infinity;
   g.score+=950;
-  g.emit('hiveDown',{x:h.x,y:h.y,accent:h.variant.hot,reward:{type:'claim-vespeiro',mode:g.mode,target:'vespeiro',destroyed:true,playerAlive:g.state==='playing'&&g.player.hp>0,effectiveDamage:h.pilotDamage||0}});
+  g.emit('hiveDown',{x:h.x,y:h.y,accent:h.variant.hot,blast:{r:h.r,angle:h.angle,vx:h.vx,vy:h.vy},reward:{type:'claim-vespeiro',mode:g.mode,target:'vespeiro',destroyed:true,playerAlive:g.state==='playing'&&g.player.hp>0,effectiveDamage:h.pilotDamage||0}});
  }
  return true;
 }

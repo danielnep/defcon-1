@@ -40,6 +40,35 @@ export function fleetCameraTarget(pilot,carrier,w,h,enabled=true){
  return {x:pilot.x+limit((left+right)*.5-pilot.x,w*.40/zoom)*center,
          y:pilot.y+limit((top+bottom)*.5-pilot.y,h*.30/zoom)*center,zoom};
 }
+// Nearby combat can widen the frame without chasing remote targets or losing the pilot.
+export function combatCameraTarget(pilot,base,threats,blast,w,h,enabled=true){
+ if(!enabled||w<225||h<255)return base;
+ const nearby=[];
+ for(const e of threats||[]){
+  if(!e||e.dead||e.hp<=0||e.warning>.7)continue;
+  const d=Math.hypot(e.x-pilot.x,e.y-pilot.y);if(d<590)nearby.push({e,d});
+ }
+ nearby.sort((a,b)=>a.d-b.d);
+ let loX=pilot.x-28,hiX=pilot.x+28,loY=pilot.y-28,hiY=pilot.y+28;
+ let used=0;
+ function add(e,pad){
+  loX=Math.min(loX,e.x-pad);hiX=Math.max(hiX,e.x+pad);
+  loY=Math.min(loY,e.y-pad);hiY=Math.max(hiY,e.y+pad);used++;
+ }
+ if(nearby.length>=2)for(const {e} of nearby.slice(0,3))add(e,Math.max(17,(e.r||12)+13));
+ if(blast&&Math.hypot(blast.x-pilot.x,blast.y-pilot.y)<650)add(blast,Math.min(122,blast.radius*.94));
+ if(!used)return base;
+ const portrait=w<560&&h>w;
+ const availableW=w*(portrait?.77:.78),availableH=h*(portrait?.50:.73);
+ const wanted=Math.min(1,availableW/(hiX-loX),availableH/(hiY-loY));
+ // Keep the current target if no extra widening is justified.
+ const zoom=Math.min(base.zoom,Math.max(.59,wanted));if(zoom>=base.zoom-.035)return base;
+ const limit=(v,b)=>Math.min(b,Math.max(-b,v));
+ const pull=Math.min(.91,.46+(1-zoom)*1.30);
+ const tx=pilot.x+limit((loX+hiX)*.5-pilot.x,w*.23/zoom)*pull;
+ const ty=pilot.y+limit((loY+hiY)*.5-pilot.y,h*.22/zoom)*pull;
+ return {x:tx,y:ty,zoom};
+}
 export function easeFleetCamera(current,target,dt){
  const position=1-Math.exp(-Math.max(0,dt)*8),zoom=1-Math.exp(-Math.max(0,dt)*3.5),previous=Number.isFinite(current.zoom)?current.zoom:1;
  return {x:current.x+(target.x-current.x)*position,y:current.y+(target.y-current.y)*position,

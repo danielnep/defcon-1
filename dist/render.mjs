@@ -1,12 +1,12 @@
 import {openingAlarmFrame,contactThreat} from './contact-mission.mjs';
 import {siegeGate} from './siege-mission.mjs';
-import {orbitalEye,orbitalProjection,routePoint,courierCameraTarget,fleetCameraTarget,easeFleetCamera,fleetScreenPoint,fleetUnprojectPoint,earthChannelArrival,earthChannelPoint,EARTH_CHANNEL_SPAN} from './orbital-view.mjs';
+import {orbitalEye,orbitalProjection,routePoint,courierCameraTarget,fleetCameraTarget,easeFleetCamera,combatCameraTarget,fleetScreenPoint,fleetUnprojectPoint,earthChannelArrival,earthChannelPoint,EARTH_CHANNEL_SPAN} from './orbital-view.mjs';
 import {drawHostilePlanform,drawEarthDispenser,earthDispenserExits} from './capital-mesh.mjs';
 import {ROCK_LASER} from './rock-laser.mjs';
 import {RockFragments,rockFragmentScale,rockFragmentOpacity} from './rock-fragments.mjs';
 import {rayExit,impactFrame,ContactBursts} from './impact-visual.mjs';
 import {drawPlayerAnomalies} from './gravity-player.mjs';
-import {drawImplosion} from './player-implosion.mjs';
+import {drawImplosion,ShipDestruction} from './player-implosion.mjs';
 import {PropulsionFX} from './propulsion-fx.mjs';
 import {PlayerWake} from './player-wake.mjs';
 import {RenderBudget,pixelRatio} from './render-budget.mjs';
@@ -15,7 +15,7 @@ import {visualSettings} from './orbital-style.mjs';
 import {createGpuSky} from './gpu-sky.mjs';
 import {TAU,clamp,dist} from './engine.mjs';
 import {shipSpec} from './fleet.mjs';
-import {drawCraft,drawEnemyCraft,aftNozzle,aftWake} from './craft.mjs';
+import {drawCraft,drawEnemyCraft,aftNozzle,aftWake,salvoLight} from './craft.mjs';
 import {drawScenicRock} from './rock-art.mjs';
 import {STAR_PLANES,ROCK_PLANES,starTrail,repeatTile} from './scenery.mjs';
 import {earthTexture,earthDisc,drawEarthAndMoon,drawMoon} from './earth.mjs';
@@ -53,7 +53,7 @@ function colorThreat(c,x,y,on,q,size,width){
 }
 export class Renderer{
  constructor(canvas,{createCanvas,skyCanvas,sky2dCanvas}={}){
-  this.visual=visualSettings();this.rockFragments=new RockFragments();this.contactBursts=new ContactBursts();this.propulsionFX=new PropulsionFX();this.playerWakeFX=new PlayerWake();this.budget=new RenderBudget();this.deviceDpr=1;this.canvas=canvas;this.gpuSky=createGpuSky(skyCanvas);
+  this.visual=visualSettings();this.rockFragments=new RockFragments();this.shipDestruction=new ShipDestruction();this.contactBursts=new ContactBursts();this.propulsionFX=new PropulsionFX();this.playerWakeFX=new PlayerWake();this.budget=new RenderBudget();this.deviceDpr=1;this.canvas=canvas;this.gpuSky=createGpuSky(skyCanvas);
   const sky2dContext=sky2dCanvas?.getContext?.('2d',{alpha:false});
   this.sky2dLayer=sky2dContext?{canvas:sky2dCanvas,ctx:sky2dContext}:null;
   this.c=canvas.getContext('2d',{alpha:!!this.gpuSky||!!this.sky2dLayer});this.w=430;this.h=820;this.dpr=1;this.time=0;this.camera={x:0,y:0,zoom:1};this.effects=true;this.wakePaths=[[],[]];this.labels=[];this.atlas=null;
@@ -355,6 +355,18 @@ export class Renderer{
   }
   c.restore();
  }
+ barrelLight(game,p){
+  const frame=salvoLight(game.ship?.kind||'player',p.muzzle,game.progression.levels.weapon,p.overloadTime>0);
+  if(!frame)return;
+  const c=this.c;c.save();c.globalAlpha=frame.alpha;c.globalCompositeOperation='lighter';
+  for(const [x,y] of frame.ports){
+   const g=c.createLinearGradient(x-2,y,x+frame.length,y);
+   g.addColorStop(0,'#f3fbffd8');g.addColorStop(.3,frame.accent+'d4');g.addColorStop(1,frame.accent+'00');
+   polygon(c,[[x-2,y-2],[x+frame.length,y],[x-2,y+2],[x+1,y]],g);
+   c.fillStyle='#fbffff';c.fillRect(x-.6,y-.8,2.2,1.6);
+  }
+  c.restore();
+ }
  reactionJets(size,p){
   const c=this.c,retro=p.retroLevel||0,lateral=p.rcsLevel||0;
   if(retro<.08&&Math.abs(lateral)<.08)return;
@@ -425,7 +437,6 @@ export class Renderer{
    c.save();c.strokeStyle='#d5adff9b';c.lineWidth=Math.max(1,scale*1.9);c.beginPath();c.moveTo(tail.x,tail.y);c.lineTo(p.x,p.y);c.stroke();c.restore();
   }
   this.glow(p.x,p.y,e.r*2*scale,'enemy',.11*scale);c.save();c.translate(p.x,p.y);c.scale(scale,scale);c.rotate(e.angle);drawEnemyCraft(c,e.r*(e.tier===3?.95:e.tier===2?.88:.8),e.type,e.hit,e.geometry);c.rotate((e.aimAngle??e.angle)-e.angle);
-  c.fillStyle='#d8abba';c.fillRect(e.r*.32,-1.1,e.r*.68,2.2);
   if(e.fire<.78 && e.warning<=0){
    const charge=clamp(1-e.fire/.78,0,1);
    circle(c,e.r,0,2+charge*2.3,'#ffd79b');
@@ -547,11 +558,7 @@ export class Renderer{
  drawHostileCarrier(game,reduced,h){
   if(!h)return;
   const c=this.c,q=this.pos(h.x,h.y),v=h.variant;
-  if(h.dead){
-   const age=game.time-h.defeatedAt;if(age>.58||!this.visible(q,230))return;
-   this.glow(q.x,q.y,122+age*115,'enemy',Math.max(0,1-age/.58)*.54);
-   return;
-  }
+  if(h.dead)return;
   if(!this.visible(q,240)){
    if(dist(game.player,h)<1440){
     const x=clamp(q.x,75,this.w-75),y=clamp(q.y,114,this.h-120);
@@ -710,7 +717,9 @@ export class Renderer{
  draw(game,dt=1/60){
   dt=clamp(dt,0,.05);this.time+=dt;const c=this.c,oldX=this.camera.x,oldY=this.camera.y;c.setTransform(this.dpr,0,0,this.dpr,0,0);if(game){const reducedMotion=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
    const departure=courierCameraTarget(game.player,game.interceptMission,game.stageTime,this.w,this.h,!reducedMotion);
-   const target=departure??fleetCameraTarget(game.player,game.hostileCarrier,this.w,this.h,game.mode!=='flight'&&!reducedMotion);
+   const base=fleetCameraTarget(game.player,game.hostileCarrier,this.w,this.h,game.mode!=='flight'&&!reducedMotion);
+   const active=game.state==='playing'&&game.mode!=='flight'&&!reducedMotion;
+   const target=departure??combatCameraTarget(game.player,base,game.enemies,this.shipDestruction.focus(game.player),this.w,this.h,active);
    Object.assign(this.camera,easeFleetCamera(this.camera,target,departure?dt*1.95:dt));
   }else{this.camera.x=Math.sin(this.time*.045)*160;this.camera.y=this.time*2;this.camera.zoom=1;}
   const moving=dt>0&&game?.state==='playing';this.background(!game,moving?(this.camera.x-oldX)/dt:0,moving?(this.camera.y-oldY)/dt:0,game?.mode==='flight'?game.player:null,game?.time??0);if(!game)return;c.save();c.translate(this.w*.5,this.h*.56);c.scale(this.camera.zoom,this.camera.zoom);c.translate(-this.w*.5,-this.h*.56);if(game.gravityField)this.gravityField(game.gravityField);if(game.playerAnomalies?.length)drawPlayerAnomalies(this,game);this.drawEarthChannel(game,typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches);this.drawOrbitalDock(game,!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches));for(const rock of game.asteroids){const a=this.pos(rock.x,rock.y);if(this.visible(a,rock.r))this.rock(a.x,a.y,rock.r,rock.seed,1,true);}const p=game.player, reduced=!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches),impact=impactFrame(game.damageImpact,game.time,reduced);c.save();this.sceneShiftX=0;this.sceneShiftY=0;if(!reduced){if(impact){this.sceneShiftX=impact.x;this.sceneShiftY=impact.y;}else if(game.shake>.1&&!game.flash){this.sceneShiftX=Math.sin(this.time*85)*game.shake*.65;this.sceneShiftY=Math.cos(this.time*97)*game.shake*.45;}c.translate(this.sceneShiftX,this.sceneShiftY);}for(const bomb of game.bombs)this.bomb(bomb);
@@ -740,9 +749,10 @@ export class Renderer{
   }
   if(game.boss&&game.boss.hp>0){const b=game.boss,s=this.pos(b.x,b.y);if(this.visible(s,150)){this.glow(s.x,s.y,110,'enemy',.5);c.save();c.translate(s.x,s.y);c.rotate(b.angle);this.ship(c,39,'boss',b.hit,b.variant?.geometry);c.restore();for(const side of [-1,1]){c.save();const mount=turretMount(b,side),point=this.pos(mount.x,mount.y);const ray=game.beams.find(beam=>beam.side===side);c.translate(point.x,point.y);c.rotate(ray?.angle??Math.atan2(p.y-mount.y,p.x-mount.x));this.ship(c,9,'gunner',b.hit);c.restore();}c.save();c.translate(s.x,s.y);c.lineWidth=.8;circle(c,0,0,54,null,'#ff725437');c.restore();}this.threat(b,p);}
   if(game.state!=='dead'){const s=this.pos(p.x,p.y);this.glow(s.x,s.y,p.overloadTime>0?65:45,p.overloadTime>0?'gold':'player',p.overloadTime>0?.5:p.dashTime>0?.7:.16);c.save();c.translate(s.x,s.y);if(game.playerLaunch&&game.time<.78){const t=clamp(game.time/.78,0,1),size=.34+.66*t;c.scale(size,size);}c.rotate(p.angle);this.shieldFilm(p,game.ship?.kind||'player');
-    c.save();c.scale(1,1-Math.abs(p.turnRate)*.022);this.ship(c,14,game.ship?.kind||'player');this.reactionJets(14,p);c.restore();if(game.progression.levels.weapon>1){c.strokeStyle=p.overloadTime>0?'#ffe0a0':'#9af3ff';c.lineWidth=1.5;for(const side of [-1,1]){c.beginPath();c.moveTo(-6,side*9);c.lineTo(13,side*9);c.stroke();}}if(p.muzzle>0){c.globalAlpha=p.muzzle/.08;for(const y of p.overloadTime>0?(game.progression.levels.weapon>=3?[-16,-8,0,8,16]:[-12,0,12]):game.progression.levels.weapon>=3?[-14,-5,5,14]:game.progression.levels.weapon>=2?[-11,0,11]:[-7,7])polygon(c,[[26,y-3],[p.overloadTime>0?46:40,y],[26,y+3]],p.overloadTime>0?'#ffefbc':'#dfffff');}c.restore();c.save();c.globalAlpha=.45;c.strokeStyle='#a4eaff';c.lineWidth=.8;const fx=Math.cos(p.angle),fy=Math.sin(p.angle);c.beginPath();c.moveTo(s.x+fx*45-fy*3,s.y+fy*45+fx*3);c.lineTo(s.x+fx*49,s.y+fy*49);c.lineTo(s.x+fx*45+fy*3,s.y+fy*45-fx*3);c.stroke();c.restore();}
+    c.save();c.scale(1,1-Math.abs(p.turnRate)*.022);this.ship(c,14,game.ship?.kind||'player');this.reactionJets(14,p);c.restore();this.barrelLight(game,p);c.restore();c.save();c.globalAlpha=.45;c.strokeStyle='#a4eaff';c.lineWidth=.8;const fx=Math.cos(p.angle),fy=Math.sin(p.angle);c.beginPath();c.moveTo(s.x+fx*45-fy*3,s.y+fy*45+fx*3);c.lineTo(s.x+fx*49,s.y+fy*49);c.lineTo(s.x+fx*45+fy*3,s.y+fy*45-fx*3);c.stroke();c.restore();}
   for(const link of game.chainLinks){const a=this.pos(link.x,link.y),b=this.pos(link.tx,link.ty);c.save();c.globalAlpha=link.life/link.total;c.strokeStyle='#ffdf96';c.lineWidth=this.effects?2:1;if(this.effects){c.globalCompositeOperation='lighter';c.shadowColor='#ffc66f';c.shadowBlur=8;}c.beginPath();c.moveTo(a.x,a.y);c.lineTo((a.x+b.x)*.5+9,(a.y+b.y)*.5-7);c.lineTo(b.x,b.y);c.stroke();c.restore();}
   if(game.state==='dead'&&Number.isFinite(game.implosionAge))drawImplosion(this,game,game.implosionAge,reduced);
+  this.shipDestruction.draw(this,game,dt,reduced);
   this.drawRockLaser(game);this.contactBursts.draw(this,game,reduced,this.visual.impacts/100);
   if(game.state==='playing'&&this.rockFragments.items.length){
    const hulls=[game.player,...game.enemies.filter(e=>!e.dead&&e.warning<=0),...game.escorts.filter(e=>e.hp>0)];
@@ -764,7 +774,7 @@ export class Renderer{
     c.save();c.font='700 10px monospace';c.textAlign='center';c.fillStyle='#defff8';c.shadowColor='#03040a';c.shadowBlur=4;c.fillText('SINAL '+(game.siegeMission.crossed+1)+'/'+game.siegeMission.gates.length,q.x,q.y-24);c.restore();
    }
   }
-  this.targetMarker(game);if(this.effects){const step=this.budget.quality<.8?2:1;for(let i=0;i<game.particles.length;i+=step)this.particle(game.particles[i]);}for(const ring of game.rings){const s=this.pos(ring.x,ring.y);if(ring.kind==='destruction'){this.glow(s.x,s.y,ring.max*.45,'gold',Math.pow(Math.max(0,ring.life/ring.total),3));continue;}c.save();c.globalAlpha=Math.max(0,ring.life/ring.total);c.strokeStyle=ring.color;c.lineWidth=ring.max>150?2:1.2;circle(c,s.x,s.y,ring.r,null,c.strokeStyle);if(this.effects&&ring.max<160){c.globalAlpha*=.3;c.lineWidth=5;circle(c,s.x,s.y,ring.r,null,c.strokeStyle);}c.restore();}
+  this.targetMarker(game);if(this.effects){const step=this.budget.quality<.8?2:1;for(let i=0;i<game.particles.length;i+=step)if(game.particles[i].presentation!=='ship')this.particle(game.particles[i]);}for(const ring of game.rings){if(ring.presentation==='ship')continue;const s=this.pos(ring.x,ring.y);if(ring.kind==='destruction'){this.glow(s.x,s.y,ring.max*.45,'gold',Math.pow(Math.max(0,ring.life/ring.total),3));continue;}c.save();c.globalAlpha=Math.max(0,ring.life/ring.total);c.strokeStyle=ring.color;c.lineWidth=ring.max>150?2:1.2;circle(c,s.x,s.y,ring.r,null,c.strokeStyle);if(this.effects&&ring.max<160){c.globalAlpha*=.3;c.lineWidth=5;circle(c,s.x,s.y,ring.r,null,c.strokeStyle);}c.restore();}
   for(const label of this.labels){label.life-=dt;const s=this.pos(label.x,label.y);c.globalAlpha=clamp(label.life*2,0,1);c.fillStyle=label.color;c.textAlign='center';c.font='10px monospace';c.fillText(label.text,s.x,s.y-(1.1-label.life)*35);}this.labels=this.labels.filter(l=>l.life>0);c.globalAlpha=1;c.restore();c.restore();this.drawOpeningAlarm(openingAlarmFrame(game,reduced));this.rewardBeacons(game);this.courierMarker(game);this.drawOpeningThreat(game);for(const e of game.enemies)if(!e.openingRaider)this.threat(e,p);this.drawOrbitalView(game);if(impact){const s=this.screen({x:this.pos(p.x,p.y).x+this.sceneShiftX,y:this.pos(p.x,p.y).y+this.sceneShiftY}),hull=impact.kind==='hull';c.save();c.globalAlpha=.45+.55*impact.fade;c.strokeStyle=hull?'#ff8069':'#93e8ff';c.lineWidth=hull?3:2;circle(c,s.x,s.y,hull?25:32,null,c.strokeStyle);c.fillStyle=c.strokeStyle;c.font='bold 12px monospace';c.textAlign='center';c.fillText(hull?'CASCO ATINGIDO':'ESCUDO ATINGIDO',this.w*.5,Math.max(90,this.h*.18));c.restore();}if(p.hp/p.maxHp<.28){const g=c.createRadialGradient(this.w*.5,this.h*.5,Math.min(this.w,this.h)*.3,this.w*.5,this.h*.5,Math.max(this.w,this.h)*.6);g.addColorStop(0,'#ff554500');g.addColorStop(1,`rgba(180,35,25,${.14+.05*Math.sin(this.time*5)})`);c.fillStyle=g;c.fillRect(0,0,this.w,this.h);}
  }
 }

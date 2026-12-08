@@ -42,7 +42,7 @@ function drawDelta(c,kind,size,hit,geometry,hullShape){
  c.save();c.translate(-.035,.05);path(c,outline,'#0b1224');c.restore();
  const hull=c.createLinearGradient(0,-wing,0,wing);
  hull.addColorStop(0,finish.hostile?'#e6c7bc':'#e4ecf6');hull.addColorStop(.42,metal);hull.addColorStop(1,finish.hostile?'#594157':'#425872');
- path(c,outline,hit>0?'#ffffff':hull,finish.hostile?'#dcb9be':'#ceddef');
+ path(c,outline,hit>0?'#ffffff':hull);
  const spine=c.createLinearGradient(-.8,0,nose,0);
  spine.addColorStop(0,'#46546b');spine.addColorStop(.6,'#a0afc3');spine.addColorStop(1,'#edf1fa');
  path(c,[[nose,0],[.16,-.18],[-.82,-.15],[-.93,0],[-.82,.15],[.16,.18]],spine);
@@ -52,7 +52,7 @@ function drawDelta(c,kind,size,hit,geometry,hullShape){
   inset.addColorStop(0,finish.hostile?'#2b2334':'#20334b');inset.addColorStop(1,finish.hostile?'#733d4a':'#4a6884');
   path(c,[[.25,side*.216],[sweep+.095,side*wing*.86],[-.64,side*wing*.46]],inset);
   c.strokeStyle='#ecf3fc72';c.lineWidth=.027;c.beginPath();c.moveTo(.22,side*.217);c.lineTo(-.22,side*root);c.stroke();
-  c.strokeStyle=accent;c.lineWidth=.047;c.beginPath();
+  c.strokeStyle=accent+'77';c.lineWidth=.035;c.beginPath();
   for(let i=0;i<finish.marks;i++){
    const start=-.27-i*.095,outer=side*(root+i*wing*.10);
    c.moveTo(start,outer);c.lineTo(start-.135-i*.009,outer+side*wing*.13);
@@ -89,7 +89,7 @@ function drawVanguarda(c,size,hit,variant){
   if(size>=50){
    c.fillStyle=lit?'#c0d6eb':'#96a7cc';for(let i=0;i<3;i++)c.fillRect(-.53+i*.064,side*.42-.008,.034,.016);
   }
-  c.strokeStyle=lit?'#84dcff':'#aaa3ff';c.lineWidth=.035;
+  c.strokeStyle=lit?'#84dcff78':'#aaa3ff72';c.lineWidth=.027;
   c.beginPath();c.moveTo(-.47,side*.50);c.lineTo(-.28,side*.39);c.stroke();
  }
  const nose=c.createLinearGradient(-.43,0,1.24,0);
@@ -220,4 +220,13 @@ export function drawEnemyCraft(c,size,kind,hit=0,geometry='rail'){
  c.fillStyle='#3c3243';c.fill(panel);c.strokeStyle='#cfadb0';c.stroke(panel);
  c.fillStyle=art.corLuz;c.fill(light);c.strokeStyle=art.corLuz;c.lineWidth=.065;c.stroke(ports);
  c.restore();
+}
+
+export function salvoLight(kind,muzzle,level=1,overload=false){
+ if(!(muzzle>0))return null;
+ const n=Math.max(1,Math.min(3,level|0));
+ const ports=kind==='lancer'?[[16.8,0]]:kind==='cyclone'?[[13.3,0]]:kind==='bastion'?[[10.8,-7],[10.8,7]]:[[12.5,-5.6],[12.5,5.6]];
+ const [,accent]=palettes[kind]||palettes.player;
+ const pulse=Math.min(1,muzzle/.08);
+ return {ports,alpha:pulse*pulse,length:(overload?15:8)+n*1.8,accent:overload?'#ffd497':accent};
 }
