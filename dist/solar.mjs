@@ -14,6 +14,33 @@ export const ORBITS = Object.freeze({
  'Mercúrio':[88,.206], 'Vênus':[224.7,.007], Terra:[365.2,.017], Marte:[687,.094],
  'Júpiter':[4331,.049], Saturno:[10747,.052], Urano:[30589,.047], Netuno:[59800,.010],
 });
+// JPL Planetary Satellite Mean Elements; diameters from the NASA metric fact sheet.
+// Distances are compressed separately from solar orbits so the Moon can be seen.
+const moon=(name,diameterKm,aKm,e,period,inclination,phase,tilt)=>({name,diameterKm,aKm,e,period,inclination,phase,tilt});
+const SATELLITES=Object.freeze({
+ Terra:[moon('Lua',3475,384400,.0554,27.322,5.16,135.27,-.48)],
+ Marte:[moon('Fobos',22.16,9375,.015,.3187,1.1,189.7,-.16),moon('Deimos',12.4,23457,0,1.2625,1.8,205,-.16)],
+ 'Júpiter':[moon('Io',3642.98,421800,.004,1.762732,0,330.9,.09),moon('Europa',3121.6,671100,.009,3.525463,.5,345.4,.09),moon('Ganímedes',5262.4,1070400,.001,7.155588,.2,324.8,.09),moon('Calisto',4820.6,1882700,.007,16.69044,.3,87.4,.09)],
+ Saturno:[moon('Encélado',504.2,238400,.005,1.370218,0,57,-.3),moon('Titã',5149.52,1221900,.029,15.945448,.3,11.7,-.3)],
+ Urano:[moon('Miranda',471.6,129846,.001,1.413479,4.4,73,1.25),moon('Titânia',1576.8,436298,.002,8.705869,.1,68.1,1.25),moon('Oberon',1522.8,583511,.002,13.463237,.1,143.6,1.25)],
+ Netuno:[moon('Tritão',2705.2,354800,0,5.8792,157.3,63,-.36)],
+});
+export function surveyMoons(parentName,seconds,parentRadius){
+ const entries=SATELLITES[parentName];
+ if(!entries?.length||parentRadius<=0)return [];
+ const parentDiameter=OBSERVATIONS[parentName][0];
+ const outer=entries.reduce((max,m)=>Math.max(max,m.aKm*(1+m.e)),1);
+ const kmToPixel=Math.min(parentRadius*2/parentDiameter,parentRadius*2.28/outer);
+ return entries.map(m=>{
+  const retrograde=m.inclination>90,inclination=retrograde?180-m.inclination:m.inclination;
+  const mean=((seconds/m.period)*(retrograde?-1:1)*TAU+m.phase*Math.PI/180)%TAU;
+  let anomaly=mean;
+  for(let i=0;i<5;i++)anomaly-=(anomaly-m.e*Math.sin(anomaly)-mean)/(1-m.e*Math.cos(anomaly));
+  const dx=m.aKm*kmToPixel*(Math.cos(anomaly)-m.e),depth=m.aKm*kmToPixel*Math.sqrt(1-m.e*m.e)*Math.sin(anomaly);
+  const dy=depth*Math.cos((54+inclination)*Math.PI/180),sine=Math.sin(m.tilt),cosine=Math.cos(m.tilt);
+  return {name:m.name,radius:parentRadius*m.diameterKm/parentDiameter,x:dx*cosine-dy*sine,y:dx*sine+dy*cosine,behind:depth<0};
+ });
+}
 export function orbitalPosition(name,seconds){
  const [period,e]=ORBITS[name]||ORBITS.Terra;
  const mean=((seconds*5/period)*TAU)%TAU;

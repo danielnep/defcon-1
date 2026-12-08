@@ -75,7 +75,7 @@ export function earthDisc(make,texture,t,buffer){
  ctx.save();ctx.globalCompositeOperation='source-atop';ctx.fillStyle='#00000054';ctx.fillRect(0,0,176,176);ctx.restore();
  return surface;
 }
-function drawMoon(c,x,y,r){
+export function drawMoon(c,x,y,r){
  const glow=c.createRadialGradient(x-r*.25,y-r*.3,0,x,y,r*1.1);
  glow.addColorStop(0,'#dbe1e8');glow.addColorStop(.63,'#848d9e');glow.addColorStop(1,'#303847');
  c.fillStyle=glow;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
@@ -84,15 +84,15 @@ function drawMoon(c,x,y,r){
   c.beginPath();c.arc(x+cx*r,y+cy*r,r*size,0,Math.PI*2);c.fill();
  }
 }
-export function drawEarthAndMoon(c,texture,x,y,r,t,disc=null,atlas=null){
- const moon=moonOrbit(t,r);
+export function drawEarthAndMoon(c,texture,x,y,r,t,disc=null,atlas=null,legacyCompanion=true){
+ const moon=legacyCompanion?moonOrbit(t,r):null;
  const drawOrbitingMoon=()=>drawMoon(c,x+moon.x,y+moon.y,Math.max(2,r*.15));
- if(moon.behind)drawOrbitingMoon();
+ if(moon?.behind)drawOrbitingMoon();
  const total=r*176/72;
  if(atlas){
   const {tile}=EARTH_ATLAS,{column,row}=earthFrame(t);
   c.drawImage(atlas,column*tile,row*tile,tile,tile,x-total*.5,y-total*.5,total,total);
  }else if(disc)c.drawImage(disc,x-total*.5,y-total*.5,total,total);
  else drawEarth(c,texture,x,y,r,t);
- if(!moon.behind)drawOrbitingMoon();
+ if(moon&&!moon.behind)drawOrbitingMoon();
 }

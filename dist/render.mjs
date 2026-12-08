@@ -17,8 +17,8 @@ import {shipSpec} from './fleet.mjs';
 import {drawCraft,aftNozzle,aftWake} from './craft.mjs';
 import {drawScenicRock} from './rock-art.mjs';
 import {STAR_PLANES,ROCK_PLANES,starTrail,repeatTile} from './scenery.mjs';
-import {earthTexture,earthDisc,drawEarthAndMoon} from './earth.mjs';
-import {surveySky,projectSurveyPlanet,surveyEarthRadius,planetRadiusRatio,drawSideSun,drawDistantPlanet,orbitalPosition,planetScreenPosition} from './solar.mjs';
+import {earthTexture,earthDisc,drawEarthAndMoon,drawMoon} from './earth.mjs';
+import {surveySky,projectSurveyPlanet,surveyEarthRadius,planetRadiusRatio,surveyMoons,drawSideSun,drawDistantPlanet,orbitalPosition,planetScreenPosition} from './solar.mjs';
 const wrap=(n,m)=>((n%m)+m)%m;
 const SPRITES={player:[95,5,272,415],scout:[490,32,273,356],hunter:[888,0,285,412],gunner:[32,420,400,374],tank:[434,412,389,394],boss:[812,400,429,413],assault:[89,791,290,433],interceptor:[439,817,377,395],guardian:[821,814,419,380]};
 function polygon(c,points,fill,stroke){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}}
@@ -198,10 +198,22 @@ export class Renderer{
    const {x:px,y:py}=flight?projectSurveyPlanet(this.camera,w,h,lazyPlanet):planetScreenPosition(this.camera,w,h,menu,lazyPlanet.planet,orbit,r);
    // Darken with luminance, not transparency: the planet hides the stars behind it.
    c.save();c.globalAlpha=lazyPlanet.opacity;
-   if(lazyPlanet.earth&&this.earthAtlas)drawEarthAndMoon(c,null,px,py,r,this.effects?this.time:Math.floor(this.time*2)/2,null,this.earthAtlas);
-   else if(lazyPlanet.earth){if(this.planet===null)this.planet=earthTexture(this.surface)||false;if(this.planet){const key=Math.floor(this.time*(this.effects?6:2));if(this.earthTick!==key){this.earthTick=key;this.earthDisc=earthDisc(this.surface,this.planet,this.time,this.earthDisc);}drawEarthAndMoon(c,this.planet,px,py,r,this.time,this.earthDisc);}}
+   const moons=flight?surveyMoons(lazyPlanet.name,orbitalSeconds,r):[];
+   for(const moon of moons)if(moon.behind)drawMoon(c,px+moon.x,py+moon.y,moon.radius);
+   if(lazyPlanet.earth&&this.earthAtlas)drawEarthAndMoon(c,null,px,py,r,this.effects?this.time:Math.floor(this.time*2)/2,null,this.earthAtlas,!flight);
+   else if(lazyPlanet.earth){if(this.planet===null)this.planet=earthTexture(this.surface)||false;if(this.planet){const key=Math.floor(this.time*(this.effects?6:2));if(this.earthTick!==key){this.earthTick=key;this.earthDisc=earthDisc(this.surface,this.planet,this.time,this.earthDisc,null,!flight);}drawEarthAndMoon(c,this.planet,px,py,r,this.time,this.earthDisc);}}
    if(lazyPlanet.earth){c.font='bold 9px monospace';c.textAlign='center';c.fillStyle='#aacdff';c.fillText('TERRA',px,py+r*1.36);}
    if(lazyPlanet.planet){const sprite=this.cachedPlanet(lazyPlanet.planet),size=r*188/48;if(sprite)c.drawImage(sprite,px-size*.5,py-size*.5,size,size);else drawDistantPlanet(c,{...lazyPlanet.planet,scale:1},px,py,r,this.time);c.font='9px monospace';c.textAlign='center';c.fillStyle='#d6ddff';c.fillText(lazyPlanet.planet.name.toUpperCase(),px,py+r*1.46);}
+   const moonLabels=[];
+   for(const moon of moons){
+    if(!moon.behind)drawMoon(c,px+moon.x,py+moon.y,moon.radius);
+    if(!moon.behind||Math.hypot(moon.x,moon.y)>r+moon.radius+4){
+     const x=px+moon.x,y=py+moon.y+moon.radius+10;
+     if(Math.hypot(moon.x,moon.y)>r*.72&&!moonLabels.some(o=>Math.abs(o.x-x)<44&&Math.abs(o.y-y)<11)){
+      moonLabels.push({x,y});c.font='8px monospace';c.textAlign='center';c.fillStyle='#c4d0e4';c.fillText(moon.name.toUpperCase(),x,y);
+     }
+    }
+   }
    c.restore();
   }
   for(const rock of this.decorativeRocks){const factor=ROCK_PLANES[rock.layer],x=wrap(rock.x*(w+150)-this.camera.x*factor,w+150)-75,y=wrap(rock.y*(h+150)-this.camera.y*factor,h+150)-75;if(x>-rock.r*1.2&&y>-rock.r*1.2&&x<w+rock.r*1.2&&y<h+rock.r*1.2)this.rock(x,y,rock.r,rock.sprite,1,false,[.15,.26,.38][rock.layer]);}
