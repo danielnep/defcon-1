@@ -63,7 +63,7 @@ activeGame.escorts=[];activeGame.player.overloadTime=0;activeGame.player.shield=
 click('pause');click('exit');assert.ok(!elements.get('menu').classes.has('hidden'));click('start');click('resume-run');advance(3);
 assert.equal(activeGame.stage,1);assert.equal(activeGame.progression.xp,checkpointXP);
 activeGame.stageTime=3;advance(1);assert.ok(activeGame.interceptMission.courier);
-activeGame.interceptMission.sentAt=activeGame.stageTime-28;advance(1);
+const {courier:msg,destination:receiver}=activeGame.interceptMission;assert.ok(receiver);Object.assign(msg,{x:receiver.x,y:receiver.y,warning:0});advance(1);
 assert.match(elements.get('modal-content').innerHTML,/mensageiro escapou/);assert.equal(saved().checkpoint.stage,1);
 click('retry');advance(3);assert.equal(activeGame.stage,1);assert.equal(activeGame.progression.xp,checkpointXP);
 assert.equal(activeGame.interceptMission.courier,null);activeGame.escorts=[];assert.equal(activeGame.player.reserveUsed,true);assert.equal(elements.get('reserve-status').textContent,'RESERVA CONSUMIDA');

@@ -10,9 +10,18 @@ test('apenas o mensageiro encerra Interceptação; abates comuns continuam sendo
  g.damageEnemy(c,999);step(g,.5);assert.equal(g.state,'playing');assert.match(interceptStatus(g),/bloqueado/);
  step(g,2);assert.equal(g.state,'intermission');assert.ok(g.choosePerk('repair'));assert.equal(g.stage,2);assert.equal(g.interceptMission,null);
 });
-test('se o mensageiro escapar, a fase termina sem destruir a nave',()=>{
- const g=make();step(g,3);g.interceptMission.sentAt=g.stageTime-28;step(g,.1);
+test('só atracar ao cargueiro móvel encerra a Interceptação como derrota',()=>{
+ const g=make();step(g,3);const m=g.interceptMission,h=m.destination;
+ assert.ok(h&&h===g.hostileCarrier);assert.ok(Math.hypot(h.x-g.orbitalDock.x,h.y-g.orbitalDock.y)>1150);
+ const x=h.x,y=h.y;m.sentAt=g.stageTime-60;step(g,.25);
+ assert.equal(g.state,'playing');assert.ok(Math.hypot(x-h.x,y-h.y)>1);
+ Object.assign(m.courier,{x:h.x,y:h.y,warning:0});step(g,.1);
  assert.equal(g.missionFailure,'transmission');assert.equal(g.state,'dead');assert.ok(g.player.hp>0);
+});
+test('a rota aproxima do cargueiro e termina quando o mensageiro chega, sem teleporte',()=>{
+ const g=make();step(g,3.7);const m=g.interceptMission;const initial=Math.hypot(m.courier.x-m.destination.x,m.courier.y-m.destination.y);
+ step(g,2);assert.ok(Math.hypot(m.courier.x-m.destination.x,m.courier.y-m.destination.y)<initial-130);
+ step(g,45);assert.equal(g.missionFailure,'transmission');assert.ok(g.player.hp>0);
 });
 test('a missão entra ao avançar a Campanha e ao reabrir checkpoint do setor',()=>{
  const g=new Game({campaignObjectives:true,orbitalIntro:true});g.state='intermission';
