@@ -1,3 +1,4 @@
+import {siegeGate} from './siege-mission.mjs';
 import {orbitalEye,orbitalProjection,routePoint} from './orbital-view.mjs';
 import {drawCapital,capitalPose} from './capital-mesh.mjs';
 import {ROCK_LASER} from './rock-laser.mjs';
@@ -588,6 +589,21 @@ export class Renderer{
   if(game.state==='dead'&&Number.isFinite(game.implosionAge))drawImplosion(this,game,game.implosionAge,reduced);
   this.drawRockLaser(game);this.contactBursts.draw(this,game,reduced);this.drawOrbitalView(game);
   if(game.state==='playing')this.rockFragments.step(dt);for(const layer of ['far','near'])for(const fx of this.rockFragments.items)if(fx.layer===layer&&(this.effects&&this.budget.quality>=.8||fx.r>=2.5))this.particle(fx);
+  const gate=siegeGate(game);
+  if(gate){
+   const q=this.pos(gate.x,gate.y);
+   if(q.y>(this.w<560?312:145)&&this.visible(q,gate.r+25)){
+    c.save();c.translate(q.x,q.y);c.rotate(gate.angle);
+    c.lineWidth=2;c.strokeStyle='#83f4e1';c.fillStyle='#defff8';
+    for(const side of [-1,1]){
+     const y=side*gate.r;
+     c.beginPath();c.moveTo(-22,y);c.lineTo(0,y-side*11);c.lineTo(19,y);c.stroke();
+     c.fillRect(-2,y-side*11-2,4,4);
+    }
+    c.setLineDash([3,9]);c.globalAlpha=.32;c.beginPath();c.moveTo(0,-gate.r+15);c.lineTo(0,gate.r-15);c.stroke();c.restore();
+    c.save();c.font='700 10px monospace';c.textAlign='center';c.fillStyle='#defff8';c.shadowColor='#03040a';c.shadowBlur=4;c.fillText('SINAL '+(game.siegeMission.crossed+1)+'/2',q.x,q.y-24);c.restore();
+   }
+  }
   const courier=game.interceptMission?.courier;
   if(courier&&!courier.dead&&courier.hp>0){
    const q=this.pos(courier.x,courier.y);

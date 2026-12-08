@@ -1,0 +1,35 @@
+// The route is anchored once to the sector entry, not to the camera or current heading.
+export function createSiege(p){
+ const route=[{d:590,angle:p.angle},{d:715,angle:p.angle+.43}];
+ let x=p.x,y=p.y;
+ const gates=route.map(({d,angle})=>({x:x+=Math.cos(angle)*d,y:y+=Math.sin(angle)*d,angle,r:108}));
+ return {gates,crossed:0,patrols:0,clearAt:null};
+}
+export function siegeGate(g){const m=g.siegeMission;return m?.gates[m.crossed]??null;}
+export function siegeStatus(g){
+ const m=g.siegeMission;
+ return m.clearAt!==null?'Rota aberta para Ruptura':`Sinais da rota · ${m.crossed}/2`;
+}
+function launch(g,gate,index){
+ const p=g.player,heading=gate.angle+(index===0?1.05:-1.10),count=index+3;
+ for(let i=0;i<count;i++){
+  const slot=i-(count-1)/2,point=g.entryPoint(heading+slot*.28,100);
+  const e=g.spawnEnemy(i===0?'hunter':index===1&&i===count-1?'gunner':'scout',point.x,point.y);
+  e.siegePatrol=index+1;e.fire=1.7+i*.21;
+  e.squad={id:'siege-'+index,heading:Math.atan2(point.y-p.y,point.x-p.x),slot,count,pattern:index===0?'arc':'pincer',started:g.time,fireAt:g.time+3.3+i*.22};
+ }
+}
+export function stepSiege(g){
+ const m=g.siegeMission;
+ if(!m||g.state!=='playing')return false;
+ if(m.clearAt!==null)return g.time-m.clearAt>=1.45;
+ const gate=siegeGate(g);
+ if(m.patrols===m.crossed&&(m.crossed>0||g.stageTime>=.8)){
+  launch(g,gate,m.crossed);m.patrols++;if(m.crossed===0)g.emit('siegeStart');
+ }
+ if(Math.hypot(g.player.x-gate.x,g.player.y-gate.y)>gate.r)return false;
+ m.crossed++;
+ if(m.crossed===m.gates.length){m.clearAt=g.time;g.emit('siegeClear');}
+ else g.emit('siegeCrossed');
+ return false;
+}
