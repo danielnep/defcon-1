@@ -67,3 +67,17 @@ test('destruições por porte e ruptura interna do cargueiro',()=>{
  audio.effect('dockOffline');assert.equal(noise.length,7);assert.ok(noise.at(-1)[2]>1);
  audio.enabled=()=>false;audio.ctx.currentTime=2;audio.effect('dockOffline');assert.equal(noise.length,7);
 });
+
+test('campanha usa pulso crescente sem substituir o mix e apaga a trilha ao pausar',()=>{
+ const previous=globalThis.AudioContext;globalThis.AudioContext=Context;
+ try{
+  const a=new GameAudio();a.init();
+  const g={state:'playing',mode:'campaign',stage:0,director:{phase:'assault',pressure:.55},player:{overloadTime:0},contactMission:{}};
+  for(let i=0;i<1200;i++){a.ctx.advance(i/60);if(i===480){g.stage=1;g.interceptMission={courier:{hp:180}};}a.music(g);}
+  assert.ok(a.step>70&&a.step<107);
+  assert.ok(a.ctx.scheduled.some(n=>n.buffer));
+  assert.ok(a.peakNodes<48);
+  a.radioDuck();a.music(g);assert.equal(a.scoreBus.gain.value,.32);
+  g.state='paused';a.music(g);assert.equal(a.scoreBus.gain.value,0);
+ }finally{globalThis.AudioContext=previous;}
+});

@@ -62,7 +62,7 @@ function showMissionCard(source,title,copy,tone='alert'){
  $('mission-card-copy').textContent=copy;
  missionCard.dataset.tone=tone;
  missionCard.hidden=false;
- missionCardUntil=performance.now()+3600;
+ missionCardUntil=performance.now()+3600;audio.radioDuck?.();
 }
 function contactRadio(text){if(!missionSignal)return;missionSignal.textContent=text;missionSignal.hidden=false;missionSignalUntil=performance.now()+2900;}
 function readHullShape(){
@@ -352,10 +352,10 @@ function processEvents(){
     else if(e.type==='chain')renderer.floating(game.player.x,game.player.y-65,`REAÇÃO EM CADEIA ×${e.count}`,'#ffd087');
     else if(e.type==='shieldLow'||e.type==='shieldEmpty'){$('shield-alert').textContent=e.type==='shieldEmpty'?'⬡ ESCUDO ESGOTADO · BUSQUE A CÉLULA AZUL':'⬡ ESCUDO BAIXO · CÉLULA AZUL À VISTA';$('shield-alert').classList.add('show');shieldAlertUntil=performance.now()+3600;}else if(e.type==='salvage')queueLesson('core');
     else if(e.type==='powerDrop')renderer.floating(e.x,e.y-25,'ENERGIA AMARELA / +25%','#ffd087');
-    else if(e.type==='ruptureContact')contactRadio('Vespeiro no radar · Aponte para o casco');
+    else if(e.type==='ruptureContact')showMissionCard('CENTRAL DE INTELIGÊNCIA','Vespeiro no radar','Acerte o casco. A baia se abre quando os caças decolam.','intel');
     else if(e.type==='ruptureBay')contactRadio('Ala hostil em voo · Baia vulnerável no lançamento');
     else if(e.type==='ruptureClear')contactRadio('Vespeiro abatido · Rumo ao Núcleo');
-    else if(e.type==='coreEscape'&&game.state==='playing'){credit();checkpoint();banner('NÊMESIS CAIU / ABRA DISTÂNCIA');}
+    else if(e.type==='coreEscape'&&game.state==='playing'){credit();checkpoint();showMissionCard('COMANDO ORBITAL','Nêmesis caiu','Saia da interferência e transmita o sinal à Terra.','intel');}
     else if(e.type==='commanderDefeated')notifyEvolution({key:'boss',name:'Nêmesis neutralizada',copy:'Cristais e uma célula de escudo liberados no espaço.'});
     else if(e.type==='graze'){if(game.nearMisses%5===0)renderer.floating(game.player.x,game.player.y-25,'POR UM FIO / +25','#95e7f4');if(game.nearMisses>=25)achievement('Fio da navalha');}
     else if(e.type==='sector'&&game.mode!=='flight'&&game.mode!=='duel')banner(`DEFCON ${5-e.stage} / ${SECTORS[e.stage].name}`);

@@ -106,6 +106,29 @@ export class GameAudio{
    this.note(pitch(n+12),.45,'sine',.029,start,0,2350,.008,bus);
   }
  }
+ radioDuck(){if(this.ctx)this.duckUntil=Math.max(this.duckUntil,this.ctx.currentTime+1.45);}
+ campaignBeat(slot,bar,t,tick,tension,tone){
+  const hz=n=>440*2**((n-69)/12),root=[38,34,41,36,38,34,43,45][bar];
+  const pitches=[[62,69,65,64,62,57],[58,65,62,60,58,53],[60,69,65,64,60,57],[60,67,64,62,60,55],
+   [62,69,74,72,69,65],[65,70,74,77,74,70],[67,74,79,77,74,70],[69,73,76,81,76,73]][bar];
+  // Original D-minor phrase. A repeating short-short-long accent drives the crescendo.
+  const rhythm=[0,2,3,6,8,11],i=rhythm.indexOf(slot);
+  if(i!==-1){
+   const lead=hz(pitches[i]),accent=slot%6===0?1:.72;
+   tone(lead,tick*(i%3===2?2.8:1.42),'sawtooth',(.045+.027*tension)*accent,t,1460+560*tension,.037);
+   tone(lead*.9985,tick*1.9,'triangle',.026*accent,t+.011,2100,.048);
+   if(tension>.6&&[0,6,11].includes(slot))tone(lead*2,tick*2.6,'sine',.022,t+.014,2600,.064);
+  }
+  if(slot===0||slot===6){
+   tone(hz(root),tick*5.7,'triangle',.119,t,610,.066);
+   tone(hz(root+7),tick*4.8,'triangle',.032,t+.035,1180,.19);
+  }
+  if(slot===0||slot===6||tension>.64&&slot===9){
+   this.note(104,.19,'sine',.076+.052*tension,t,39,190,.004,this.scoreBus);
+  }
+  if(slot===3||slot===9)this.noiseHit(.095,.018+.025*tension,t,1540,'bandpass',this.scoreBus);
+  if(tension>.42&&[1,5,7,10].includes(slot))this.noiseHit(.039,.021,t,5200,'highpass',this.scoreBus);
+ }
  music(game,scene=''){
   const c=this.ctx,enabled=this.enabled(),playing=!!game&&game.state==='playing'&&enabled;if(!c)return;
   const level=this.levels();
@@ -121,7 +144,10 @@ export class GameAudio{
   const siege=game.director.phase==='siege'||game.player.overloadTime>0;
   const relief=game.director.phase==='recovery';
   const pressure=Math.min(1,Math.max(0,game.director.pressure||0));
-  const bpm=(relief?62:siege?84:70)+pressure*4;
+  const campaign=game.mode==='campaign';
+  const chase=!!game.interceptMission?.courier&&!game.interceptMission?.result;
+  const tension=(chase||siege) ? .88 : relief ? .34 : .48+pressure*.35;
+  const bpm=campaign?112+12*tension:(relief?62:siege?84:70)+pressure*4;
   const tick=60/bpm/2;
   const duck=c.currentTime<this.duckUntil;
   const shot=c.currentTime<this.shotUntil;
@@ -129,6 +155,11 @@ export class GameAudio{
   const tone=(f,d,type,vol,t,cutoff=0,attack=.008)=>this.note(f,d,type,vol,t,0,cutoff,attack,this.scoreBus);
   while(this.next<c.currentTime+.12){
    const t=Math.max(this.next,c.currentTime),step=this.step++,slot=step%8,bar=Math.floor(step/8)%4;
+   if(campaign){
+    this.campaignBeat(step%12,Math.floor(step/12)%8,t,tick,tension,tone);
+    if(this.rewardPending&&step%12===0){tone(880,.45,'sine',.025,t,2110,.03);this.rewardPending=false;}
+    this.next=t+tick;continue;
+   }
    // D minor / E-flat / G minor / A7. Motif ends on the unresolved leading tone.
    const root=[50,51,43,45][bar],third=bar===3?4:3;
    const hz=n=>440*2**((n-69)/12),pitch=interval=>hz(root+interval);
