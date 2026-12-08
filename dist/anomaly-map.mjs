@@ -15,8 +15,8 @@ export class AnomalyMap{
   let options={x:x0,y:y0,radius:kind==='vortex'?263+rnd()*66:kind==='distortion'?286+rnd()*54:246+rnd()*75,core:kind==='vortex'?26+rnd()*10:0};
   // Keep launch space clear. The first two findings stay well off a straight opening course.
   if(x===0&&y===0){this.pool.set(key,null);return null;}
-  if(x===-1&&y===-1)options.x=-1950-rnd()*70;
-  if(x===0&&y===-1)options={x:520+rnd()*120,y:-1610-rnd()*170,radius:307,core:0,kind:'distortion'};
+  if(x===-1&&y===-1)options={...options,x:-1950-rnd()*70,radius:306,core:0,kind:'lens'};
+  if(x===0&&y===-1)options={x:520+rnd()*120,y:-1610-rnd()*170,radius:343,core:0,kind:'distortion'};
   if(x===-1&&y===-2)options={x:-1050-rnd()*260,y:-4610-rnd()*220,radius:300,core:30,kind:'vortex'};
   const field=new Gravity(options.kind??kind,{...options,id:key});
   this.pool.set(key,field);return field;
@@ -42,6 +42,18 @@ export class AnomalyMap{
   for(const id of this.pool.keys()){if(this.pool.size<=32)break;if(!keys.has(id))this.pool.delete(id);}
   this.fields=active;return active;
  }
+}
+export const ANOMALY_SIGNAL=Object.freeze({
+ distortion:{name:'Distorção',color:'#cfb0ff'}, lens:{name:'Lente',color:'#8feaff'}, vortex:{name:'Buraco negro',color:'#ffbeab'}
+});
+export function trackAnomaly(fields,pilot,reach=1480){
+ let best=null,margin=Infinity;
+ for(const field of fields||[]){
+  const distance=Math.hypot(pilot.x-field.x,pilot.y-field.y),gap=distance-field.radius;
+  if(distance>reach||gap>=margin)continue;
+  margin=gap;best={field,distance,inside:gap<0};
+ }
+ return best;
 }
 export function mapBendShot(shot,fields,dt){
  for(const f of fields){

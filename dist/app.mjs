@@ -1,3 +1,4 @@
+import {trackAnomaly,ANOMALY_SIGNAL} from './anomaly-map.mjs';
 import {ARSENAL} from './hangar-arsenal.mjs';
 import {openRewardLedger,transactReward,DEPOSIT_IDS} from './reward-ledger.mjs';
 import {ruptureStatus,ruptureTarget} from './rupture-mission.mjs';
@@ -199,7 +200,7 @@ function lessonHTML(key,{name,copy,level=1,button='ENTENDIDO. CONTINUAR.',button
 function attachDemo(key,level=1){guideDemo=new GuideDemo($('guide-demo'),renderer,LESSONS[key].demo,level);guideDemo.controls=data.controls;guideDemo.draw(0);}
 function tutorial(){openManual();}
 function queueLesson(key,detail={}){
- if(!LESSONS[key])return;
+ if(!LESSONS[key]||touchLayout()&&(key==='flight'||key==='dash'))return;
  if(data.seenLessons.includes(key)){if(detail.name)notifyEvolution({...detail,key,copy:detail.copy||LESSONS[key].copy});return;}
  if(!lessonQueue.some(o=>o.key===key)){if(detail.name){if(!data.seenLessons.includes(key))data.seenLessons.push(key);save();notifyEvolution({...detail,key,copy:detail.copy||LESSONS[key].copy});return;}if(detail.priority){lessonQueue.unshift({key,...detail});}else lessonQueue.push({key,...detail});}else if(detail.name)notifyEvolution(detail);
 }
@@ -327,7 +328,14 @@ function updateWingConsole(g){
  if(wingMapGame===g&&g.time-wingMapTick<.10)return;
  wingMapTick=g.time;wingMapGame=g;
  const c=map.getContext?.('2d');if(!c)return;
- const w=map.width,h=map.height,host=g.hostileCarrier,pilot=g.player;
+ const w=map.width,h=map.height,host=g.hostileCarrier,pilot=g.player,tracked=trackAnomaly(g.playerAnomalies,pilot),signal=$('radar-anomaly');
+ if(signal){
+  signal.hidden=!tracked;
+  const brief=tracked?ANOMALY_SIGNAL[tracked.field.kind]:null;
+  const text=tracked?brief.name+' · '+(tracked.inside?'NO CAMPO':Math.ceil(tracked.distance/50)*50+' u'):'';
+  if(signal.textContent!==text)signal.textContent=text;
+  if(brief)signal.style.color=brief.color;
+ }
  // Keep room around the pilot while extending the outer sweep for distant targets.
  const loc=p=>projectRadarContact(p,pilot,w,h);
  const mark=(p,shape,r,color)=>{const q=loc(p),{x,y}=q;c.fillStyle=color;c.strokeStyle=color;c.lineWidth=2.5;c.beginPath();
@@ -350,6 +358,7 @@ function updateWingConsole(g){
    }
    c.stroke();return;
   }
+  if(shape==='hazard'){c.lineWidth=2.15;c.moveTo(x,y-r);c.lineTo(x+r,y);c.lineTo(x,y+r);c.lineTo(x-r,y);c.closePath();c.stroke();return;}
   c.arc(x,y,r,0,Math.PI*2);c.fill();
  };
  c.clearRect(0,0,w,h);
@@ -379,6 +388,7 @@ function updateWingConsole(g){
  const atlasTarget=atlasName?surveyOrbitSites(g.time).find(s=>s.name===atlasName):null;
  const objective=atlasTarget||siegeGate(g) || ruptureTarget(g) || (courier&&!courier.dead&&courier.hp>0?courier:null)
   || (g.contactMission&&dock.hp>0?dock:null) || (g.boss?.hp>0?g.boss:null);
+ if(tracked)mark(tracked.field,'hazard',8,ANOMALY_SIGNAL[tracked.field.kind].color);
  if(objective)mark(objective,'objective',13,'#fff396');
  if(atlasTarget){
   const q=loc(atlasTarget),left=q.x>w*.55;
@@ -457,7 +467,6 @@ function processEvents(){
     if(e.type==='powerUnlocked'){const power=powers[e.slot];notifyEvolution({level:e.slot+1,key:'power',name:power[1],copy:power[2]+' Use F ou toque no botão da habilidade.'});}
     else if(e.type==='evolution'){audio.effect('sector');queueLesson(e.key==='pulse'&&e.level===2?'pulseAdvanced':e.key,{...e,key:e.key==='pulse'&&e.level===2?'pulseAdvanced':e.key});}
     else if(e.type==='enemyDiscovered'){queueLesson(e.enemyType);if(e.tier>1)queueLesson('superior');if(e.weapon)queueLesson(e.weapon+'Pattern',{priority:true});if(e.carrier)queueLesson('capacitor');}else if(e.type==='merit')notifyEvolution(e);else if(e.type==='escortLost')notifyEvolution({key:'assault',name:'Vórtex abatida',copy:'Reconstrução em 22 segundos. Confira o indicador.'});else if(e.type==='escortRestored')notifyEvolution({key:'assault',name:'Vórtex reconstruída',copy:'Sua escolta voltou ao combate.'});else if(e.type==='guardianReady'&&!e.charges)queueLesson('guardian');
-    else if(e.type==='gravity:survey')renderer.floating(game.player.x,game.player.y-36,({lens:'LENTE',vortex:'BURACO NEGRO',distortion:'DISTORÇÃO'})[e.kind]+' MAPEADO','#bcdef8');
     else if(e.type==='hiveAlarm')banner('ALARME HOSTIL / CAÇAS DO VESPEIRO A CAMINHO');
     else if(e.type==='hiveWing')renderer.floating(e.x,e.y,'VESPEIRO / '+e.count+' EM VOO','#ffbe9a');
     else if(e.type==='hiveDown'){
@@ -481,7 +490,7 @@ function processEvents(){
     else if(e.type==='siegeClear')contactRadio('Rota aberta · A Terra está atrás de nós');
     else if(e.type==='dockOffline')banner('CARGUEIRO AVARIADO / LANÇAMENTOS INTERROMPIDOS');
     else if(e.type==='dockLaunch'&&game.contactMission){const w=game.orbitalDock.wings.find(p=>p.slot===e.count-1);contactRadio('Caça '+e.count+' · '+(w?.mission||'Em formação'));}
-    else if(e.type==='dockLaunch')banner('DEFESA ORBITAL / CAÇA ALIADO EM FORMAÇÃO');
+    else if(e.type==='dockLaunch'&&game.mode!=='flight')banner('DEFESA ORBITAL / CAÇA ALIADO EM FORMAÇÃO');
     else if(e.type==='rendezvousOpen')banner('CORREDOR DE CHEGADA / AFASTE OS HOSTIS');
     else if(e.type==='rendezvousClear')banner('CORREDOR LIVRE / CRUZE O SINAL VERDE');
     else if(e.type==='rendezvousArrival')banner('TRANSPORTADOR DE ASSALTO / CHEGANDO');
@@ -532,7 +541,7 @@ function input(){
 }
 function frame(now){const elapsed=Math.max(0,now-last),dt=Math.min(.12,elapsed/1000),probing=frameProbe.enabled&&!document.hidden,simStart=probing?performance.now():0;last=now;if(deathPresentation){if(deathPresentation.game!==game)deathPresentation=null;else{deathPresentation.age+=dt;game.implosionAge=deathPresentation.age;if(deathPresentation.age>=deathPresentation.end){deathPresentation=null;results(false);}}}if(game&&game.state==='playing'){input();accumulator=Math.min(accumulator+dt,.15);while(accumulator>=1/60&&game.state==='playing'){game.update(1/60);renderer.capturePlayerWake(game);accumulator-=1/60;}processEvents();audio.music(game);}else{accumulator=0;audio.music(game,document.hidden?'':modalKind==='hangar'?'hangar':'menu');}const simCost=probing?performance.now()-simStart:0;if(shieldAlertUntil&&now>shieldAlertUntil){$('shield-alert').classList.remove('show');shieldAlertUntil=0;}if(game&&game.cores>paidCores&&now-walletSaveAt>=1500){credit();walletSaveAt=now;}updateChoice(now);if(missionCard&&!missionCard.hidden&&(!game||game.state!=='playing'||now>=missionCardUntil))missionCard.hidden=true;if(missionSignal&&!missionSignal.hidden&&(!game||now>=missionSignalUntil||game.state==='dead'))missionSignal.hidden=true;renderer.observeFrame?.(dt*1000,game?.state==='playing'&&!document.hidden);const drawStart=probing?performance.now():0;if(modalKind!=='hangar'||hangarBackdropDirty){renderer.draw(game,modalKind==='hangar'?0:dt);hangarBackdropDirty=false;}if(guideDemo)guideDemo.draw(dt);if(modalKind==='hangar'&&hangarPreview)renderer.hangar($('hangar-preview'),hangarPreview,dt,$('hangar-deck'));if(probing&&framePanel&&game?.state!=='paused'){const scene=modalKind==='hangar'?'Hangar':game?.state==='playing'?({flight:'Voo Livre',campaign:'Campanha',duel:'Duelo',endless:'Infinito'})[game.mode]:'Menu';frameProbe.observe(scene,elapsed,simCost,performance.now()-drawStart);const stats=frameProbe.text(now,{w:innerWidth,h:innerHeight,sky:renderer.skyBackend||'2D'});if(stats)framePanel.textContent=stats;}if(evolutionUntil&&game&&game.time>=evolutionUntil){$('evolution-toast').classList.add('hidden');evolutionUntil=0;activeEvolution=null;}showEvolution();if(game&&now-hudTime>75){updateHUD();hudTime=now;}if(bannerUntil&&now>bannerUntil){$('banner').classList.remove('show');bannerUntil=0;}requestAnimationFrame(frame);}
 function resize(){syncLayout();hangarBackdropDirty=true;renderer.resize(innerWidth,innerHeight,devicePixelRatio||1);if(game)game.resize(innerWidth,innerHeight);clearInput();}
-function toggleOrbitalView(){if(!game)return;const open=game.orbitPinned||game.mode!=='campaign'&&!game.orbitDismissed&&game.time<(game.orbitBriefUntil||0);game.orbitPinned=!open;game.orbitDismissed=open;game.orbitBriefUntil=0;syncOrbitButton();}
+function toggleOrbitalView(){if(!game)return;game.orbitPinned=!game.orbitPinned;syncOrbitButton();}
 function syncOrbitButton(){for(const id of ['orbital-view','minimap-expand']){const el=$(id);const pressed=String(!!game?.orbitPinned);if(el?.getAttribute?.('aria-pressed')!==pressed)el?.setAttribute?.('aria-pressed',pressed);}}
 for(const id of ['orbital-view','minimap-expand'])$(id)?.addEventListener('click',toggleOrbitalView);
 function cyclePower(){if(game?.state==='playing'&&powerCount(game)){game.powerSlot=(game.powerSlot+1)%powerCount(game);updateHUD();}}

@@ -628,7 +628,7 @@ export class Renderer{
   c.strokeText('MENSAGEIRO',0,wy);c.fillText('MENSAGEIRO',0,wy);c.restore();
  }
  drawOrbitalView(game){
-  if(!game.orbitPinned&&(game.mode==='campaign'||game.orbitDismissed||!(game.time<(game.orbitBriefUntil||0))))return;
+  if(!game.orbitPinned)return;
   const d=game.orbitalDock,h=game.hostileCarrier,pilot=game.player;
   if(!d)return;
   const compact=this.w<550,c=this.c,w=compact?Math.min(215,this.w-24):Math.min(272,this.w-70),ht=102,x=compact?12:Math.max(12,this.w-w-155),y=this.h<550?118:compact?216:138;

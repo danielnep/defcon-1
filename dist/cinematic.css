@@ -560,3 +560,7 @@ html[data-layout="mobile"] #hud .ability i{position:static}
 html[data-layout="mobile"] #hud .ability :is(strong,small){position:static;inset:auto;transform:none;width:100%;min-width:0;text-align:center;white-space:nowrap}
 html[data-layout="mobile"] #hud #pulse{right:auto;}
 html[data-layout="mobile"] #hud #dash{left:auto;}
+
+#hud #orbital-minimap .radar-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px;min-width:0}
+#hud #radar-anomaly{font:650 10px/1.18 system-ui;letter-spacing:0;white-space:nowrap}
+#hud #radar-anomaly[hidden]{display:none}

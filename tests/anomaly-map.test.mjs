@@ -53,3 +53,27 @@ test('multiple seeds keep nearby regions farther apart than a notebook viewport'
   }
  }
 });
+
+test('a rota inicial tem três fenômenos distintos, sem depender de sorte no tipo',()=>{
+ for(const seed of ['15','16','17','retomar','orbit']){
+  const m=new AnomalyMap(seed);
+  assert.deepEqual([m.get(0,-1).kind,m.get(-1,-1).kind,m.get(-1,-2).kind],['distortion','lens','vortex']);
+ }
+});
+test('radar prioriza a anomalia mais próxima da borda e não aponta campos distantes',async()=>{
+ const {trackAnomaly}=await import('../dist/anomaly-map.mjs');
+ const pilot={x:0,y:0},near={kind:'lens',x:780,y:0,radius:175},large={kind:'vortex',x:890,y:0,radius:320};
+ assert.equal(trackAnomaly([near,large],pilot).field,large);
+ assert.equal(trackAnomaly([{kind:'distortion',x:2500,y:0,radius:320}],pilot),null);
+ assert.equal(trackAnomaly([large],{x:891,y:0}).inside,true);
+});
+
+test('o radar permanente não disputa com uma vista orbital automática',async()=>{
+ const {Renderer}=await import('../dist/render.mjs');
+ const g=new Game({mode:'flight',hazardMap:true});g.orbitBriefUntil=20;
+ let drawn=0;const c=new Proxy({}, {get:()=>()=>{drawn++;},set:()=>true});
+ Renderer.prototype.drawOrbitalView.call({w:1366,h:768,c},g);
+ assert.equal(drawn,0);
+ g.orbitPinned=true;Renderer.prototype.drawOrbitalView.call({w:1366,h:768,c},g);
+ assert.ok(drawn>0);
+});
