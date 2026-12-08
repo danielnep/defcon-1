@@ -1,6 +1,6 @@
 export const visualControls = [
   {key:'nebula', title:'Nebulosa', label:'Intensidade', initial:65},
-  {key:'stars', title:'Estrelas', label:'Densidade', initial:35},
+  {key:'stars', title:'Estrelas', label:'Densidade', initial:52},
   {key:'wake', title:'Propulsores', label:'Comprimento do rastro', initial:40},
   {key:'impacts', title:'Impactos', label:'Brilho', initial:75}
 ];
