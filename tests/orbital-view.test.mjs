@@ -21,3 +21,15 @@ test('fresh pilot launches at allied bay without interrupting usual movement',()
  assert.equal(g.player.y,d.y-107);assert.equal(g.playerLaunch,true);const y=g.player.y;
  g.update(1/60);assert.ok(g.player.y<y);
 });
+test('a 1500-unit radar preserves nearby spacing and points toward remote contacts',async()=>{
+ const {projectRadarContact,RADAR_RANGE}=await import('../dist/orbital-view.mjs');
+ const pilot={x:205,y:-200},pick=(dx,dy)=>projectRadarContact({x:pilot.x+dx,y:pilot.y+dy},pilot,352,190);
+ assert.equal(RADAR_RANGE,1500);assert.deepEqual(pick(0,0),{x:176,y:95,angle:0,out:false});
+ const near=pick(450,0),mid=pick(1000,0),edge=pick(1800,0),south=pick(0,1800);
+ assert.ok(near.x>205&&mid.x>near.x&&edge.x>mid.x);
+ assert.ok(!mid.out&&edge.out&&south.out);
+ assert.ok(Math.abs((edge.x-176)-(south.y-95))<1e-8);
+ assert.equal(south.angle,Math.PI/2);
+ const northeast=pick(2000,-2000);assert.equal(northeast.angle,-Math.PI/4);
+ assert.ok(northeast.x<352&&northeast.y>=0);
+});

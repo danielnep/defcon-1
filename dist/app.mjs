@@ -4,7 +4,7 @@ import {siegeGate,siegeStatus} from './siege-mission.mjs';
 import {interceptStatus} from './intercept-mission.mjs';
 import {contactStatus} from './contact-mission.mjs';
 import {orderOrbitalWing,wingAllocation} from './orbital-defense.mjs';
-import {orbitalEye} from './orbital-view.mjs';
+import {orbitalEye,projectRadarContact} from './orbital-view.mjs';
 import {LocalPerformance} from './local-performance.mjs';
 import {surveyNames,surveyRoute} from './solar.mjs';
 import {FLEET,shipSpec,normalizeFleet} from './fleet.mjs';
@@ -216,16 +216,22 @@ function updateWingConsole(g){
  wingMapTick=g.time;wingMapGame=g;
  const c=map.getContext?.('2d');if(!c)return;
  const w=map.width,h=map.height,host=g.hostileCarrier,pilot=g.player;
- // Fixed-scale local scope. Far contacts keep a bearing rather than pulling the entire map to a new scale.
- const project=p=>({x:w*.5+(p.x-pilot.x)*.092,y:h*.5+(p.y-pilot.y)*.092});
- const loc=p=>{const q=project(p),dx=q.x-w*.5,dy=q.y-h*.5;
-  const t=Math.min(1,(w*.5-15)/Math.max(.001,Math.abs(dx)),(h*.5-15)/Math.max(.001,Math.abs(dy)));
-  return {x:w*.5+dx*t,y:h*.5+dy*t,out:t<1,angle:Math.atan2(dy,dx)};};
+ // Keep room around the pilot while extending the outer sweep for distant targets.
+ const loc=p=>projectRadarContact(p,pilot,w,h);
  const mark=(p,shape,r,color)=>{const q=loc(p),{x,y}=q;c.fillStyle=color;c.strokeStyle=color;c.lineWidth=2.5;c.beginPath();
   if(q.out){c.save();c.translate(x,y);c.rotate(q.angle);c.moveTo(9,-4);c.lineTo(14,0);c.lineTo(9,4);c.stroke();c.restore();c.beginPath();}
   if(shape==='orbit'){c.arc(x,y,r,0,Math.PI*2);c.stroke();c.beginPath();c.arc(x,y,2,0,Math.PI*2);c.fill();return;}
   if(shape==='ally'){c.roundRect(x-r,y-r*.45,r*2,r*.9,2);c.stroke();c.fillRect(x-r*.6,y-1,r*1.2,2);return;}
   if(shape==='hostile'){c.moveTo(x-r,y);c.lineTo(x,y-r*.65);c.lineTo(x+r,y);c.lineTo(x,y+r*.65);c.closePath();c.stroke();return;}
+  if(shape==='courier'){
+   c.moveTo(x-r*.85,y-r*.56);c.lineTo(x+r*.67,y);c.lineTo(x-r*.85,y+r*.56);
+   c.moveTo(x-r*.20,y-r*.56);c.lineTo(x+r*1.18,y);c.lineTo(x-r*.20,y+r*.56);c.stroke();return;
+  }
+  if(shape==='carrier'){
+   c.moveTo(x-r,y-r*.62);c.lineTo(x+r*.65,y-r*.62);c.lineTo(x+r,y);
+   c.lineTo(x+r*.65,y+r*.62);c.lineTo(x-r,y+r*.62);c.closePath();c.stroke();
+   c.moveTo(x-r*.60,y);c.lineTo(x+r*.60,y);c.stroke();return;
+  }
   if(shape==='objective'){
    for(const dx of [-1,1])for(const dy of [-1,1]){
     c.moveTo(x+dx*r,y+dy*(r-6));c.lineTo(x+dx*r,y+dy*r);c.lineTo(x+dx*(r-6),y+dy*r);
@@ -247,11 +253,11 @@ function updateWingConsole(g){
  c.strokeStyle='#080e19';c.lineWidth=4;c.fillStyle='#e0eeff';
  const labelX=t.x+(left?-12:12),labelY=Math.max(17,Math.min(h-5,t.y+5));
  c.strokeText('TERRA',labelX,labelY);c.fillText('TERRA',labelX,labelY);
- mark(dock,'ally',11,dock.hp>0?'#78d8fa':'#8194a6');if(host&&!host.dead)mark(host,'hostile',12,'#f6a9dc');
+ mark(dock,'ally',11,dock.hp>0?'#78d8fa':'#8194a6');if(host&&!host.dead)mark(host,'carrier',11,'#f6a9dc');
  const groups=new Map();
  let singles=0;
  for(const e of g.enemies){if(e.dead||e.hp<=0)continue;
-  if(e.interceptCourier){mark(e,'hostile',11,'#ffc675');continue;}
+  if(e.interceptCourier){mark(e,'courier',8,'#ffc675');continue;}
   if(e.openingRaider){mark(e,'hostile',8,'#ffb49b');continue;}
   if(!(e.hiveWing||e.squad)){if(singles<14&&!loc(e).out){mark(e,'hostile',5,'#f5acd8');singles++;}continue;}const key=e.squad?.id||(e.orbitalRaider?'raiders':'hostile');if(!groups.has(key)&&groups.size>=8)continue;const cell=groups.get(key)||{x:0,y:0,n:0};cell.x+=e.x;cell.y+=e.y;cell.n++;groups.set(key,cell);}
  for(const cell of groups.values())mark({x:cell.x/cell.n,y:cell.y/cell.n},'hostile',Math.min(6,2.5+cell.n*.5),'#eda9d4');

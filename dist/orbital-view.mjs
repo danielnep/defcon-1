@@ -13,3 +13,13 @@ export function orbitalProjection(points,width,height){
  const scale=Math.min((width-38)/Math.max(1030,x1-x0),(height-24)/Math.max(930,y1-y0));
  return p=>({x:width*.5+(p.x-(x0+x1)*.5)*scale,y:height*.5+(p.y-(y0+y1)*.5)*scale});
 }
+
+export const RADAR_RANGE=1500;
+export function projectRadarContact(point,pilot,w,h){
+ const dx=point.x-pilot.x,dy=point.y-pilot.y,d=Math.hypot(dx,dy);
+ const radius=Math.max(0,Math.min(w,h)*.5-17),near=450;
+ const out=d>RADAR_RANGE,clamped=Math.min(d,RADAR_RANGE);
+ const fraction=clamped<=near?.45*(clamped/near):.45+.55*(clamped-near)/(RADAR_RANGE-near);
+ const scale=d?radius*fraction/d:0;
+ return {x:w*.5+dx*scale,y:h*.5+dy*scale,angle:d?Math.atan2(dy,dx):0,out};
+}
