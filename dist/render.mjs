@@ -338,21 +338,18 @@ export class Renderer{
   }
  }
  shieldFilm(p,kind){
-  if(p.shield<=0&&!p.guardianFlash&&!p.shieldFlash&&!p.reserveFlash)return;
-  const c=this.c, ratio=p.shield/p.maxShield,hit=Math.min(1,p.shieldFlash/.32),color=ratio<.28?'#ffc08d':'#93e8ff';
-  const wide=kind==='bastion'||kind==='cyclone';
-  c.save();
-  if(p.shield>0){
-   c.globalAlpha=ratio<.28?.28:.13;c.lineWidth=1;
-   polygon(c,[[17,0],[8,wide?-10:-7],[-10,wide?-12:-8],[-16,-4],[-12,0],[-16,4],[-10,wide?12:8],[8,wide?10:7]],null,color);
-  }
-  if(Number.isFinite(p.shieldHitAngle)&&hit>0){
-   const heading=p.shieldHitAngle-p.angle;c.rotate(heading);c.globalAlpha=hit*.88;
-   const flare=c.createLinearGradient(9,0,24,0);
-   flare.addColorStop(0,color+'00');flare.addColorStop(.56,color+'99');flare.addColorStop(.90,'#efffff');flare.addColorStop(1,color+'00');
-   polygon(c,[[10,-9],[21,-6],[24,0],[21,6],[10,9],[15,0]],flare);
-   c.globalAlpha=hit*.65;c.lineWidth=1.1;c.strokeStyle=color;c.beginPath();c.moveTo(17,-10);c.lineTo(21,-7);c.moveTo(21,7);c.lineTo(17,10);c.stroke();
-  }
+  // A field is invisible at rest. Reveal only the struck face, never a hull outline.
+  const hit=Math.min(1,Math.max(0,p.shieldFlash/.32));
+  if(!(hit>0)||!Number.isFinite(p.shieldHitAngle))return;
+  const c=this.c,ratio=p.shield/p.maxShield,color=ratio<.28?'#ffc08d':'#93e8ff';
+  const width=(kind==='bastion'||kind==='cyclone')?12:9;
+  c.save();c.rotate(p.shieldHitAngle-p.angle);
+  const flare=c.createLinearGradient(10,0,26,0);
+  flare.addColorStop(0,color+'00');flare.addColorStop(.45,color+'80');flare.addColorStop(.72,'#efffff');flare.addColorStop(1,color+'00');
+  c.globalAlpha=hit*hit*.86;
+  c.fillStyle=flare;c.beginPath();c.moveTo(10,-width);
+  c.quadraticCurveTo(22,-width,25,0);c.quadraticCurveTo(22,width,10,width);
+  c.quadraticCurveTo(18,0,10,-width);c.closePath();c.fill();
   c.restore();
  }
  barrelLight(game,p){
@@ -781,6 +778,6 @@ export class Renderer{
    }
   }
   this.targetMarker(game);if(this.effects){const step=this.budget.quality<.8?2:1;for(let i=0;i<game.particles.length;i+=step)if(game.particles[i].presentation!=='ship')this.particle(game.particles[i]);}for(const ring of game.rings){if(ring.presentation==='ship')continue;const s=this.pos(ring.x,ring.y);if(ring.kind==='destruction'){this.glow(s.x,s.y,ring.max*.45,'gold',Math.pow(Math.max(0,ring.life/ring.total),3));continue;}c.save();c.globalAlpha=Math.max(0,ring.life/ring.total);c.strokeStyle=ring.color;c.lineWidth=ring.max>150?2:1.2;circle(c,s.x,s.y,ring.r,null,c.strokeStyle);if(this.effects&&ring.max<160){c.globalAlpha*=.3;c.lineWidth=5;circle(c,s.x,s.y,ring.r,null,c.strokeStyle);}c.restore();}
-  for(const label of this.labels){label.life-=dt;const s=this.pos(label.x,label.y);c.globalAlpha=clamp(label.life*2,0,1);c.fillStyle=label.color;c.textAlign='center';c.font='10px monospace';c.fillText(label.text,s.x,s.y-(1.1-label.life)*35);}this.labels=this.labels.filter(l=>l.life>0);c.globalAlpha=1;c.restore();c.restore();this.drawOpeningAlarm(openingAlarmFrame(game,reduced));this.rewardBeacons(game);this.courierMarker(game);this.drawOpeningThreat(game);for(const e of game.enemies)if(!e.openingRaider)this.threat(e,p);this.drawOrbitalView(game);if(impact){const s=this.screen({x:this.pos(p.x,p.y).x+this.sceneShiftX,y:this.pos(p.x,p.y).y+this.sceneShiftY}),hull=impact.kind==='hull';c.save();c.globalAlpha=.45+.55*impact.fade;c.strokeStyle=hull?'#ff8069':'#93e8ff';c.lineWidth=hull?3:2;circle(c,s.x,s.y,hull?25:32,null,c.strokeStyle);c.fillStyle=c.strokeStyle;c.font='bold 12px monospace';c.textAlign='center';c.fillText(hull?'CASCO ATINGIDO':'ESCUDO ATINGIDO',this.w*.5,Math.max(90,this.h*.18));c.restore();}if(p.hp/p.maxHp<.28){const g=c.createRadialGradient(this.w*.5,this.h*.5,Math.min(this.w,this.h)*.3,this.w*.5,this.h*.5,Math.max(this.w,this.h)*.6);g.addColorStop(0,'#ff554500');g.addColorStop(1,`rgba(180,35,25,${.14+.05*Math.sin(this.time*5)})`);c.fillStyle=g;c.fillRect(0,0,this.w,this.h);}
+  for(const label of this.labels){label.life-=dt;const s=this.pos(label.x,label.y);c.globalAlpha=clamp(label.life*2,0,1);c.fillStyle=label.color;c.textAlign='center';c.font='10px monospace';c.fillText(label.text,s.x,s.y-(1.1-label.life)*35);}this.labels=this.labels.filter(l=>l.life>0);c.globalAlpha=1;c.restore();c.restore();this.drawOpeningAlarm(openingAlarmFrame(game,reduced));this.rewardBeacons(game);this.courierMarker(game);this.drawOpeningThreat(game);for(const e of game.enemies)if(!e.openingRaider)this.threat(e,p);this.drawOrbitalView(game);if(impact){const hull=impact.kind==='hull';c.save();c.globalAlpha=.45+.55*impact.fade;c.fillStyle=hull?'#ff8069':'#93e8ff';c.font='bold 12px monospace';c.textAlign='center';c.fillText(hull?'CASCO ATINGIDO':'ESCUDO ATINGIDO',this.w*.5,Math.max(90,this.h*.18));c.restore();}if(p.hp/p.maxHp<.28){const g=c.createRadialGradient(this.w*.5,this.h*.5,Math.min(this.w,this.h)*.3,this.w*.5,this.h*.5,Math.max(this.w,this.h)*.6);g.addColorStop(0,'#ff554500');g.addColorStop(1,`rgba(180,35,25,${.14+.05*Math.sin(this.time*5)})`);c.fillStyle=g;c.fillRect(0,0,this.w,this.h);}
  }
 }
