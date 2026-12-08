@@ -1,4 +1,5 @@
 import {thrust,separate,aimHull} from './navigation.mjs';
+const CORE_BEAM_DODGE_WINDOW=.4;
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function turretMount(b,side){
  const c=Math.cos(b.angle),s=Math.sin(b.angle);
@@ -31,7 +32,7 @@ export function updateBoss(game,b,dt){
  if(b.missile<=0){for(const side of [-1,1])turretShot(game,b,side,side*.16,155,5,'missile',Math.max(22,b.projectileDamage));if(b.variant?.weapon==='grenade'&&b.phase>=2&&game.bombs.length<20){game.bombs.push({x:b.x,y:b.y,vx:Math.cos(a+.3)*75,vy:Math.sin(a+.3)*75,r:92,bodyR:9,fuse:8,total:8,primed:false,damage:26});}b.missile=b.phase>=2?4.2:5.6;game.emit('missile');}
  if(b.laser<=0&&game.beams.length<6){
    const sides=b.phase===3?[-1,1]:[b.t<8?-1:Math.sin(b.t)>0?1:-1];
-   for(const side of sides){const {x,y}=turretMount(b,side);const aim=Math.atan2(p.y-y,p.x-x);game.beams.push({x,y,side,angle:aim,warning:1.05,active:.36,length:850,width:7,hit:false,life:1.41});}
+   for(const side of sides){const {x,y}=turretMount(b,side);const aim=Math.atan2(p.y-y,p.x-x);game.beams.push({x,y,side,angle:aim,warning:1.05,active:.36,length:850,width:7,hit:false,life:1.41,lockWindow:b.final&&game.coreMission?.phase==='battle' ? CORE_BEAM_DODGE_WINDOW : undefined});}
    b.laser=b.phase===3?4.7:6.4;game.emit('laserCharge');
  }
  if(b.final&&b.summon<=0){const room=5-game.enemies.filter(e=>!e.dead).length;
@@ -51,7 +52,8 @@ export function updateBeams(game,dt){
     const target=Math.atan2(p.y-mount.y,p.x-mount.x);
     const delta=Math.atan2(Math.sin(target-beam.angle),Math.cos(target-beam.angle));
     const step=dt*(beam.warning>0?1.55:.87);
-    beam.angle+=clamp(delta,-step,step);
+    if(beam.lockWindow&&beam.warning<=beam.lockWindow)beam.locked=true;
+    if(!beam.locked)beam.angle+=clamp(delta,-step,step);
     beam.x=mount.x+Math.cos(beam.angle)*10;
     beam.y=mount.y+Math.sin(beam.angle)*10;
    }
