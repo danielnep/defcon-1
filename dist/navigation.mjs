@@ -9,9 +9,17 @@ export function flightThrust(body,heading,speed,dashing,dt,grip=1,braking=false)
  const limit=(x,max)=>Math.max(-max,Math.min(max,x));
  const brakingActive=braking&&!dashing;
  const target=brakingActive?-speed*.32:speed;
- const drive=forward+limit(target-forward,(dashing?8500:brakingActive?320:forward<speed*.7?360:620)*dt);
- const drift=lateral-limit(lateral,(dashing?8500:brakingActive?85:250*grip)*dt);
- body.retroLevel=brakingActive?Math.max(.18,Math.min(1,(forward-target)/100)):Math.max(0,Math.min(.8,(forward-target)/120));
+ // Thrust turns with the hull; momentum does not. Progressive lateral trim catches the slide
+ // only after the new heading has enough drive, or when the remaining correction is small.
+ const aligned=Math.max(0,Math.min(1,(forward/Math.max(1,speed)-.18)/.63));
+ const nearLine=Math.max(0,1-Math.abs(lateral)/92);
+ const forwardForce=dashing?8500:brakingActive?320:forward<0?365:forward<speed*.78?385:590;
+ const steeringLoad=Math.min(.43,Math.abs(body.turnRate||0)*.084);
+ const trimForce=dashing?8500:brakingActive?69:(108+120*aligned+123*nearLine)*grip*(1-steeringLoad);
+ const drive=forward+limit(target-forward,forwardForce*dt);
+ const drift=lateral-limit(lateral,trimForce*dt);
+ const correction=Math.max(0,(forward-target)/120,-forward/145,Math.abs(lateral)/395);
+ body.retroLevel=brakingActive?Math.max(.18,Math.min(1,(forward-target)/100)):dashing?0:Math.min(.80,correction);
  body.trimLevel=Math.max(-1,Math.min(1,lateral/120));
  body.vx=cx*drive-sy*drift;body.vy=sy*drive+cx*drift;
  body.x+=body.vx*dt;body.y+=body.vy*dt;

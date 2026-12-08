@@ -58,7 +58,11 @@ export function moveEnemy(game,e,dt){const p=dockTarget(game,e)??(game.decoy?{..
  const intercept=lightHull && !e.duelist ? .5 : lightHull ? .36 : .16;
  const follow=Math.min(1,245/Math.max(1,Math.hypot(p.vx,p.vy)));
  const vx=sx/len*speed+p.vx*intercept*follow,vy=sy/len*speed+p.vy*intercept*follow;
- thrust(e,vx,vy,e.type==='scout'?1050:540,dt);separate(e,game);const light=e.type==='scout'||e.type==='hunter';const course=Math.hypot(e.vx,e.vy)>12?Math.atan2(e.vy,e.vx):pursuitAngle;aimHull(e,light?course:pursuitAngle,light?4.8:2.45,dt);}
+ const previousSpeed=Math.hypot(e.vx||0,e.vy||0),wanted=Math.hypot(vx,vy);
+ const motionDot=((e.vx||0)*vx+(e.vy||0)*vy)/Math.max(1,previousSpeed*wanted);
+ const turnThrust=lightHull&&previousSpeed>65&&motionDot<.64;
+ thrust(e,vx,vy,e.type==='scout'?(turnThrust?475:875):e.type==='hunter'&&turnThrust?385:540,dt);
+ separate(e,game);const light=e.type==='scout'||e.type==='hunter';const course=Math.hypot(e.vx,e.vy)>12?Math.atan2(e.vy,e.vx):pursuitAngle;aimHull(e,light?course:pursuitAngle,light?4.8:2.45,dt);}
 export function attackEnemy(game,e){const p=game.decoy?{...game.player,...game.decoy}:game.player,d=distance(p,e);const v=e.variant;
  const station=dockTarget(game,e);
  if(station){

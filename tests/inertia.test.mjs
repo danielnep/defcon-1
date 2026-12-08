@@ -24,3 +24,26 @@ test('player shots carry some sideways velocity while the hull aims forward',()=
  g.update(1/60);assert.ok(g.bullets.length);
  assert.ok(g.bullets.every(s=>s.vx>30&&s.vy<0));
 });
+test('curva fechada mantém o vetor antigo por mais tempo e converge sem virar gelo',()=>{
+ const p={x:0,y:0,vx:0,vy:-230};
+ for(let i=0;i<18;i++)flightThrust(p,0,230,false,1/60);
+ assert.ok(p.vy<-178&&p.vx>90);
+ assert.ok(p.y<-55);
+ for(let i=0;i<57;i++)flightThrust(p,0,230,false,1/60);
+ assert.ok(Math.abs(p.vy)<1&&p.vx>215);
+});
+test('na inversão, o motor empurra contra o deslocamento em vez de virar a velocidade instantaneamente',()=>{
+ const p={x:0,y:0,vx:230,vy:0};
+ for(let i=0;i<24;i++)flightThrust(p,Math.PI,230,false,1/60);
+ assert.ok(p.vx>65&&p.x>48&&p.retroLevel>.5);
+ for(let i=0;i<21;i++)flightThrust(p,Math.PI,230,false,1/60);
+ assert.ok(p.vx<0);
+});
+test('Vetor desliza mais que Padrão; Âncora ainda recupera a linha primeiro',()=>{
+ const modes=[.70,1,1.55].map(grip=>{
+  const p={x:0,y:0,vx:0,vy:-230};
+  for(let i=0;i<27;i++)flightThrust(p,0,230,false,1/60,grip);
+  return Math.abs(p.vy);
+ });
+ assert.ok(modes[0]>modes[1]+8&&modes[1]>modes[2]+13);
+});
