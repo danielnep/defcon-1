@@ -106,28 +106,41 @@ export class GameAudio{
    this.note(pitch(n+12),.45,'sine',.029,start,0,2350,.008,bus);
   }
  }
- radioDuck(){if(this.ctx)this.duckUntil=Math.max(this.duckUntil,this.ctx.currentTime+1.45);}
+ radioDuck(){if(this.ctx)this.duckUntil=Math.max(this.duckUntil,this.ctx.currentTime+.65);}
  campaignBeat(slot,bar,t,tick,tension,tone){
-  const hz=n=>440*2**((n-69)/12),root=[38,34,41,36,38,34,43,45][bar];
-  const pitches=[[62,69,65,64,62,57],[58,65,62,60,58,53],[60,69,65,64,60,57],[60,67,64,62,60,55],
-   [62,69,74,72,69,65],[65,70,74,77,74,70],[67,74,79,77,74,70],[69,73,76,81,76,73]][bar];
-  // Original D-minor phrase. A repeating short-short-long accent drives the crescendo.
-  const rhythm=[0,2,3,6,8,11],i=rhythm.indexOf(slot);
-  if(i!==-1){
-   const lead=hz(pitches[i]),accent=slot%6===0?1:.72;
-   tone(lead,tick*(i%3===2?2.8:1.42),'sawtooth',(.045+.027*tension)*accent,t,1460+560*tension,.037);
-   tone(lead*.9985,tick*1.9,'triangle',.026*accent,t+.011,2100,.048);
-   if(tension>.6&&[0,6,11].includes(slot))tone(lead*2,tick*2.6,'sine',.022,t+.014,2600,.064);
+  const hz=n=>440*2**((n-69)/12);
+  // Eight-bar cue: Dm / Bb / Gm / A, then a climbing orchestral answer.
+  const root=[38,34,43,45,38,34,43,45][bar];
+  const chord=[0,bar%4===3?4:3,7];
+  const lead=[[62,69,65],[65,70,74],[67,74,70],[69,73,76],[69,74,77],[70,77,82],[74,79,82],[76,81,85]][bar];
+  const steps=[0,7,12,7,3,7,14,12,0,7,15,12,7,3,10,7];
+  const raw=steps[slot],interval=raw===3?chord[1]:raw===15?12+chord[1]:raw;
+  const pulse=slot%4===0||slot===7||slot===11;
+  // Layered bowed-string ostinato, with breath between sixteenth notes.
+  const n=hz(root+24+interval);
+  tone(n,tick*(pulse?1.52:.94),'sawtooth',(pulse?.18:.10)*(1+.15*tension),t,1780+tension*1650,.016);
+  if(slot%2===0)tone(n*.995,tick*1.4,'triangle',.11,t+.006,2150,.023);
+  if(slot===0||slot===6||slot===8||slot===14){
+   tone(hz(root-12),tick*(slot%8===0?5.6:2),'triangle',.27,t,765,.031);
+   tone(hz(root),tick*(slot%8===0?5.1:1.9),'sawtooth',.085,t,355,.036);
   }
-  if(slot===0||slot===6){
-   tone(hz(root),tick*5.7,'triangle',.119,t,610,.066);
-   tone(hz(root+7),tick*4.8,'triangle',.032,t+.035,1180,.19);
+  const kick=slot===0||slot===8||tension>.62&&(slot===3||slot===11||slot===14);
+  if(kick){
+   this.note(122,.18,'sine',.30,t,39,210,.004,this.scoreBus);
+   if(slot%8===0)this.noiseHit(.028,.064,t,2900,'bandpass',this.scoreBus);
   }
-  if(slot===0||slot===6||tension>.64&&slot===9){
-   this.note(104,.19,'sine',.076+.052*tension,t,39,190,.004,this.scoreBus);
+  if(slot===4||slot===12){
+   this.noiseHit(.16,.19,t,2100,'bandpass',this.scoreBus);
+   this.note(180,.11,'triangle',.095,t,89,610,.005,this.scoreBus);
+  }else if(tension>.53&&slot%4===2)this.noiseHit(.038,.043,t,6500,'highpass',this.scoreBus);
+  if(bar>=4&&(slot===0||slot===6||slot===12)){
+   const pitch=hz(lead[slot===0?0:slot===6?1:2]),strong=tension>.60;
+   tone(pitch,tick*(strong?5:3.8),'triangle',strong?.22:.105,t,1960,.042);
+   tone(pitch*(strong?.5:1.003),tick*4.3,'sawtooth',strong?.095:.048,t+.022,1400,.043);
   }
-  if(slot===3||slot===9)this.noiseHit(.095,.018+.025*tension,t,1540,'bandpass',this.scoreBus);
-  if(tension>.42&&[1,5,7,10].includes(slot))this.noiseHit(.039,.021,t,5200,'highpass',this.scoreBus);
+  if(slot===0&&(bar===0||bar===4)){
+   for(const step of [0,chord[1],7])tone(hz(root+12+step),tick*9.7,'sawtooth',.055,t,1050,.066);
+  }
  }
  music(game,scene=''){
   const c=this.ctx,enabled=this.enabled(),playing=!!game&&game.state==='playing'&&enabled;if(!c)return;
@@ -144,20 +157,25 @@ export class GameAudio{
   const siege=game.director.phase==='siege'||game.player.overloadTime>0;
   const relief=game.director.phase==='recovery';
   const pressure=Math.min(1,Math.max(0,game.director.pressure||0));
-  const campaign=game.mode==='campaign';
+  const campaign=game.mode==='campaign'||game.mode==='endless'||game.mode==='duel';
   const chase=!!game.interceptMission?.courier&&!game.interceptMission?.result;
-  const tension=(chase||siege) ? .88 : relief ? .34 : .48+pressure*.35;
-  const bpm=campaign?112+12*tension:(relief?62:siege?84:70)+pressure*4;
-  const tick=60/bpm/2;
+  const threatened=game.enemies?.some(e=>!e.dead&&e.warning<=0&&e.hp>0)||game.boss?.hp>0;
+  const targetTension=(chase||siege||threatened)?.94:relief?.48:.49+pressure*.27;
+  if(this.scoreGame!==game){this.scoreGame=game;this.scoreTension=targetTension;}
+  this.scoreTension+=(targetTension-this.scoreTension)*.035;
+  const tension=this.scoreTension;
+  const bpm=campaign?139+19*tension:(relief?62:siege?84:70)+pressure*4;
+  const tick=60/bpm/(campaign?4:2);
   const duck=c.currentTime<this.duckUntil;
   const shot=c.currentTime<this.shotUntil;
-  this.mixGain(this.scoreBus,(duck?.32:shot?.59:.76)*level.music,duck?.015:shot?.012:.12);
+  const scoreMix=campaign?(duck?.88:shot?1.24:1.47):(duck?.32:shot?.59:.76);
+  this.mixGain(this.scoreBus,scoreMix*level.music,duck?.03:shot?.025:.15);
   const tone=(f,d,type,vol,t,cutoff=0,attack=.008)=>this.note(f,d,type,vol,t,0,cutoff,attack,this.scoreBus);
   while(this.next<c.currentTime+.12){
    const t=Math.max(this.next,c.currentTime),step=this.step++,slot=step%8,bar=Math.floor(step/8)%4;
    if(campaign){
-    this.campaignBeat(step%12,Math.floor(step/12)%8,t,tick,tension,tone);
-    if(this.rewardPending&&step%12===0){tone(880,.45,'sine',.025,t,2110,.03);this.rewardPending=false;}
+    this.campaignBeat(step%16,Math.floor(step/16)%8,t,tick,tension,tone);
+    if(this.rewardPending&&step%16===0){tone(880,.45,'sine',.025,t,2110,.03);this.rewardPending=false;}
     this.next=t+tick;continue;
    }
    // D minor / E-flat / G minor / A7. Motif ends on the unresolved leading tone.
