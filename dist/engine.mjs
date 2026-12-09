@@ -1,6 +1,6 @@
 import {CableLauncher} from './hangar-arsenal.mjs';
 import {createSiege,stepSiege} from './siege-mission.mjs';
-import {createIntercept,updateIntercept,moveCourier,settleIntercept} from './intercept-mission.mjs';
+import {createIntercept,updateIntercept,moveCourier,moveCourierRelay,settleIntercept} from './intercept-mission.mjs';
 import {createContactMission,updateContactSorties,settleContactMission} from './contact-mission.mjs';
 import {AnomalyMap,mapBendShot} from './anomaly-map.mjs';
 import {updateHostileCarrier,hitHostileCarrier,hiveFleet} from './hostile-carrier.mjs';
@@ -304,7 +304,7 @@ export class Game{
     }
     if(this.mode!=='duel'&&this.spawnTimer<=0&&this.campaignScreen?.ready!==false&&this.ruptureMission?.clearAt==null&&!this.siegeMission&&(!this.interceptMission||this.stageTime>=6&&this.interceptMission.clearAt===null)&&!this.contactMission&&!(this.mode==='campaign'&&this.stage===4)){const stage=this.mode==='endless'?Math.min(3,Math.floor(this.time/38)):this.stage;this.encounters.update(this,stage);this.spawnTimer=.18;if(this.mode==='endless'&&stage!==Math.min(this.stage,3)){this.stage=stage;this.emit('sector',{stage});}}
     this.advanceCampaignScreen();updateHostileCarrier(this,dt);updateContactSorties(this);updateIntercept(this);
-    for(const e of this.enemies){if(e.dead)continue;e.age+=dt;e.hit=Math.max(0,e.hit-dt);e.warning-=dt;if(e.warning>0)continue;if(e.interceptCourier){moveCourier(this,e,dt);continue;}e.slow=Math.max(0,(e.slow||0)-dt);e.fire-=dt;moveEnemy(this,e,dt);if(!e.dead)attackEnemy(this,e);}
+    for(const e of this.enemies){if(e.dead)continue;e.age+=dt;e.hit=Math.max(0,e.hit-dt);e.warning-=dt;if(e.warning>0)continue;if(e.interceptCourier){moveCourier(this,e,dt);continue;}if(e.courierRelay&&moveCourierRelay(this,e,dt))continue;e.slow=Math.max(0,(e.slow||0)-dt);e.fire-=dt;moveEnemy(this,e,dt);if(!e.dead)attackEnemy(this,e);}
     this.rockLaser.updateEnemies(this);
     if(this.mode!=='duel'&&!this.ruptureMission&&!this.boss&&!this.extendedCampaign&&this.time>=this.nextBossAt&&!(this.mode==='campaign'&&this.stage===4))this.spawnBoss(false);
     const b=this.boss;if(b&&b.hp>0)updateBoss(this,b,dt);updateBeams(this,dt);
@@ -344,7 +344,7 @@ export class Game{
     if(this.state==='playing')this.rewards.update(dt,this);
     for(const fx of this.particles){fx.x+=fx.vx*dt;fx.y+=fx.vy*dt;fx.life-=dt;}for(const ring of this.rings){ring.life-=dt;ring.r=ring.max*(1-ring.life/ring.total);}
     for(const link of this.chainLinks)link.life-=dt;
-    this.enemies=this.enemies.filter(e=>!e.dead&&(this.contactMission&&e.openingRaider||this.interceptMission&&e.interceptCourier||e.screenGuard||this.siegeMission&&e.siegePatrol||dist(p,e)<2000));this.bullets=this.bullets.filter(s=>s.life>0).slice(-120);this.hostile=this.hostile.filter(s=>s.life>0).slice(-160);this.pickups=this.pickups.filter(s=>s.life>0).slice(-128);let liveParticles=0;for(const fx of this.particles)if(fx.life>0)this.particles[liveParticles++]=fx;this.particles.length=liveParticles;this.rings=this.rings.filter(s=>s.life>0).slice(-48);this.bombs=this.bombs.filter(b=>b.fuse>0&&dist(p,b)<1500).slice(-20);this.chainLinks=this.chainLinks.filter(l=>l.life>0).slice(-64);
+    this.enemies=this.enemies.filter(e=>!e.dead&&(this.contactMission&&e.openingRaider||this.interceptMission&&(e.interceptCourier||this.extendedCampaign&&e.courierEscort)||e.screenGuard||this.siegeMission&&e.siegePatrol||dist(p,e)<2000));this.bullets=this.bullets.filter(s=>s.life>0).slice(-120);this.hostile=this.hostile.filter(s=>s.life>0).slice(-160);this.pickups=this.pickups.filter(s=>s.life>0).slice(-128);let liveParticles=0;for(const fx of this.particles)if(fx.life>0)this.particles[liveParticles++]=fx;this.particles.length=liveParticles;this.rings=this.rings.filter(s=>s.life>0).slice(-48);this.bombs=this.bombs.filter(b=>b.fuse>0&&dist(p,b)<1500).slice(-20);this.chainLinks=this.chainLinks.filter(l=>l.life>0).slice(-64);
     const ruptureClear=stepRupture(this);
     const siegeClear=stepSiege(this);
     const intercepted=settleIntercept(this);

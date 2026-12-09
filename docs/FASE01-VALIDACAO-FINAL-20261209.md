@@ -29,8 +29,8 @@ Base b82d8caa62b118b2e311eb463db746ab0acea243; branch may/fase01-continuidade-20
 | 02 | Cargueiros maiores, dois andares e avarias | Implementado, aceite visual pendente |
 | 03 | Robôs reconstrutores e campo de força | Implementado, testes objetivos passaram |
 | 04 | Checkpoint móvel e renascimento | Implementado, validação objetiva |
-| 05 | Mensageiros e transferência de informações | Próxima tarefa |
-| 06 | Inteligência militar adaptativa | Pendente |
+| 05 | Mensageiros e transferência de informações | Implementado, validação objetiva |
+| 06 | Inteligência militar adaptativa | Próxima tarefa |
 | 07 | Avisos narrativos sem cards | Outro chat: c3fba21; integração combinada pendente |
 | 08 | Confronto final e integração da fase | Pendente |
 | 09 | Polimento e QA integral | Pendente |
@@ -40,3 +40,6 @@ Regiões de avaria e três robôs ancorados em coordenadas locais. Caminham até
 
 ## Lote 04
 Reserva opcional existente é consumida para relançar no cargueiro vivo, mantendo a regra de integridade de emergência e proteção curta; sem reserva ou sem cargueiro viável há derrota. Save versionado guarda posição/velocidade, integridade, campo, regiões, robôs e alas; restauração valida o conteúdo e relança no ponto atual. Saves antigos continuam aceitos. O save ainda retoma o setor, não um snapshot integral dos inimigos e projéteis. 325/325 testes e app-smoke passaram; nenhuma publicação.
+
+## Lote 05
+Mensageiro usa dois desvios laterais finitos e evita destroços próximos por steering. Até duas transferências físicas entre naves vivas, distância máxima 32 unidades, sem curar naves nem reposicionar a matriz. Escolta acompanha e sinal continua com o novo portador. Se o portador morrer antes da troca, sinal é interceptado. 328/328 e app-smoke passaram. Interceptação entregue ainda usa resultado legado até lote 06; não declarar campanha integral concluída.
