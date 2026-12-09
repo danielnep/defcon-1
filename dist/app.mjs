@@ -1,3 +1,4 @@
+import {hudText,hudProperty,hudDataset,hudStyle,hudClass} from './hud-presentation.mjs';
 import {MissionNotices,openingNotice,courierNotice} from './mission-notices.mjs';
 import {SpotlightGuide} from './spotlight-guide.mjs';
 import {trackAnomaly,ANOMALY_SIGNAL} from './anomaly-map.mjs';
@@ -71,13 +72,13 @@ function contactRadio(text){missionNotices.enqueue({title:text});}
 function updateMissionNotice(dt){
  if(!missionCard)return;
  const {notice,started}=missionNotices.tick(dt,game?.state==='playing'&&!document.hidden);
- missionCard.hidden=!notice;
+ hudProperty(missionCard,'hidden',!notice);
  if(!notice)return;
  if(started||$('mission-card-title').textContent!==notice.title||$('mission-card-copy').textContent!==notice.copy){
-  $('mission-card-source').textContent=notice.source;
-  $('mission-card-title').textContent=notice.title;
-  $('mission-card-copy').textContent=notice.copy;
-  missionCard.dataset.tone=notice.tone;
+  hudText($('mission-card-source'),notice.source);
+  hudText($('mission-card-title'),notice.title);
+  hudText($('mission-card-copy'),notice.copy);
+  hudDataset(missionCard,'tone',notice.tone);
   if(started)audio.radioDuck?.();
  }
 }
@@ -172,7 +173,7 @@ function updateSurvey(){
   try{localStorage.setItem('defcon1-survey-'+memory.current.id,JSON.stringify([...surveyed]));}catch{}
   banner('PLANETA IDENTIFICADO / '+sighting);
  }
- $('survey-status').textContent=surveyed.size+'/'+surveyNames.length+' planetas · '+(next?next.arrow+' '+next.name:'Atlas completo')+(mineral?' · '+mineral:'');
+ hudText($('survey-status'),surveyed.size+'/'+surveyNames.length+' planetas · '+(next?next.arrow+' '+next.name:'Atlas completo')+(mineral?' · '+mineral:''));
 }
 function surveySummary(){
  return '<section class="atlas-log"><h3>Atlas do piloto <span>'+surveyed.size+' / '+surveyNames.length+'</span></h3><ul>'+
@@ -327,34 +328,34 @@ let wingMapTick=-Infinity,wingMapGame=null;
 function updateWingConsole(g){
  const panel=$('wing-console'),mini=$('orbital-minimap'),range=$('wing-balance'),recall=$('wing-recall'),count=$('wing-count'),map=$('wing-map'),dock=g.orbitalDock;
  if(!panel||!mini||!range||!recall||!count||!map)return;
- mini.hidden=!dock;panel.hidden=g.mode!=='campaign'||!dock;
+ hudProperty(mini,'hidden',!dock);hudProperty(panel,'hidden',g.mode!=='campaign'||!dock);
  if(!mini.hidden)syncOrbitButton();
  if(!dock)return;
  const state=wingAllocation(dock.wings.length,dock.wingAttack,dock.wingRecall);
  const status=dock.hp<=0?'BAIA INATIVA':dock.wingRecall?'REAGRUPANDO':`${state.guard} D · ${state.strike} A`;
- if(count.textContent!==status)count.textContent=status;
+ hudText(count,status);
  if(String(range.value)!==String(dock.wingAttack)){
   range.value=String(dock.wingAttack);
   range.style.setProperty?.('--split',range.value+'%');
  }
  const readout=$('wing-split-readout'),splitText=`${100-dock.wingAttack} / ${dock.wingAttack}`;
- if(readout.textContent!==splitText)readout.textContent=splitText;
- $('wing-guard').disabled=dock.hp<=0||dock.wingAttack<=0;
- $('wing-strike').disabled=dock.hp<=0||dock.wingAttack>=100;
+ hudText(readout,splitText);
+ hudProperty($('wing-guard'),'disabled',dock.hp<=0||dock.wingAttack<=0);
+ hudProperty($('wing-strike'),'disabled',dock.hp<=0||dock.wingAttack>=100);
  const valueLabel=`${100-dock.wingAttack}% defesa, ${dock.wingAttack}% ataque`;
  if(range.getAttribute?.('aria-valuetext')!==valueLabel)range.setAttribute('aria-valuetext',valueLabel);
- const disabled=dock.hp<=0;if(range.disabled!==disabled)range.disabled=disabled;if(recall.disabled!==disabled)recall.disabled=disabled;
+ const disabled=dock.hp<=0;hudProperty(range,'disabled',disabled);hudProperty(recall,'disabled',disabled);
  const pressed=String(dock.wingRecall);if(recall.getAttribute?.('aria-pressed')!==pressed)recall.setAttribute('aria-pressed',pressed);
  if(wingMapGame===g&&g.time-wingMapTick<.10)return;
  wingMapTick=g.time;wingMapGame=g;
  const c=map.getContext?.('2d');if(!c)return;
  const w=map.width,h=map.height,host=g.hostileCarrier,pilot=g.player,tracked=trackAnomaly(g.playerAnomalies,pilot),signal=$('radar-anomaly');
  if(signal){
-  signal.hidden=!tracked;
+  hudProperty(signal,'hidden',!tracked);
   const brief=tracked?ANOMALY_SIGNAL[tracked.field.kind]:null;
   const text=tracked?brief.name+' · '+(tracked.inside?'NO CAMPO':Math.ceil(tracked.distance/50)*50+' u'):'';
-  if(signal.textContent!==text)signal.textContent=text;
-  if(brief)signal.style.color=brief.color;
+  hudText(signal,text);
+  if(brief)hudStyle(signal,'color',brief.color);
  }
  // Keep room around the pilot while extending the outer sweep for distant targets.
  const loc=p=>projectRadarContact(p,pilot,w,h);
@@ -442,20 +443,20 @@ function presentObjective(status){
  const primary=focus?.title??status,secondary=focus?.detail??'',key=focus?.key??'';
  if(objectiveGame!==game){objectiveGame=game;objectiveAction='';objectiveHighlightUntil=0;}
  if(key!==objectiveAction){if(key&&objectiveAction)objectiveHighlightUntil=performance.now()+900;else objectiveHighlightUntil=0;objectiveAction=key;}
- if(action.textContent!==primary)action.textContent=primary;
- if(detail.textContent!==secondary)detail.textContent=secondary;
- detail.hidden=!contact||!secondary;
- panel.classList.toggle('contact-objective',contact);
- panel.classList.toggle('objective-changed',contact&&performance.now()<objectiveHighlightUntil);
+ hudText(action,primary);
+ hudText(detail,secondary);
+ hudProperty(detail,'hidden',!contact||!secondary);
+ hudClass(panel,'contact-objective',contact);
+ hudClass(panel,'objective-changed',contact&&performance.now()<objectiveHighlightUntil);
 }
-function updateHUD(){if(!game)return;const kit=$('cable-kit');if(kit){kit.hidden=game.arsenal!=='cable';kit.disabled=game.cable.ready>game.time||game.cable.active?.phase==='launch';kit.querySelector('small').textContent=game.cable.active?.phase==='hold'?'Lançar':game.cable.ready>game.time?'Recarga':'Engatar';}updateWingConsole(game);if(game.mode==="flight")updateSurvey();const count=powerCount(game);$('power-box').hidden=!count;if(count){const power=powers[game.powerSlot%count];$('power').textContent=power[1]+' · '+(game.powerReady>game.time?Math.ceil(game.powerReady-game.time)+'s':'F');$('power').disabled=game.powerReady>game.time;$('power-next').hidden=count<2;}const p=game.player;$('hp-bar').style.width=`${p.hp/p.maxHp*100}%`;$('hp-bar').style.background=p.hp/p.maxHp<.3?'linear-gradient(90deg,#ff557c,#ffd0d9)':'linear-gradient(90deg,#986dec,#e4d5ff)';$('shield-bar').style.width=`${p.shield/p.maxShield*100}%`;$('shield-num').textContent=`${Math.ceil(p.shield)} / ${p.maxShield}`;$('shield-field').classList.toggle('low',p.shield/p.maxShield<.28);$('hp-num').textContent=`${Math.ceil(p.hp)} / ${p.maxHp}`;$('score').textContent=pad(game.score);$('combo').textContent=game.multiplier>1?`×${game.multiplier} / ${game.combo} EM SEQUÊNCIA`:'';const level=game.mode==='endless'?5-Math.min(4,Math.floor(game.time/38)):5-game.stage;$('defcon').textContent=game.mode==='flight'?'VOO LIVRE':game.mode==='duel'?'DUELO':`DEFCON ${level}`;$('sector-name').textContent=game.mode==='flight'?'ESPAÇO ABERTO':game.mode==='duel'?'COMBATE OFFLINE':game.mode==='endless'?'ESPAÇO SEM FIM':game.sector.name;presentObjective(game.mode==='flight'?'':game.mode==='duel'?(game.duelRival?`Oponente: ${game.duelRival.pilot}`:'Oponente a caminho.'):game.campaignScreen?.ready===false?game.campaignScreen.title+' · '+(game.campaignScreen.guards.filter(e=>!e.dead&&e.hp>0).length||'a caminho'):game.contactMission?'':game.interceptMission?interceptStatus(game):game.siegeMission?siegeStatus(game):game.ruptureMission?ruptureStatus(game):game.coreMission?coreStatus(game):game.boss?'Torres travam a mira antes do laser. Desvie.':game.mode==='endless'?`${game.nearMisses} desvios por pouco`:`${game.stageKills} / ${game.sector.goal} alvos neutralizados`);$('timer').textContent=clock(game.time);$('kills').textContent=`${game.nearMisses} DESVIOS / ${game.cores} ◇ PLASMA`;$('kill-total').textContent=game.kills;$('kill-record').textContent=`RECORDE ${Math.max(game.kills,data.killRecords.total)}`;for(const tier of [1,2,3])$('kill-tier-'+tier).textContent=`N${tier} · ${game.killsByTier[tier]}`;$('speed').textContent=p.dashTime>0?'IMPULSO ATIVO':game.braking?(p.vx*Math.cos(p.angle)+p.vy*Math.sin(p.angle)<0?'RECUO ATIVO':'RETROPROPULSORES ATIVOS'):Math.abs(p.trimLevel)>.50?'DERIVA':p.targetId?'ALVO À FRENTE':p.invul>0?'PROTEÇÃO ATIVA':'VOO CONTÍNUO';$('boss-hud').classList.toggle('hidden',!game.boss);$('hud').classList.toggle('boss-active',!!game.boss);if(game.boss){$('boss-bar').style.width=`${game.boss.hp/game.boss.maxHp*100}%`;$('boss-name').textContent=game.boss.name;$('boss-phase').textContent=game.boss.phase;$('boss-percent').textContent=`${Math.ceil(game.boss.hp/game.boss.maxHp*100)}%`;}
-  for(const [id,cd,max]of[['pulse',p.pulseCd,game.pulseMax],['dash',p.dashCd,game.dashMax]]){const button=$(id);button.disabled=cd>0||game.state!=='playing';button.querySelector('small').textContent=cd>0?`${cd.toFixed(1)}s`:'Pronto';button.querySelector('.cooldown').style.height=`${cd/max*100}%`;}
-  $('combat-strip').dataset.phase='field';
-  $('reserve-status').textContent=!game.reserveEnabled?'SEM RESERVA':p.reserveUsed?'RESERVA CONSUMIDA':'RESERVA PRONTA';$('reserve-status').classList.toggle('spent',!game.reserveEnabled||p.reserveUsed);
-  $('shield-status').classList.remove('hidden');$('shield-status').textContent=p.shield<=0?'SEM ESCUDO · BUSQUE ⬡':p.shield/p.maxShield<.28?'ESCUDO BAIXO':'CAMPO DE ESCUDO ATIVO';
-  $('overload-hud').classList.toggle('hidden',p.overloadTime<=0);$('overload-time').textContent=`${p.overloadTime.toFixed(1)}s`;$('overload-bar').style.width=`${p.overloadTime/6*100}%`;
-  const next=game.progression.next;$('evolution-name').textContent=next?`NÍVEL ${game.progression.index+2} · ${next.name.toUpperCase()}`:'TODOS OS SISTEMAS EVOLUÍDOS';$('evolution-bar').style.width=`${game.progression.fraction*100}%`;$('evolution-xp').textContent=next?`${game.progression.xp} / ${next.xp} XP · ${Math.max(0,Math.ceil(Math.max(next.flightTime,game.progression.nextEligible)-game.progression.flightTime))}s DE VOO RESTANTE`:`${game.progression.xp} XP · MÁXIMO`;$('escort-status').textContent=game.escorts.length?game.escorts.map(e=>`${ESCORT_NAMES[e.role].toUpperCase()} ${e.level}${e.role==='guardian'?` · ${e.charges}/${e.chargeMax}`:e.role==='assault'?e.hp>0?` · ${Math.ceil(e.hp)} INTEGRIDADE`:` · RECONSTRUÇÃO ${Math.ceil(e.rebuild)}s`:' · ACOPLADO'}`).join(' / '):'SISTEMAS / A CONQUISTAR';$('capacitor-bar').style.width=`${game.capacitorCharge}%`;$('capacitor-value').textContent=`CARGA ${game.capacitorCharge}%`;
-  if(game.time>game.controlBriefUntil){$('hint').style.opacity='0';$('hud').classList.remove('control-brief-live');}
+function updateHUD(){if(!game)return;const kit=$('cable-kit');if(kit){hudProperty(kit,'hidden',game.arsenal!=='cable');hudProperty(kit,'disabled',game.cable.ready>game.time||game.cable.active?.phase==='launch');hudText(kit.querySelector('small'),game.cable.active?.phase==='hold'?'Lançar':game.cable.ready>game.time?'Recarga':'Engatar');}updateWingConsole(game);if(game.mode==="flight")updateSurvey();const count=powerCount(game);hudProperty($('power-box'),'hidden',!count);if(count){const power=powers[game.powerSlot%count];hudText($('power'),power[1]+' · '+(game.powerReady>game.time?Math.ceil(game.powerReady-game.time)+'s':'F'));hudProperty($('power'),'disabled',game.powerReady>game.time);hudProperty($('power-next'),'hidden',count<2);}const p=game.player;hudStyle($('hp-bar'),'width',`${p.hp/p.maxHp*100}%`);hudStyle($('hp-bar'),'background',p.hp/p.maxHp<.3?'linear-gradient(90deg,#ff557c,#ffd0d9)':'linear-gradient(90deg,#986dec,#e4d5ff)');hudStyle($('shield-bar'),'width',`${p.shield/p.maxShield*100}%`);hudText($('shield-num'),`${Math.ceil(p.shield)} / ${p.maxShield}`);hudClass($('shield-field'),'low',p.shield/p.maxShield<.28);hudText($('hp-num'),`${Math.ceil(p.hp)} / ${p.maxHp}`);hudText($('score'),pad(game.score));hudText($('combo'),game.multiplier>1?`×${game.multiplier} / ${game.combo} EM SEQUÊNCIA`:'');const level=game.mode==='endless'?5-Math.min(4,Math.floor(game.time/38)):5-game.stage;hudText($('defcon'),game.mode==='flight'?'VOO LIVRE':game.mode==='duel'?'DUELO':`DEFCON ${level}`);hudText($('sector-name'),game.mode==='flight'?'ESPAÇO ABERTO':game.mode==='duel'?'COMBATE OFFLINE':game.mode==='endless'?'ESPAÇO SEM FIM':game.sector.name);presentObjective(game.mode==='flight'?'':game.mode==='duel'?(game.duelRival?`Oponente: ${game.duelRival.pilot}`:'Oponente a caminho.'):game.campaignScreen?.ready===false?game.campaignScreen.title+' · '+(game.campaignScreen.guards.filter(e=>!e.dead&&e.hp>0).length||'a caminho'):game.contactMission?'':game.interceptMission?interceptStatus(game):game.siegeMission?siegeStatus(game):game.ruptureMission?ruptureStatus(game):game.coreMission?coreStatus(game):game.boss?'Torres travam a mira antes do laser. Desvie.':game.mode==='endless'?`${game.nearMisses} desvios por pouco`:`${game.stageKills} / ${game.sector.goal} alvos neutralizados`);hudText($('timer'),clock(game.time));hudText($('kills'),`${game.nearMisses} DESVIOS / ${game.cores} ◇ PLASMA`);hudText($('kill-total'),game.kills);hudText($('kill-record'),`RECORDE ${Math.max(game.kills,data.killRecords.total)}`);for(const tier of [1,2,3])hudText($('kill-tier-'+tier),`N${tier} · ${game.killsByTier[tier]}`);hudText($('speed'),p.dashTime>0?'IMPULSO ATIVO':game.braking?(p.vx*Math.cos(p.angle)+p.vy*Math.sin(p.angle)<0?'RECUO ATIVO':'RETROPROPULSORES ATIVOS'):Math.abs(p.trimLevel)>.50?'DERIVA':p.targetId?'ALVO À FRENTE':p.invul>0?'PROTEÇÃO ATIVA':'VOO CONTÍNUO');hudClass($('boss-hud'),'hidden',!game.boss);hudClass($('hud'),'boss-active',!!game.boss);if(game.boss){hudStyle($('boss-bar'),'width',`${game.boss.hp/game.boss.maxHp*100}%`);hudText($('boss-name'),game.boss.name);hudText($('boss-phase'),game.boss.phase);hudText($('boss-percent'),`${Math.ceil(game.boss.hp/game.boss.maxHp*100)}%`);}
+  for(const [id,cd,max]of[['pulse',p.pulseCd,game.pulseMax],['dash',p.dashCd,game.dashMax]]){const button=$(id);hudProperty(button,'disabled',cd>0||game.state!=='playing');hudText(button.querySelector('small'),cd>0?`${cd.toFixed(1)}s`:'Pronto');hudStyle(button.querySelector('.cooldown'),'height',`${cd/max*100}%`);}
+  hudDataset($('combat-strip'),'phase','field');
+  hudText($('reserve-status'),!game.reserveEnabled?'SEM RESERVA':p.reserveUsed?'RESERVA CONSUMIDA':'RESERVA PRONTA');hudClass($('reserve-status'),'spent',!game.reserveEnabled||p.reserveUsed);
+  hudClass($('shield-status'),'hidden',false);hudText($('shield-status'),p.shield<=0?'SEM ESCUDO · BUSQUE ⬡':p.shield/p.maxShield<.28?'ESCUDO BAIXO':'CAMPO DE ESCUDO ATIVO');
+  hudClass($('overload-hud'),'hidden',p.overloadTime<=0);hudText($('overload-time'),`${p.overloadTime.toFixed(1)}s`);hudStyle($('overload-bar'),'width',`${p.overloadTime/6*100}%`);
+  const next=game.progression.next;hudText($('evolution-name'),next?`NÍVEL ${game.progression.index+2} · ${next.name.toUpperCase()}`:'TODOS OS SISTEMAS EVOLUÍDOS');hudStyle($('evolution-bar'),'width',`${game.progression.fraction*100}%`);hudText($('evolution-xp'),next?`${game.progression.xp} / ${next.xp} XP · ${Math.max(0,Math.ceil(Math.max(next.flightTime,game.progression.nextEligible)-game.progression.flightTime))}s DE VOO RESTANTE`:`${game.progression.xp} XP · MÁXIMO`);hudText($('escort-status'),game.escorts.length?game.escorts.map(e=>`${ESCORT_NAMES[e.role].toUpperCase()} ${e.level}${e.role==='guardian'?` · ${e.charges}/${e.chargeMax}`:e.role==='assault'?e.hp>0?` · ${Math.ceil(e.hp)} INTEGRIDADE`:` · RECONSTRUÇÃO ${Math.ceil(e.rebuild)}s`:' · ACOPLADO'}`).join(' / '):'SISTEMAS / A CONQUISTAR');hudStyle($('capacitor-bar'),'width',`${game.capacitorCharge}%`);hudText($('capacitor-value'),`CARGA ${game.capacitorCharge}%`);
+  if(game.time>game.controlBriefUntil){hudStyle($('hint'),'opacity','0');hudClass($('hud'),'control-brief-live',false);}
 }
 function processEvents(){
   const events=game.drain(),fatal=events.some(e=>e.type==='dead');
