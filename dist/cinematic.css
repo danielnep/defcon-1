@@ -634,3 +634,68 @@ html[data-layout="desktop"] #hud #desktop-flight-cue:not([hidden]){
  display:block;position:absolute;left:50%;bottom:calc(110px + var(--safe-bottom));transform:translateX(-50%);
  color:#d5e4ff;font:700 13px system-ui,sans-serif;letter-spacing:.07em;pointer-events:none;text-shadow:0 1px 8px #000
 }
+
+/* Mobile command deck: upper instruments, lower uninterrupted piloting field. */
+html[data-layout="mobile"] #hud{
+ --pilot-zone:38dvh;
+ --command-floor:calc(var(--pilot-zone) + var(--safe-bottom) + 6px);
+ --command-size:48px;
+}
+html[data-layout="mobile"] #hud .abilities{
+ display:flex;flex-direction:column;align-items:center;gap:5px;
+ position:absolute;left:max(10px,env(safe-area-inset-left));right:auto;
+ bottom:var(--command-floor);top:auto;width:78px;pointer-events:none;z-index:5;
+}
+html[data-layout="mobile"] #hud .abilities :is(.ability,#pulse,#dash,#cable-kit){
+ position:relative;inset:auto;transform:none;margin:0;flex:none;width:48px;height:48px;pointer-events:auto;
+}
+html[data-layout="mobile"] #hud .abilities #power-box{
+ position:static;inset:auto;order:4;max-width:78px;width:78px;pointer-events:none;
+}
+html[data-layout="mobile"] #hud #power-box button{pointer-events:auto;min-height:44px;line-height:1.1;margin:2px 0}
+html[data-layout="mobile"] #hud :is(#cable-kit,#power-box)[hidden]{display:none!important}
+html[data-layout="mobile"] #hud .hud-top #pause{
+ bottom:var(--command-floor);right:var(--cockpit-margin);
+}
+html[data-layout="mobile"] #hud .hud-top #field-manual{
+ bottom:calc(var(--command-floor) + 50px);right:var(--cockpit-margin);
+}
+html[data-layout="mobile"] #hud #flight-engage{
+ bottom:var(--command-floor);
+}
+html[data-layout="mobile"] #hud #wing-console{
+ top:calc(var(--flight-top) + 74px + var(--radar-width)*.54);
+ right:var(--cockpit-margin);width:var(--radar-width);
+}
+html[data-layout="mobile"] #hud #wing-console .wing-line{
+ grid-template-columns:44px 48px 44px;
+}
+html[data-layout="mobile"] #hud #wing-console :is(#wing-guard,#wing-strike){
+ width:44px;height:44px;min-height:44px;
+}
+html[data-layout="mobile"] #hud #wing-console #wing-recall{
+ min-height:44px;margin:0;
+}
+html[data-layout="mobile"] #hud #hint.control-brief{bottom:calc(var(--safe-bottom) + 12px)}
+/* Short displays use a compact two-column bank; each column remains vertical.
+   Keep the full width of the bottom steering field, even in landscape. */
+@media (max-height:720px) and (orientation:portrait){
+ html[data-layout="mobile"] #hud{--pilot-zone:31dvh;--radar-width:clamp(128px,44vw,185px)}
+ html[data-layout="mobile"] #hud .abilities{left:max(8px,env(safe-area-inset-left));width:134px;display:grid;grid-template-columns:48px 78px;grid-template-rows:repeat(3,48px);gap:3px 5px;align-items:center}
+ html[data-layout="mobile"] #hud #pulse{grid-area:1/1} html[data-layout="mobile"] #hud #dash{grid-area:2/1}
+ html[data-layout="mobile"] #hud #cable-kit{grid-area:3/1}
+ html[data-layout="mobile"] #hud #power-box{grid-area:1/2/4/3}
+ html[data-layout="mobile"] #hud #wing-console{top:calc(var(--flight-top) + 56px + var(--radar-width)*.54)}
+ html[data-layout="mobile"] #hud #wing-console #wing-balance{height:58px}
+}
+@media (orientation:landscape) and (max-height:490px){
+ html[data-layout="mobile"] #hud{--pilot-zone:32dvh;--radar-width:clamp(140px,23vw,185px);--flight-left:min(190px,27vw)}
+ html[data-layout="mobile"] #hud .abilities{left:calc(var(--flight-left) + 20px);width:134px;display:grid;grid-template-columns:48px 78px;grid-template-rows:repeat(3,48px);gap:3px 5px}
+ html[data-layout="mobile"] #hud #pulse{grid-area:1/1} html[data-layout="mobile"] #hud #dash{grid-area:2/1}
+ html[data-layout="mobile"] #hud #cable-kit{grid-area:3/1}
+ html[data-layout="mobile"] #hud #power-box{grid-area:1/2/4/3}
+ html[data-layout="mobile"] #hud #wing-console{right:calc(var(--cockpit-margin) + var(--radar-width) + 8px);top:var(--flight-top);width:152px}
+ html[data-layout="mobile"] #hud #wing-console #wing-balance{height:58px}
+ html[data-layout="mobile"] #hud .hud-top #pause{bottom:var(--command-floor);right:var(--cockpit-margin)}
+ html[data-layout="mobile"] #hud .hud-top #field-manual{bottom:var(--command-floor);right:calc(var(--cockpit-margin) + 50px)}
+}
