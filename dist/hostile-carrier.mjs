@@ -10,8 +10,9 @@ export function spawnHostileCarrier(g){
  if(g.mode==='flight'||g.mode==='campaign'&&g.stage>=4||g.hostileCarrier)return null;
  const v=carrierVariants[Math.min(carrierVariants.length-1,Math.floor(g.random()*carrierVariants.length))];
  const side=g.random()<.5?-1:1,p=g.player,opening=g.mode==='campaign'&&g.stage===0;
- const a=p.angle+side*(g.mode==='duel'?1.10:.69),range=940;
- const x=opening?side*390:p.x+Math.cos(a)*range,y=opening?-1400:p.y+Math.sin(a)*range;
+ const continuous=g.extendedCampaign&&g.stage<=1;
+ const a=p.angle+side*(g.mode==='duel'?1.10:.69),range=continuous?2600:940;
+ const x=opening?side*390:p.x+Math.cos(a)*range,y=opening?(continuous?-2600:-1400):p.y+Math.sin(a)*range;
  return g.hostileCarrier={id:'hive-carrier',variant:v,x,y,side,baseX:x,baseY:y,r:v.r,vx:0,vy:0,angle:Math.PI/2,hp:v.hp,maxHp:v.hp,warning:0,hit:0,alarm:null,nextWing:Infinity,wingCount:0,cycles:0,dead:false,nextShot:g.time+3,raidSent:false,created:g.time};
 }
 export function hitHostileCarrier(g,damage,driver='pilot',h=g.hostileCarrier){
@@ -63,16 +64,39 @@ export function updateHostileCarrier(g,dt){
  if(!g.hostileCarrier&&g.campaignScreen?.ready!==false&&g.stageTime>=delay)spawnHostileCarrier(g);
  const h=g.hostileCarrier;if(!h||h.dead)return;
  h.hit=Math.max(0,h.hit-dt);
- if(h.retreatAt!=null){h.y=h.retreatFromY-(g.time-h.retreatAt)*290;return;}
+ const continuous=g.extendedCampaign&&g.stage<=1;
+ if(h.retreatAt!=null&&!continuous){h.y=h.retreatFromY-(g.time-h.retreatAt)*290;return;}
  const dock=g.orbitalDock;
  if(!g.contactMission&&g.mode==='campaign'&&g.stage===0&&h.alarm===null&&!h.raidSent&&g.time-h.created>=6&&close(g.player,h)<1750){
   h.raidSent=true;dispatchHiveWing(g,h,true);
  }
  const turn=(g.time-h.baseY*.001)*.29;
- h.x=h.baseX+Math.sin(turn)*132;h.y=h.baseY+Math.sin(turn*.64)*58;h.angle=Math.PI/2+Math.cos(turn)*.40;
- if(dock&&close(h,dock)<1150){
-  const a=Math.atan2(h.y-dock.y,h.x-dock.x);
-  h.x=dock.x+Math.cos(a)*1150;h.y=dock.y+Math.sin(a)*1150;
+ if(continuous){
+  const gap=close(g.player,h);
+  let tx=Math.cos(turn)*24,ty=Math.cos(turn*.64)*14;
+  // Patrol becomes evasive steering on detection; never set world coordinates from the pilot.
+  if(gap<850&&gap>1){
+   const pressure=Math.max(0,Math.min(1,(850-gap)/500));
+   tx+=(h.x-g.player.x)/gap*105*pressure;
+   ty+=(h.y-g.player.y)/gap*105*pressure;
+  }
+  const separation=dock?close(h,dock):Infinity;
+  if(separation<1500&&separation>1){
+   const push=(1500-separation)/1500*140;
+   tx+=(h.x-dock.x)/separation*push;ty+=(h.y-dock.y)/separation*push;
+  }
+  if(h.retreatAt!=null){tx=0;ty=-180;}
+  const pace=Math.hypot(tx,ty)||1,cap=Math.min(1,180/pace),blend=1-Math.exp(-1.9*dt);
+  h.vx+=(tx*cap-h.vx)*blend;h.vy+=(ty*cap-h.vy)*blend;
+  h.x+=h.vx*dt;h.y+=h.vy*dt;
+  h.angle+=(Math.PI/2+Math.cos(turn)*.40-h.angle)*blend;
+  if(h.retreatAt!=null)return;
+ }else{
+  h.x=h.baseX+Math.sin(turn)*132;h.y=h.baseY+Math.sin(turn*.64)*58;h.angle=Math.PI/2+Math.cos(turn)*.40;
+  if(dock&&close(h,dock)<1150){
+   const a=Math.atan2(h.y-dock.y,h.x-dock.x);
+   h.x=dock.x+Math.cos(a)*1150;h.y=dock.y+Math.sin(a)*1150;
+  }
  }
  if(h.alarm!==null&&g.time>=h.nextShot&&close(g.player,h)<525&&g.hostile.length<18){
   const a=Math.atan2(g.player.y-h.y,g.player.x-h.x);

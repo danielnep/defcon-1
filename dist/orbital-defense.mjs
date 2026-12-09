@@ -39,6 +39,15 @@ export function updateDock(game,dt){
  const d=game.orbitalDock;
  if(!d)return;
  d.hit=Math.max(0,d.hit-dt);
+ // Damaged propulsion has a continuous, bounded velocity rather than jumping between poses.
+ if(game.extendedCampaign&&game.stage<=1&&d.hp>0){
+  const damage=Math.max(0,Math.min(1,1-d.hp/d.maxHp)),t=game.time;
+  const tx=damage*(48*Math.sin(t*.83)+22*Math.sin(t*1.91));
+  const ty=damage*(36+24*Math.sin(t*1.13));
+  const blend=1-Math.exp(-2.2*dt);
+  d.vx+=(tx-d.vx)*blend;d.vy+=(ty-d.vy)*blend;
+  d.x+=d.vx*dt;d.y+=d.vy*dt;
+ }
  const p=game.player,activeDistance=Math.hypot(p.x-d.x,p.y-d.y);
  if(d.combat&&d.hp>0&&activeDistance<700&&game.stageTime>2.2){
   let count=game.enemies.filter(e=>e.dockRaider&&!e.dead&&e.hp>0).length;

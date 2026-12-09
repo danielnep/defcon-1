@@ -11,7 +11,8 @@ export function updateIntercept(g){
  if(!destination)return;
  const endAngle=angle+.24*destination.side;
  const endX=x+Math.cos(endAngle)*1880,endY=y+Math.sin(endAngle)*1880;
- Object.assign(destination,{x:endX,y:endY,baseX:endX,baseY:endY});
+ // The extended campaign already placed its capital in world space. A courier must never relocate it.
+ if(!g.extendedCampaign)Object.assign(destination,{x:endX,y:endY,baseX:endX,baseY:endY});
  const e=g.spawnEnemy('hunter',x,y);
  Object.assign(e,{interceptCourier:true,dockRaider:false,weapon:null,carrier:false,angle,warning:.7,entryDuration:.7,hp:g.extendedCampaign?275:205,maxHp:g.extendedCampaign?275:205,r:20,value:300,counterFire:2.8});
  m.courier=e;m.destination=destination;m.sentAt=g.stageTime;
