@@ -1,8 +1,9 @@
 import {beforeMissionEvent,courierNotice} from './mission-notices.mjs';
 import {spawnHostileCarrier,dispatchCommandWave,rebalanceCommandWave} from './hostile-carrier.mjs';
 import {thrust,aimHull} from './navigation.mjs';
+import {isBrokenRock} from './asteroid-impact.mjs';
 const launchAt=2.7;
-export function createIntercept(){return {courier:null,destination:null,escorts:[],sentAt:null,clearAt:null,result:null,route:[],routeIndex:0,transfers:0,relay:null,nextRelayAt:0,reportSerial:0,command:null};}
+export function createIntercept(){return {courier:null,destination:null,escorts:[],sentAt:null,clearAt:null,result:null,route:[],routeIndex:0,transfers:0,relayAttempts:0,relay:null,nextRelayAt:0,reportSerial:0,command:null};}
 export function updateIntercept(g){
  const m=g.interceptMission;
  if(!m||m.courier||g.campaignScreen?.ready===false||g.stageTime<launchAt||g.state!=='playing')return;
@@ -54,7 +55,7 @@ export function moveCourier(g,e,dt){
   if(!m.relay&&m.transfers<2&&g.time>=m.nextRelayAt&&Math.hypot(g.player.x-e.x,g.player.y-e.y)<500&&Math.hypot(h.x-e.x,h.y-e.y)>350){
    const eligible=m.escorts.filter(s=>s!==e&&!s.dead&&s.hp>0&&s.warning<=0&&Math.hypot(s.x-e.x,s.y-e.y)<640);
    eligible.sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y));
-   if(eligible.length&&beforeMissionEvent(g,"courier:relay:"+m.reportSerial+":"+m.transfers,{title:"Possível transferência do sinal",copy:"Uma escolta está se aproximando do Mensageiro.",tone:"intel"})){m.relay={ship:eligible[0],expires:g.time+6};eligible[0].courierRelay=true;}
+   if(eligible.length&&beforeMissionEvent(g,"courier:relay:"+m.reportSerial+":"+m.relayAttempts,{title:"Possível transferência do sinal",copy:"Uma escolta está se aproximando do Mensageiro.",tone:"intel"})){m.relay={ship:eligible[0],expires:g.time+6};m.relayAttempts++;eligible[0].courierRelay=true;}
   }
  }
  const dx=destination.x-e.x,dy=destination.y-e.y,range=Math.hypot(dx,dy);
@@ -66,6 +67,7 @@ export function moveCourier(g,e,dt){
   const fx=Math.cos(heading),fy=Math.sin(heading);
   let closest=null,forward=Infinity;
   for(const rock of g.asteroids||[]){
+   if(rock.collidable===false||rock.hp===0||isBrokenRock(g,rock))continue;
    const rx=rock.x-e.x,ry=rock.y-e.y,ahead=rx*fx+ry*fy,lateral=-rx*fy+ry*fx;
    if(ahead>0&&ahead<Math.max(120,rock.r+65)&&Math.abs(lateral)<rock.r+e.r+22&&ahead<forward){closest={rock,lateral};forward=ahead;}
   }
@@ -118,7 +120,7 @@ const alive=e=>!e.dead&&e.hp>0;
 function raidBaseline(g){return {damage:g.orbitalDock.damageTaken||0,pilot:g.player.hp+g.player.shield,wings:g.orbitalDock.wings.reduce((n,w)=>n+(w.hp||0),0)};}
 function launchSecondaryReport(g,m,c,ship){
  const h=m.destination,dx=h.x-ship.x,dy=h.y-ship.y,n=Math.hypot(dx,dy)||1;
- m.reportSerial++;m.transfers=0;m.relay=null;m.nextRelayAt=g.time+2.5;
+ m.reportSerial++;m.transfers=0;m.relayAttempts=0;m.relay=null;m.nextRelayAt=g.time+2.5;
  m.courier=ship;m.sentAt=g.stageTime;m.clearAt=null;m.result=null;m.routeIndex=0;
  m.route=[{x:ship.x+dx*.40-dy/n*210,y:ship.y+dy*.40+dx/n*210},{x:ship.x+dx*.72+dy/n*180,y:ship.y+dy*.72-dx/n*180}];
  assignCourier(ship);ship.counterFire=2.2;

@@ -59,3 +59,41 @@ test('receiving a secondary report releases incompatible attack and squad assign
  assert.equal(e.raidWingSlot,undefined);assert.equal(e.squad,undefined);assert.equal(e.leaderId,undefined);
  assert.ok(m.escorts.includes(c));assert.ok(!m.escorts.includes(e));
 });
+
+test('a failed rendezvous receives a fresh notice before a second attempt',()=>{
+ const g=make(),m=g.interceptMission,c=m.courier;
+ g.time=g.stageTime=10;c.warning=0;
+ const completed=new Set(),asked=[];
+ g.missionNoticeReady=(id)=>{asked.push(id);return completed.has(id);};
+ const place=()=>{
+  Object.assign(g.player,{x:c.x+150,y:c.y});
+  Object.assign(m.destination,{x:c.x+1600,y:c.y});
+  for(const [i,s] of m.escorts.entries())Object.assign(s,{x:c.x+90+i*20,y:c.y+30,warning:0});
+ };
+ place();moveCourier(g,c,1/60);
+ assert.equal(m.relay,null);const first=asked.at(-1);assert.ok(first);
+ completed.add(first);moveCourier(g,c,1/60);assert.ok(m.relay);
+ const expired=m.relay;g.time=expired.expires+.1;g.stageTime=g.time;
+ moveCourier(g,c,1/60);assert.equal(m.relay,null);
+ g.time=m.nextRelayAt+.1;g.stageTime=g.time;place();
+ moveCourier(g,c,1/60);
+ assert.equal(m.relay,null,'no second handoff can begin before its own notice');
+ const second=asked.at(-1);assert.notEqual(second,first);
+ completed.add(second);moveCourier(g,c,1/60);assert.ok(m.relay);
+ assert.equal(m.transfers,0);
+});
+
+test('noncolliding scenery and destroyed debris do not deflect the courier',()=>{
+ const a=make(),b=make();
+ for(const g of [a,b]){
+  const m=g.interceptMission,c=m.courier;
+  Object.assign(c,{x:0,y:0,warning:0});Object.assign(g.player,{x:0,y:1000});
+  Object.assign(m.destination,{x:1200,y:0});m.route=[{x:600,y:0}];m.routeIndex=0;
+  g.asteroids=[];
+ }
+ b.asteroids=[{x:80,y:0,r:50,collidable:false,hp:100},{x:100,y:0,r:40,hp:0,collidable:true}];
+ for(let i=0;i<60;i++)for(const g of [a,b]){
+  g.time+=1/60;g.stageTime+=1/60;moveCourier(g,g.interceptMission.courier,1/60);
+ }
+ assert.deepEqual([b.interceptMission.courier.x,b.interceptMission.courier.y],[a.interceptMission.courier.x,a.interceptMission.courier.y]);
+});
