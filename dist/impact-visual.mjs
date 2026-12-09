@@ -50,7 +50,8 @@ export const contactStyles=Object.freeze({
 });
 const fract=n=>n-Math.floor(n);
 export class ContactBursts{
- constructor(){this.items=[];this.game=null;this.serial=0;}
+ constructor(){this.items=[];this.reset();}
+ reset(){this.items.length=0;this.game=null;this.serial=0;}
  accept(game,event){
   const style=contactStyles[event.material];
   if(!style||![event.x,event.y,event.nx,event.ny].every(Number.isFinite))return;

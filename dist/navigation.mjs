@@ -88,5 +88,5 @@ export function refreshAsteroids(game){
   // Cells leave over 80 px between hulls, including across their boundaries.
   if(distance(primary,companion)>primary.r+r+36)add(companion);
  }
- game.asteroids=rocks;
+ game.asteroids=rocks.concat(game.asteroids.filter(r=>r.shower&&r.life>0&&r.hp>0));
 }

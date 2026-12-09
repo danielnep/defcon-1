@@ -2,10 +2,11 @@ import {aftWake} from './craft.mjs';
 // Visual-only particles. Their coordinates and velocity are fixed at emission;
 // neither the ship's next rotation nor its acceleration changes emitted exhaust.
 export class PropulsionFX{
- constructor(){this.particles=[];this.clock=0;this.run=null;this.lastTime=0;this.serial=0;}
+ constructor(){this.particles=[];this.reset();}
+ reset(){this.particles.length=0;this.clock=0;this.run=null;this.lastTime=0;this.serial=0;}
  step(game,quality=1){
   if(this.run!==game){this.run=game;this.particles=[];this.clock=0;this.lastTime=game.time;}
-  const dt=Math.max(0,Math.min(.08,game.time-this.lastTime));this.lastTime=game.time;
+  const dt=Math.max(0,game.time-this.lastTime);this.lastTime=game.time;
   for(const p of this.particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;}
   let live=0;for(const p of this.particles)if(p.life>0)this.particles[live++]=p;this.particles.length=live;
   if(game.state!=='playing')return;
