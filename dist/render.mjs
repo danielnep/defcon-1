@@ -109,6 +109,16 @@ export class Renderer{
  pos(x,y){return {x:x-this.camera.x+this.w*.5,y:y-this.camera.y+this.h*.56};}
  screen(p){return fleetScreenPoint(p.x,p.y,this.w,this.h,this.camera.zoom);}
  visible(p,padding=80){const q=this.screen(p);return q.x>-padding&&q.y>-padding&&q.x<this.w+padding&&q.y<this.h+padding;}
+ // Conservative screen-space bounds: never discard a beam crossing the viewport.
+ // Use world-space padding transformed with the same camera and impact shake.
+ visibleSegment(a,b,padding=0){
+  const z=this.camera.zoom,dx=this.sceneShiftX||0,dy=this.sceneShiftY||0;
+  const x=this.w*.5,y=this.h*.56,p=padding*z+2;
+  const ax=x+(a.x+dx-x)*z,ay=y+(a.y+dy-y)*z;
+  const bx=x+(b.x+dx-x)*z,by=y+(b.y+dy-y)*z;
+  return Math.max(ax,bx)>=-p&&Math.min(ax,bx)<=this.w+p&&Math.max(ay,by)>=-p&&Math.min(ay,by)<=this.h+p;
+ }
+
  floating(x,y,text,color='#f2eee6'){this.labels.push({x,y,text,color,life:1.1});if(this.labels.length>25)this.labels.shift();}
  makeGlow(color){const s=this.surface(96,96);if(!s)return null;const c=s.getContext('2d'),g=c.createRadialGradient(48,48,0,48,48,48);g.addColorStop(0,color+'c0');g.addColorStop(.14,color+'65');g.addColorStop(.45,color+'16');g.addColorStop(1,color+'00');c.fillStyle=g;c.fillRect(0,0,96,96);return s;}
  glow(x,y,r,key='player',alpha=1){if(!this.effects||!this.glows[key])return;const c=this.c;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=alpha;c.drawImage(this.glows[key],x-r,y-r,r*2,r*2);c.restore();}
@@ -612,7 +622,23 @@ export class Renderer{
   if(halo)c.drawImage(halo,184,y-136);else this.paintHangarHalo(c,color,320,y);
   c.save();c.translate(320,y);c.rotate(-.23+t*.18);this.ship(c,82,ship.kind);c.restore();
  }
- escort(e){const c=this.c,s=this.pos(e.x,e.y),color=e.role==='interceptor'?'#cfb2ff':e.role==='guardian'?'#81ffd8':'#80e8ff';if(e.role==='assault'&&e.hp<=0)return;c.save();c.translate(s.x,s.y);c.rotate(e.angle);this.ship(c,e.role==='assault'?9:4,e.role,e.invul>0?e.flash:0);c.restore();if(e.role==='assault'){c.fillStyle='#193441';c.fillRect(s.x-10,s.y+13,20,2);c.fillStyle=color;c.fillRect(s.x-10,s.y+13,20*e.hp/e.maxHp,2);}if(e.flash>0){circle(c,s.x,s.y,e.role==='assault'?15:10,null,color);}for(const beam of e.beams){const target=this.pos(beam.x,beam.y);c.save();c.globalAlpha=beam.life/.22;c.strokeStyle=color;c.lineWidth=1.5;c.beginPath();c.moveTo(s.x,s.y);c.lineTo(target.x,target.y);c.stroke();circle(c,target.x,target.y,5,null,color);c.restore();}if(e.role==='guardian'){for(let i=0;i<e.chargeMax;i++){c.fillStyle=i<e.charges?color:'#365047';c.fillRect(s.x-5+i*4,s.y+9,3,2);}}}
+ escort(e){
+  const c=this.c,s=this.pos(e.x,e.y),color=e.role==='interceptor'?'#cfb2ff':e.role==='guardian'?'#81ffd8':'#80e8ff';
+  if(e.role==='assault'&&e.hp<=0)return;
+  const body=this.visibleSegment(s,s,80);
+  if(body){
+   c.save();c.translate(s.x,s.y);c.rotate(e.angle);this.ship(c,e.role==='assault'?9:4,e.role,e.invul>0?e.flash:0);c.restore();
+   if(e.role==='assault'){c.fillStyle='#193441';c.fillRect(s.x-10,s.y+13,20,2);c.fillStyle=color;c.fillRect(s.x-10,s.y+13,20*e.hp/e.maxHp,2);}
+   if(e.flash>0)circle(c,s.x,s.y,e.role==='assault'?15:10,null,color);
+  }
+  for(const beam of e.beams){
+   const target=this.pos(beam.x,beam.y);
+   if(!this.visibleSegment(s,target,12))continue;
+   c.save();c.globalAlpha=beam.life/.22;c.strokeStyle=color;c.lineWidth=1.5;c.beginPath();c.moveTo(s.x,s.y);c.lineTo(target.x,target.y);c.stroke();circle(c,target.x,target.y,5,null,color);c.restore();
+  }
+  if(body&&e.role==='guardian')for(let i=0;i<e.chargeMax;i++){c.fillStyle=i<e.charges?color:'#365047';c.fillRect(s.x-5+i*4,s.y+9,3,2);}
+ }
+
  guideHighlight(game){
   if(!this.guideFocus||this.time>this.guideUntil)return;
   const focus=this.guideFocus,p=game.player,e=game.escorts.find(e=>e.role===focus)||game.enemies.find(e=>e.type===focus&&!e.dead)||(focus==='boss'?game.boss:null)||p,s=this.pos(e.x,e.y),c=this.c;
@@ -776,7 +802,7 @@ export class Renderer{
    circle(c,end.x,end.y,a.r+4,null,c.strokeStyle);if(owner==='player'){circle(c,start.x,start.y,3,null,c.strokeStyle);}
   };
   charge(system.player.charge,'player');for(const state of system.enemies.values())charge(state.charge,'enemy');
-  for(const b of system.beams){const a=this.pos(b.x,b.y),z=this.pos(b.tx,b.ty);c.globalAlpha=Math.min(1,(b.until-game.time)/ROCK_LASER.beamLife);c.strokeStyle=b.owner==='player'?'#91f8c9':'#ffd4a0';c.lineWidth=3;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(z.x,z.y);c.stroke();c.lineWidth=1;c.strokeStyle='#f2fff5';c.stroke();}
+  for(const b of system.beams){const a=this.pos(b.x,b.y),z=this.pos(b.tx,b.ty);if(!this.visibleSegment(a,z,8))continue;c.globalAlpha=Math.min(1,(b.until-game.time)/ROCK_LASER.beamLife);c.strokeStyle=b.owner==='player'?'#91f8c9':'#ffd4a0';c.lineWidth=3;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(z.x,z.y);c.stroke();c.lineWidth=1;c.strokeStyle='#f2fff5';c.stroke();}
   c.restore();
  }
  draw(game,dt=1/60){

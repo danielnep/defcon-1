@@ -1,0 +1,32 @@
+{
+  "viewport": {
+    "width": 430,
+    "height": 820
+  },
+  "result": {
+    "n": 360,
+    "p95": 99.89999999999964,
+    "p99": 150,
+    "max": 333.3000000000011,
+    "over50": 48,
+    "over100": 13,
+    "simP95": 5.400000095367432,
+    "drawP95": 11.900000095367432,
+    "audioP95": 12.700000286102295,
+    "wallSeconds": 14.695,
+    "simSeconds": 14.366666666666978,
+    "maxEnemies": 9,
+    "maxNodes": 22,
+    "state": "playing",
+    "sky": "2D",
+    "quality": 0.65,
+    "audioContext": "running",
+    "canvas": [
+      430,
+      820
+    ],
+    "steering": 0
+  },
+  "errors": [],
+  "pausedAndResumed": true
+}
