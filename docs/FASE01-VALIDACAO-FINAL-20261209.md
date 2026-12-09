@@ -25,15 +25,15 @@ Base b82d8caa62b118b2e311eb463db746ab0acea243; branch may/fase01-continuidade-20
 ## Tabela original — fila de trabalho (o checklist é somente aceite derivado)
 | Lote | Tarefa | Estado |
 |---|---|---|
-| 01 | Continuidade espacial inicial | Implementado parcialmente, transição Contato/Interceptação |
+| 01 | Continuidade espacial inicial | Implementado no arco inicial e persistência dos capitais |
 | 02 | Cargueiros maiores, dois andares e avarias | Implementado, aceite visual pendente |
 | 03 | Robôs reconstrutores e campo de força | Implementado, testes objetivos passaram |
 | 04 | Checkpoint móvel e renascimento | Implementado, validação objetiva |
 | 05 | Mensageiros e transferência de informações | Implementado, validação objetiva |
-| 06 | Inteligência militar adaptativa | Próxima tarefa |
-| 07 | Avisos narrativos sem cards | Outro chat: c3fba21; integração combinada pendente |
-| 08 | Confronto final e integração da fase | Pendente |
-| 09 | Polimento e QA integral | Pendente |
+| 06 | Inteligência militar adaptativa | Implementado; testes objetivos passaram |
+| 07 | Avisos narrativos sem cards | Implementado por outro chat; integrado em d55578b |
+| 08 | Confronto final e integração da fase | Implementado; duas rotas completas em simulação controlada |
+| 09 | Polimento e QA integral | Em validação: desempenho móvel e playtest humano pendentes |
 
 ## Lote 03
 Regiões de avaria e três robôs ancorados em coordenadas locais. Caminham até o dano, param para soldar, voltam à base; recuperação limitada a 0,92 HP/s por robô, pausa breve em impactos de casco. Campo de força de 24 pontos, sem reposição automática; ataque excedente danifica a região mais próxima. A abertura aguarda reconstrução real antes de avançar. Eventos de campo/reconstrução separados. Testes: 322/322 e smoke passaram; nenhum deploy. Valores candidatos a ajuste de dificuldade. O checklist não cria nova fila; seus critérios serão marcados após evidência final.
@@ -43,3 +43,10 @@ Reserva opcional existente é consumida para relançar no cargueiro vivo, manten
 
 ## Lote 05
 Mensageiro usa dois desvios laterais finitos e evita destroços próximos por steering. Até duas transferências físicas entre naves vivas, distância máxima 32 unidades, sem curar naves nem reposicionar a matriz. Escolta acompanha e sinal continua com o novo portador. Se o portador morrer antes da troca, sinal é interceptado. 328/328 e app-smoke passaram. Interceptação entregue ainda usa resultado legado até lote 06; não declarar campanha integral concluída.
+
+## Lotes 06–08 e portão 09
+- Entrega de relatório não encerra a partida: 3 caças se interceptado ou 5 se entregue; um segundo relatório só nasce de caça sobrevivente após dano comprovado, e pode gerar uma ala extra de 3. Depois de repelir os caças, 3 intermediárias; no máximo três ondas de resposta, sem gerador concorrente nesse arco. Alocação tática reavaliada a cada 2,8 s por integridade e alvos disponíveis. Caças aliados podem sofrer dano real e atacar a matriz na etapa final. A matriz mantém HP e identidade, sem ressurgir na transição Contato/Interceptação. Cargueiro terrestre mantém a instância nas transições; checkpoint inclui variante, posição e dano da matriz. Setores originais mantidos: o confronto fecha o arco Contato/Interceptação antes de Cerco, não reescreve os setores posteriores.
+- Lote 07 incorporado do outro chat em d55578b; conflito em startGame resolvido mantendo reset da fila, callback de conclusão e restauração de checkpoint. Gate usado para ondas, relatório secundário, tentativa de transferência e assalto.
+- 343 testes unitários e integração, incluindo duas rotas contínuas do arco inicial com relógio de avisos e projétil real para abater matriz; driver controlado (invulnerabilidade e dano de teste), não playtest humano. Smoke completo passou, incl. reserva, save, UI e mudança esperada de resultado do relatório. Teste real de projéteis dirigidos ao caça aliado e à matriz.
+- Chromium headless, mesmo cenário d55578b vs candidato, seed .51, 720 passos (12 s simulados), 74 entidades máx. 430x820 p95/p99 15,6/19,6 -> 19,2/28,7 ms; 1280x720 18,5/25,7 -> 20,5/27,8 ms. Zero pageerror e estado playing em ambas. Capturas inspecionadas 430x820 equivalentes. Medidas CPU de update+draw, uma rodada, não FPS físico; regressão observada, causa não isolada e portão de performance NÃO aprovado. Arte sujeita a aceite do proprietário, campanha completa humana e batalha prolongada ainda não certificadas. Logs /tmp/defcon-phase-one-perf-{base,candidate}.log e capturas /tmp/defcon-phase-one-{baseline,candidate}-430x820.png na VPS.
+- Sem merge em main, deploy ou APK. Checklist final continua sendo resultado dos critérios de aceite das tarefas, não uma fila paralela.

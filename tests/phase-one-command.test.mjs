@@ -1,0 +1,77 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Game} from '../dist/engine.mjs';
+import {updateIntercept,settleIntercept,stepInterceptCommand} from '../dist/intercept-mission.mjs';
+import {damageDock,updateDock,damageWing,wingTarget} from '../dist/orbital-defense.mjs';
+import {hitHostileCarrier} from '../dist/hostile-carrier.mjs';
+const make=()=>{const g=new Game({stage:1,orbitalIntro:true,campaignObjectives:true,extendedCampaign:true,random:()=>.51});g.campaignScreen.ready=true;g.stageTime=g.time=3;updateIntercept(g);return g;};
+const wait=g=>{g.time+=10;return stepInterceptCommand(g,null);};
+const clear=g=>{for(const e of g.enemies){e.dead=true;e.hp=0;}};
+test('delivered report does not end run and deploys stronger fighter response than intercepted report',()=>{
+ const a=make(),b=make();
+ for(const g of [a,b])for(const e of g.interceptMission.escorts)e.dead=true;
+ stepInterceptCommand(a,'escaped');stepInterceptCommand(b,'clear');
+ wait(a);wait(b);
+ assert.equal(a.state,'playing');assert.equal(a.interceptMission.command.reports,1);
+ assert.equal(b.interceptMission.command.reports,0);
+ assert.ok(a.interceptMission.command.active.length>b.interceptMission.command.active.length);
+ assert.ok(a.interceptMission.command.active.every(e=>e.phaseOneRaider));
+});
+test('waves are gated by actual notice and cleared enemies; medium follows fighters; capital must be defeated',()=>{
+ const g=make(),m=g.interceptMission,h=m.destination;clear(g);
+ stepInterceptCommand(g,'clear');let ready=false;g.missionNoticeReady=()=>ready;
+ wait(g);assert.equal(m.command.waves,0);ready=true;wait(g);
+ assert.equal(m.command.phase,'fighters');assert.equal(m.command.waves,1);
+ wait(g);assert.equal(m.command.waves,1);
+ clear(g);wait(g);wait(g);assert.equal(m.command.phase,'medium');assert.ok(m.command.active.some(e=>e.type==='gunner'));
+ clear(g);wait(g);wait(g);assert.equal(m.command.phase,'capital');
+ assert.equal(wait(g),false);hitHostileCarrier(g,999999,'pilot',h);
+ assert.equal(wait(g),true);assert.ok(m.command.waves<=3);
+});
+test('raid damage may send a second existing live ship with a report, but never create unlimited waves',()=>{
+ const g=make(),m=g.interceptMission;clear(g);stepInterceptCommand(g,'escaped');wait(g);
+ const count=g.enemies.length,ship=m.command.active[0];ship.warning=0;
+ damageDock(g,40,g.orbitalDock);wait(g);
+ assert.equal(m.command.phase,'report');assert.equal(m.courier,ship);assert.equal(g.enemies.length,count);
+ stepInterceptCommand(g,'escaped');assert.equal(m.command.reports,2);
+ clear(g);wait(g);wait(g);assert.equal(m.command.phase,'fighters');assert.equal(m.command.waves,2);
+ clear(g);wait(g);wait(g);assert.equal(m.command.phase,'medium');clear(g);wait(g);wait(g);
+ assert.equal(m.command.phase,'capital');assert.equal(m.command.waves,3);
+});
+test('wing is a physical target with finite hull and stops fighting on destruction',()=>{
+ const g=make(),d=g.orbitalDock;g.stageTime=6;updateDock(g,0);
+ const w=d.wings[0];assert.ok(w.hp>0);
+ const e=g.spawnEnemy('scout',w.x,w.y+220);e.raidTarget='wing';e.raidWingSlot=w.slot;
+ assert.equal(wingTarget(g,e),w);
+ damageWing(g,w,999);assert.ok(w.dead);assert.equal(wingTarget(g,e),null);
+});
+test('allies damage the capital only during the final phase, and do not grant pilot credit',()=>{
+ const g=make(),m=g.interceptMission,h=m.destination;assert.equal(hitHostileCarrier(g,30,'ally',h),false);
+ m.command={phase:'capital'};const hp=h.hp;assert.equal(hitHostileCarrier(g,30,'ally',h),true);
+ assert.ok(h.hp<hp);assert.equal(h.pilotDamage||0,0);
+});
+test('adaptive allocation shifts pressure to damaged carrier and retargets after losing a wing',()=>{
+ const g=make(),m=g.interceptMission,d=g.orbitalDock;g.stageTime=6;updateDock(g,0);
+ clear(g);stepInterceptCommand(g,'escaped');wait(g);
+ const ships=m.command.active;for(const e of ships)e.warning=0;
+ const before=ships.filter(e=>e.raidTarget==='dock').length;
+ d.hp=70;m.command.attempts=2;wait(g);
+ assert.ok(ships.filter(e=>e.raidTarget==='dock').length>=before);
+ damageWing(g,d.wings[0],999);wait(g);
+ assert.ok(ships.every(e=>e.raidTarget!=='wing'));
+});
+test('terrestrial carrier remains identical on the transition to the next sector',()=>{
+ const g=make(),d=g.orbitalDock;d.x=303;d.y=-123;
+ g.state='intermission';g.choosePerk('none');
+ assert.equal(g.stage,2);assert.equal(g.orbitalDock,d);assert.deepEqual([d.x,d.y],[303,-123]);
+ const reopened=make();reopened.stage=2;assert.equal(reopened.restoreDockCheckpoint(g.dockCheckpoint()),true);
+});
+test('actual hostile projectile hits the assigned allied wing; ally bolt reaches exposed matrix',()=>{
+ const g=make(),d=g.orbitalDock,m=g.interceptMission,h=m.destination;
+ g.asteroids=[];g.asteroidTimer=999;g.fireTimer=999;g.stageTime=6;updateDock(g,0);
+ const w=d.wings[0];g.enemies=[];m.command={phase:'capital'};m.result='escaped';
+ const hp=w.hp;g.fireHostile(w.x,w.y,0,1,3,'bullet',7).forWing=w.slot;
+ g.update(1/60);assert.ok(w.hp<hp);
+ const old=h.hp;g.bullets.push({x:h.x,y:h.y+h.r+20,vx:0,vy:-6000,r:3,life:1,damage:10,escort:true});
+ g.update(1/60);assert.ok(h.hp<old);
+});

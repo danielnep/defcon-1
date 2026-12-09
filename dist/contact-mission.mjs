@@ -54,8 +54,8 @@ export function settleContactMission(g){
  if(!m||m.done||g.state!=='playing')return null;
  if(!d?.hp){m.done=true;return 'lost';}
  if(m.sent<m.sorties.length||d.launches<2||m.raiders.some(e=>!e.dead&&e.hp>0))return null;
+ if(d.repair&&!d.repair.complete)return null;
  if(m.withdrawAt===null){
-  if(d.repair&&!d.repair.complete)return null;
   m.withdrawAt=g.time;
   if(g.hostileCarrier&&!g.hostileCarrier.dead){g.hostileCarrier.retreatAt=g.time;g.hostileCarrier.retreatFromY=g.hostileCarrier.y;}
   g.emit('contactClear');

@@ -90,7 +90,7 @@ export function restoreDock(d,s){
  if(Math.abs(s.regions.reduce((a,r)=>a+r.remaining,0)-(d.maxHp-s.hp))>1e-3)return false;
  if(!Array.isArray(s.robots)||s.robots.length!==d.repair.robots.length||!s.robots.every(b=>valid(b.x,90)&&valid(b.y,90)&&Math.hypot(b.x,b.y)<91&&valid(b.angle)&&valid(b.phase)&& (b.target===null||Number.isInteger(b.target)&&b.target>=0&&b.target<s.regions.length)))return false;
  if(!Number.isInteger(s.launches)||s.launches<0||s.launches>2||!Array.isArray(s.wings)||s.wings.length!==s.launches||!s.wings.every(w=>['x','y','vx','vy','angle','launchAt','launchX','launchY','fire'].every(k=>valid(w[k]))&&Number.isInteger(w.slot)&&w.slot>=0&&w.slot<2))return false;
- Object.assign(d,{x:s.x,y:s.y,vx:s.vx,vy:s.vy,hp:s.hp,field:s.field,launches:s.launches,wings:s.wings.map(w=>({...w}))});
+ Object.assign(d,{x:s.x,y:s.y,vx:s.vx,vy:s.vy,hp:s.hp,field:s.field,launches:s.launches,wings:s.wings.map(w=>({...w,maxHp:Number.isFinite(w.maxHp)?w.maxHp:60,hp:Number.isFinite(w.hp)?w.hp:w.dead?0:60,dead:!!w.dead}))});
  for(const [i,r] of d.repair.regions.entries())Object.assign(r,{remaining:s.regions[i].remaining,initial:s.regions[i].initial});
  for(const [i,b] of d.repair.robots.entries())Object.assign(b,s.robots[i],{working:false});
  d.repair.complete=d.hp>=d.maxHp;return true;
@@ -99,6 +99,17 @@ export function dockTarget(game,e){
  const d=game.orbitalDock;
  if(!d?.combat||!e.dockRaider||d.hp<=0||!e.orbitalRaider&&Math.hypot(game.player.x-d.x,game.player.y-d.y)>700)return null;
  return d;
+}
+export function wingTarget(game,e){
+ if(e.raidTarget!=='wing')return null;
+ return game.orbitalDock?.wings.find(w=>w.slot===e.raidWingSlot&&!w.dead&&w.hp>0)??null;
+}
+export function damageWing(game,w,amount){
+ if(!w||w.dead||!Number.isFinite(w.hp)||!Number.isFinite(amount)||amount<=0)return false;
+ w.hp=Math.max(0,w.hp-amount);w.hit=.23;
+ game.emit('allyWingHit',{slot:w.slot,hp:w.hp,maxHp:w.maxHp,x:w.x,y:w.y});
+ if(!w.hp){w.dead=true;game.explode(w.x,w.y,12,'#81ffd8');game.emit('allyWingLost',{slot:w.slot,x:w.x,y:w.y});}
+ return true;
 }
 export function damageDock(game,amount,point){
  const d=game.orbitalDock;if(!d||d.hp<=0)return false;
@@ -109,7 +120,7 @@ export function damageDock(game,amount,point){
   game.emit('dockFieldHit',{field:d.field,maxField:d.fieldMax,x:point.x,y:point.y});
  }
  const before=d.hp;d.hp=Math.max(0,d.hp-(amount-absorbed));
- if(d.hp<before){d.hit=.25;addWound(d,before-d.hp,point);game.emit('dockHit',{hp:d.hp,maxHp:d.maxHp,x:point.x,y:point.y});}
+ if(d.hp<before){d.damageTaken=(d.damageTaken||0)+before-d.hp;d.hit=.25;addWound(d,before-d.hp,point);game.emit('dockHit',{hp:d.hp,maxHp:d.maxHp,x:point.x,y:point.y});}
  if(d.hp===0)game.emit('dockOffline');
  return true;
 }
@@ -119,7 +130,7 @@ export function updateDock(game,dt){
  d.hit=Math.max(0,d.hit-dt);
  if(d.repair){d.fieldHit=Math.max(0,d.fieldHit-dt);updateReconstruction(game,d,dt);}
  // Damaged propulsion has a continuous, bounded velocity rather than jumping between poses.
- if(game.extendedCampaign&&game.stage<=1&&d.hp>0){
+ if(game.extendedCampaign&&d.repair&&d.hp>0){
   const damage=Math.max(0,Math.min(1,1-d.hp/d.maxHp)),t=game.time;
   const tx=damage*(48*Math.sin(t*.83)+22*Math.sin(t*1.91));
   const ty=damage*(36+24*Math.sin(t*1.13));
@@ -133,19 +144,20 @@ export function updateDock(game,dt){
   const max=game.stageTime>16?2:1;
   for(const e of game.enemies){
    if(count>=max)break;
-   if(e.dead||e.dockRaider||e.hiveWing||e.hp<=0||Math.hypot(e.x-d.x,e.y-d.y)>810)continue;
+   if(e.dead||e.dockRaider||e.hiveWing||e.interceptCourier||e.raidTarget||e.hp<=0||Math.hypot(e.x-d.x,e.y-d.y)>810)continue;
    e.dockRaider=true;count++;
   }
  }
  const total=d.launches;
  if(d.hp>0&&activeDistance<1250&&total<2&&game.stageTime>=(game.contactMission?[4,13]:[5,16])[total]){
   d.launches++;const {x,y}=dockLaunchPoint(d,total);
-  d.wings.push({slot:total,x,y,vx:0,vy:-125,r:10,angle:-Math.PI/2,launchAt:game.time,launchX:x,launchY:y,fire:1.12});
+  d.wings.push({slot:total,x,y,vx:0,vy:-125,r:10,angle:-Math.PI/2,launchAt:game.time,launchX:x,launchY:y,fire:1.12,...(d.repair?{hp:60,maxHp:60,dead:false,hit:0}:{})});
   game.emit('dockLaunch',{count:d.launches});
   game.orbitBriefUntil=game.time+2.8;
  }
- const commanded=game.mode==='campaign',allocation=wingAllocation(d.wings.length,d.wingAttack,d.wingRecall);
- for(const [index,w] of d.wings.entries()){
+ const living=d.wings.filter(w=>!w.dead),commanded=game.mode==='campaign',allocation=wingAllocation(living.length,d.wingAttack,d.wingRecall);
+ for(const [index,w] of living.entries()){
+  w.hit=Math.max(0,(w.hit||0)-dt);
   const age=game.time-w.launchAt,side=w.slot?1:-1;
   const regroup=commanded&&d.wingRecall,strike=commanded&&index>=allocation.guard;
   w.assignment=regroup?'recall':strike?'strike':'guard';
@@ -157,14 +169,16 @@ export function updateDock(game,dt){
   let ty=regroup?d.y-54:strike?p.y-Math.cos(p.angle||0)*45:d.y-140,best=regroup?0:330,target=null;
   if(d.combat&&d.hp>0&&!regroup)for(const e of game.enemies){const gap=Math.hypot(e.x-w.x,e.y-w.y);if(e.dead||e.warning>0||e.hp<=0||Math.hypot(e.x-anchor.x,e.y-anchor.y)>450||gap>=best)continue;best=gap;target=e;}
   if(pursuit&&Math.hypot(courier.x-p.x,courier.y-p.y)<780&&Math.hypot(courier.x-w.x,courier.y-w.y)<640)target=courier;
+  const matrix=game.hostileCarrier,assault=strike&&game.interceptMission?.command?.phase==='capital'&&matrix&&!matrix.dead;
+  if(assault&&!target){target=matrix;w.mission='Assalto à matriz';}
   if(age<.91){tx=w.x;ty=w.y-120;}
-  else if(target){tx=target.x+side*56;ty=target.y-35;}
+  else if(target){if(target===matrix){const a=Math.atan2(w.y-matrix.y,w.x-matrix.x)+side*.35;tx=matrix.x+Math.cos(a)*(matrix.r+110);ty=matrix.y+Math.sin(a)*(matrix.r+110);}else{tx=target.x+side*56;ty=target.y-35;}}
   else if(!regroup){tx+=Math.sin(age*1.1+w.slot)*36;ty+=Math.cos(age*.75)*26;}
   const dx=tx-w.x,dy=ty-w.y,gap=Math.hypot(dx,dy)||1,pace=Math.min(strike?Math.max(190,Math.min(280,p.speed||190)):190,gap*3);
   thrust(w,dx/gap*pace,dy/gap*pace,510,dt);
   const a=target?Math.atan2(target.y-w.y,target.x-w.x):Math.atan2(dy,dx);
   aimHull(w,a,7,dt);w.fire=Math.max(0,w.fire-dt);
-  if(target&&age>1.05&&w.fire===0){
+  if(target&&age>1.05&&w.fire===0&&Math.hypot(target.x-w.x,target.y-w.y)<(target.r||10)+400){
    const x=w.x+Math.cos(a)*12,y=w.y+Math.sin(a)*12;
    game.bullets.push({x,y,px:x,py:y,vx:Math.cos(a)*720,vy:Math.sin(a)*720,r:2,life:.56,damage:10,escort:true,color:'#81ffd8'});
    w.fire=.85+w.slot*.12;

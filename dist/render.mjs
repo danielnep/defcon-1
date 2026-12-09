@@ -621,6 +621,7 @@ export class Renderer{
  }
  drawDefenseWings(game){
   for(const e of game.orbitalDock?.wings||[]){
+   if(e.dead)continue;
    const p=this.pos(e.x,e.y);if(!this.visible(p,45))continue;
    const scale=clamp(.31+(game.time-e.launchAt)*.68,.31,1),c=this.c;this.glow(p.x,p.y,32*scale,'mint',.22);
    c.save();c.translate(p.x,p.y);c.scale(scale,scale);c.rotate(e.angle);this.exhaust(12,.85,'mint','player');this.ship(c,12,'player',0);c.restore();
@@ -699,7 +700,7 @@ export class Renderer{
     c.strokeStyle='#f6b3d9a1';c.beginPath();c.moveTo(z.x,z.y);c.lineTo(k.x,k.y);c.stroke();circle(c,k.x,k.y,1.35,'#ffe1f1');
    }
   }
-  for(const e of d.wings){if(game.time-e.launchAt>1.25)continue;const k=project(e);c.strokeStyle='#8fd8ff8f';c.beginPath();c.moveTo(a.x,a.y);c.lineTo(k.x,k.y);c.stroke();circle(c,k.x,k.y,1.2,'#aff1ff');}
+  for(const e of d.wings){if(e.dead||game.time-e.launchAt>1.25)continue;const k=project(e);c.strokeStyle='#8fd8ff8f';c.beginPath();c.moveTo(a.x,a.y);c.lineTo(k.x,k.y);c.stroke();circle(c,k.x,k.y,1.2,'#aff1ff');}
   polygon(c,[[pl.x,pl.y-4],[pl.x+3,pl.y+3],[pl.x,pl.y+2],[pl.x-3,pl.y+3]],'#f7ffff','#7fa9db');
   f(pl,6,13,'VOCÊ','#e0f5ff');c.restore();
  }

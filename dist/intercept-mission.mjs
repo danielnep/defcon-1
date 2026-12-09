@@ -1,8 +1,8 @@
 import {beforeMissionEvent,courierNotice} from './mission-notices.mjs';
-import {spawnHostileCarrier} from './hostile-carrier.mjs';
+import {spawnHostileCarrier,dispatchCommandWave,rebalanceCommandWave} from './hostile-carrier.mjs';
 import {thrust,aimHull} from './navigation.mjs';
 const launchAt=2.7;
-export function createIntercept(){return {courier:null,destination:null,escorts:[],sentAt:null,clearAt:null,result:null,route:[],routeIndex:0,transfers:0,relay:null,nextRelayAt:0};}
+export function createIntercept(){return {courier:null,destination:null,escorts:[],sentAt:null,clearAt:null,result:null,route:[],routeIndex:0,transfers:0,relay:null,nextRelayAt:0,reportSerial:0,command:null};}
 export function updateIntercept(g){
  const m=g.interceptMission;
  if(!m||m.courier||g.campaignScreen?.ready===false||g.stageTime<launchAt||g.state!=='playing')return;
@@ -33,7 +33,7 @@ export function updateIntercept(g){
 }
 export function moveCourier(g,e,dt){
  const m=g.interceptMission,elapsed=g.stageTime-m.sentAt,h=m.destination;
- if(!h||h.dead)return;
+ if(!h||h.dead||m.result)return;
  let destination=h;
  if(g.extendedCampaign){
   const waypoint=m.route[m.routeIndex];
@@ -46,7 +46,7 @@ export function moveCourier(g,e,dt){
   if(!m.relay&&m.transfers<2&&g.time>=m.nextRelayAt&&Math.hypot(g.player.x-e.x,g.player.y-e.y)<500&&Math.hypot(h.x-e.x,h.y-e.y)>350){
    const eligible=m.escorts.filter(s=>s!==e&&!s.dead&&s.hp>0&&s.warning<=0&&Math.hypot(s.x-e.x,s.y-e.y)<640);
    eligible.sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y));
-   if(eligible.length){m.relay={ship:eligible[0],expires:g.time+6};eligible[0].courierRelay=true;}
+   if(eligible.length&&beforeMissionEvent(g,"courier:relay:"+m.reportSerial+":"+m.transfers,{title:"Possível transferência do sinal",copy:"Uma escolta está se aproximando do Mensageiro.",tone:"intel"})){m.relay={ship:eligible[0],expires:g.time+6};eligible[0].courierRelay=true;}
   }
  }
  const dx=destination.x-e.x,dy=destination.y-e.y,range=Math.hypot(dx,dy);
@@ -105,10 +105,65 @@ export function settleIntercept(g){
  }else if(m.destination&&m.courier.warning<=0&&Math.hypot(m.courier.x-m.destination.x,m.courier.y-m.destination.y)<=m.destination.r+24)return m.result='escaped';
  return null;
 }
+const alive=e=>!e.dead&&e.hp>0;
+function raidBaseline(g){return {damage:g.orbitalDock.damageTaken||0,pilot:g.player.hp+g.player.shield,wings:g.orbitalDock.wings.reduce((n,w)=>n+(w.hp||0),0)};}
+function launchSecondaryReport(g,m,c,ship){
+ const h=m.destination,dx=h.x-ship.x,dy=h.y-ship.y,n=Math.hypot(dx,dy)||1;
+ m.reportSerial++;m.transfers=0;m.relay=null;m.nextRelayAt=g.time+2.5;
+ m.courier=ship;m.sentAt=g.stageTime;m.clearAt=null;m.result=null;m.routeIndex=0;
+ m.route=[{x:ship.x+dx*.40-dy/n*210,y:ship.y+dy*.40+dx/n*210},{x:ship.x+dx*.72+dy/n*180,y:ship.y+dy*.72-dx/n*180}];
+ Object.assign(ship,{interceptCourier:true,courierEscort:0,dockRaider:false,orbitalRaider:false,raidTarget:'pilot',weapon:null,counterFire:2.2,carrier:false});
+ m.escorts=c.active.filter(e=>e!==ship&&alive(e));
+ c.resumePhase=c.phase;c.phase='report';c.attempts++;
+ g.emit('interceptLaunch',{report:m.reportSerial+1});
+}
+// Existing mission owns the entire bounded response; no second spawn director or auto-victory.
+export function stepInterceptCommand(g,outcome){
+ const m=g.interceptMission,h=m?.destination;
+ if(!g.extendedCampaign||!m||!h)return false;
+ if(outcome){
+  if(m.relay){m.relay.ship.courierRelay=false;m.relay=null;}
+  if(outcome==='escaped'){m.courier.docked=true;m.courier.dead=true;g.emit('courierDelivered',{report:m.reportSerial+1});}
+  else if(h.dead&&alive(m.courier)){Object.assign(m.courier,{interceptCourier:false,courierEscort:1,weapon:'bolt',fire:1.8});}
+  if(!m.command)m.command={phase:'fighters',attempts:1,reports:outcome==='escaped'?1:0,waves:0,active:[],awaiting:true,nextAt:g.time+1.4,extra:false,baseline:raidBaseline(g)};
+  else if(m.command.phase==='report'){
+   const c=m.command;c.phase=c.resumePhase;
+   if(outcome==='escaped'){c.reports++;c.extra=true;}
+  }
+ }
+ const c=m.command;if(!c||c.phase==='report')return false;
+ const unresolved=g.enemies.filter(e=>alive(e)&&(e.phaseOneRaider||e.courierEscort||e.interceptCourier));
+ if(h.dead)return unresolved.length===0;
+ if(c.phase==='capital')return false;
+ if(c.awaiting){
+  if(g.time<c.nextAt)return false;
+  if(c.phase==='capitalPending'){
+   if(!beforeMissionEvent(g,'phase1:capital',{title:'Matriz exposta',copy:'As alas inimigas foram repelidas. Ataque o casco junto dos caças aliados.',tone:'alert'}))return false;
+   c.phase='capital';c.awaiting=false;h.alarm??=g.time;h.nextShot=g.time+1.3;h.nextWing=Infinity;g.emit('capitalAssault');return false;
+  }
+  const types=c.phase==='medium'?['hunter','gunner','tank']:c.waves>0?['scout','hunter','scout']:c.reports?['scout','scout','scout','hunter','scout']:['scout','scout','hunter'];
+  if(!beforeMissionEvent(g,'phase1:wave:'+c.waves,{title:c.phase==='medium'?'Naves intermediárias a caminho':'Nova ala de ataque',copy:c.reports?'A matriz recebeu informações. Proteja o cargueiro e os caças.':'A matriz reage às perdas. Intercepte a nova ala.',tone:'alert'}))return false;
+  c.active=dispatchCommandWave(g,h,types,c.waves,c.reports);c.waves++;c.awaiting=false;c.baseline=raidBaseline(g);c.waveAt=g.time;return false;
+ }
+ rebalanceCommandWave(g,c);
+ if(c.phase==='fighters'&&c.attempts<2&&g.time-c.waveAt>=3){
+  const now=raidBaseline(g),success=now.damage-c.baseline.damage>=8||c.baseline.pilot-now.pilot>=18||c.baseline.wings-now.wings>=12;
+  const ship=c.active.find(e=>alive(e)&&e.warning<=0&&(e.type==='scout'||e.type==='hunter'));
+  if(success&&ship&&beforeMissionEvent(g,'phase1:report:'+c.attempts,{title:'Novo relatório hostil detectado',copy:'Um caça tenta levar à matriz informações sobre os danos causados.',tone:'intel'})){launchSecondaryReport(g,m,c,ship);return false;}
+ }
+ if(unresolved.length)return false;
+ c.awaiting=true;c.nextAt=g.time+1.4;
+ if(c.phase==='fighters'&&c.extra){c.extra=false;}
+ else if(c.phase==='fighters')c.phase='medium';
+ else c.phase='capitalPending';
+ return false;
+}
 export function interceptStatus(g){
  const m=g.interceptMission;
+ const c=m.command;
+ if(c&&c.phase!=='report')return c.phase==='capital'?'Destrua a matriz com os aliados':c.phase==='capitalPending'?'Prepare o assalto à matriz':c.phase==='medium'?'Intercepte as naves intermediárias':'Proteja o cargueiro · Repila os caças';
  if(m.clearAt!==null)return 'Sinal bloqueado';
  if(!m.courier)return 'Busque o sinal hostil';
- const h=m.destination,c=m.courier;
- return h?`Intercepte o mensageiro · ${Math.max(0,Math.round(Math.hypot(c.x-h.x,c.y-h.y)-h.r))} u da baia`:'Intercepte o mensageiro';
+ const h=m.destination,carrier=m.courier;
+ return h?`Intercepte o mensageiro · ${Math.max(0,Math.round(Math.hypot(carrier.x-h.x,carrier.y-h.y)-h.r))} u da baia`:'Intercepte o mensageiro';
 }

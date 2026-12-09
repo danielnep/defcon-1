@@ -29,3 +29,11 @@ test('checkpoint round trip preserves the carrier position, damage, shield, repa
  assert.deepEqual({x:resumed.player.x,y:resumed.player.y},dockLaunchPoint(resumed.orbitalDock));
  const old=resumed.dockCheckpoint();assert.equal(resumed.restoreDockCheckpoint({...snapshot,x:NaN}),false);assert.deepEqual(resumed.dockCheckpoint(),old);
 });
+test('saved hostile capital preserves identity variant and world position, without creating another hull',async()=>{
+ const {spawnHostileCarrier,hitHostileCarrier}=await import('../dist/hostile-carrier.mjs');
+ const g=make(),h=spawnHostileCarrier(g);h.x=819;h.y=-3350;hitHostileCarrier(g,28);
+ const save=JSON.parse(JSON.stringify(g.dockCheckpoint())),r=make({stage:1});
+ assert.equal(r.restoreDockCheckpoint(save),true);
+ assert.deepEqual(r.dockCheckpoint().hostile,save.hostile);
+ assert.equal(spawnHostileCarrier(r),null);
+});

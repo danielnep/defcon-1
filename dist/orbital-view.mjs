@@ -95,7 +95,7 @@ export function earthChannelArrival(game){
  const dock=game.orbitalDock;
  if(game.mode!=='campaign'||!(dock?.hp>0))return null;
  for(let i=dock.wings.length-1;i>=0;i--){
-  const wing=dock.wings[i],age=game.time-wing.launchAt;
+  const wing=dock.wings[i],age=game.time-wing.launchAt;if(wing.dead)continue;
   if(age>=0&&age<EARTH_CHANNEL_SPAN)return {age,slot:wing.slot};
  }
  return game.stage===0&&game.playerLaunch&&game.time>=0&&game.time<.74?{age:game.time,slot:null}:null;

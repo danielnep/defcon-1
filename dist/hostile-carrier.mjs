@@ -15,14 +15,23 @@ export function spawnHostileCarrier(g){
  const x=opening?side*390:p.x+Math.cos(a)*range,y=opening?(continuous?-2600:-1400):p.y+Math.sin(a)*range;
  return g.hostileCarrier={id:'hive-carrier',variant:v,x,y,side,baseX:x,baseY:y,r:continuous?v.r*1.30:v.r,vx:0,vy:0,angle:Math.PI/2,hp:v.hp,maxHp:v.hp,warning:0,hit:0,alarm:null,nextWing:Infinity,wingCount:0,cycles:0,dead:false,nextShot:g.time+3,raidSent:false,created:g.time};
 }
+export function snapshotHostileCarrier(h){
+ if(!h)return null;
+ return {variant:h.variant.id,x:h.x,y:h.y,baseX:h.baseX,baseY:h.baseY,vx:h.vx,vy:h.vy,angle:h.angle,r:h.r,hp:h.hp,side:h.side,alarm:h.alarm!==null,dead:h.dead,wingCount:h.wingCount,cycles:h.cycles,pilotDamage:h.pilotDamage||0};
+}
+export function restoreHostileCarrier(game,s){
+ const variant=carrierVariants.find(v=>v.id===s?.variant);
+ if(!variant||!['x','y','baseX','baseY','vx','vy','angle','r','hp','wingCount','cycles','pilotDamage'].every(k=>Number.isFinite(s[k])&&Math.abs(s[k])<1e7)||s.hp<0||s.hp>variant.hp||s.r<variant.r||s.r>variant.r*1.31||![-1,1].includes(s.side)||!!s.dead!==(s.hp===0))return null;
+ return {id:'hive-carrier',variant,x:s.x,y:s.y,baseX:s.baseX,baseY:s.baseY,vx:s.vx,vy:s.vy,angle:s.angle,r:s.r,hp:s.hp,maxHp:variant.hp,side:s.side,warning:0,hit:0,alarm:s.alarm?game.time:null,dead:s.dead,wingCount:s.wingCount,cycles:s.cycles,pilotDamage:s.pilotDamage,nextWing:Infinity,nextShot:game.time+2,created:game.time,raidSent:true};
+}
 export function hitHostileCarrier(g,damage,driver='pilot',h=g.hostileCarrier){
- if(!h||h.dead||!Number.isFinite(damage)||damage<=0||driver==='ally')return false;
+ if(!h||h.dead||!Number.isFinite(damage)||damage<=0||driver==='ally'&&g.interceptMission?.command?.phase!=='capital')return false;
  const factor=driver==='pulse'?.26:g.time<h.bayUntil?.63:.43;
  const hpBefore=h.hp;h.hp=Math.max(0,h.hp-Math.max(1,Math.round(damage*factor)));h.hit=.24;
  if(g.mode==='campaign'&&(driver==='pilot'||driver==='pulse'))h.pilotDamage=(h.pilotDamage||0)+hpBefore-h.hp;
  if(h.alarm===null){
   h.alarm=g.time;h.nextWing=g.time+.60;
-  g.emit('hiveAlarm',{x:h.x,y:h.y,variant:h.variant.id});
+  g.emit(g.extendedCampaign&&g.interceptMission?'hiveEngaged':'hiveAlarm',{x:h.x,y:h.y,variant:h.variant.id});
  }
  if(h.hp===0){
   h.dead=true;h.defeatedAt=g.time;h.nextWing=Infinity;
@@ -57,6 +66,50 @@ function dispatchHiveWing(g,h,raid=false){
  h.wingCount+=count;h.cycles++;if(!raid)h.nextWing=g.time+4.6;h.bayUntil=g.time+1.65;
  g.emit('hiveWing',{count,fromBay:true,x:h.x,y:h.y});
  g.orbitBriefUntil=g.time+2.8;
+}
+// Finite campaign sorties use the existing bay-launch and squad contracts.
+export function dispatchCommandWave(g,h,types,ordinal,reportCount){
+ if(!h||h.dead)return [];
+ const dock=g.orbitalDock,pilot=g.player,wings=dock.wings.filter(w=>!w.dead);
+ const weakened=dock.hp/dock.maxHp<.65||reportCount>0;
+ const targets=types.map((_,i)=>i===0?'dock':i===1&&wings.length?'wing':i===2?'pilot':weakened&&i%2===1?'dock':'pilot');
+ const result=[];
+ for(const [i,type] of types.entries()){
+  const target=targets[i],wing=target==='wing'?wings[i%wings.length]:null,anchor=target==='dock'?dock:wing||pilot;
+  const bearing=Math.atan2(h.y-anchor.y,h.x-anchor.x),slot=i-(types.length-1)/2;
+  const x=anchor.x+Math.cos(bearing)*420-Math.sin(bearing)*slot*88,y=anchor.y+Math.sin(bearing)*420+Math.cos(bearing)*slot*88;
+  const a=Math.atan2(y-h.y,x-h.x),bay={x:h.x+Math.cos(a)*h.r*.79,y:h.y+Math.sin(a)*h.r*.79};
+  const e=g.spawnEnemy(type,x,y),duration=Math.max(1.6,Math.min(5,Math.hypot(x-bay.x,y-bay.y)/530))+i*.12;
+  Object.assign(e,{hiveWing:true,phaseOneRaider:true,raidTarget:target,raidWingSlot:wing?.slot,dockRaider:target==='dock',orbitalRaider:target==='dock',warning:duration,entryDuration:duration,orbitalEntry:launchRoute(bay,{x,y},slot*75),angle:a,aimAngle:a,fire:1.7+i*.22});
+  if(target==='pilot')e.squad={id:'phase-one-'+ordinal,heading:bearing,slot,count:types.length,pattern:h.variant.pattern,started:g.time,fireAt:g.time+duration+1};
+  result.push(e);
+ }
+ h.wingCount+=result.length;h.cycles++;h.bayUntil=g.time+1.8;
+ g.emit('hiveWing',{count:result.length,fromBay:true,x:h.x,y:h.y});return result;
+}
+export function rebalanceCommandWave(g,command){
+ if(g.time<(command.nextBalance||0))return;
+ command.nextBalance=g.time+2.8;
+ const d=g.orbitalDock,p=g.player,ships=command.active.filter(e=>!e.dead&&e.hp>0&&e.warning<=0&&!e.interceptCourier&&!e.courierRelay);
+ if(!ships.length)return;
+ const wings=d.wings.filter(w=>!w.dead&&w.hp>0);
+ // The same hull/pilot/wing state drives allocation, with no hidden damage or HP bonus.
+ const dockWeak=d.hp/d.maxHp<.65, pilotWeak=p.hp/p.maxHp<.45;
+ let dockSlots=d.hp>0?(ships.length>=2?Math.max(1,Math.round(ships.length*(dockWeak?.6:.32))):dockWeak?1:0):0;
+ const wingSlots=wings.length&&ships.length>=3&&!dockWeak?1:0;
+ dockSlots=Math.min(dockSlots,Math.max(0,ships.length-wingSlots-(ships.length>1||pilotWeak?1:0)));
+ const current=(e,target)=>e.raidTarget===target?0:1;
+ // Preserve existing assignments where possible; closest viable ships change jobs first.
+ const free=[...ships],assign=(target,anchor,n,wing=null)=>{
+  free.sort((a,b)=>(current(a,target)-current(b,target))*500+close(a,anchor)-close(b,anchor));
+  for(const e of free.splice(0,n)){
+   e.raidTarget=target;e.raidWingSlot=wing?.slot;e.dockRaider=target==='dock';e.orbitalRaider=target==='dock';
+   if(target!=='pilot')delete e.squad;
+  }
+ };
+ assign('dock',d,dockSlots);
+ if(wingSlots){const wing=wings.reduce((a,b)=>a.hp/b.maxHp<=b.hp/b.maxHp?a:b);assign('wing',wing,wingSlots,wing);}
+ assign('pilot',p,free.length);
 }
 export function updateHostileCarrier(g,dt){
  if(g.mode==='flight'||g.mode==='campaign'&&g.stage>=4)return;
@@ -103,5 +156,5 @@ export function updateHostileCarrier(g,dt){
   for(const side of [-1,1])g.fireHostile(h.x+side*57,h.y+43,a+side*.15,238,4,'bullet',5);
   h.nextShot=g.time+3.7;g.emit('enemyShot');
  }
- if(!g.contactMission&&h.alarm!==null&&h.wingCount<(g.mode==='duel'?10:24)&&g.time>=h.nextWing&&close(g.player,h)<1250)dispatchHiveWing(g,h);
+ if(!g.contactMission&&!(g.extendedCampaign&&g.interceptMission)&&h.alarm!==null&&h.wingCount<(g.mode==='duel'?10:24)&&g.time>=h.nextWing&&close(g.player,h)<1250)dispatchHiveWing(g,h);
 }
