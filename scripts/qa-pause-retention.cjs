@@ -8,7 +8,7 @@ try{for(const viewport of [{width:430,height:820},{width:1280,height:720}]){
 const ctx=await b.newContext({viewport,deviceScaleFactor:1,hasTouch:viewport.width<500,isMobile:viewport.width<500,serviceWorkers:'block'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
 await p.goto('http://127.0.0.1:'+server.address().port+'/?layout='+(viewport.width<500?'mobile':'desktop'));
 await p.evaluate(async()=>{const {Game}=await import('/engine.mjs'),{Renderer}=await import('/render.mjs');const u=Game.prototype.update,d=Renderer.prototype.draw;window.qaDraws=0;window.qaCost=0;Game.prototype.update=function(...a){window.g=this;return u.apply(this,a)};Renderer.prototype.draw=function(...a){window.r=this;const t=performance.now();try{return d.apply(this,a)}finally{qaDraws++;qaCost+=performance.now()-t;}}});
-await p.locator('#start').click();await p.waitForFunction(()=>window.g?.state==='playing'&&window.r?.earthAtlas);
+await p.locator('#start').click();if(await p.locator('#flight-engage').isVisible())await p.locator('#flight-engage').click();await p.waitForFunction(()=>window.g?.state==='playing'&&window.r?.earthAtlas);
 await p.evaluate(()=>{g.player.invul=999;g.player.hp=20;g.player.shield=10;g.asteroidTimer=999;r.floating(g.player.x,g.player.y,'QA', '#ffffff');});
 await p.locator('#pause').click();await p.waitForFunction(()=>g.state==='paused');await p.waitForTimeout(120);
 const initial=await p.evaluate(()=>({t:g.time,visualTime:r.time,labels:r.labels.map(x=>x.life),draws:qaDraws,cost:qaCost,canvas:document.querySelector('#space').toDataURL()}));

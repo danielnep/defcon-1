@@ -8,7 +8,7 @@ try{for(const [viewport,mobile] of [[{width:430,height:820},true],[{width:820,he
  const ctx=await b.newContext({viewport,deviceScaleFactor:1,hasTouch:mobile,isMobile:mobile,serviceWorkers:'block'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.goto('http://127.0.0.1:'+server.address().port+'/?layout='+(mobile?'mobile':'desktop'));
  await p.evaluate(async()=>{const {Game}=await import('/engine.mjs');const update=Game.prototype.update;Game.prototype.update=function(...a){window.g=this;return update.apply(this,a);};});
- await p.locator('#start').click();await p.waitForFunction(()=>window.g?.state==='playing');
+ await p.locator('#start').click();if(await p.locator('#flight-engage').isVisible())await p.locator('#flight-engage').click();await p.waitForFunction(()=>window.g?.state==='playing');
  await p.evaluate(async()=>{const {updateDock}=await import('/orbital-defense.mjs');g.stageTime=14;g.time=14;Object.assign(g.player,{x:g.orbitalDock.x,y:g.orbitalDock.y-100,invul:30});updateDock(g,0);updateDock(g,0);});
  await p.waitForFunction(()=>g.orbitalDock.wings.length===2);
  const rects=await p.evaluate(()=>{const rect=id=>{const e=document.getElementById(id),r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom,right:r.right,visible:!!r.width&&!!r.height&&getComputedStyle(e).display!=='none'};};return {mode:getComputedStyle(document.querySelector('#wing-balance')).writingMode,range:rect('wing-balance'),panel:rect('wing-console'),radar:rect('orbital-minimap'),dash:rect('dash'),guard:rect('wing-guard'),strike:rect('wing-strike'),recall:rect('wing-recall')};});

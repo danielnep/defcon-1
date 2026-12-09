@@ -48,6 +48,7 @@ function hullRockContacts(game,p,cruise,owner='player'){
    // Normal impulse changes trajectory; no snapping of heading or steering input.
    const impulse=closing*(broken?(1-ROCK_IMPACT.breakRetention):1.08);
    p.vx+=nx*impulse;p.vy+=ny*impulse;
+   if(owner==='player'&&!broken)game.noteFlightCollision?.(impulse);
    if(!broken){const offset=Math.max(0,sum-d+.02);p.x+=nx*offset;p.y+=ny*offset;}
    if(rock.shower&&!broken){const massRatio=Math.min(.65,(hullR/rock.r)**2);rock.vx-=nx*impulse*massRatio;rock.vy-=ny*impulse*massRatio;}
    {

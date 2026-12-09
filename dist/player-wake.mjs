@@ -15,7 +15,7 @@ export class PlayerWake {
   if(this.kind!==kind){this.trail.clear();this.kind=kind;this.active=false;this.widthScale=Math.min(1,Math.abs(aftNozzle(kind,SIZE,1,5.8)[1])*2/4.6);}
   const t=game.time; if(t===this.last)return;this.last=t;
   const forward=p.vx*Math.cos(p.angle)+p.vy*Math.sin(p.angle);
-  const active=game.state==='playing'&&(!game.braking||p.dashTime>0)&&forward>=0;
+  const active=game.state==='playing'&&!game.flightAwaiting&&(!game.braking||p.dashTime>0)&&forward>=0;
   // Discontinuities cannot make a long line between separate positions.
   const prev=this.trail.lanes[0][0];
   if(active&&this.active&&prev&&(t-prev.t>.10||Math.hypot(p.x-prev.x,p.y-prev.y)>100)){this.trail.clear();this.active=false;}

@@ -69,7 +69,10 @@ export function separate(ship,game){
  else enemyRockContacts(game,ship);
  for(const other of [game.player,...game.enemies,...game.escorts,game.boss]){
   if(!other||other===ship||other.dead||other.hp<=0||other.warning>0||other.role&&other.role!=='assault')continue;
-  contact(ship,other);
+  if(other===game.player){
+   const vx=other.vx||0,vy=other.vy||0;
+   if(contact(ship,other))game.noteFlightCollision?.(Math.hypot(other.vx-vx,other.vy-vy));
+  }else contact(ship,other);
  }
 }
 export function refreshAsteroids(game){

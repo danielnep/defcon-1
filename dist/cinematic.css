@@ -604,3 +604,16 @@ html[data-layout="mobile"] #hud .hud-top #field-manual{bottom:calc(var(--safe-bo
   top:calc(var(--flight-top) + 24px);
  }
 }
+
+/* Explicit forward drive; only visible before launch or after a hard impact. */
+#hud #flight-engage[hidden]{display:none}
+#hud #flight-engage{
+ position:absolute;left:50%;bottom:calc(126px + var(--safe-bottom));transform:translateX(-50%);
+ z-index:5;min-height:48px;min-width:140px;padding:8px 14px;pointer-events:auto;
+ border:1px solid #9ecaf1a8;border-radius:6px;background:#101c30e8;color:#e8f3ff;
+ font:700 12px/1.2 system-ui,sans-serif;letter-spacing:.06em;white-space:nowrap;
+}
+#hud #flight-engage:focus-visible{outline:2px solid #c8baff;outline-offset:3px}
+@media(orientation:landscape) and (max-height:490px){
+ #hud #flight-engage{bottom:calc(70px + var(--safe-bottom))}
+}

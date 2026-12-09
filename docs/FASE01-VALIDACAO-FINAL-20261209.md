@@ -36,7 +36,7 @@ Base b82d8caa62b118b2e311eb463db746ab0acea243; branch may/fase01-continuidade-20
 | 09 | Polimento e QA integral | Em validação: incorpore 10–15 antes do aceite; desempenho móvel físico e playtest humano pendentes |
 | 10 | Avarias visíveis e proporcionais na nave do jogador | Implementado em candidato; 4 naves e 2 resoluções verificadas, aceite pendente |
 | 11 | Mais inimigos e resistência proporcional à frota aliada | Implementado em candidato; 18 cenários comparativos, playtest e aceite pendentes |
-| 12 | Acionamento do voo pelo jogador e retomada após colisões graves | Pendente; definir transição exata no fluxo de pilotagem |
+| 12 | Acionamento manual e retomada após colisões graves | Implementado em candidato; teclado/toque e colisão real verificados, limiar sujeito a aceite |
 | 13 | Restaurar linha vertical de distribuição da frota no HUD | Implementado em candidato; 5 resoluções e controles verificados, aceite pendente |
 | 14 | Restaurar zoom-in contextual da câmera | Implementado em candidato; teste de câmera real em 3 resoluções, aceite pendente |
 | 15 | Asteroides resistentes ocasionais sob controle do Maestro | Implementado, testes objetivos aprovados; percepção de ritmo a validar no playtest humano |
@@ -105,3 +105,6 @@ Chave defcon1:camera:zoom-in-contextual; dono May; detalhes em [Câmera](FASE01-
 
 ## Checkpoint integrado — lote 10
 Avarias estruturais persistentes nas quatro naves, detalhes em [Avarias](FASE01-AVARIAS-20261209.md). 395/395 testes, smoke, Chromium em duas resoluções; lotes 10, 11, 13 e 14 implementados em candidato e lote 15 integrado de main. Lotes 12 e 09 permanecem abertos; nenhuma publicação própria, sem aceite independente.
+
+## Checkpoint integrado — lote 12
+[Acionamento do voo](FASE01-VOO-MANUAL-20261209.md). 399/399, smoke e Chromium 3 resoluções; 5 resoluções do controle de alas retestadas. Lotes 10–15 implementados no candidato integrado. Portão 09 permanece em validação, sem promoção de main.

@@ -10,7 +10,7 @@ for(const viewport of [{width:430,height:820},{width:1280,height:720}]){
  pg.on('pageerror',e=>errors.push(e.message));
  await pg.goto('http://127.0.0.1:'+server.address().port+'/?layout='+(mobile?'mobile':'desktop'));
  await pg.evaluate(async()=>{const {Game}=await import('/engine.mjs');const old=Game.prototype.update;Game.prototype.update=function(...a){window.qaGame=this;if(!window.qaFreeze)return old.apply(this,a);};});
- await pg.locator('#start').click();await pg.waitForFunction(()=>window.qaGame?.state==='playing');
+ await pg.locator('#start').click();if(await pg.locator('#flight-engage').isVisible())await pg.locator('#flight-engage').click();await pg.waitForFunction(()=>window.qaGame?.state==='playing');
  // Isolate a stable HUD state while the actual RAF, renderer and UI loop continue.
  // Freeze only simulation, not the presentation clock. Do not simulate a human playthrough.
  await pg.evaluate(()=>{const g=qaGame;g.player.invul=999;g.stageTime=8;g.time=8;g.controlBriefUntil=0;g.asteroidTimer=999;g.fireTimer=999;g.player.hp=60;g.player.shield=75;g.player.overloadTime=0;g.player.pulseCd=0;g.player.dashCd=0;g.score=321;window.qaFreeze=true;});

@@ -8,7 +8,7 @@ try{for(const viewport of [{width:430,height:820},{width:1280,height:720}]){
  const mobile=viewport.width<500,ctx=await b.newContext({viewport,deviceScaleFactor:1,hasTouch:mobile,isMobile:mobile,serviceWorkers:'block'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.goto('http://127.0.0.1:'+server.address().port+'/?layout='+(mobile?'mobile':'desktop'));
  await p.evaluate(async()=>{const {Renderer}=await import('/render.mjs');const {Game}=await import('/engine.mjs');const update=Game.prototype.update;Game.prototype.update=function(...a){window.g=this;return update.apply(this,a);};const draw=Renderer.prototype.draw,starfield=Renderer.prototype.starfield;window.drawCount=0;window.tileBuilds=0;Renderer.prototype.draw=function(...args){window.r=this;drawCount++;return draw.apply(this,args);};Renderer.prototype.starfield=function(...args){tileBuilds++;return starfield.apply(this,args);};});
- await p.locator('#start').click();await p.waitForFunction(()=>window.r?.earthAtlas);
+ await p.locator('#start').click();if(await p.locator('#flight-engage').isVisible())await p.locator('#flight-engage').click();await p.waitForFunction(()=>window.r?.earthAtlas);
  await p.locator('#pause').click();await p.waitForTimeout(250);
  const before=await p.evaluate(()=>({draw:drawCount,build:tileBuilds,time:r.time}));
  for(let i=0;i<12;i++){await p.evaluate(()=>window.dispatchEvent(new Event('resize')));await p.waitForTimeout(100);}

@@ -13,7 +13,7 @@ export class PropulsionFX{
   this.clock+=dt;const period=quality<.8?.075:.045;
   if(this.clock<period)return;this.clock%=period;
   const p=game.player;
-  if(!game.braking||p.dashTime>0)this.emit(p,game.ship?.kind||'player',14,p.dashTime>0?1.25:.55,p.overloadTime>0?'gold':'player',p.dashTime>0?'boost':'cruise');
+  if(!game.flightAwaiting&&(!game.braking||p.dashTime>0))this.emit(p,game.ship?.kind||'player',14,p.dashTime>0?1.25:.55,p.overloadTime>0?'gold':'player',p.dashTime>0?'boost':'cruise');
   for(const e of game.enemies)if(!e.dead&&e.warning<=0&&Math.hypot(e.x-p.x,e.y-p.y)<1100)this.emit(e,e.type,e.r*(e.tier===3?.95:e.tier===2?.88:.8),.85,'enemy');
   for(const e of game.escorts)if(e.role==='assault'&&e.hp>0)this.emit(e,e.role,9,.75,'player');
   if(game.boss&&game.boss.hp>0&&game.boss.warning<=0)this.emit(game.boss,'boss',39,1,'enemy');

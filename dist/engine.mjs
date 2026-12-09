@@ -57,13 +57,13 @@ function shotHitDistance(shot,target,stepLength){
   return shot.travel+clamp(contact,0,stepLength);
 }
 export class Game{
-  constructor({mode='campaign',difficulty='pilot',upgrades={},stage=0,random=Math.random,reserveUsed=false,reserveEnabled=false,progression=null,memory=null,runId=null,ship='vanguard',flightModule='standard',flightConfig='original',arsenal='none',anomaly=false,playerAnomalies=anomaly,hazardMap=false,worldSeed=null,orbitalIntro=false,campaignObjectives=false,extendedCampaign=false,coreEscape=false}={}){
+  constructor({mode='campaign',difficulty='pilot',upgrades={},stage=0,random=Math.random,reserveUsed=false,reserveEnabled=false,progression=null,memory=null,runId=null,ship='vanguard',flightModule='standard',flightConfig='original',arsenal='none',anomaly=false,playerAnomalies=anomaly,hazardMap=false,worldSeed=null,orbitalIntro=false,campaignObjectives=false,extendedCampaign=false,coreEscape=false,manualFlight=false}={}){
     this.anomalyMap=hazardMap===true?new AnomalyMap(worldSeed??runId??('defcon:'+mode+':'+Math.floor(random()*2**32).toString(36))):null;
     this.playerAnomalies=this.anomalyMap?.near(0,0)??(playerAnomalies===true&&mode!=='flight'?createPlayerAnomalies():[]);
     this.reserveEnabled=reserveEnabled===true;this.runId=runId;this.rockShowerSeed=worldSeed??runId??('defcon:'+mode);this.flightRecap=new FlightRecap();this.ship=shipSpec(ship);this.flightModule=flightModule;this.flightConfig=flightConfig;const baseFlight=moduleSpec(flightModule),handling=hullHandling(this.ship.id),tuning=flightConfig==='interceptor'?{pace:1.10,shield:.87}:flightConfig==='bastiao'?{pace:.90,shield:1.18}:{pace:1,shield:1};this.flight={...baseFlight,pace:baseFlight.pace*tuning.pace,grip:baseFlight.grip*handling.grip,turn:handling.turn};this.duelSpawned=false;this.duelRival=null;this.gravityField=anomaly===true?{x:55,y:-405,r:160,force:750}:null;this.killsByTier={1:0,2:0,3:0};this.beams=[];this.nextBossAt=70;this.random=random;this.mode=mode;this.difficulty=difficulty in DIFFICULTIES?difficulty:'pilot';this.rules=DIFFICULTIES[this.difficulty];this.upgrades=Object.fromEntries(['hull','cannon','pulse','magnet'].map(k=>[k,clamp(Number(upgrades?.[k])||0,0,3)|0]));this.stage=clamp(stage|0,0,4);this.time=0;this.state='playing';this.events=[];this.score=0;this.kills=0;this.stageKills=0;this.cores=0;this.combo=0;this.comboTimer=0;this.multiplier=1;this.enemies=[];this.bullets=[];this.hostile=[];this.pickups=[];this.particles=[];this.rings=[];this.spawnTimer=.12;this.id=0;this.view={w:430,h:820};this.fireTimer=0;this.trailTimer=0;this.shake=0;this.flash=0;this.boss=null;this.perks={fire:0,damage:0,speed:0,pulse:0};
     this.stageTime=0;this.campaignObjectives=campaignObjectives;this.extendedCampaign=extendedCampaign&&campaignObjectives&&mode==='campaign';this.campaignScreen=this.createCampaignScreen(coreEscape);this.interceptMission=campaignObjectives&&mode==='campaign'&&this.stage===1?createIntercept():null;this.ruptureMission=createRupture(this);this.contactMission=orbitalIntro&&mode==='campaign'&&this.stage===0?createContactMission(this.extendedCampaign):null;this.orbitalDock=createOrbitalDock(this.mode,this.stage);if(this.contactMission)this.orbitalDock.hp=126;if(this.extendedCampaign&&this.stage<=1){this.orbitalDock.r=148;initializeDockRepair(this.orbitalDock);}this.asteroids=[];this.rockLaser=new RockLaser();this.arsenal=arsenal;this.cable=new CableLauncher();if(arsenal==='laser')this.rockLaser.acquired=true;this.asteroidTimer=0;this.capacitorCharge=0;this.bombs=[];this.nearMisses=0;this.encounters=new Encounters();this.powerSlot=0;this.unlockedPowers=0;this.nextPowerTime=Infinity;this.powerReady=0;this.powerEnd=0;this.director=new CombatDirector();this.rewards=new RewardController();this.chainQueue=[];this.chainLinks=[];this.overloadsUsed=0;this.maxChain=0;this.chainCount=0;
     const max=78+15*(this.upgrades.hull||0),maxShield=Math.round(this.ship.shield*tuning.shield)+20*(this.upgrades.hull||0);
-    this.player={x:0,y:0,vx:0,vy:-this.ship.speed,speed:this.ship.speed,r:12,hp:max,maxHp:max,shield:maxShield,maxShield,shieldQuiet:0,shieldWarning:0,angle:-Math.PI/2,turnRate:0,targetId:null,muzzle:0,trail:[],invul:2,dashTime:0,dashCd:0,pulseCd:0,dashX:0,dashY:-1,reserveUsed:!!reserveUsed,reserveFlash:0,overloadTime:0,shieldFlash:0};if(orbitalIntro&&this.orbitalDock){Object.assign(this.player,dockLaunchPoint(this.orbitalDock));this.playerLaunch=true;}this.siegeMission=this.campaignObjectives&&mode==='campaign'&&this.stage===2?createSiege(this.player,this.extendedCampaign):null;this.progression=new Progression(progression);this.unlockedPowers=Math.min(7,progression?.powers??this.progression.index);this.nextPowerTime=this.unlockedPowers<this.progression.index?this.time+15:Infinity;this.escorts=[];this.syncEscorts();this.input={x:0,y:0};this.steering=0;this.braking=false;this.maestro=new Maestro(this,{memory});refreshAsteroids(this);this.coreMission=createCoreMission(this);this.emit('sector',{stage:this.stage});if(this.contactMission)this.emit('contactDistress');if(coreEscape&&this.coreMission)beginEscape(this);else if(this.stage===4&&mode==='campaign'&&!this.campaignScreen)this.spawnBoss();
+    this.player={x:0,y:0,vx:0,vy:-this.ship.speed,speed:this.ship.speed,r:12,hp:max,maxHp:max,shield:maxShield,maxShield,shieldQuiet:0,shieldWarning:0,angle:-Math.PI/2,turnRate:0,targetId:null,muzzle:0,trail:[],invul:2,dashTime:0,dashCd:0,pulseCd:0,dashX:0,dashY:-1,reserveUsed:!!reserveUsed,reserveFlash:0,overloadTime:0,shieldFlash:0};if(orbitalIntro&&this.orbitalDock){Object.assign(this.player,dockLaunchPoint(this.orbitalDock));this.playerLaunch=true;}this.siegeMission=this.campaignObjectives&&mode==='campaign'&&this.stage===2?createSiege(this.player,this.extendedCampaign):null;this.manualFlight=manualFlight===true;this.flightAwaiting=this.manualFlight?'launch':null;this.flightImpact=0;this.flightImpactAt=-Infinity;if(this.flightAwaiting){this.player.vx=0;this.player.vy=0;this.player.speed=0;}this.progression=new Progression(progression);this.unlockedPowers=Math.min(7,progression?.powers??this.progression.index);this.nextPowerTime=this.unlockedPowers<this.progression.index?this.time+15:Infinity;this.escorts=[];this.syncEscorts();this.input={x:0,y:0};this.steering=0;this.braking=false;this.maestro=new Maestro(this,{memory});refreshAsteroids(this);this.coreMission=createCoreMission(this);this.emit('sector',{stage:this.stage});if(this.contactMission)this.emit('contactDistress');if(coreEscape&&this.coreMission)beginEscape(this);else if(this.stage===4&&mode==='campaign'&&!this.campaignScreen)this.spawnBoss();
   }
   emit(type,data={}){if(type==='evolution'&&this.unlockedPowers<7)this.nextPowerTime=Math.min(this.nextPowerTime,this.time+15);
     const duel=this.encounters?.active;
@@ -123,6 +123,19 @@ export class Game{
   get sector(){return SECTORS[Math.min(this.stage,4)];}
   setInput(x,y){const n=Math.hypot(x,y);this.input={x:n>1?x/n:x,y:n>1?y/n:y};this.steering=0;}
   setBrake(on){this.braking=on===true;}
+  startFlight(){
+    if(this.state!=='playing'||!this.flightAwaiting)return false;
+    this.flightAwaiting=null;this.flightImpact=0;this.flightImpactAt=-Infinity;return true;
+  }
+  noteFlightCollision(impulse){
+    if(!this.manualFlight||this.flightAwaiting||this.state!=='playing'||!Number.isFinite(impulse))return false;
+    const cruise=this.ship.speed*this.flight.pace;
+    if(impulse<cruise*.12)return false;
+    if(this.time-this.flightImpactAt>.5)this.flightImpact=0;
+    this.flightImpactAt=this.time;this.flightImpact+=impulse;
+    if(this.flightImpact<cruise*.65)return false;
+    this.flightAwaiting='impact';this.player.dashTime=0;this.player.retroLevel=0;this.player.rcsLevel=0;this.emit('flightInterrupted');return true;
+  }
   setSteer(turn){this.steering=clamp(turn,-1,1);this.input={x:0,y:0};}
   forwardTarget(){
     const p=this.player,fx=Math.cos(p.angle),fy=Math.sin(p.angle);let target=null,best=720;
@@ -136,8 +149,8 @@ export class Game{
   }
   pause(){if(this.state==='playing'){this.state='paused';this.setInput(0,0);return true;}return false;}
   resume(){if(this.state==='paused'){this.state='playing';return true;}return false;}
-  dash(){const p=this.player;if(this.state!=='playing'||p.dashCd>0)return false;p.dashX=Math.cos(p.angle);p.dashY=Math.sin(p.angle);p.dashTime=.22;p.dashCd=this.dashMax;p.invul=Math.max(p.invul,.45);this.emit('dash');return true;}
-  pulse(){const p=this.player;if(this.state!=='playing'||p.pulseCd>0)return false;if(transmit(this))return true;p.pulseCd=this.pulseMax;const radius=this.pulseRadius;this.rings.push({x:p.x,y:p.y,r:0,max:radius,life:.65,total:.65,color:'#95e7f4'});for(const e of this.enemies){if(e.dead||e.warning>0||dist(p,e)>radius+e.r)continue;this.damageEnemy(e,this.pulseDamage);if(this.progression.levels.pulse>=2)e.slow=2;const a=Math.atan2(e.y-p.y,e.x-p.x);e.x+=Math.cos(a)*55;e.y+=Math.sin(a)*55;}for(const hive of hiveFleet(this))if(!hive.dead&&dist(p,hive)<radius+hive.r)hitHostileCarrier(this,this.pulseDamage,'pulse',hive);if(this.boss&&dist(p,this.boss)<radius+this.boss.r)this.damageBoss(95+(this.progression.levels.pulse-1)*25);if(this.progression.levels.pulse>=2)this.bombs=this.bombs.filter(b=>dist(p,b)>radius);this.hostile=this.hostile.filter(b=>dist(p,b)>radius);p.invul=Math.max(p.invul,.55);this.shake=5;this.emit('pulse');return true;}
+  dash(){const p=this.player;if(this.state!=='playing'||this.flightAwaiting||p.dashCd>0)return false;p.dashX=Math.cos(p.angle);p.dashY=Math.sin(p.angle);p.dashTime=.22;p.dashCd=this.dashMax;p.invul=Math.max(p.invul,.45);this.emit('dash');return true;}
+  pulse(){const p=this.player;if(this.state!=='playing'||this.flightAwaiting==='launch'||p.pulseCd>0)return false;if(transmit(this))return true;p.pulseCd=this.pulseMax;const radius=this.pulseRadius;this.rings.push({x:p.x,y:p.y,r:0,max:radius,life:.65,total:.65,color:'#95e7f4'});for(const e of this.enemies){if(e.dead||e.warning>0||dist(p,e)>radius+e.r)continue;this.damageEnemy(e,this.pulseDamage);if(this.progression.levels.pulse>=2)e.slow=2;const a=Math.atan2(e.y-p.y,e.x-p.x);e.x+=Math.cos(a)*55;e.y+=Math.sin(a)*55;}for(const hive of hiveFleet(this))if(!hive.dead&&dist(p,hive)<radius+hive.r)hitHostileCarrier(this,this.pulseDamage,'pulse',hive);if(this.boss&&dist(p,this.boss)<radius+this.boss.r)this.damageBoss(95+(this.progression.levels.pulse-1)*25);if(this.progression.levels.pulse>=2)this.bombs=this.bombs.filter(b=>dist(p,b)>radius);this.hostile=this.hostile.filter(b=>dist(p,b)>radius);p.invul=Math.max(p.invul,.55);this.shake=5;this.emit('pulse');return true;}
   entryPoint(angle,margin=170){const p=this.player,dx=Math.cos(angle),dy=Math.sin(angle),rx=this.view.w*.5/Math.max(.01,Math.abs(dx)),ry=this.view.h*(dy<0?.56:.44)/Math.max(.01,Math.abs(dy)),distance=Math.min(rx,ry)+margin;return {x:p.x+dx*distance,y:p.y+dy*distance};}
   hostileEntry(angle,roll=this.random()){
     const margin=roll<.87?130:roll<.97?4:-72;
@@ -244,7 +257,7 @@ export class Game{
     const d=this.orbitalDock,p=this.player;
     if(!d?.hp)return false;
     Object.assign(p,dockLaunchPoint(d),{vx:d.vx||0,vy:(d.vy||0)-this.ship.speed,angle:-Math.PI/2,turnRate:0,dashTime:0,dashX:0,dashY:-1,trail:[],targetId:null,muzzle:0});
-    this.setInput(0,0);this.dockLaunchAt=this.time;return true;
+    this.setInput(0,0);if(this.flightAwaiting==='launch'){p.vx=0;p.vy=0;p.speed=0;}else{this.flightAwaiting=null;this.flightImpact=0;this.flightImpactAt=-Infinity;}this.dockLaunchAt=this.time;return true;
   }
   resolvePlayerDefeat(source){
     const p=this.player;if(this.state!=='playing'||p.hp>0)return;
@@ -304,7 +317,7 @@ export class Game{
     let live=0;for(const fx of this.particles)if(Number.isFinite(fx.life)&&fx.life>0&&Number.isFinite(fx.x)&&Number.isFinite(fx.y)&&Math.hypot(fx.x-this.player.x,fx.y-this.player.y)<2600)this.particles[live++]=fx;this.particles.length=live;
     this.rings=this.rings.filter(r=>r.life>0).slice(-48);this.pickups=this.pickups.filter(r=>r.life>0).slice(-128);this.chainLinks=this.chainLinks.filter(r=>r.life>0).slice(-64);
   }
-  update(dt){if(this.state!=='playing')return;if(this.coreMission?.phase==='transmitting'){finishTransmission(this);return;}dt=clamp(dt,0,.04);this.time+=dt;this.stageTime+=dt;if(this.mode!=='flight')this.maestro.update(dt);this.asteroidTimer-=dt;if(this.asteroidTimer<=0){refreshAsteroids(this);this.asteroidTimer=.5;}if(this.mode!=='flight')this.progression.tick(dt,this);
+  update(dt){if(this.state!=='playing'||this.flightAwaiting==='launch')return;if(this.coreMission?.phase==='transmitting'){finishTransmission(this);return;}dt=clamp(dt,0,.04);this.time+=dt;this.stageTime+=dt;if(this.mode!=='flight')this.maestro.update(dt);this.asteroidTimer-=dt;if(this.asteroidTimer<=0){refreshAsteroids(this);this.asteroidTimer=.5;}if(this.mode!=='flight')this.progression.tick(dt,this);
     if(this.time>=this.nextPowerTime&&this.unlockedPowers<Math.min(7,this.progression.index)){
       this.powerSlot=this.unlockedPowers++;this.nextPowerTime=this.unlockedPowers<this.progression.index?this.time+30:Infinity;
       this.emit('powerUnlocked',{slot:this.powerSlot});
@@ -324,7 +337,7 @@ export class Game{
     if(control>.03){const wanted=Math.atan2(this.input.y,this.input.x),delta=Math.atan2(Math.sin(wanted-p.angle),Math.cos(wanted-p.angle));turn=clamp(delta*15*this.flight.turn,-maxTurn,maxTurn)*Math.min(1,control*2.5);}
     if(gravity)turn=turn*gravity.control+(gravity.torsion||0);
     p.angle=Math.atan2(Math.sin(p.angle+turn*dt),Math.cos(p.angle+turn*dt));p.turnRate+=(turn-p.turnRate)*(1-Math.exp(-dt*12));p.muzzle=Math.max(0,p.muzzle-dt);
-    const wantedSpeed=p.dashTime>0?920:(this.ship.speed+this.perks.speed*20)*this.flight.pace;p.speed+=(wantedSpeed-p.speed)*(1-Math.exp(-dt*18));flightThrust(p,p.angle,p.speed,p.dashTime>0,dt,this.flight.grip,this.braking,true);
+    const wantedSpeed=p.dashTime>0?920:(this.ship.speed+this.perks.speed*20)*this.flight.pace;p.speed+=(wantedSpeed-p.speed)*(1-Math.exp(-dt*18));if(this.flightAwaiting==='impact'&&!this.braking){p.retroLevel=p.rcsLevel=0;p.x+=p.vx*dt;p.y+=p.vy*dt;}else flightThrust(p,p.angle,p.speed,p.dashTime>0,dt,this.flight.grip,this.braking,true);
     if(gravity){afterPlayerGravity(this,gravity.previous);if(this.state!=='playing')return;}
     updateAsteroidShowers(this,dt);this.cable.step(this,dt);playerRockContacts(this);if(this.state!=='playing')return;this.rockLaser.updatePlayer(this);
     if(this.orbitalDock)updateDock(this,dt);
