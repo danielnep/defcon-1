@@ -13,6 +13,26 @@ Direção: Daniel, 09/12/2026. Os 12 itens selecionados são critérios obrigat�
 - [ ] Identidade visual, câmera e efeitos anteriores foram preservados.
 - [ ] Desempenho permanece estável durante batalhas prolongadas.
 
+## Verificação técnica dos 12 critérios (não é aceite independente)
+Revisão-base ba51fff, correção de cache e suíte integral desta revisão. Os campos oficiais acima permanecem reservados ao aceite final; esta coluna documenta a evidência objetiva disponível, sem criar fila nova.
+
+| Critério | Evidência técnica | Limite restante |
+|---|---|---|
+| 01. Escala/profundidade | Parcial: capital-scale, capital-mesh, capturas do lote 02 | Adequação visual no playtest |
+| 02. Danos e reconstrução | Parcial: dock-reconstruction, capital-scale, soldagem interrompida em impacto | Percepção em combate |
+| 03. Robôs percorrem casco | Confirmado: dock-reconstruction, caminhada e reparo localizado | Aceite final |
+| 04. Desvios e transferências | Confirmado: courier-relay, proximidade real, prazo, obstáculos, aviso por tentativa | Aceite final |
+| 05. Reforços adaptativos | Confirmado: phase-one-command, relatório, alvos e ondas limitadas; 18 cenários do lote 11 | Aceite de balanceamento |
+| 06. Matriz móvel/resistente | Confirmado: campaign-continuity, phase-one-command, movimento contínuo e dano real | Aceite final |
+| 07. Continuidade espacial | Parcial: capitais preservados em campaign-continuity e phase-one-playthrough | Conferir Terra em todo o percurso visual |
+| 08. Respawn no cargueiro | Confirmado: dock-checkpoint, reserva única e ponto de saída móvel | Aceite final |
+| 09. Avisos antecedem eventos | Confirmado: mission-notices, phase-one-command, courier-relay | Aceite final |
+| 10. Campanha sem travamentos/ondas infinitas | Parcial: seis vitórias controladas; limites de entidades e ondas | Estabilidade prolongada humana |
+| 11. Identidade/câmera/efeitos | Parcial: testes de câmera real, HUD, avarias, capturas; ajustes preservados | Aceite visual integrado |
+| 12. Estabilidade em batalha prolongada | Parcial: comparações de cadência e custo de frame registradas | Teste físico prolongado e revisão independente |
+
+Resumo: 6 critérios com evidência técnica direta, 6 com evidência parcial; 0/12 aceites finais formalizados. Não confundir teste funcional com homologação.
+
 ## Checkpoint lote 02 — cargueiros
 Base b82d8caa62b118b2e311eb463db746ab0acea243; branch may/fase01-continuidade-20261209.
 - Campanha estendida (Contato/Interceptação): raio terrestre 96 -> 148 (+54,2%); variantes hostis +30%. Modos legados mantêm escala física. Pontos de saída e canal terrestre ajustados com escala; colisão usa raio da entidade.
@@ -33,7 +53,7 @@ Base b82d8caa62b118b2e311eb463db746ab0acea243; branch may/fase01-continuidade-20
 | 06 | Inteligência militar adaptativa | Implementado; testes objetivos passaram |
 | 07 | Avisos narrativos sem cards | Implementado por outro chat; integrado em d55578b |
 | 08 | Confronto final e integração da fase | Implementado; duas rotas completas em simulação controlada |
-| 09 | Polimento e QA integral | 404/404 + smoke, 6 campanhas completas controladas, offline real e nova medição; aceite independente/físico pendente |
+| 09 | Polimento e QA integral | 406/406 + smoke, 6 campanhas completas controladas, migração offline testada; aceite independente/físico pendente |
 | 10 | Avarias visíveis e proporcionais na nave do jogador | Implementado em candidato; 4 naves e 2 resoluções verificadas, aceite pendente |
 | 11 | Mais inimigos e resistência proporcional à frota aliada | Implementado em candidato; 18 cenários comparativos, playtest e aceite pendentes |
 | 12 | Acionamento manual e retomada após colisões graves | Implementado em candidato; teclado/toque e colisão real verificados, limiar sujeito a aceite |
