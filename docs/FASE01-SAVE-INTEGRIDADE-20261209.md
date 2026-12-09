@@ -1,0 +1,6 @@
+# Fase 01 — correção isolada do checkpoint móvel (lote 04)
+Base: 976568f. Escopo reservado: serialização e restauração do cargueiro e alas; não alterar HUD, avisos, renderização, scripts de benchmark ou auditoria da campanha. O checkout /srv/defcon-qa/fase01-qa-integral-20261209 foi consultado somente para identificar os trabalhos em curso: QA integral e medição prolongada. A última mensagem privada do outro chat não foi recuperada.
+- Regressões reproduzidas antes da correção: ordem de recolhimento/alocação perdida; save com registro nulo lança TypeError; propriedades não reconhecidas entram na simulação.
+- Correção: validar e normalizar todo o snapshot antes de aplicar; preservar ordens, HP e estado das alas; rejeitar registros inválidos, slots repetidos, raio/HP inválidos e inconsistência de derrota; permitir saves v1 sem os novos campos com defaults compatíveis. Sem alteração de formato de versão, motor de combate, arte ou HUD.
+- Evidência: 3 testes novos falharam antes e passaram após a alteração; 14/14 testes direcionados, 347/347 suíte completa, smoke completo e git diff --check aprovados.
+- Branch isolada may/fase01-save-hardening-20261209, candidata para integração após a auditoria em curso; não alterar a revisão usada pelo outro chat. Sem merge em main ou deploy. Logs /tmp/defcon-save-{before,hardening-suite,hardening-smoke}.log.

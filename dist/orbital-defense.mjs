@@ -76,23 +76,49 @@ function updateReconstruction(game,d,dt){
  }
 }
 // Versioned snapshot stores physical carrier state without serializing engine references.
+const savedWingNumbers=['x','y','vx','vy','angle','launchAt','launchX','launchY','fire'];
+const finiteSave=(v,limit=1e7)=>Number.isFinite(v)&&Math.abs(v)<=limit;
+const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+function decodeWing(w,index){
+ if(!record(w)||w.slot!==index||!savedWingNumbers.every(k=>finiteSave(w[k])))return null;
+ const maxHp=w.maxHp===undefined?60:w.maxHp;
+ const hp=w.hp===undefined?(w.dead===true?0:maxHp):w.hp;
+ const dead=w.dead===undefined?hp===0:w.dead;
+ const r=w.r===undefined?10:w.r,hit=w.hit===undefined?0:w.hit;
+ if(!finiteSave(maxHp,1000)||maxHp<=0||!finiteSave(hp,maxHp)||hp<0||
+    typeof dead!=='boolean'||dead!==(hp===0)||!finiteSave(r,100)||r<=0||
+    !finiteSave(hit,10)||hit<0||w.fire<0)return null;
+ const clean=Object.fromEntries(savedWingNumbers.map(k=>[k,w[k]]));
+ Object.assign(clean,{slot:index,r,hp,maxHp,dead,hit});
+ if(['recall','strike','guard'].includes(w.assignment))clean.assignment=w.assignment;
+ if(['Reagrupar','Defesa','Interceptação','Cobertura','Assalto à matriz'].includes(w.mission))clean.mission=w.mission;
+ return clean;
+}
 export function snapshotDock(d){
  if(!d?.repair||d.hp<=0)return null;
  return {version:1,x:d.x,y:d.y,vx:d.vx,vy:d.vy,hp:d.hp,field:d.field,
   regions:d.repair.regions.map(r=>({remaining:r.remaining,initial:r.initial})),
   robots:d.repair.robots.map(b=>({x:b.x,y:b.y,angle:b.angle,phase:b.phase,target:b.target})),
-  launches:d.launches,wings:d.wings.map(w=>({...w}))};
+  launches:d.launches,wingAttack:d.wingAttack,wingRecall:d.wingRecall,
+  wings:d.wings.map((w,i)=>decodeWing(w,i))};
 }
 export function restoreDock(d,s){
- const valid=(v,limit=1e7)=>Number.isFinite(v)&&Math.abs(v)<=limit;
+ const valid=finiteSave;
  if(!d?.repair||s?.version!==1||![s.x,s.y,s.vx,s.vy,s.hp,s.field].every(v=>valid(v))||s.hp<=0||s.hp>d.maxHp||s.field<0||s.field>d.fieldMax)return false;
- if(!Array.isArray(s.regions)||s.regions.length!==d.repair.regions.length||!s.regions.every(r=>valid(r.remaining,d.maxHp)&&valid(r.initial,d.maxHp*2)&&r.remaining>=0&&r.initial>=r.remaining))return false;
+ if(!Array.isArray(s.regions)||s.regions.length!==d.repair.regions.length||!Array.from(s.regions).every(r=>record(r)&&valid(r.remaining,d.maxHp)&&valid(r.initial,d.maxHp*2)&&r.remaining>=0&&r.initial>=r.remaining))return false;
  if(Math.abs(s.regions.reduce((a,r)=>a+r.remaining,0)-(d.maxHp-s.hp))>1e-3)return false;
- if(!Array.isArray(s.robots)||s.robots.length!==d.repair.robots.length||!s.robots.every(b=>valid(b.x,90)&&valid(b.y,90)&&Math.hypot(b.x,b.y)<91&&valid(b.angle)&&valid(b.phase)&& (b.target===null||Number.isInteger(b.target)&&b.target>=0&&b.target<s.regions.length)))return false;
- if(!Number.isInteger(s.launches)||s.launches<0||s.launches>2||!Array.isArray(s.wings)||s.wings.length!==s.launches||!s.wings.every(w=>['x','y','vx','vy','angle','launchAt','launchX','launchY','fire'].every(k=>valid(w[k]))&&Number.isInteger(w.slot)&&w.slot>=0&&w.slot<2))return false;
- Object.assign(d,{x:s.x,y:s.y,vx:s.vx,vy:s.vy,hp:s.hp,field:s.field,launches:s.launches,wings:s.wings.map(w=>({...w,maxHp:Number.isFinite(w.maxHp)?w.maxHp:60,hp:Number.isFinite(w.hp)?w.hp:w.dead?0:60,dead:!!w.dead}))});
+ if(!Array.isArray(s.robots)||s.robots.length!==d.repair.robots.length||!Array.from(s.robots).every(b=>record(b)&&valid(b.x,90)&&valid(b.y,90)&&Math.hypot(b.x,b.y)<91&&valid(b.angle)&&valid(b.phase)&& (b.target===null||Number.isInteger(b.target)&&b.target>=0&&b.target<s.regions.length)))return false;
+ if(!Number.isInteger(s.launches)||s.launches<0||s.launches>2||!Array.isArray(s.wings)||s.wings.length!==s.launches)return false;
+ const wingAttack=s.wingAttack===undefined?50:s.wingAttack,wingRecall=s.wingRecall===undefined?false:s.wingRecall;
+ if(!valid(wingAttack,100)||wingAttack<0||typeof wingRecall!=='boolean')return false;
+ const wings=Array.from(s.wings,decodeWing);
+ if(wings.some(w=>!w))return false;
+ // Only commit after the entire snapshot is validated; no partial state changes.
+ Object.assign(d,{x:s.x,y:s.y,vx:s.vx,vy:s.vy,hp:s.hp,field:s.field,launches:s.launches,wingAttack,wingRecall,wings});
  for(const [i,r] of d.repair.regions.entries())Object.assign(r,{remaining:s.regions[i].remaining,initial:s.regions[i].initial});
- for(const [i,b] of d.repair.robots.entries())Object.assign(b,s.robots[i],{working:false});
+ for(const [i,b] of d.repair.robots.entries()){
+  const {x,y,angle,phase,target}=s.robots[i];Object.assign(b,{x,y,angle,phase,target,working:false});
+ }
  d.repair.complete=d.hp>=d.maxHp;return true;
 }
 export function dockTarget(game,e){

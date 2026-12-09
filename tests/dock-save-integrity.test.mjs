@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Game} from '../dist/engine.mjs';
+import {damageWing,updateDock,orderOrbitalWing} from '../dist/orbital-defense.mjs';
+const make=()=>new Game({orbitalIntro:true,campaignObjectives:true,extendedCampaign:true,random:()=>.51});
+function setup(){
+ const g=make();g.stageTime=14;g.time=14;updateDock(g,0);updateDock(g,0);
+ return g;
+}
+const copy=v=>JSON.parse(JSON.stringify(v));
+test('checkpoint preserves recall, allocation and ally damage across reload',()=>{
+ const g=setup(),d=g.orbitalDock;
+ orderOrbitalWing(g,'split',75);orderOrbitalWing(g,'recall');damageWing(g,d.wings[0],15);damageWing(g,d.wings[1],999);
+ const save=copy(g.dockCheckpoint()),fresh=make();
+ assert.equal(fresh.restoreDockCheckpoint(save),true);
+ const restored=fresh.orbitalDock;
+ assert.equal(restored.wingAttack,75);assert.equal(restored.wingRecall,true);
+ assert.equal(restored.wings[0].hp,45);assert.equal(restored.wings[1].dead,true);
+ assert.deepEqual(fresh.dockCheckpoint(),save);
+});
+test('malformed nested save is rejected without mutating carrier, pilot or reserve',()=>{
+ const g=setup(),base=copy(g.dockCheckpoint()),p={x:g.player.x,y:g.player.y,reserveUsed:g.player.reserveUsed};
+ const corruptions=[
+  s=>{s.regions[0]=null;},
+  s=>{s.robots[0]=null;},
+  s=>{s.wings[0]=null;},
+  s=>{s.wings[0].hp=999;},
+  s=>{s.wings[0].r=-10;},
+  s=>{s.wings[0].dead=true;},
+  s=>{s.wings[1].slot=s.wings[0].slot;},
+  s=>{s.wingAttack=101;},
+  s=>{s.wingRecall='true';}
+ ];
+ for(const corrupt of corruptions){
+  const invalid=copy(base);corrupt(invalid);
+  assert.doesNotThrow(()=>assert.equal(g.restoreDockCheckpoint(invalid),false));
+  assert.deepEqual(g.dockCheckpoint(),base);
+  assert.deepEqual({x:g.player.x,y:g.player.y,reserveUsed:g.player.reserveUsed},p);
+ }
+});
+test('legacy checkpoint defaults safely and arbitrary properties do not enter simulation',()=>{
+ const g=setup(),save=copy(g.dockCheckpoint());
+ delete save.wingAttack;delete save.wingRecall;delete save.wings[0].hp;delete save.wings[0].maxHp;delete save.wings[0].dead;
+ save.wings[0].unrecognized='must not enter simulation';
+ const fresh=make();assert.equal(fresh.restoreDockCheckpoint(save),true);
+ assert.equal(fresh.orbitalDock.wingAttack,50);assert.equal(fresh.orbitalDock.wingRecall,false);
+ assert.equal(fresh.orbitalDock.wings[0].hp,60);
+ assert.equal(fresh.orbitalDock.wings[0].unrecognized,undefined);
+});
