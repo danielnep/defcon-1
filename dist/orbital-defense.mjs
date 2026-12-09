@@ -94,15 +94,15 @@ function decodeWing(w,index){
  if(['Reagrupar','Defesa','Interceptação','Cobertura','Assalto à matriz'].includes(w.mission))clean.mission=w.mission;
  return clean;
 }
-export function snapshotDock(d){
+export function snapshotDock(d,now=0){
  if(!d?.repair||d.hp<=0)return null;
  return {version:1,x:d.x,y:d.y,vx:d.vx,vy:d.vy,hp:d.hp,field:d.field,damageTaken:d.damageTaken||0,hit:d.hit||0,fieldHit:d.fieldHit||0,fieldAngle:d.fieldAngle||0,
   regions:d.repair.regions.map(r=>({remaining:r.remaining,initial:r.initial})),
   robots:d.repair.robots.map(b=>({x:b.x,y:b.y,angle:b.angle,phase:b.phase,target:b.target})),
-  launches:d.launches,wingAttack:d.wingAttack,wingRecall:d.wingRecall,
-  wings:d.wings.map((w,i)=>decodeWing(w,i))};
+  launches:d.launches,wingAttack:d.wingAttack,wingRecall:d.wingRecall,wingClock:'relative',
+  wings:d.wings.map((w,i)=>decodeWing({...w,launchAt:Math.min(0,w.launchAt-now)},i))};
 }
-export function restoreDock(d,s){
+export function restoreDock(d,s,now=0){
  const valid=finiteSave;
  if(!d?.repair||s?.version!==1||![s.x,s.y,s.vx,s.vy,s.hp,s.field].every(v=>valid(v))||s.hp<=0||s.hp>d.maxHp||s.field<0||s.field>d.fieldMax)return false;
  if(!Array.isArray(s.regions)||s.regions.length!==d.repair.regions.length||!Array.from(s.regions).every(r=>record(r)&&valid(r.remaining,d.maxHp)&&valid(r.initial,d.maxHp*2)&&r.remaining>=0&&r.initial>=r.remaining))return false;
@@ -113,8 +113,12 @@ export function restoreDock(d,s){
  if(!valid(wingAttack,100)||wingAttack<0||typeof wingRecall!=='boolean')return false;
  const damageTaken=s.damageTaken??0,hit=s.hit??0,fieldHit=s.fieldHit??0,fieldAngle=s.fieldAngle??0;
  if(!valid(damageTaken)||damageTaken<0||!valid(hit,1)||hit<0||!valid(fieldHit,1)||fieldHit<0||!valid(fieldAngle,Math.PI))return false;
+ if(s.wingClock!==undefined&&s.wingClock!=='relative')return false;
  const wings=Array.from(s.wings,decodeWing);
- if(wings.some(w=>!w))return false;
+ if(wings.some(w=>!w)||!valid(now)||s.wingClock==='relative'&&wings.some(w=>w.launchAt>0))return false;
+ // Restore elapsed launch age against the active simulation clock, not the old sector clock.
+ // Legacy v1 absolute timestamps can only be clamped; their original save time is unavailable.
+ for(const w of wings)w.launchAt=s.wingClock==='relative'?now+w.launchAt:Math.min(now,w.launchAt);
  // Only commit after the entire snapshot is validated; no partial state changes.
  Object.assign(d,{x:s.x,y:s.y,vx:s.vx,vy:s.vy,hp:s.hp,field:s.field,damageTaken,hit,fieldHit,fieldAngle,launches:s.launches,wingAttack,wingRecall,wings});
  for(const [i,r] of d.repair.regions.entries())Object.assign(r,{remaining:s.regions[i].remaining,initial:s.regions[i].initial});

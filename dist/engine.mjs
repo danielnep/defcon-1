@@ -229,14 +229,14 @@ export class Game{
     const hullDamage=Math.round(remaining*1.65),hpBefore=p.hp;p.hp=Math.max(0,p.hp-hullDamage);this.damageImpact=noteImpact(this.damageImpact,'hull',this.time,hpBefore-p.hp);if(hpBefore>p.hp&&source!=='asteroid')this.emit('visualContact',{material:'hull',...surfaceContact(p,origin?.x,origin?.y,Math.cos(p.angle),Math.sin(p.angle))});p.invul=.7;this.combo=0;this.multiplier=1;this.comboTimer=0;this.shake=9;this.flash=.3;const hit=surfaceContact(p,origin?.x,origin?.y,Math.cos(p.angle),Math.sin(p.angle));this.explode(hit.x,hit.y,12,'#ff956c');this.director.noteHurt();this.emit('hurt',{damage:hullDamage,source});
     this.resolvePlayerDefeat(source);return true;
   }
-  dockCheckpoint(){const dock=snapshotDock(this.orbitalDock);return dock?{...dock,hostile:snapshotHostileCarrier(this.hostileCarrier,this.time)}:null;}
+  dockCheckpoint(){const dock=snapshotDock(this.orbitalDock,this.time);return dock?{...dock,hostile:snapshotHostileCarrier(this.hostileCarrier,this.time)}:null;}
   restoreDockCheckpoint(snapshot){
     let d=this.orbitalDock;
     if(this.extendedCampaign&&!d.repair&&snapshot?.version===1){
       d=createOrbitalDock(this.mode,this.stage);d.r=148;initializeDockRepair(d);
     }
     const hostile=snapshot?.hostile?restoreHostileCarrier(this,snapshot.hostile):null;
-    if(snapshot?.hostile&&!hostile||!restoreDock(d,snapshot))return false;
+    if(snapshot?.hostile&&!hostile||!restoreDock(d,snapshot,this.time))return false;
     this.orbitalDock=d;if('hostile' in snapshot)this.hostileCarrier=hostile;this.launchFromDock();refreshAsteroids(this);return true;
   }
   launchFromDock(){
