@@ -79,11 +79,11 @@ export function refreshAsteroids(game){
  const add=rock=>{if(distance(p,rock)>125&&!isBrokenRock(game,rock))rocks.push({...rock,...rockState(game,rock)});};
  for(let x=cx-1;x<=cx+1;x++)for(let y=cy-1;y<=cy+1;y++){
   const random=seeded(hash('d1-rock:'+x+':'+y));
-  const primary={x:x*700+100+random()*500,y:y*700+100+random()*500,r:22+random()*18,seed:hash(x+':'+y),layer:1,rockId:'field:'+x+':'+y};
+  const primary={x:x*700+100+random()*500,y:y*700+100+random()*500,r:12+random()*16,seed:hash(x+':'+y),layer:1,rockId:'field:'+x+':'+y};
   add(primary);
   // An independent cell seed keeps the old anchors and broken-rock saves stable.
   const seed=hash('d1-rock-companion:'+x+':'+y),variant=seeded(seed);
-  const px=x*700+42+variant()*27,py=y*700+205+variant()*300,r=24+variant()*16;
+  const px=x*700+42+variant()*27,py=y*700+205+variant()*300,r=15+variant()*13;
   const companion={x:px,y:py,r,seed,layer:1,rockId:'field:'+x+':'+y+':b'};
   // Cells leave over 80 px between hulls, including across their boundaries.
   if(distance(primary,companion)>primary.r+r+36)add(companion);

@@ -30,12 +30,14 @@ export function updateAsteroidShowers(game,dt){
  const state=game.rockShower??={serial:0,next:game.time+7};
  if(game.time<state.next)return;
  const serial=state.serial++,rng=showerRandom(game.rockShowerSeed??'world',serial);
- state.next=game.time+9+rng()*7;
  const angle=rng()*TAU,dx=Math.cos(angle),dy=Math.sin(angle);
- const count=3+Math.floor(rng()*4),limit=SHOWER_CAP-a.filter(r=>r.shower).length;
+ const limit=Math.max(0,SHOWER_CAP-a.filter(r=>r.shower).length);
+ const plan=game.maestro.asteroidPlan(rng,limit);
+ state.next=game.time+plan.delay;
+ const {count,hardIndex}=plan;
  const span=Math.hypot(game.view?.w||430,game.view?.h||820)*.85+180;
  for(let i=0;i<Math.min(count,limit);i++){
-  const lateral=(rng()-.5)*420,along=span+90+i*47,r=8+rng()*39,speed=100+rng()*125;
+  const lateral=(rng()-.5)*420,along=span+90+i*47,r=i===hardIndex?32+rng()*12:8+rng()*20,speed=100+rng()*125;
   const rock={rockId:'shower:'+serial+':'+i,shower:true,life:SHOWER_LIFE,x:p.x-dx*along-dy*lateral,y:p.y-dy*along+dx*lateral,vx:dx*speed,vy:dy*speed,r,seed:Math.floor(rng()*2147483647),layer:1,oreRoll:rng()};
   rock.maxHp=rock.hp=Math.round(100*(r/22)**2);a.push(rock);
  }

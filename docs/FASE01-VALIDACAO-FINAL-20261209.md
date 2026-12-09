@@ -33,12 +33,13 @@ Base b82d8caa62b118b2e311eb463db746ab0acea243; branch may/fase01-continuidade-20
 | 06 | Inteligência militar adaptativa | Implementado; testes objetivos passaram |
 | 07 | Avisos narrativos sem cards | Implementado por outro chat; integrado em d55578b |
 | 08 | Confronto final e integração da fase | Implementado; duas rotas completas em simulação controlada |
-| 09 | Polimento e QA integral | Em validação: incorpore 10–14 antes do aceite; desempenho móvel físico e playtest humano pendentes |
+| 09 | Polimento e QA integral | Em validação: incorpore 10–15 antes do aceite; desempenho móvel físico e playtest humano pendentes |
 | 10 | Avarias perceptíveis na nave do jogador e na cena | Reaberto pelo playtest de Daniel; pendente |
 | 11 | Mais inimigos e resistência proporcional à frota aliada | Pendente; reconciliar com lote 06 e branch coordenadora |
 | 12 | Acionamento do voo pelo jogador e retomada após colisões graves | Pendente; definir transição exata no fluxo de pilotagem |
 | 13 | Restaurar linha vertical de distribuição da frota no HUD | Reaberto pelo playtest de Daniel; pendente |
 | 14 | Restaurar zoom-in contextual da câmera | Reaberto pelo playtest de Daniel; pendente |
+| 15 | Asteroides resistentes ocasionais sob controle do Maestro | Implementado, testes objetivos aprovados; percepção de ritmo a validar no playtest humano |
 
 ## Direção de Daniel — novos pedidos do playtest de 09/12/2026
 Revisão de referência publicada: e88c015. Os lotes 10–14 integram a tabela original acima; não são outra fila. São relatos de gameplay do proprietário, ainda não reproduzidos nesta etapa de registro. Não marcar o checklist final automaticamente. Maestro: reconciliar com a branch coordenadora antes de assumir a execução; um dono por chave, sem implementação duplicada. Manter identidade visual, campanha, câmera contextual, saves, efeitos e desempenho. Publicar apenas correções aprovadas conforme autorização vigente.
@@ -51,7 +52,15 @@ Revisão de referência publicada: e88c015. Os lotes 10–14 integram a tabela o
 | 13 / defcon1:hud:distribuicao-vertical-frota | UI_UX, IntegradorVisual, QA | Linha/controle vertical de divisão ataque–defesa da frota visível, funcional e separado do radar; alterar a proporção provoca redistribuição real das alas. Validar toque, teclado J/K, retrato, paisagem, desktop e ausência de sobreposição. Reutilizar wing-balance e ordens existentes; investigar CSS que oculta ou altera orientação antes de criar componente. |
 | 14 / defcon1:camera:zoom-in-contextual | Renderizacao, Arquiteto, Designer, QA | Zoom-in volta a aproximar nos contextos definidos (voo/exploração e enquadramentos próximos), com zoom-out adaptativo a ameaças e grandes estruturas, transição suave, nave e alvos legíveis. Preservar cenas narrativas, enquadramento de cargueiros, radar/HUD e opção de movimento reduzido; testar com a câmera real em combate, exploração e transições. |
 
-**Portão final (09):** retestar os 12 critérios originais com evidência fresca após integrar 10–14. Testes funcionais anteriores não encerram regressões relatadas pelo proprietário.
+**Portão final (09):** retestar os 12 critérios originais com evidência fresca após integrar 10–15. Testes funcionais anteriores não encerram regressões relatadas pelo proprietário.
+
+## Lote 15 — direção de balanceamento ambiental
+Daniel definiu que asteroides resistentes devem ser ocasionais, sob a coordenação do Maestro, e não dominar o percurso. O motor de equilíbrio precisa harmonizar pressão hostil, obstáculos, oportunidades de recuperação, progresso e feedback de competência. A métrica de produto é qualidade da experiência (imersão, desafio justo, clareza, autonomia e satisfação), não uma alegação de medir dopamina ou maximizar comportamento compulsivo. Critério transversal aos lotes 10–14, particularmente ao 11 e 12: não aumentar pressão isoladamente sem considerar a carga simultânea sobre o jogador. Não manipular recompensas, HP de inimigos já existentes ou monetização para forçar permanência.
+
+Implementação 15: fonte canônica em agents/diretor e agents/maestro; geração de rajadas consulta Maestro. Rochas fixas mantêm identidade e posições determinísticas, com raios menores que 30. Rochas resistentes entram somente por autorização da política, no máximo uma ativa, após 24 s, intervalo mínimo de 36 s e chance de 30% nas oportunidades elegíveis. Bloqueio de novas resistentes quando casco abaixo de 65%, escudo abaixo de 45%, quatro ameaças próximas, boss, recuperação, overload ou alta pressão. Rajadas mais espaçadas e menores nesses momentos. Parâmetros iniciais, sujeitos a playtest; não remover obstáculos existentes ao mudar de estado. Cenário decorativo e colisão/rachadura/mineração permanecem.
+- Baseline vs candidato: 32 sementes, 30 células por semente, 300 s de relógio controlado por semente, metade com casco vulnerável. Campo: 9995/16883 resistentes -> 0/17048. Rajadas: 1531/3481 (44,0%) -> 56/1981 (2,83%); pico simultâneo 9 -> 1; novas resistentes sob vulnerabilidade 756 -> 0; intervalo mínimo observado 0 -> 53 s. Amostras de campo podem incluir a mesma rocha em células vizinhas. Teste de política, não 32 partidas humanas nem mensuração de neuroquímica.
+- 380/380 testes e smoke aprovados. Chromium 430x820/1280x720, Voo Livre real com fixture de tempo/seed: 18 rochas iniciais, nenhuma resistente; rajada elegível 4 rochas/1 resistente; vulnerabilidade 3 rochas/0 resistentes. Zero pageerror. Captura móvel inspecionada; não comprova percepção de dificuldade, desempenho prolongado nem aparelho físico.
+- Reprodutores scripts/qa-asteroid-density.mjs e scripts/qa-asteroid-pacing-browser.cjs. Evidências na VPS em /srv/defcon-qa/fase01-asteroides-maestro-20261209/evidence. May Game Engineering: Diretor, Arquiteto, Balanceamento, Neurocientista, QA e Publicador; papéis locais, sem alegar verificação independente. Chave defcon1:balanceamento:asteroides-ocasionais. Não substituir as tarefas 10–14. Lote 09 continua aberto.
 
 ## Centro de comando portátil — continuidade entre chats
 A tabela original deste arquivo é a fila canônica do DEFCON1. O chat que atua como centro de comando pode ser substituído quando ficar lento, perder contexto ou travar; a fila, os critérios e os checkpoints permanecem no repositório, não presos ao histórico de uma conversa. Não criar outra fila nem renumerar os lotes.
