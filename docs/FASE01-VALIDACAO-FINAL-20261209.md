@@ -33,7 +33,36 @@ Base b82d8caa62b118b2e311eb463db746ab0acea243; branch may/fase01-continuidade-20
 | 06 | Inteligência militar adaptativa | Implementado; testes objetivos passaram |
 | 07 | Avisos narrativos sem cards | Implementado por outro chat; integrado em d55578b |
 | 08 | Confronto final e integração da fase | Implementado; duas rotas completas em simulação controlada |
-| 09 | Polimento e QA integral | Em validação: desempenho móvel e playtest humano pendentes |
+| 09 | Polimento e QA integral | Em validação: incorpore 10–14 antes do aceite; desempenho móvel físico e playtest humano pendentes |
+| 10 | Avarias perceptíveis na nave do jogador e na cena | Reaberto pelo playtest de Daniel; pendente |
+| 11 | Mais inimigos e resistência proporcional à frota aliada | Pendente; reconciliar com lote 06 e branch coordenadora |
+| 12 | Acionamento do voo pelo jogador e retomada após colisões graves | Pendente; definir transição exata no fluxo de pilotagem |
+| 13 | Restaurar linha vertical de distribuição da frota no HUD | Reaberto pelo playtest de Daniel; pendente |
+| 14 | Restaurar zoom-in contextual da câmera | Reaberto pelo playtest de Daniel; pendente |
+
+## Direção de Daniel — novos pedidos do playtest de 09/12/2026
+Revisão de referência publicada: e88c015. Os lotes 10–14 integram a tabela original acima; não são outra fila. São relatos de gameplay do proprietário, ainda não reproduzidos nesta etapa de registro. Não marcar o checklist final automaticamente. Maestro: reconciliar com a branch coordenadora antes de assumir a execução; um dono por chave, sem implementação duplicada. Manter identidade visual, campanha, câmera contextual, saves, efeitos e desempenho. Publicar apenas correções aprovadas conforme autorização vigente.
+
+| Lote / chave | Especialistas May | Critério de aceite |
+|---|---|---|
+| 10 / defcon1:avarias:feedback-player | IntegradorVisual, Renderizacao, Fisica, Audio, QA | A perda de casco aparece fisicamente na nave e é perceptível na cena em movimento, proporcional à gravidade; escudo e casco distinguíveis; feedback de impacto, avarias persistentes até reparo e recuperação coerente. Não depender apenas dos números no HUD, nem introduzir aros ou poluição visual. Reproduzir impactos, casco crítico, reparo e morte. |
+| 11 / defcon1:combate:resistencia-frota | Inteligencia, Balanceamento, Designer, QA | Inimigos em número e força suficientes para representar ameaça real diante do jogador e sua equipe; ondas, táticas e reforços coerentes com a campanha e com a força aliada. Medir tempo de combate, sobrevivência, abates e participação das alas em seeds/dificuldades distintas; evitar ondas infinitas, injustiça e perda de FPS. Conferir os candidatos de ordens adaptativas e escolta antes de modificar. |
+| 12 / defcon1:pilotagem:acionamento-voo | Designer, Fisica, Arquiteto, UI_UX, QA | Pedido: início do voo acionado pelo jogador, com atenção às colisões sérias envolvendo muitos caças ou rochas duras. Teclado: seta para frente (↑). Mobile: proposta de comando de propulsão/retomada por botão contextual no alcance do polegar ou gesto compatível com a pilotagem. Interpretação de trabalho: início manual e retomada deliberada após impacto grave, sem confundir com dash, respawn ou pausas; confirmar a transição precisa antes de alterar a mecânica central. Testar comando, impacto forte, retomada, inércia e ausência de acionamento acidental. |
+| 13 / defcon1:hud:distribuicao-vertical-frota | UI_UX, IntegradorVisual, QA | Linha/controle vertical de divisão ataque–defesa da frota visível, funcional e separado do radar; alterar a proporção provoca redistribuição real das alas. Validar toque, teclado J/K, retrato, paisagem, desktop e ausência de sobreposição. Reutilizar wing-balance e ordens existentes; investigar CSS que oculta ou altera orientação antes de criar componente. |
+| 14 / defcon1:camera:zoom-in-contextual | Renderizacao, Arquiteto, Designer, QA | Zoom-in volta a aproximar nos contextos definidos (voo/exploração e enquadramentos próximos), com zoom-out adaptativo a ameaças e grandes estruturas, transição suave, nave e alvos legíveis. Preservar cenas narrativas, enquadramento de cargueiros, radar/HUD e opção de movimento reduzido; testar com a câmera real em combate, exploração e transições. |
+
+**Portão final (09):** retestar os 12 critérios originais com evidência fresca após integrar 10–14. Testes funcionais anteriores não encerram regressões relatadas pelo proprietário.
+
+## Centro de comando portátil — continuidade entre chats
+A tabela original deste arquivo é a fila canônica do DEFCON1. O chat que atua como centro de comando pode ser substituído quando ficar lento, perder contexto ou travar; a fila, os critérios e os checkpoints permanecem no repositório, não presos ao histórico de uma conversa. Não criar outra fila nem renumerar os lotes.
+
+**Entrada de um novo chat:** carregar May Game Engineering e Corregedoria; ler AGENTS.md, governança e este arquivo; conferir SHA de main e da revisão web efetivamente publicada, branches candidatas e worktrees na VPS. Reconciliar mudanças do outro executor antes de escolher uma tarefa. Assumir somente uma chave de trabalho por vez, sem duplicar o dono vigente. Se não for possível verificar a posse, não sobrescrever candidato existente: usar checkout isolado e registrar a dependência.
+
+**Checkpoint de passagem:** registrar no próprio lote a chave, dono/estado, SHA-base, SHA candidato, branch/worktree, arquivos, alterações verificadas, testes e logs, publicação/rollback, impedimentos e próxima ação concreta. Preservar trabalho incompleto; nunca marcar como concluído por troca de chat. Ao retomar, testar a conexão autorizada antes de alegar falta de acesso, conferir o estado real e continuar do ponto pendente. Não exigir repetição dos pedidos. Avançar pelos lotes autorizados após QA; o checklist de 12 critérios é o portão final, não uma segunda fila.
+
+**Ponto de partida confirmado em 09/12/2026:** revisão web e main 385cd076f278b3e7ef59c2579e2030b0dc1eccb9, cujo código jogável corresponde a e88c015 (377 testes e smoke aprovados; mudança posterior apenas documental). Lotes 10–14 registrados, sem implementação/validação neste checkpoint. Lote 09 aberto. Reconciliar as branches de mensageiros, ordens adaptativas e reconstrução do outro chat antes de mexer nesses subsistemas. Próxima tarefa sugerida: 10 (avarias do jogador), salvo trabalho já assumido pelo executor coordenador. Nenhum APK; publicação web de correções validadas segue a autorização vigente de Daniel.
+
+Comando de retomada: "Assuma o centro de comando DEFCON1. Carregue May Game Engineering, leia a tabela canônica e o último checkpoint no GitHub/VPS, reconcilie o que os outros chats fizeram e execute a próxima tarefa pendente. Teste, corrija e publique somente o que passar; registre o checkpoint e avance, sem duplicar trabalho."
 
 ## Lote 03
 Regiões de avaria e três robôs ancorados em coordenadas locais. Caminham até o dano, param para soldar, voltam à base; recuperação limitada a 0,92 HP/s por robô, pausa breve em impactos de casco. Campo de força de 24 pontos, sem reposição automática; ataque excedente danifica a região mais próxima. A abertura aguarda reconstrução real antes de avançar. Eventos de campo/reconstrução separados. Testes: 322/322 e smoke passaram; nenhum deploy. Valores candidatos a ajuste de dificuldade. O checklist não cria nova fila; seus critérios serão marcados após evidência final.
