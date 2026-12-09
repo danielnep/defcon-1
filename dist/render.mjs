@@ -1,3 +1,4 @@
+import {placeRewardBeacons} from './beacon-layout.mjs';
 import {sceneryShower} from './asteroid-showers.mjs';
 import {openingAlarmFrame,contactThreat} from './contact-mission.mjs';
 import {siegeGate} from './siege-mission.mjs';
@@ -549,8 +550,16 @@ export class Renderer{
  }
  rewardBeacons(game){
   const p=game.player,c=this.c,items=game.pickups.filter(l=>l.life>3&&!this.visible(this.pos(l.x,l.y),25)).sort((a,b)=>(a.type==='guard'&&p.shield<p.maxShield*.4?-10000:0)+dist(p,a)-((b.type==='guard'&&p.shield<p.maxShield*.4?-10000:0)+dist(p,b))).slice(0,3);
-  const center=this.screen(this.pos(p.x,p.y));for(const l of items){const target=this.screen(this.pos(l.x,l.y)),dx=target.x-center.x,dy=target.y-center.y,a=Math.atan2(dy,dx),rx=(this.w*.5-27)/Math.max(.001,Math.abs(Math.cos(a))),ry=(dy<0?center.y-245:this.h-105-center.y)/Math.max(.001,Math.abs(Math.sin(a))),len=Math.max(35,Math.min(rx,ry)),x=clamp(center.x+Math.cos(a)*len,27,this.w-27),y=clamp(center.y+Math.sin(a)*len,245,this.h-95),color=l.type==='guard'?'#80e8ff':l.type==='core'?'#cf9bff':l.type==='tech'?'#9deeff':l.type==='repair'?'#87f6b1':'#ffd087';
-    this.glow(x,y,23,l.type==='core'?'plasma':l.type==='capacitor'?'gold':'player',.8);c.save();c.translate(x,y);c.rotate(a);polygon(c,[[8,0],[-3,-5],[-1,0],[-3,5]],color);c.restore();c.font='8px monospace';c.textAlign='center';c.fillStyle=color;c.fillText(({guard:'⬡',core:'◇',tech:'▣',ore:'◆',repair:'+',capacitor:'ϟ',coolant:'✳',energy:'ϟ'})[l.type]||'◇',x,y+18);c.fillText(({guard:'ESCUDO',core:'PLASMA',tech:'TECNOLOGIA',ore:'MINÉRIO',repair:'REPARO',capacitor:'CAPACITOR',coolant:'RECARGA',energy:'ENERGIA'})[l.type]||'ITEM',clamp(x,38,this.w-38),y+30);
+  const center=this.screen(this.pos(p.x,p.y)),anchors=[];
+  for(const l of items){
+   const target=this.screen(this.pos(l.x,l.y)),dx=target.x-center.x,dy=target.y-center.y,a=Math.atan2(dy,dx),rx=(this.w*.5-27)/Math.max(.001,Math.abs(Math.cos(a))),ry=(dy<0?center.y-245:this.h-105-center.y)/Math.max(.001,Math.abs(Math.sin(a))),len=Math.max(35,Math.min(rx,ry)),x=clamp(center.x+Math.cos(a)*len,27,this.w-27),y=clamp(center.y+Math.sin(a)*len,245,this.h-95);
+   const label=({guard:'ESCUDO',core:'PLASMA',tech:'TECNOLOGIA',ore:'MINÉRIO',repair:'REPARO',capacitor:'CAPACITOR',coolant:'RECARGA',energy:'ENERGIA'})[l.type]||'ITEM';
+   anchors.push({l,x,y,a,label});
+  }
+  for(const {l,x,y,a,label} of placeRewardBeacons(anchors,this.w,this.h)){
+   const color=l.type==='guard'?'#80e8ff':l.type==='core'?'#cf9bff':l.type==='tech'?'#9deeff':l.type==='repair'?'#87f6b1':'#ffd087';
+   this.glow(x,y,23,l.type==='core'?'plasma':l.type==='capacitor'?'gold':'player',.8);c.save();c.translate(x,y);c.rotate(a);polygon(c,[[8,0],[-3,-5],[-1,0],[-3,5]],color);c.restore();
+   c.font='8px monospace';c.textAlign='center';c.fillStyle=color;c.fillText(({guard:'⬡',core:'◇',tech:'▣',ore:'◆',repair:'+',capacitor:'ϟ',coolant:'✳',energy:'ϟ'})[l.type]||'◇',x,y+18);c.fillText(label,x,y+30);
   }
  }
  paintHangarDeck(c,ship){
