@@ -22,13 +22,12 @@ test('contato raspando quebra sem cortar o deslocamento lateral ou mudar a proa'
  assert.equal(g.player.shield,shield);assert.equal(g.player.hp,hp);
  assert.equal(r.hp,0);assert.equal(events(g,'rock:break').length,1);
 });
-test('a menor aproximação válida quebra até a pedra maior uma vez',()=>{
+test('large rock cracks on touch, remains physical and can be destroyed by laser',()=>{
  const g=make(),r=rock(0,0,40);g.asteroids=[r];
- hit(g,r,.01);
- assert.equal(r.hp,0);
- assert.equal(g.asteroids.length,0);
- assert.equal(events(g,'rock:break')[0].hullR,g.player.r);
- g.asteroids=[r];hit(g,r,10);
+ hit(g,r,215,70);assert.ok(r.hp>0&&r.hp<r.maxHp);
+ assert.equal(g.asteroids.length,1);assert.equal(events(g,'rock:break').length,0);
+ assert.ok(g.player.vx<0);near(g.player.vy,70);
+ assert.equal(damageRock(g,r,r.hp,{source:'laser',owner:'player'}),true);
  assert.equal(events(g,'rock:break').length,1);
 });
 test('heavy impact breaks a rock once, permits forward momentum and leaves enemies/loot unchanged',()=>{
@@ -48,7 +47,7 @@ test('cell reload preserves partial HP and never resurrects a broken field rock 
  Object.assign(g.player,{x:100000,y:100000});g.time+=1;playerRockContacts(g);refreshAsteroids(g);
  Object.assign(g.player,origin);refreshAsteroids(g);
  let r=g.asteroids.find(r=>r.rockId===id);assert.equal(r.hp,hp);
- release(g,r);hit(g,r,920);assert.equal(r.hp,0);
+ release(g,r);damageRock(g,r,r.hp,{source:"laser"});assert.equal(r.hp,0);
  Object.assign(g.player,{x:100000,y:100000});refreshAsteroids(g);
  Object.assign(g.player,origin);refreshAsteroids(g);
  assert.ok(!g.asteroids.some(r=>r.rockId===id));
@@ -93,17 +92,14 @@ test('resting or separating overlaps are resolved without damage or impact event
  hit(g,r,0);hit(g,r,-100);
  assert.equal(events(g,'rock:impact').length,0);assert.equal(g.player.hp,hp);
 });
-test('caça inimigo quebra no toque com a mesma perda pequena de velocidade normal',()=>{
+test('enemy hull respects mass and resistance of large rocks',()=>{
  const g=make('endless'),r=rock(150,0,40);g.asteroids=[r];
  const e=g.spawnEnemy('scout',90,0);e.warning=0;
  Object.assign(e,{x:r.x-r.r-e.r+.5,y:r.y,vx:2,vy:40});
  const hp=e.hp;separate(e,g);
- assert.equal(r.hp,0);assert.equal(g.asteroids.length,0);assert.equal(e.hp,hp);
- assert.equal(events(g,'rock:break').length,1);
- assert.equal(events(g,'rock:break')[0].owner,'enemy');
- near(e.vx,2*ROCK_IMPACT.breakRetention);near(e.vy,40);
+ assert.ok(r.hp>0&&r.hp<r.maxHp);assert.equal(g.asteroids.length,1);assert.equal(e.hp,hp);
+ assert.equal(events(g,'rock:impact')[0].owner,'enemy');near(e.vy,40);assert.ok(e.vx<0);
 });
-
 test('field has more reachable destructible variety, stable placement and bounded bodies',()=>{
  const g=make('flight');g.asteroidCell=null;refreshAsteroids(g);
  const initial=g.asteroids.map(r=>[r.rockId,r.x,r.y,r.r]);

@@ -16,7 +16,7 @@ test('tecnologia, minério e plasma possuem origens e efeitos distintos',()=>{
  assert.equal(g.pickups.filter(p=>p.type==='tech').length,1);assert.equal(g.progression.xp,4);assert.equal(g.cores,0);
  const tech=g.pickups.find(p=>p.type==='tech');Object.assign(tech,{x:g.player.x,y:g.player.y});g.update(1/60);
  assert.equal(g.progression.xp,5);assert.equal(g.cores,0);
- const rock={rockId:'test-ore',x:200,y:200,r:22};g.asteroids=[rock];
+ const rock={rockId:'test-ore',x:200,y:200,r:22,oreRoll:.10};g.asteroids=[rock];
  assert.equal(damageRock(g,rock,rockMaxHp(rock),{owner:'player',source:'laser'}),true);
  assert.equal(damageRock(g,rock,100,{owner:'player',source:'laser'}),false);
  const ore=g.pickups.find(p=>p.type==='ore');assert.ok(ore);Object.assign(ore,{x:g.player.x,y:g.player.y});g.asteroids=[];g.update(1/60);

@@ -7,7 +7,8 @@ export function wakeDistanceLimit(length,boost=false){return (boost?56:32)*Math.
 const midpoint=(a,b)=>({x:(a.x+b.x)*.5,y:(a.y+b.y)*.5});
 // Only the player. Simulation samples are immutable world-space nozzle positions.
 export class PlayerWake {
- constructor(){this.trail=new Trail(LIFE);this.game=null;this.active=false;this.generation=0;this.last=-Infinity;this.kind=null;this.gold=false;this.widthScale=1;}
+ constructor(){this.trail=new Trail(LIFE);this.reset();}
+ reset(){this.trail.clear();this.game=null;this.active=false;this.generation=0;this.last=-Infinity;this.kind=null;this.gold=false;this.widthScale=1;}
  capture(game){
   if(this.game!==game||game.time<this.last){this.game=game;this.trail.clear();this.active=false;this.last=-Infinity;this.generation=0;this.kind=null;}
   const p=game.player,kind=game.ship?.kind||'player';
