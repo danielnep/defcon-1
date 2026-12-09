@@ -32,6 +32,7 @@ const playSteps=[
  {id:'evolution-hud',title:'Próxima evolução',copy:g=>g.progression.next?`XP ${g.progression.xp}/${g.progression.next.xp}. Abates e manobras premiam habilidade; fragmentos tecnológicos dos inimigos dão XP extra. Ao cumprir os requisitos, o sistema é instalado automaticamente.`:'Todos os sistemas desta missão evoluíram.'},
  {id:'pulse',title:'Pulso',copy:'Libera uma onda de energia próxima. O indicador informa a recarga. Use E no teclado ou toque neste botão.'},
  {id:'dash',title:'Impulso',copy:'Acelera a nave na direção do bico. Use espaço no teclado, o botão ou o gesto de impulso da pilotagem.'},
+ {id:'desktop-commands',title:'Atalhos de combate',copy:'E aciona o pulso, Espaço o impulso, G o cabo equipado, F o poder disponível e Q alterna poderes. Os indicadores mostram a recarga; nenhum deles é um botão.'},
  {id:'pause',title:'Pausa e revisão',copy:'A pausa é voluntária. Você pode consultar o manual e este guia sempre que precisar.'}
 ];
 export class SpotlightGuide{

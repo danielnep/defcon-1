@@ -617,3 +617,20 @@ html[data-layout="mobile"] #hud .hud-top #field-manual{bottom:calc(var(--safe-bo
 @media(orientation:landscape) and (max-height:490px){
  #hud #flight-engage{bottom:calc(70px + var(--safe-bottom))}
 }
+
+/* Desktop combat uses keyboard shortcuts; the HUD only reports availability. */
+#desktop-commands,#desktop-flight-cue{display:none}
+html[data-layout="desktop"] #hud .abilities,
+html[data-layout="desktop"] #hud #flight-engage{display:none!important}
+html[data-layout="desktop"] #hud #desktop-commands{
+ display:flex;position:absolute;left:50%;bottom:calc(28px + var(--safe-bottom));transform:translateX(-50%);
+ max-width:calc(100vw - 40px);flex-wrap:wrap;justify-content:center;gap:6px 18px;
+ color:#c0d0ef;font:11px/1.4 system-ui,sans-serif;pointer-events:none;text-shadow:0 1px 4px #040711;
+}
+#desktop-commands span[hidden],#desktop-commands small[hidden]{display:none!important}
+#desktop-commands kbd,#desktop-flight-cue kbd{color:#e9dcff;font:bold 11px monospace;margin-right:3px}
+#desktop-commands output{color:#a2b9d9;margin-left:3px;font:10px monospace}
+html[data-layout="desktop"] #hud #desktop-flight-cue:not([hidden]){
+ display:block;position:absolute;left:50%;bottom:calc(110px + var(--safe-bottom));transform:translateX(-50%);
+ color:#d5e4ff;font:700 13px system-ui,sans-serif;letter-spacing:.07em;pointer-events:none;text-shadow:0 1px 8px #000
+}
