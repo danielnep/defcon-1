@@ -1,5 +1,5 @@
 import {thrust,aimHull} from './navigation.mjs';
-import {dockLaunchPoint} from './capital-mesh.mjs';
+import {dockLaunchPoint,damageSites,capitalDockScale} from './capital-mesh.mjs';
 
 export function wingAllocation(count,attack=50,recalled=false){
  const n=Math.max(0,Math.trunc(count)||0),p=Math.max(0,Math.min(100,Number(attack)||0));
@@ -24,6 +24,57 @@ export function createOrbitalDock(mode,stage,{x=0,y=0}={}){
  return {x,y:y+152,vx:0,vy:0,angle:-Math.PI/2,r:96,hp:160,maxHp:160,launches:0,wings:[],wingAttack:50,wingRecall:false,hit:0,combat,stage};
 
 }
+// All coordinates are hull-local; the moving capital is their parent.
+export function initializeDockRepair(d){
+ const regions=damageSites.map(site=>({...site,remaining:0,initial:0}));
+ const active=regions.filter(r=>d.hp/d.maxHp<r.threshold);
+ const wounded=active.length?active:[regions[0]];
+ const deficit=d.maxHp-d.hp;
+ for(const r of wounded){r.remaining=deficit/wounded.length;r.initial=r.remaining;}
+ d.fieldMax=24;d.field=d.fieldMax;d.fieldHit=0;d.fieldAngle=0;
+ d.repair={regions,robots:[{x:-12,y:-18},{x:12,y:-18},{x:0,y:7}].map((p,id)=>({...p,id,homeX:p.x,homeY:p.y,phase:0,angle:0,target:null,working:false})),complete:deficit<=0};
+}
+function addWound(d,amount,point){
+ if(!d.repair||amount<=0)return;
+ const scale=capitalDockScale(d),x=(point.x-d.x)/scale,y=(point.y-d.y)/scale;
+ const region=d.repair.regions.reduce((a,b)=>Math.hypot(a.x-x,a.y-y)<=Math.hypot(b.x-x,b.y-y)?a:b);
+ region.remaining+=amount;region.initial=Math.max(region.initial,region.remaining);d.repair.complete=false;
+}
+function updateReconstruction(game,d,dt){
+ const repair=d.repair;if(!repair||d.hp<=0)return;
+ // Reconcile externally restored hull values (save migration and existing tools).
+ const missing=Math.max(0,d.maxHp-d.hp),tracked=repair.regions.reduce((sum,r)=>sum+r.remaining,0);
+ if(missing>tracked+1e-5)addWound(d,missing-tracked,{x:d.x,y:d.y});
+ else if(tracked>missing+1e-5){const factor=missing/tracked;for(const r of repair.regions)r.remaining*=factor;}
+ const claimed=new Set();
+ for(const b of repair.robots){
+  b.working=false;
+  const current=repair.regions[b.target];
+  if(b.target===null||!current||current.remaining<=1e-6||claimed.has(b.target)){
+   let best=Infinity;b.target=null;
+   for(const [i,r] of repair.regions.entries()){
+    if(r.remaining<=1e-6||claimed.has(i))continue;
+    const gap=Math.hypot(r.x-b.x,r.y-b.y);
+    if(gap<best){best=gap;b.target=i;}
+   }
+  }
+  if(b.target!==null)claimed.add(b.target);
+  const r=repair.regions[b.target],tx=r?.x??b.homeX,ty=r?.y??b.homeY;
+  const dx=tx-b.x,dy=ty-b.y,dist=Math.hypot(dx,dy),speed=21;
+  if(dist>.15){
+   const step=Math.min(dist,speed*dt);b.x+=dx/dist*step;b.y+=dy/dist*step;
+   b.angle=Math.atan2(dy,dx);b.phase+=step*.54;
+  }else if(r&&r.remaining>0){
+   b.working=true;
+   // Welding stops briefly on a structural impact; finite repair output can be overwhelmed.
+   if(d.hit<=0){const amount=Math.min(r.remaining,dt*.92,d.maxHp-d.hp);r.remaining-=amount;d.hp+=amount;}
+  }
+ }
+ if(d.maxHp-d.hp<1e-5){
+  d.hp=d.maxHp;for(const r of repair.regions)r.remaining=0;
+  if(!repair.complete){repair.complete=true;game.emit('dockReconstructed',{hp:d.hp,maxHp:d.maxHp});}
+ }
+}
 export function dockTarget(game,e){
  const d=game.orbitalDock;
  if(!d?.combat||!e.dockRaider||d.hp<=0||!e.orbitalRaider&&Math.hypot(game.player.x-d.x,game.player.y-d.y)>700)return null;
@@ -31,8 +82,14 @@ export function dockTarget(game,e){
 }
 export function damageDock(game,amount,point){
  const d=game.orbitalDock;if(!d||d.hp<=0)return false;
- d.hp=Math.max(0,d.hp-amount);d.hit=.25;
- game.emit('dockHit',{hp:d.hp,maxHp:d.maxHp,x:point.x,y:point.y});
+ if(!Number.isFinite(amount)||amount<=0)return false;
+ const absorbed=Math.min(d.field||0,amount);
+ if(absorbed>0){
+  d.field-=absorbed;d.fieldHit=.32;d.fieldAngle=Math.atan2(point.y-d.y,point.x-d.x);
+  game.emit('dockFieldHit',{field:d.field,maxField:d.fieldMax,x:point.x,y:point.y});
+ }
+ const before=d.hp;d.hp=Math.max(0,d.hp-(amount-absorbed));
+ if(d.hp<before){d.hit=.25;addWound(d,before-d.hp,point);game.emit('dockHit',{hp:d.hp,maxHp:d.maxHp,x:point.x,y:point.y});}
  if(d.hp===0)game.emit('dockOffline');
  return true;
 }
@@ -40,6 +97,7 @@ export function updateDock(game,dt){
  const d=game.orbitalDock;
  if(!d)return;
  d.hit=Math.max(0,d.hit-dt);
+ if(d.repair){d.fieldHit=Math.max(0,d.fieldHit-dt);updateReconstruction(game,d,dt);}
  // Damaged propulsion has a continuous, bounded velocity rather than jumping between poses.
  if(game.extendedCampaign&&game.stage<=1&&d.hp>0){
   const damage=Math.max(0,Math.min(1,1-d.hp/d.maxHp)),t=game.time;

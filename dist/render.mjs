@@ -1,7 +1,7 @@
 import {openingAlarmFrame,contactThreat} from './contact-mission.mjs';
 import {siegeGate} from './siege-mission.mjs';
 import {orbitalEye,orbitalProjection,routePoint,courierCameraTarget,fleetCameraTarget,easeFleetCamera,combatCameraTarget,adaptivePilotCamera,fleetScreenPoint,fleetUnprojectPoint,earthChannelArrival,earthChannelPoint,EARTH_CHANNEL_SPAN} from './orbital-view.mjs';
-import {drawHostilePlanform,drawEarthDispenser,earthDispenserExits,capitalDockScale} from './capital-mesh.mjs';
+import {drawHostilePlanform,drawEarthDispenser,earthDispenserExits,capitalDockScale,drawDockField} from './capital-mesh.mjs';
 import {ROCK_LASER} from './rock-laser.mjs';
 import {RockFragments,rockFragmentScale,rockFragmentOpacity} from './rock-fragments.mjs';
 import {rayExit,impactFrame,ContactBursts} from './impact-visual.mjs';
@@ -612,8 +612,9 @@ export class Renderer{
   this.glow(q.x,q.y,137*capitalDockScale(d),'player',active?.2:.04);
   const alarm=openingAlarmFrame(game,reduced);
   c.save();c.translate(q.x+(alarm?.dx||0),q.y+(alarm?.dy||0));c.rotate(alarm?.roll||0);c.scale(capitalDockScale(d),capitalDockScale(d));
-  drawEarthDispenser(c,{active,hit:d.hit>0,integrity:d.hp/d.maxHp,time:game.time,damaged:d.hp<d.maxHp,reduced});
+  drawEarthDispenser(c,{active,hit:d.hit>0,integrity:d.hp/d.maxHp,time:game.time,damaged:d.hp<d.maxHp,reduced,repair:d.repair});
   c.restore();
+  c.save();c.translate(q.x,q.y);drawDockField(c,d);c.restore();
   c.save();c.fillStyle='#0e203d';c.fillRect(q.x-38,q.y+d.r+18,76,5);
   c.fillStyle=d.hp/d.maxHp<.45?'#ff9276':'#a1dcff';c.fillRect(q.x-38,q.y+d.r+18,76*d.hp/d.maxHp,4);
   c.fillStyle='#e8f3ff';c.font='bold 9px monospace';c.textAlign='center';c.fillText(active?'CARGUEIRO ORBITAL':'LANÇAMENTO INTERROMPIDO',q.x,q.y+d.r+14);c.restore();

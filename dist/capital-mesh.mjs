@@ -104,7 +104,7 @@ export function dockLaunchPoint(d,slot=null){
  const scale=capitalDockScale(d);
  return {x:d.x+(slot===null?0:earthDispenserExits[slot]?.[0]||0)*scale,y:d.y-107*scale};
 }
-const damageSites=Object.freeze([
+export const damageSites=Object.freeze([
  {x:-57,y:23,threshold:.96,angle:0},
  {x:57,y:-22,threshold:.88,angle:1},
  {x:30,y:53,threshold:.81,angle:2},
@@ -194,7 +194,40 @@ export function drawEarthDispenser(c,options){
  if(tile&&typeof c.drawImage==='function')c.drawImage(tile,-HALF,-HALF,TILE,TILE);
  else drawEarthHull(c,options);
  // Damage is driven by physical hull integrity; mission transitions cannot erase it.
- for(const site of capitalDamageSites(integrity))scar(c,site,time,reduced);
+ const repair=options.repair;
+ const sites=repair?repair.regions.filter(r=>r.remaining>1e-5):capitalDamageSites(integrity);
+ for(const site of sites){
+  c.save();
+  if(repair)c.globalAlpha=.35+.65*Math.min(1,site.remaining/Math.max(.01,site.initial));
+  scar(c,site,time,reduced);c.restore();
+ }
+ if(active&&repair)for(const b of repair.robots)drawRepairBot(c,b,time,reduced);
+}
+
+// Articulated crawler legs and a welding arm; no permanent glow or defensive weapon.
+function drawRepairBot(c,b,time,reduced){
+ c.save();c.translate(b.x,b.y);c.rotate(b.angle);c.lineCap='round';
+ const phase=reduced?0:b.phase;
+ for(const side of [-1,1])for(let j=0;j<4;j++){
+  const x=-5+j*3.3,step=b.working?0:Math.sin(phase+j*1.6+side*Math.PI)*2.1;
+  c.strokeStyle='#0a1425';c.lineWidth=2.5;c.beginPath();c.moveTo(x,side*2);c.lineTo(x-1+step,side*5.5);c.lineTo(x-2+step,side*8.2);c.stroke();
+  c.strokeStyle='#9eb5ce';c.lineWidth=.8;c.stroke();
+ }
+ plate2d(c,[[-6,-3],[-3,-5],[4,-4],[6,-1],[5,4],[-4,4]],'#192d42','#d3e2ee');
+ c.fillStyle='#c4eaff';c.fillRect(-3,-1.5,4,2.5);
+ if(b.working){
+  c.strokeStyle='#b8d2eb';c.lineWidth=1.1;c.beginPath();c.moveTo(4,0);c.lineTo(8,-1);c.lineTo(10,1);c.stroke();
+  c.fillStyle='#d9f9ff';c.fillRect(9,0,2,2);
+  if(!reduced)for(let j=0;j<3;j++){const t=(time*3+j*.34)%1;c.globalAlpha=1-t;c.fillStyle=j===0?'#ffffff':'#a0dcff';c.fillRect(10+t*(5+j),1+Math.sin(j*2+time)*t*5,1.2,1.2);}
+ }
+ c.restore();
+}
+export function drawDockField(c,d){
+ if(!(d.fieldHit>0))return;
+ c.save();const strength=Math.min(1,d.fieldHit/.32),a=d.fieldAngle;
+ c.strokeStyle='#a9e8ff';c.lineWidth=2;c.globalAlpha=strength*.7;
+ c.beginPath();c.arc(0,0,d.r*1.02,a-.38,a+.38);c.stroke();
+ c.lineWidth=6;c.globalAlpha=strength*.12;c.stroke();c.restore();
 }
 
 // The alien matrix is an asymmetric open crescent, not a copy of Earth's dispenser.

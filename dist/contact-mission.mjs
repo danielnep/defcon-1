@@ -53,6 +53,7 @@ export function settleContactMission(g){
  if(!d?.hp){m.done=true;return 'lost';}
  if(m.sent<m.sorties.length||d.launches<2||m.raiders.some(e=>!e.dead&&e.hp>0))return null;
  if(m.withdrawAt===null){
+  if(d.repair&&!d.repair.complete)return null;
   m.withdrawAt=g.time;
   if(g.hostileCarrier&&!g.hostileCarrier.dead){g.hostileCarrier.retreatAt=g.time;g.hostileCarrier.retreatFromY=g.hostileCarrier.y;}
   g.emit('contactClear');
@@ -66,6 +67,7 @@ export function contactStatus(g){
  if(m.withdrawAt!==null)return `${hull} · Vespeiro recuando`;
  const pressure=m.raiders.filter(e=>!e.dead&&e.hp>0).length;
  if(Math.hypot(g.player.x-d.x,g.player.y-d.y)>=1250)return `${hull} · Volte ao cargueiro`;
+ if(d.repair&&!d.repair.complete&&m.sent>=m.sorties.length)return `${hull} · Reconstrução em curso`;
  if(m.lastClearAt!==null)return `Cargueiro protegido · Reforços chegando`;
  if(pressure)return `${hull} · Intercepte ${pressure} ${pressure===1?'invasor':'invasores'}`;
  return `${hull} · Caças lançados ${d.launches}/2`;

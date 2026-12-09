@@ -21,3 +21,19 @@ Base b82d8caa62b118b2e311eb463db746ab0acea243; branch may/fase01-continuidade-20
 - Testes: 318/318 suíte completa; app-smoke passou; git diff --check passou. Três novos testes de escala/saídas/danos/modos. Capturas inspecionadas antes/depois: /tmp/defcon-capitals-before.png, /tmp/defcon-capitals-cached.png. Microbenchmark de desenho p95 antes 1,3 ms; versão detalhada sem cache 3,5 ms; candidato com cache 0,4 ms, p99 1,9 ms. Não é benchmark de FPS.
 - Chromium headless, simulação determinística 240 passos: viewport 430x820 p95/p99 15,1/19,4 ms; 1280x720 17,1/22,5 ms; zero pageerror. Não comprova estabilidade em combate prolongado nem aparelho físico. Arte ainda sujeita a aceite do proprietário.
 - Nenhum arquivo de HUD, avisos ou produção alterado. Próxima tarefa: robôs reconstrutores e escudo limitado; depois respawn/checkpoint, comunicação/escalada, final e teste integral. Gate final permanece aberto.
+
+## Tabela original — fila de trabalho (o checklist é somente aceite derivado)
+| Lote | Tarefa | Estado |
+|---|---|---|
+| 01 | Continuidade espacial inicial | Implementado parcialmente, transição Contato/Interceptação |
+| 02 | Cargueiros maiores, dois andares e avarias | Implementado, aceite visual pendente |
+| 03 | Robôs reconstrutores e campo de força | Implementado, testes objetivos passaram |
+| 04 | Checkpoint móvel e renascimento | Em execução |
+| 05 | Mensageiros e transferência de informações | Pendente |
+| 06 | Inteligência militar adaptativa | Pendente |
+| 07 | Avisos narrativos sem cards | Outro chat: c3fba21; integração combinada pendente |
+| 08 | Confronto final e integração da fase | Pendente |
+| 09 | Polimento e QA integral | Pendente |
+
+## Lote 03
+Regiões de avaria e três robôs ancorados em coordenadas locais. Caminham até o dano, param para soldar, voltam à base; recuperação limitada a 0,92 HP/s por robô, pausa breve em impactos de casco. Campo de força de 24 pontos, sem reposição automática; ataque excedente danifica a região mais próxima. A abertura aguarda reconstrução real antes de avançar. Eventos de campo/reconstrução separados. Testes: 322/322 e smoke passaram; nenhum deploy. Valores candidatos a ajuste de dificuldade. O checklist não cria nova fila; seus critérios serão marcados após evidência final.
