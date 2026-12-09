@@ -1,0 +1,12 @@
+✔ offscreen escort body is not rasterized, but its beam may cross the viewport (1.398346ms)
+✔ conservative bounds preserve visible segments at zoom and shake (0.253622ms)
+✔ offscreen mining laser skips strokes but a crossing laser keeps both strokes (0.538862ms)
+✔ chain lightning skips offscreen shadows but preserves crossing and edge segments (0.749364ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 146.963283

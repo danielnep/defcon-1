@@ -1,0 +1,25 @@
+✔ offscreen escort body is not rasterized, but its beam may cross the viewport (1.664039ms)
+✔ conservative bounds preserve visible segments at zoom and shake (0.192321ms)
+✔ offscreen mining laser skips strokes but a crossing laser keeps both strokes (0.415102ms)
+✖ chain lightning skips offscreen shadows but preserves crossing and edge segments (0.409863ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 382.406625
+
+✖ failing tests:
+
+test at tests/offscreen-render.test.mjs:29:1
+✖ chain lightning skips offscreen shadows but preserves crossing and edge segments (0.409863ms)
+  TypeError [Error]: r.drawChainLinks is not a function
+      at TestContext.<anonymous> (file:///tmp/defcon-relay-qa-l07OeU/tests/offscreen-render.test.mjs:33:4)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
