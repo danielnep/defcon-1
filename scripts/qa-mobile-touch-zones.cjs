@@ -7,6 +7,9 @@ for(const viewport of [{width:360,height:640},{width:430,height:820},{width:640,
  const c=await b.newContext({viewport,deviceScaleFactor:1,hasTouch:true,isMobile:true,serviceWorkers:'block'}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.goto('http://127.0.0.1:'+server.address().port+'/?layout=mobile');
  await p.evaluate(async()=>{const {Game}=await import('/engine.mjs');const u=Game.prototype.update;Game.prototype.update=function(...a){window.g=this;return u.apply(this,a)};});
+ await p.locator('#settings').click();
+ if((await p.locator('#toggle-control').innerText()).includes('JOYSTICK'))await p.locator('#toggle-control').click();
+ await p.locator('#modal-close').click();
  await p.locator('#start').click();await p.waitForFunction(()=>window.g?.flightAwaiting==='launch');await p.locator('#flight-engage').tap();await p.waitForFunction(()=>g.flightAwaiting===null&&g.time>.15);
  await p.evaluate(()=>{g.player.invul=999;g.asteroids=[];g.unlockedPowers=2;g.powerReady=0;g.powerSlot=0;g.player.pulseCd=0;g.player.dashCd=0;g.arsenal='cable';});
  await p.waitForTimeout(150);
@@ -20,6 +23,15 @@ for(const viewport of [{width:360,height:640},{width:430,height:820},{width:640,
  });
  console.log(JSON.stringify({viewport,...result,errors}));fs.writeFileSync(path.join(out,viewport.width+'.json'),JSON.stringify(result,null,2));await p.screenshot({path:path.join(out,viewport.width+'.png')});
  assert.ok(result.rects.every(r=>r.x>=0&&r.y>=0&&r.x+r.w<=viewport.width+.5&&r.b<=result.lower+.5&&r.hit),JSON.stringify(result.rects));assert.deepEqual(result.overlaps,[]);assert.ok(result.hits.every(r=>r.id==='space'),JSON.stringify(result.hits));
+ const session=await c.newCDPSession(p);
+ for(const [x,sign] of [[viewport.width*.15,-1],[viewport.width*.85,1]]){
+  const y=Math.round(viewport.height*.85);
+  await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:Math.round(x),y}]});
+  await p.waitForFunction(sign=>g.steering===sign,sign,{timeout:4000});
+  await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await p.waitForFunction(()=>g.steering===0);
+ }
+ console.log('SIDE_STEERING_OK',viewport.width);
  await p.locator('#pulse').tap();await p.locator('#dash').tap();await p.locator('#power-next').tap();await p.locator('#power').tap();await p.waitForFunction(()=>g.player.pulseCd>0&&g.player.dashCd>0&&g.powerReady>g.time);
  assert.deepEqual(errors,[]);await c.close();
 }
