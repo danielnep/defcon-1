@@ -54,7 +54,15 @@ function colorThreat(c,x,y,on,q,size,width){
 }
 export class Renderer{
  constructor(canvas,{createCanvas,skyCanvas,sky2dCanvas}={}){
-  this.visual=visualSettings();this.rockFragments=new RockFragments();this.shipDestruction=new ShipDestruction();this.contactBursts=new ContactBursts();this.propulsionFX=new PropulsionFX();this.playerWakeFX=new PlayerWake();this.budget=new RenderBudget();this.deviceDpr=1;this.canvas=canvas;this.gpuSky=createGpuSky(skyCanvas);
+  this.visual=visualSettings();this.rockFragments=new RockFragments();this.shipDestruction=new ShipDestruction();this.contactBursts=new ContactBursts();this.propulsionFX=new PropulsionFX();this.playerWakeFX=new PlayerWake();this.budget=new RenderBudget();this.deviceDpr=1;this.canvas=canvas;this.gpuSky=createGpuSky(skyCanvas);this.presentationRevision=0;
+  // A lost composited surface must request one fresh scene even during pause.
+  const invalidate=()=>{this.presentationRevision++;};
+  for(const layer of [canvas,skyCanvas,sky2dCanvas]){
+   layer?.addEventListener?.('contextlost',invalidate);
+   layer?.addEventListener?.('contextrestored',invalidate);
+   layer?.addEventListener?.('webglcontextlost',invalidate);
+   layer?.addEventListener?.('webglcontextrestored',invalidate);
+  }
   const sky2dContext=sky2dCanvas?.getContext?.('2d',{alpha:false});
   this.sky2dLayer=sky2dContext?{canvas:sky2dCanvas,ctx:sky2dContext}:null;
   this.c=canvas.getContext('2d',{alpha:!!this.gpuSky||!!this.sky2dLayer});this.w=430;this.h=820;this.dpr=1;this.time=0;this.camera={x:0,y:0,zoom:1};this.effects=true;this.wakePaths=[[],[]];this.labels=[];this.atlas=null;
@@ -757,7 +765,7 @@ export class Renderer{
   c.restore();
  }
  draw(game,dt=1/60){
-  dt=clamp(dt,0,.05);this.time+=dt;const c=this.c,oldX=this.camera.x,oldY=this.camera.y;c.setTransform(this.dpr,0,0,this.dpr,0,0);if(game){const reducedMotion=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  dt=game?.state==='paused'?0:clamp(dt,0,.05);this.time+=dt;const c=this.c,oldX=this.camera.x,oldY=this.camera.y;c.setTransform(this.dpr,0,0,this.dpr,0,0);if(game){const reducedMotion=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
    const departure=courierCameraTarget(game.player,game.interceptMission,game.stageTime,this.w,this.h,!reducedMotion);
    const base=fleetCameraTarget(game.player,game.hostileCarrier,this.w,this.h,game.mode!=='flight'&&!reducedMotion);
    const active=game.state==='playing'&&game.mode!=='flight'&&!reducedMotion;
