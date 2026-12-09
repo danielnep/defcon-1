@@ -15,14 +15,21 @@ export function spawnHostileCarrier(g){
  const x=opening?side*390:p.x+Math.cos(a)*range,y=opening?(continuous?-2600:-1400):p.y+Math.sin(a)*range;
  return g.hostileCarrier={id:'hive-carrier',variant:v,x,y,side,baseX:x,baseY:y,r:continuous?v.r*1.30:v.r,vx:0,vy:0,angle:Math.PI/2,hp:v.hp,maxHp:v.hp,warning:0,hit:0,alarm:null,nextWing:Infinity,wingCount:0,cycles:0,dead:false,nextShot:g.time+3,raidSent:false,created:g.time};
 }
-export function snapshotHostileCarrier(h){
+export function snapshotHostileCarrier(h,now=0){
  if(!h)return null;
- return {variant:h.variant.id,x:h.x,y:h.y,baseX:h.baseX,baseY:h.baseY,vx:h.vx,vy:h.vy,angle:h.angle,r:h.r,hp:h.hp,side:h.side,alarm:h.alarm!==null,dead:h.dead,wingCount:h.wingCount,cycles:h.cycles,pilotDamage:h.pilotDamage||0};
+ const delay=t=>Number.isFinite(t)?Math.max(0,t-now):null;
+ return {variant:h.variant.id,x:h.x,y:h.y,baseX:h.baseX,baseY:h.baseY,vx:h.vx,vy:h.vy,angle:h.angle,r:h.r,hp:h.hp,side:h.side,alarm:h.alarm!==null,dead:h.dead,wingCount:h.wingCount,cycles:h.cycles,pilotDamage:h.pilotDamage||0,
+  raidSent:!!h.raidSent,nextWingIn:delay(h.nextWing),nextShotIn:delay(h.nextShot),bayIn:delay(h.bayUntil)};
 }
 export function restoreHostileCarrier(game,s){
  const variant=carrierVariants.find(v=>v.id===s?.variant);
- if(!variant||!['x','y','baseX','baseY','vx','vy','angle','r','hp','wingCount','cycles','pilotDamage'].every(k=>Number.isFinite(s[k])&&Math.abs(s[k])<1e7)||s.hp<0||s.hp>variant.hp||s.r<variant.r||s.r>variant.r*1.31||![-1,1].includes(s.side)||!!s.dead!==(s.hp===0))return null;
- return {id:'hive-carrier',variant,x:s.x,y:s.y,baseX:s.baseX,baseY:s.baseY,vx:s.vx,vy:s.vy,angle:s.angle,r:s.r,hp:s.hp,maxHp:variant.hp,side:s.side,warning:0,hit:0,alarm:s.alarm?game.time:null,dead:s.dead,wingCount:s.wingCount,cycles:s.cycles,pilotDamage:s.pilotDamage,nextWing:Infinity,nextShot:game.time+2,created:game.time,raidSent:true};
+ if(!variant||!['x','y','baseX','baseY','vx','vy','angle','r','hp','wingCount','cycles','pilotDamage'].every(k=>Number.isFinite(s[k])&&Math.abs(s[k])<1e7)||s.hp<0||s.hp>variant.hp||s.r<variant.r||s.r>variant.r*1.31||![-1,1].includes(s.side)||typeof s.dead!=='boolean'||s.dead!==(s.hp===0)||typeof s.alarm!=='boolean')return null;
+ if(!Number.isInteger(s.wingCount)||s.wingCount<0||s.wingCount>24||!Number.isInteger(s.cycles)||s.cycles<0||s.cycles>24||s.pilotDamage<0||s.pilotDamage>variant.hp-s.hp+1e-6)return null;
+ if(s.raidSent!==undefined&&typeof s.raidSent!=='boolean')return null;
+ const validDelay=v=>v===undefined||v===null||Number.isFinite(v)&&v>=0&&v<=1e7;
+ if(![s.nextWingIn,s.nextShotIn,s.bayIn].every(validDelay))return null;
+ const due=(v,fallback)=>v===undefined?fallback:v===null?Infinity:game.time+v;
+ return {id:'hive-carrier',variant,x:s.x,y:s.y,baseX:s.baseX,baseY:s.baseY,vx:s.vx,vy:s.vy,angle:s.angle,r:s.r,hp:s.hp,maxHp:variant.hp,side:s.side,warning:0,hit:0,alarm:s.alarm?game.time:null,dead:s.dead,wingCount:s.wingCount,cycles:s.cycles,pilotDamage:s.pilotDamage,nextWing:due(s.nextWingIn,Infinity),nextShot:due(s.nextShotIn,game.time+2),bayUntil:s.bayIn==null?undefined:game.time+s.bayIn,created:game.time,raidSent:s.raidSent??true};
 }
 export function hitHostileCarrier(g,damage,driver='pilot',h=g.hostileCarrier){
  if(!h||h.dead||!Number.isFinite(damage)||damage<=0||driver==='ally'&&g.interceptMission?.command?.phase!=='capital')return false;

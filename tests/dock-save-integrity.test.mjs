@@ -47,3 +47,33 @@ test('legacy checkpoint defaults safely and arbitrary properties do not enter si
  assert.equal(fresh.orbitalDock.wings[0].hp,60);
  assert.equal(fresh.orbitalDock.wings[0].unrecognized,undefined);
 });
+
+test('matrix checkpoint keeps actual sortie and shot delays and does not silently disable a pending response',async()=>{
+ const {spawnHostileCarrier,hitHostileCarrier}=await import('../dist/hostile-carrier.mjs');
+ const g=setup(),h=spawnHostileCarrier(g);
+ hitHostileCarrier(g,30);h.nextShot=g.time+2.25;h.nextWing=g.time+.6;h.raidSent=false;h.bayUntil=g.time+1;
+ const save=copy(g.dockCheckpoint()),r=make();r.time=100;
+ assert.equal(r.restoreDockCheckpoint(save),true);
+ assert.equal(r.hostileCarrier.nextShot,102.25);
+ assert.ok(Math.abs(r.hostileCarrier.nextWing-100.6)<1e-8);
+ assert.equal(r.hostileCarrier.raidSent,false);assert.equal(r.hostileCarrier.bayUntil,101);
+});
+test('invalid capital counters and boolean state are rejected atomically',async()=>{
+ const {spawnHostileCarrier}=await import('../dist/hostile-carrier.mjs');
+ const g=setup();spawnHostileCarrier(g);const before=copy(g.dockCheckpoint());
+ for(const invalid of [{wingCount:-1},{cycles:1.2},{pilotDamage:1e6},{alarm:'false'},{dead:0},{nextShotIn:-1}]){
+  const bad=copy(before);Object.assign(bad.hostile,invalid);bad.x+=99;
+  assert.equal(g.restoreDockCheckpoint(bad),false);
+  assert.deepEqual(g.dockCheckpoint(),before);
+ }
+});
+test('repair pause and cumulative structural damage survive save and restore',async()=>{
+ const {damageDock}=await import('../dist/orbital-defense.mjs');
+ const g=setup(),d=g.orbitalDock;damageDock(g,30,{x:d.x+d.r,y:d.y});
+ const save=copy(g.dockCheckpoint()),r=make();
+ assert.equal(r.restoreDockCheckpoint(save),true);
+ assert.equal(r.orbitalDock.damageTaken,d.damageTaken);
+ assert.equal(r.orbitalDock.hit,d.hit);
+ assert.equal(r.orbitalDock.fieldHit,d.fieldHit);
+ assert.equal(r.orbitalDock.fieldAngle,d.fieldAngle);
+});

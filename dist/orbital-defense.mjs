@@ -96,7 +96,7 @@ function decodeWing(w,index){
 }
 export function snapshotDock(d){
  if(!d?.repair||d.hp<=0)return null;
- return {version:1,x:d.x,y:d.y,vx:d.vx,vy:d.vy,hp:d.hp,field:d.field,
+ return {version:1,x:d.x,y:d.y,vx:d.vx,vy:d.vy,hp:d.hp,field:d.field,damageTaken:d.damageTaken||0,hit:d.hit||0,fieldHit:d.fieldHit||0,fieldAngle:d.fieldAngle||0,
   regions:d.repair.regions.map(r=>({remaining:r.remaining,initial:r.initial})),
   robots:d.repair.robots.map(b=>({x:b.x,y:b.y,angle:b.angle,phase:b.phase,target:b.target})),
   launches:d.launches,wingAttack:d.wingAttack,wingRecall:d.wingRecall,
@@ -111,10 +111,12 @@ export function restoreDock(d,s){
  if(!Number.isInteger(s.launches)||s.launches<0||s.launches>2||!Array.isArray(s.wings)||s.wings.length!==s.launches)return false;
  const wingAttack=s.wingAttack===undefined?50:s.wingAttack,wingRecall=s.wingRecall===undefined?false:s.wingRecall;
  if(!valid(wingAttack,100)||wingAttack<0||typeof wingRecall!=='boolean')return false;
+ const damageTaken=s.damageTaken??0,hit=s.hit??0,fieldHit=s.fieldHit??0,fieldAngle=s.fieldAngle??0;
+ if(!valid(damageTaken)||damageTaken<0||!valid(hit,1)||hit<0||!valid(fieldHit,1)||fieldHit<0||!valid(fieldAngle,Math.PI))return false;
  const wings=Array.from(s.wings,decodeWing);
  if(wings.some(w=>!w))return false;
  // Only commit after the entire snapshot is validated; no partial state changes.
- Object.assign(d,{x:s.x,y:s.y,vx:s.vx,vy:s.vy,hp:s.hp,field:s.field,launches:s.launches,wingAttack,wingRecall,wings});
+ Object.assign(d,{x:s.x,y:s.y,vx:s.vx,vy:s.vy,hp:s.hp,field:s.field,damageTaken,hit,fieldHit,fieldAngle,launches:s.launches,wingAttack,wingRecall,wings});
  for(const [i,r] of d.repair.regions.entries())Object.assign(r,{remaining:s.regions[i].remaining,initial:s.regions[i].initial});
  for(const [i,b] of d.repair.robots.entries()){
   const {x,y,angle,phase,target}=s.robots[i];Object.assign(b,{x,y,angle,phase,target,working:false});
