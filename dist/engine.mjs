@@ -1,3 +1,4 @@
+import {beforeMissionEvent} from './mission-notices.mjs';
 import {CableLauncher} from './hangar-arsenal.mjs';
 import {createSiege,stepSiege} from './siege-mission.mjs';
 import {createIntercept,updateIntercept,moveCourier,settleIntercept} from './intercept-mission.mjs';
@@ -152,6 +153,7 @@ export class Game{
   advanceCampaignScreen(){
     const s=this.campaignScreen;if(!s||s.ready||this.state!=='playing'||this.stageTime<1.1)return;
     if(!s.launched){
+      if(!beforeMissionEvent(this,'screen:'+this.stage,{title:s.title,copy:'Intercepte a escolta antes de avançar.',tone:'intel'}))return;
       s.launched=true;
       for(const [i,type] of s.types.entries()){
         const a=this.player.angle+(i-(s.types.length-1)/2)*.68+(this.stage===4?Math.PI*.7:0);
@@ -162,6 +164,7 @@ export class Game{
       return;
     }
     if(s.guards.some(e=>!e.dead&&e.hp>0))return;
+    if(this.stage===4&&!beforeMissionEvent(this,'core:boss',{title:'Nêmesis se aproxima',copy:'Destrua o comando invasor para cortar o ataque à Terra.',tone:'alert'}))return;
     s.ready=true;
     const p=this.player;
     this.rewards.drop(this,p.x+Math.cos(p.angle)*44,p.y+Math.sin(p.angle)*44,s.loot,s.value);

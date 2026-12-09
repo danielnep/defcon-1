@@ -25,6 +25,19 @@ export class MissionNotices {
   }
   return {notice:this.active,started};
  }
- // The mission layer may use this explicit ID for a future pre-event timing gate.
+ // Stable event IDs must be unique within a run. Repeated polling never creates duplicate messages.
+ before(id,notice){
+  if(this.hasCompleted(id))return true;
+  this.enqueue({...notice,id});return false;
+ }
+ // Completion is measured from actual presentation, not a separate countdown.
  hasCompleted(id){return this.completed.has(id);}
 }
+
+// Only campaign events opt in. Headless/legacy consumers without the presentation port
+// retain their original timing. The caller remains responsible for mission conditions.
+export function beforeMissionEvent(game,id,notice){
+ return !game.extendedCampaign||!game.missionNoticeReady||game.missionNoticeReady(id,notice);
+}
+export const openingNotice=Object.freeze({source:'ALERTA VERMELHO',title:'A Terra conta com esta baia',copy:'Mire o caça na direção dos invasores. Os canhões disparam quando você alinha.',tone:'alert'});
+export const courierNotice=Object.freeze({source:'CENTRAL DE INTELIGÊNCIA',title:'Mensageiro prestes a partir',copy:'Prepare a interceptação. Siga o sinal âmbar no radar.',tone:'intel'});

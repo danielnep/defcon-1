@@ -1,3 +1,4 @@
+import {beforeMissionEvent,openingNotice} from './mission-notices.mjs';
 import {launchRoute} from './orbital-view.mjs';
 const sorties=[
  {at:3.4,types:['scout','scout'],label:'Caças do Vespeiro nas baias',side:1,kind:'fighters'},
@@ -31,6 +32,7 @@ export function updateContactSorties(g){
   if(g.time-m.lastClearAt<1.55)return;
  }
  if(g.stageTime+1e-8<w.at)return;
+ if(!beforeMissionEvent(g,'contact:sortie:'+m.sent,m.sent===0?openingNotice:{source:'COMANDO ORBITAL',title:w.label,copy:'Mantenha a defesa do cargueiro. Nova ala a caminho.',tone:'alert'}))return;
  // If the mothership was already destroyed, surviving reserves enter from its last bearing.
  const facing=h?.side??1,source=h??{x:d.x+facing*390,y:d.y-1310,r:112};
  m.sent++;m.lastClearAt=null;

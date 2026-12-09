@@ -1,9 +1,11 @@
+import {beforeMissionEvent,courierNotice} from './mission-notices.mjs';
 import {spawnHostileCarrier} from './hostile-carrier.mjs';
 const launchAt=2.7;
 export function createIntercept(){return {courier:null,destination:null,escorts:[],sentAt:null,clearAt:null,result:null};}
 export function updateIntercept(g){
  const m=g.interceptMission;
  if(!m||m.courier||g.campaignScreen?.ready===false||g.stageTime<launchAt||g.state!=='playing')return;
+ if(!beforeMissionEvent(g,'intercept:courier',courierNotice))return;
  const p=g.player,angle=p.angle+.28,ux=Math.cos(angle),uy=Math.sin(angle);
  const entry=g.entryPoint(angle,80),distance=Math.max(545,Math.min(790,Math.hypot(entry.x-p.x,entry.y-p.y)));
  const x=p.x+ux*distance,y=p.y+uy*distance;
