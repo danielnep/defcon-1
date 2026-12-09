@@ -35,3 +35,28 @@ test('no repair or new shield in legacy modes; state survives the first transiti
  g.state='intermission';g.choosePerk('none');assert.equal(g.orbitalDock.repair,repair);
  for(const mode of ['duel','endless','flight'])assert.equal(new Game({mode}).orbitalDock.repair,undefined);
 });
+
+test('a structural impact stops the welding animation as well as actual repair',()=>{
+ const g=make(),d=g.orbitalDock;
+ tick(g,9);assert.ok(d.repair.robots.some(b=>b.working));
+ damageDock(g,d.field+5,{x:d.x+d.r,y:d.y});
+ const hp=d.hp;tick(g,.1);
+ assert.equal(d.hp,hp);
+ assert.ok(d.repair.robots.every(b=>!b.working));
+ tick(g,.4);assert.ok(d.repair.robots.some(b=>b.working));assert.ok(d.hp>hp);
+});
+
+test('new structural damage during withdrawal requires a fresh uninterrupted safety interval',()=>{
+ const g=make(),d=g.orbitalDock,m=g.contactMission;
+ m.sent=m.sorties.length;m.raiders=[];d.launches=2;
+ tick(g,45);assert.equal(d.hp,d.maxHp);
+ assert.equal(settleContactMission(g),null);
+ const withdrawal=m.withdrawAt;tick(g,1);
+ damageDock(g,d.field+3,{x:d.x+d.r,y:d.y});
+ assert.equal(settleContactMission(g),null);
+ for(let i=0;i<900&&d.hp<d.maxHp;i++){tick(g,1/60);assert.equal(settleContactMission(g),null);}
+ assert.equal(d.hp,d.maxHp);assert.equal(m.withdrawAt,withdrawal);
+ tick(g,2.5);assert.equal(settleContactMission(g),null);
+ tick(g,.11);assert.equal(settleContactMission(g),'clear');
+ assert.equal(g.events.filter(e=>e.type==='contactClear').length,1);
+});

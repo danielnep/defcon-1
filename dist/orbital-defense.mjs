@@ -65,9 +65,9 @@ function updateReconstruction(game,d,dt){
    const step=Math.min(dist,speed*dt);b.x+=dx/dist*step;b.y+=dy/dist*step;
    b.angle=Math.atan2(dy,dx);b.phase+=step*.54;
   }else if(r&&r.remaining>0){
-   b.working=true;
-   // Welding stops briefly on a structural impact; finite repair output can be overwhelmed.
-   if(d.hit<=0){const amount=Math.min(r.remaining,dt*.92,d.maxHp-d.hp);r.remaining-=amount;d.hp+=amount;}
+   // Welding feedback and actual repair share the same active state.
+   b.working=d.hit<=0;
+   if(b.working){const amount=Math.min(r.remaining,dt*.92,d.maxHp-d.hp);r.remaining-=amount;d.hp+=amount;}
   }
  }
  if(d.maxHp-d.hp<1e-5){

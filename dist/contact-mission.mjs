@@ -9,7 +9,7 @@ const extendedSorties=[
  {...sorties[1],types:['hunter','gunner','hunter']},
  {at:14.5,types:['gunner','scout','hunter','gunner'],label:'Contra-ataque do Vespeiro',side:1,kind:'counter'}
 ];
-export function createContactMission(extended=false){return {sorties:extended?extendedSorties:sorties,lastClearAt:null,sent:0,launchBrief:false,withdrawAt:null,firstClearAt:null,raiders:[],done:false};}
+export function createContactMission(extended=false){return {sorties:extended?extendedSorties:sorties,lastClearAt:null,sent:0,launchBrief:false,withdrawAt:null,secureSince:null,firstClearAt:null,raiders:[],done:false};}
 export function openingAlarmFrame(g,reduced=false){
  if(!g.contactMission||g.contactMission.done||g.state!=='playing'||!g.orbitalDock?.hp)return null;
  const t=g.stageTime,power=Math.max(0,1-t/7);
@@ -53,14 +53,17 @@ export function settleContactMission(g){
  const m=g.contactMission,d=g.orbitalDock;
  if(!m||m.done||g.state!=='playing')return null;
  if(!d?.hp){m.done=true;return 'lost';}
- if(m.sent<m.sorties.length||d.launches<2||m.raiders.some(e=>!e.dead&&e.hp>0))return null;
- if(d.repair&&!d.repair.complete)return null;
+ if(m.sent<m.sorties.length||d.launches<2||m.raiders.some(e=>!e.dead&&e.hp>0)||d.repair&&!d.repair.complete){
+  m.secureSince=null;return null;
+ }
  if(m.withdrawAt===null){
   m.withdrawAt=g.time;
   if(g.hostileCarrier&&!g.hostileCarrier.dead){g.hostileCarrier.retreatAt=g.time;g.hostileCarrier.retreatFromY=g.hostileCarrier.y;}
   g.emit('contactClear');
  }
- if(g.time-m.withdrawAt>=2.6){m.done=true;g.emit('courierBrief');return 'clear';}
+ // A renewed structural breach resets the safe interval, not the carrier's retreat.
+ if(m.secureSince==null)m.secureSince=g.time;
+ if(g.time-m.secureSince>=2.6){m.done=true;g.emit('courierBrief');return 'clear';}
  return null;
 }
 export function contactStatus(g){

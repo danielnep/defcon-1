@@ -1,0 +1,6 @@
+# Fase 01 — continuidade da reconstrução (lote 03 / integração 08)
+Base funcional 73388a5; integrado com main acb95e7 (beacons). May Game Engineering: Diretor verificou ownership; Arquiteto e Inteligência mantiveram a máquina de estados original, separando o início da retirada do intervalo contínuo de segurança; QA reproduziu duas regressões e confirmou os retestes.
+- Soldagem visual agora obedece ao mesmo estado de trabalho que o reparo real: impacto estrutural interrompe ambos.
+- Nova avaria durante retirada reinicia o intervalo de segurança de 2,6 s, sem reiniciar a retirada da matriz, recriar entidades ou repetir contactClear. Sem mudança de taxa de reparação, forças inimigas ou geometria.
+- Dois testes falharam antes e passaram depois; 15/15 direcionados, 380/380 suíte completa. O smoke anterior preparava withdrawAt artificialmente; foi atualizado para preparar também secureSince, e passou. Logs /tmp/defcon-reconstruction-closure-{before,after,suite,smoke}.log.
+- O outro chat concluiu beacons e avançou para ciclo de vida de áudio (74710cd); este lote não edita renderizador, áudio ou UI. Sem deploy próprio nesta revisão. Aceite visual humano e QA independente ainda não demonstrados.
