@@ -281,7 +281,7 @@ export class Game{
       loot.x+=(loot.vx||0)*dt;loot.y+=(loot.vy||0)*dt;
       for(const rock of this.asteroids)if(rock.collidable!==false)contact(loot,rock,true);
       for(const body of [...this.enemies,...this.escorts.filter(e=>e.role==='assault'),this.boss])
-        if(body&&body.hp>0&&!body.dead&&!(body.warning>0))contact(loot,body);
+        if(body&&body.hp>0&&!body.dead&&!(body.warning>0))contact(loot,body,true);
       for(const bomb of this.bombs)if(bomb.fuse>0)contact(loot,bomb);
       for(let j=0;j<lootIndex;j++)if(this.pickups[j].life>0)contact(loot,this.pickups[j]);
       loot.life-=dt;if(loot.life<=0||this.state!=='playing')continue;const d=dist(p,loot),magnet=(this.powerMode==='campo'?620:p.overloadTime>0?340:loot.type==='capacitor'?260:loot.type==='guard'?180:loot.type==='tech'?210:145)+30*(this.upgrades.magnet||0);

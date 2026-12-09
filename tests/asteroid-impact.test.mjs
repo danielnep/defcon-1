@@ -27,6 +27,11 @@ test('large rock cracks on touch, remains physical and can be destroyed by laser
  hit(g,r,215,70);assert.ok(r.hp>0&&r.hp<r.maxHp);
  assert.equal(g.asteroids.length,1);assert.equal(events(g,'rock:break').length,0);
  assert.ok(g.player.vx<0);near(g.player.vy,70);
+ const after=r.hp;
+ for(let i=0;i<8;i++){g.time+=.01;hit(g,r,215,70);}
+ assert.equal(r.hp,after);assert.equal(events(g,'rock:impact').length,1);
+ for(let i=0;i<20;i++){g.time+=.4;hit(g,r,215,70);}
+ assert.equal(r.hp,1);assert.ok(g.asteroids.includes(r));assert.equal(events(g,'rock:break').length,0);
  assert.equal(damageRock(g,r,r.hp,{source:'laser',owner:'player'}),true);
  assert.equal(events(g,'rock:break').length,1);
 });
