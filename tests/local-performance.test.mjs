@@ -21,9 +21,17 @@ test('a rare 310 ms freeze remains visible after hundreds of fast frames until s
  const text=d.text(200,meta);
  assert.match(text,/95% dos quadros ≤ 16,7 ms/);
  assert.match(text,/Intervalo máximo 310,0 ms/);
- assert.match(text,/2 acima de 50 ms/);assert.match(text,/1 acima de 100 ms/);
+ assert.match(text,/2 acima de 50 ms/);assert.match(text,/1 acima de 100 ms/);assert.match(text,/1 acima de 250 ms/);assert.match(text,/p99 16,7 ms/);
  for(let i=0;i<20;i++)d.observe('Campanha',17.0,2,7);
  const fresh=d.text(600,meta);
  assert.match(fresh,/Intervalo máximo 17,0 ms/);
  assert.match(fresh,/0 acima de 50 ms/);
+});
+
+test('average FPS includes stalled time instead of reporting the median as throughput',()=>{
+ const d=new LocalPerformance();d.setEnabled(true);
+ for(let i=0;i<100;i++)d.observe('Campanha',i<10?300:16.7,1,2);
+ const out=d.text(500,{w:430,h:820,sky:'2D'});
+ assert.match(out,/≈ 22 FPS médios/);
+ assert.match(out,/p99 300,0 ms/);
 });

@@ -16,7 +16,7 @@ test('quality reduces under sustained load and recovers gradually, without simul
  assert.equal(b.quality,.65);
  b.observe(16);assert.equal(b.quality,.75);
  for(let i=0;i<90;i++)b.observe(500);
- assert.equal(b.quality,.75);
+ assert.equal(b.quality,.65);
 });
 test('repeated frame spikes trigger adaptation even when the mean appears smooth',()=>{
  const b=new RenderBudget();
@@ -24,4 +24,14 @@ test('repeated frame spikes trigger adaptation even when the mean appears smooth
  assert.equal(b.quality,.88);
  for(let i=0;i<90;i++)b.observe(i===0?34:16);
  assert.equal(b.quality,.88);
+});
+
+test('one isolated freeze does not degrade quality, recurring severe stalls do',()=>{
+ const b=new RenderBudget();
+ for(let i=0;i<90;i++)b.observe(i===30?600:16.7);
+ assert.equal(b.quality,1);
+ for(let i=0;i<90;i++)b.observe(i%15===0?350:16.7);
+ assert.equal(b.quality,.88);
+ b.reset();for(let i=0;i<89;i++)b.observe(16.7);
+ assert.equal(b.quality,.88);assert.equal(b.frames,89);
 });
