@@ -1,0 +1,128 @@
+[
+  {
+    "seed": 51,
+    "manualFlight": false,
+    "time": 144.5,
+    "stages": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "peak": {
+      "particles": 90,
+      "bullets": 6,
+      "hostile": 16,
+      "pickups": 27,
+      "rings": 2,
+      "bombs": 1,
+      "chainLinks": 0
+    }
+  },
+  {
+    "seed": 2026,
+    "manualFlight": false,
+    "time": 143,
+    "stages": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "peak": {
+      "particles": 107,
+      "bullets": 7,
+      "hostile": 16,
+      "pickups": 22,
+      "rings": 2,
+      "bombs": 1,
+      "chainLinks": 0
+    }
+  },
+  {
+    "seed": 61209,
+    "manualFlight": false,
+    "time": 143.5,
+    "stages": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "peak": {
+      "particles": 109,
+      "bullets": 7,
+      "hostile": 16,
+      "pickups": 25,
+      "rings": 2,
+      "bombs": 1,
+      "chainLinks": 0
+    }
+  },
+  {
+    "seed": 51,
+    "manualFlight": true,
+    "time": 144.5,
+    "stages": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "peak": {
+      "particles": 90,
+      "bullets": 6,
+      "hostile": 16,
+      "pickups": 27,
+      "rings": 2,
+      "bombs": 1,
+      "chainLinks": 0
+    }
+  },
+  {
+    "seed": 2026,
+    "manualFlight": true,
+    "time": 143,
+    "stages": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "peak": {
+      "particles": 107,
+      "bullets": 7,
+      "hostile": 16,
+      "pickups": 22,
+      "rings": 2,
+      "bombs": 1,
+      "chainLinks": 0
+    }
+  },
+  {
+    "seed": 61209,
+    "manualFlight": true,
+    "time": 143.5,
+    "stages": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "peak": {
+      "particles": 109,
+      "bullets": 7,
+      "hostile": 16,
+      "pickups": 25,
+      "rings": 2,
+      "bombs": 1,
+      "chainLinks": 0
+    }
+  }
+]

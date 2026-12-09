@@ -10,13 +10,15 @@ import {siegeGate} from '../dist/siege-mission.mjs';
 // damage instead of pretending to be a human playtest. No forced sector change.
 const dt=1/60;
 const rng=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
-function traverse(seed){
- const g=new Game({mode:'campaign',orbitalIntro:true,campaignObjectives:true,extendedCampaign:true,random:rng(seed),worldSeed:'qa-'+seed});
+function traverse(seed,manualFlight){
+ const g=new Game({mode:'campaign',orbitalIntro:true,campaignObjectives:true,extendedCampaign:true,manualFlight,random:rng(seed),worldSeed:'qa-'+seed});
+ if(manualFlight){g.update(dt);assert.equal(g.time,0);assert.ok(g.startFlight());}
  const q=new MissionNotices();
  g.missionNoticeReady=(id,notice)=>q.before(id,notice);
  const events=[],stages=[0],limits={particles:420,bullets:120,hostile:160,pickups:128,rings:48,bombs:20,chainLinks:64};
  let priorStage=0;const peak={};
  for(let step=0;step<60*420&&g.state==='playing';step++){
+  if(g.flightAwaiting==='impact')assert.ok(g.startFlight());
   const p=g.player,d=g.orbitalDock;
   p.invul=2;
   if(g.stage===0&&d){p.x=d.x;p.y=d.y-d.r-90;p.vx=0;p.vy=0;}
@@ -43,6 +45,6 @@ function traverse(seed){
  assert.equal(events.filter(e=>e.type==='victory').length,1,context);
  assert.ok(events.some(e=>e.type==='dockReconstructed'),context);
  assert.ok(q.hasCompleted('contact:sortie:0')&&q.hasCompleted('intercept:courier')&&q.hasCompleted('core:boss'),context);
- return {seed,time:Math.round(g.time*100)/100,stages,peak};
+ return {seed,manualFlight,time:Math.round(g.time*100)/100,stages,peak};
 }
-for(const seed of [51,2026,61209])test('controlled continuous campaign reaches real victory, seed '+seed,()=>{console.log('CAMPAIGN_QA',JSON.stringify(traverse(seed)));});
+for(const manualFlight of [false,true])for(const seed of [51,2026,61209])test('controlled continuous campaign reaches real victory, seed '+seed+' / '+(manualFlight?'manual':'automatic'),()=>{console.log('CAMPAIGN_QA',JSON.stringify(traverse(seed,manualFlight)));});
