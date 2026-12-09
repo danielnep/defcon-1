@@ -552,7 +552,16 @@ function frame(now){const elapsed=Math.max(0,now-last),dt=Math.min(.12,elapsed/1
  renderer.draw(game,modalKind==='hangar'||game?.state==='paused'?0:dt);
  retainedFrame.painted(game,renderer);hangarBackdropDirty=false;
 }if(guideDemo)guideDemo.draw(dt);if(modalKind==='hangar'&&hangarPreview)renderer.hangar($('hangar-preview'),hangarPreview,dt,$('hangar-deck'));if(probing&&framePanel&&game?.state!=='paused'){const scene=modalKind==='hangar'?'Hangar':game?.state==='playing'?({flight:'Voo Livre',campaign:'Campanha',duel:'Duelo',endless:'Infinito'})[game.mode]:'Menu';frameProbe.observe(scene,elapsed,simCost,performance.now()-drawStart);const stats=frameProbe.text(now,{w:innerWidth,h:innerHeight,sky:renderer.skyBackend||'2D'});if(stats)framePanel.textContent=stats;}if(evolutionUntil&&game&&game.time>=evolutionUntil){$('evolution-toast').classList.add('hidden');evolutionUntil=0;activeEvolution=null;}showEvolution();if(game&&now-hudTime>75){updateHUD();hudTime=now;}if(bannerUntil&&now>bannerUntil){$('banner').classList.remove('show');bannerUntil=0;}requestAnimationFrame(frame);}
-function resize(){syncLayout();hangarBackdropDirty=true;retainedFrame.reset();renderer.resize(innerWidth,innerHeight,devicePixelRatio||1);if(game)game.resize(innerWidth,innerHeight);clearInput();spotlight.layout();}
+function resize(){
+ const layoutBefore=document.documentElement?.dataset?.layout;
+ syncLayout();
+ const changed=renderer.resize(innerWidth,innerHeight,devicePixelRatio||1),layoutChanged=layoutBefore!==document.documentElement?.dataset?.layout;
+ if(changed||layoutChanged){
+  hangarBackdropDirty=true;retainedFrame.reset();
+  if(game)game.resize(innerWidth,innerHeight);clearInput();
+ }
+ spotlight.layout();
+}
 function toggleOrbitalView(){if(!game)return;game.orbitPinned=!game.orbitPinned;syncOrbitButton();}
 function syncOrbitButton(){for(const id of ['orbital-view','minimap-expand']){const el=$(id);const pressed=String(!!game?.orbitPinned);if(el?.getAttribute?.('aria-pressed')!==pressed)el?.setAttribute?.('aria-pressed',pressed);}}
 for(const id of ['orbital-view','minimap-expand'])$(id)?.addEventListener('click',toggleOrbitalView);

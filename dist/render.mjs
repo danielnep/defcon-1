@@ -97,7 +97,13 @@ export class Renderer{
   if(next.nebula!==this.visual.nebula)this.nebula=null;
   this.visual=next;
  }
- resize(w,h,dpr=1){this.w=w;this.h=h;this.deviceDpr=dpr;this.backdrop=null;this.starTiles=null;this.sky2d=null;this.sky2dTiles=null;this.budget.reset();this.applyRenderBudget();}
+ resize(w,h,dpr=1){
+  if(this.w===w&&this.h===h&&this.deviceDpr===dpr)return false;
+  const sizeChanged=this.w!==w||this.h!==h||this.deviceDpr===undefined;
+  this.w=w;this.h=h;this.deviceDpr=dpr;
+  if(sizeChanged){this.backdrop=null;this.starTiles=null;this.sky2d=null;this.sky2dTiles=null;}
+  this.budget.reset();this.applyRenderBudget();return true;
+ }
  applyRenderBudget(){this.dpr=pixelRatio(this.w,this.h,this.deviceDpr,this.budget.quality);const width=Math.round(this.w*this.dpr),height=Math.round(this.h*this.dpr);if(this.canvas.width!==width)this.canvas.width=width;if(this.canvas.height!==height)this.canvas.height=height;this.c.imageSmoothingEnabled=true;this.c.imageSmoothingQuality='high';this.gpuSky?.resize(this.w,this.h,this.dpr*this.budget.quality);}
  observeFrame(ms,active){if(!active){this.budget.reset();return;}if(this.budget.observe(ms))this.applyRenderBudget();}
  pos(x,y){return {x:x-this.camera.x+this.w*.5,y:y-this.camera.y+this.h*.56};}
