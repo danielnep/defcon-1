@@ -66,7 +66,8 @@ export function moveEnemy(game,e,dt){const p=wingTarget(game,e)??dockTarget(game
 export function attackEnemy(game,e){const p=game.decoy?{...game.player,...game.decoy}:game.player,d=distance(p,e);const v=e.variant;
  const wing=wingTarget(game,e);
  if(wing){
-  const gap=distance(e,wing),a=Math.atan2(wing.y-e.y,wing.x-e.x);e.aimAngle=a;
+  const gap=distance(e,wing),lead=Math.min(game.difficulty==='ace'?.65:game.difficulty==='cadet'?.25:.5,gap/310*.55);
+  const a=Math.atan2(wing.y+(wing.vy||0)*lead-e.y,wing.x+(wing.vx||0)*lead-e.x);e.aimAngle=a;
   if(gap<440&&gap>60&&e.fire<=0&&game.hostile.length<20){
    game.fireHostile(e.x+Math.cos(a)*e.r,e.y+Math.sin(a)*e.r,a,310,3,'bullet',7).forWing=wing.slot;e.fire=2.05;game.emit('enemyShot');
   }

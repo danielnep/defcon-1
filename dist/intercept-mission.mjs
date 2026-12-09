@@ -153,6 +153,10 @@ export function stepInterceptCommand(g,outcome){
    c.phase='capital';c.awaiting=false;h.alarm??=g.time;h.nextShot=g.time+1.3;h.nextWing=Infinity;g.emit('capitalAssault');return false;
   }
   const types=c.phase==='medium'?['hunter','gunner','tank']:c.waves>0?['scout','hunter','scout']:c.reports?['scout','scout','scout','hunter','scout']:['scout','scout','hunter'];
+  // Commit reinforcements only at the next sortie; never inflate a living enemy's hull.
+  const allied=g.orbitalDock.wings.filter(w=>!w.dead&&w.hp>0).length;
+  const extra=Math.min(g.difficulty==='cadet'?1:2,allied);
+  for(let i=0;i<extra;i++)types.push(c.phase==='medium'?'hunter':i===0?'hunter':'scout');
   if(!beforeMissionEvent(g,'phase1:wave:'+c.waves,{title:c.phase==='medium'?'Naves intermediárias a caminho':'Nova ala de ataque',copy:c.reports?'A matriz recebeu informações. Proteja o cargueiro e os caças.':'A matriz reage às perdas. Intercepte a nova ala.',tone:'alert'}))return false;
   c.active=dispatchCommandWave(g,h,types,c.waves,c.reports);c.waves++;c.awaiting=false;c.baseline=raidBaseline(g);c.waveAt=g.time;return false;
  }

@@ -104,3 +104,32 @@ test('a reassigned attacker cannot retain a conflicting leader formation or mess
  assert.ok(attackers.length>0);
  for(const e of attackers){assert.equal(e.leaderId,undefined);assert.equal(e.courierEscort,0);assert.equal(e.squad,undefined);}
 });
+
+test('surviving allied wings increase finite reinforcement strength only when a new wave launches',()=>{
+ const a=make(),b=make();
+ for(const g of [a,b]){
+  g.stageTime=17;updateDock(g,0);updateDock(g,0);
+  clear(g);g.interceptMission.result='escaped';
+  stepInterceptCommand(g,'escaped');
+ }
+ for(const w of a.orbitalDock.wings){w.hp=0;w.dead=true;}
+ wait(a);wait(b);
+ const ca=a.interceptMission.command,cb=b.interceptMission.command;
+ assert.ok(cb.active.length>ca.active.length);
+ assert.ok(cb.active.length<=7&&ca.active.length>=3);
+ const hulls=cb.active.map(e=>e.maxHp);
+ damageWing(b,b.orbitalDock.wings[0],999);
+ wait(b);assert.deepEqual(cb.active.map(e=>e.maxHp),hulls);
+ assert.equal(cb.waves,1);
+});
+
+test('anti-wing shots lead a moving ally without changing the shot damage or speed',async()=>{
+ const {attackEnemy}=await import('../dist/weaponry.mjs');
+ const g=make();g.stageTime=6;updateDock(g,0);
+ const w=g.orbitalDock.wings[0];Object.assign(w,{x:0,y:0,vx:0,vy:170});
+ const e=g.spawnEnemy('hunter',-240,0);Object.assign(e,{raidTarget:'wing',raidWingSlot:w.slot,fire:0});
+ g.hostile=[];attackEnemy(g,e);
+ assert.equal(g.hostile.length,1);
+ const shot=g.hostile[0];assert.equal(shot.forWing,w.slot);assert.equal(shot.damage,7);
+ assert.ok(shot.vy>0&&Math.abs(Math.hypot(shot.vx,shot.vy)-310)<1e-6);
+});
