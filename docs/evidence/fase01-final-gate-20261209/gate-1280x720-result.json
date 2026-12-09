@@ -1,0 +1,13 @@
+{
+  "evidence_gate": "blocked",
+  "publication": "blocked",
+  "errors": [
+    "missing approved references",
+    "p95 exceeds budget",
+    "p99 exceeds budget",
+    "visual review incomplete",
+    "no independent/owner review declared",
+    "visual review: invalid path/hash"
+  ],
+  "notice": "Completeness and hash check only; not a playtest or authenticated approval."
+}

@@ -1,0 +1,58 @@
+{
+  "project": "DEFCON1",
+  "task": "09 - gate final",
+  "baseline_revision": "578bd8e705e83244855196bdc6c3d9f7064d4ec6",
+  "candidate_revision": "a2308370cb64480359165b21865ebe929912e7ca",
+  "scenario": "Combate controlado, nove inimigos, 120 quadros de aquecimento. Comparativo anterior; worker não participa do teste. Runtime de combate inalterado em 30943f7.",
+  "seed": 51,
+  "viewport": "430x820",
+  "environment": "Chromium headless na VPS srv2085016, seed 51, DPR 1, 1200 amostras, service worker bloqueado, carga variável",
+  "references": [],
+  "budget": {
+    "p95_ms_max": 16.7,
+    "p99_ms_max": 25,
+    "allowed_p95_regression_pct": 10
+  },
+  "tests": [
+    {
+      "name": "406 testes e smoke do runtime integrado 30943f7",
+      "passed": true,
+      "evidence": {
+        "path": "build.log",
+        "sha256": "cafa45b7a2fa0e457956caa224e6bfc8f76f61c8ab5d78bff4c44df7a078135f"
+      }
+    }
+  ],
+  "visual_review": {
+    "passed": false,
+    "reviewer": "implementer",
+    "notes": "Inspeção da própria May; sem aceite independente nem do proprietário."
+  },
+  "publish_authorized": false,
+  "baseline": {
+    "seed": 51,
+    "viewport": "430x820",
+    "environment": "Chromium headless na VPS srv2085016, seed 51, DPR 1, 1200 amostras, service worker bloqueado, carga variável",
+    "p95_ms": 16.799999999999272,
+    "p99_ms": 16.80000000000109,
+    "evidence": [
+      {
+        "path": "baseline-1200-430x820.json",
+        "sha256": "c0b64599d04dc1a453c68cf323be22286b4dfe0f2df30b35c368672e53c953ee"
+      }
+    ]
+  },
+  "candidate": {
+    "seed": 51,
+    "viewport": "430x820",
+    "environment": "Chromium headless na VPS srv2085016, seed 51, DPR 1, 1200 amostras, service worker bloqueado, carga variável",
+    "p95_ms": 16.799999999999272,
+    "p99_ms": 16.80000000000109,
+    "evidence": [
+      {
+        "path": "candidate-1200-430x820.json",
+        "sha256": "d3b4a0c06979a67efae4ff8866eaa6f13cda49eddbe129fbc5f24b4520c90d2e"
+      }
+    ]
+  }
+}

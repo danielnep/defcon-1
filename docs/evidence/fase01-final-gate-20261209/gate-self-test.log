@@ -1,0 +1,13 @@
+test_complete (__main__.TestGate.test_complete) ... ok
+test_different_seed (__main__.TestGate.test_different_seed) ... ok
+test_empty (__main__.TestGate.test_empty) ... ok
+test_failed_test (__main__.TestGate.test_failed_test) ... ok
+test_hash (__main__.TestGate.test_hash) ... ok
+test_missing_evidence (__main__.TestGate.test_missing_evidence) ... ok
+test_self_review (__main__.TestGate.test_self_review) ... ok
+test_slow (__main__.TestGate.test_slow) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.008s
+
+OK

@@ -24,14 +24,14 @@ Revisão-base ba51fff, correção de cache e suíte integral desta revisão. Os 
 | 04. Desvios e transferências | Confirmado: courier-relay, proximidade real, prazo, obstáculos, aviso por tentativa | Aceite final |
 | 05. Reforços adaptativos | Confirmado: phase-one-command, relatório, alvos e ondas limitadas; 18 cenários do lote 11 | Aceite de balanceamento |
 | 06. Matriz móvel/resistente | Confirmado: campaign-continuity, phase-one-command, movimento contínuo e dano real | Aceite final |
-| 07. Continuidade espacial | Parcial: capitais preservados em campaign-continuity e phase-one-playthrough | Conferir Terra em todo o percurso visual |
+| 07. Continuidade espacial | Confirmado tecnicamente: capitais, jogador e Terra sem salto no renderer nas quatro transições, duas resoluções | Aceite visual integrado |
 | 08. Respawn no cargueiro | Confirmado: dock-checkpoint, reserva única e ponto de saída móvel | Aceite final |
 | 09. Avisos antecedem eventos | Confirmado: mission-notices, phase-one-command, courier-relay | Aceite final |
 | 10. Campanha sem travamentos/ondas infinitas | Parcial: seis vitórias controladas; limites de entidades e ondas | Estabilidade prolongada humana |
 | 11. Identidade/câmera/efeitos | Parcial: testes de câmera real, HUD, avarias, capturas; ajustes preservados | Aceite visual integrado |
 | 12. Estabilidade em batalha prolongada | Parcial: comparações de cadência e custo de frame registradas | Teste físico prolongado e revisão independente |
 
-Resumo: 6 critérios com evidência técnica direta, 6 com evidência parcial; 0/12 aceites finais formalizados. Não confundir teste funcional com homologação.
+Resumo: 7 critérios com evidência técnica direta, 5 com evidência parcial; 0/12 aceites finais formalizados. Não confundir teste funcional com homologação.
 
 ## Checkpoint lote 02 — cargueiros
 Base b82d8caa62b118b2e311eb463db746ab0acea243; branch may/fase01-continuidade-20261209.
@@ -53,7 +53,7 @@ Base b82d8caa62b118b2e311eb463db746ab0acea243; branch may/fase01-continuidade-20
 | 06 | Inteligência militar adaptativa | Implementado; testes objetivos passaram |
 | 07 | Avisos narrativos sem cards | Implementado por outro chat; integrado em d55578b |
 | 08 | Confronto final e integração da fase | Implementado; duas rotas completas em simulação controlada |
-| 09 | Polimento e QA integral | 406/406 + smoke, 6 campanhas completas controladas, migração offline testada; aceite independente/físico pendente |
+| 09 | Polimento e QA integral | Execução técnica disponível concluída: 406/406, smoke, seis campanhas, continuidade visual, build isolado; homologação bloqueada por cadência e aceite independente/físico |
 | 10 | Avarias visíveis e proporcionais na nave do jogador | Implementado em candidato; 4 naves e 2 resoluções verificadas, aceite pendente |
 | 11 | Mais inimigos e resistência proporcional à frota aliada | Implementado em candidato; 18 cenários comparativos, playtest e aceite pendentes |
 | 12 | Acionamento manual e retomada após colisões graves | Implementado em candidato; teclado/toque e colisão real verificados, limiar sujeito a aceite |
@@ -131,3 +131,6 @@ Avarias estruturais persistentes nas quatro naves, detalhes em [Avarias](FASE01-
 
 ## Checkpoint — QA integrada
 [Relatório e evidências](FASE01-QA-INTEGRADA-20261209.md). Todos os lotes de implementação 01–08 e 10–15 reunidos em candidato; 401/401 testes e quatro rotas controladas, smoke aprovado. Testes de cadência exibiram picos móveis; comparação pareada não isolou causa de código. Portão 09 continua aberto por desempenho/aceite, sem promover main.
+
+## Checkpoint final de engenharia
+Todos os lotes de implementação 01–08 e 10–15 integrados. [Relatório QA](FASE01-QA-INTEGRADA-20261209.md) contém os resultados da revisão 30943f7, 4.800 quadros de estresse, 8 transições observadas no renderer e build isolado 406/406. A fila técnica não abre lotes extras por suposição; homologação 09 aguarda evidência que resolva os impedimentos específicos. Sem publicação, sem APK, sem aceite fictício.
