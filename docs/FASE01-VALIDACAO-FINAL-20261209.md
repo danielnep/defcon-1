@@ -53,7 +53,7 @@ Base b82d8caa62b118b2e311eb463db746ab0acea243; branch may/fase01-continuidade-20
 | 06 | Inteligência militar adaptativa | Implementado; testes objetivos passaram |
 | 07 | Avisos narrativos sem cards | Implementado por outro chat; integrado em d55578b |
 | 08 | Confronto final e integração da fase | Implementado; duas rotas completas em simulação controlada |
-| 09 | Polimento e QA integral | Execução técnica disponível concluída: 406/406, smoke, seis campanhas, continuidade visual, build isolado; homologação bloqueada por cadência e aceite independente/físico |
+| 09 | Polimento e QA integral | 407/407, smoke, canvas inicial corrigido, seis campanhas anteriores e novo teste de aplicativo real; homologação ainda bloqueada por cadência desktop e aceite independente/físico |
 | 10 | Avarias visíveis e proporcionais na nave do jogador | Implementado em candidato; 4 naves e 2 resoluções verificadas, aceite pendente |
 | 11 | Mais inimigos e resistência proporcional à frota aliada | Implementado em candidato; 18 cenários comparativos, playtest e aceite pendentes |
 | 12 | Acionamento manual e retomada após colisões graves | Implementado em candidato; teclado/toque e colisão real verificados, limiar sujeito a aceite |
@@ -134,3 +134,12 @@ Avarias estruturais persistentes nas quatro naves, detalhes em [Avarias](FASE01-
 
 ## Checkpoint final de engenharia
 Todos os lotes de implementação 01–08 e 10–15 integrados. [Relatório QA](FASE01-QA-INTEGRADA-20261209.md) contém os resultados da revisão 30943f7, 4.800 quadros de estresse, 8 transições observadas no renderer e build isolado 406/406. A fila técnica não abre lotes extras por suposição; homologação 09 aguarda evidência que resolva os impedimentos específicos. Sem publicação, sem APK, sem aceite fictício.
+
+
+## Retomada do centro de comando — cadência e resolução inicial
+Base integrada ad17600, base pública 578bd8e; todos os lotes 01–08 e 10–15 preservados. May Game Engineering + Academia: Renderização, Arquitetura, QA e Publicador. Arquivos de origem consultados; sem alegar revisão independente.
+- Defeito reproduzido: Renderer inicializava deviceDpr=1 e dimensões lógicas 430×820, fazendo resize inicial retornar false quando viewport/DPR coincidiam. O canvas HTML continuava 300×150. Corrigido estado inicial ainda não dimensionado. Teste com construtor real falhou antes/passou depois; Chromium app real 430×820 DPR1: 300×150 -> 430×820, DPR2: 860×1640 preservado, desktop 1280×720 preservado. 407/407 e smoke.
+- Comparação de cadência antiga 430×820 DPR1 pode ter usado backing store incorreto até ajuste adaptativo; não usar como prova de desempenho equivalente. Nova medição correta 1200 quadros por viewport, fixture controlada: mobile p95/p99 16,8/33,4 ms, max66,6; desktop 33,4/33,4, max83,3; 0 >100 ms em ambos. CPU sim+draw submetidos separadamente, qualidade final .65. Zero erros.
+- Isolamento diagnóstico desktop (180 amostras por bloco): céu mantido apenas no experimento, p95 16,8/16,7 em dois blocos versus 33,4/66,7 com desenho completo; idle p95/p99 16,7/16,8. Variação temporal e cena não perfeitamente pareada impedem atribuição exclusiva. Cache experimental de planos distantes com quantização de meio pixel físico rejeitado: p95 de submissão móvel .2 -> 5,7/7 ms; desktop base 1,3/.2 -> 9,3/6,4 ms; cadência desktop variável e nenhuma melhora comprovada móvel. Não incorporado; logs preservados. Cinco planos, arte, efeitos e mecânicas intactos.
+- Novo teste do loop real app: 900 quadros por viewport após 120 aquecimento, toque no botão de voo móvel, seta ↑ e curva sustentada desktop, nove inimigos e proteção/efeitos controlados; HUD, áudio, física e renderer reais. Mobile p95/p99 16,8/33,4 ms, max50,1; desktop 50/116,7 ms, max633,3, 11 intervalos >100 ms. Zero pageerror, áudio running, pausa/retomada e dimensões corretas. Capturas inspecionadas; sem homologação física, subjetiva ou de campanha humana. Não foi medida causalidade única dos stalls.
+- Evidências e reprodutores scripts/qa-initial-canvas.cjs, scripts/qa-frame-attribution.cjs, scripts/qa-fase01-app-stress.cjs em docs/evidence/fase01-cadencia-final-20261209. Lote 09 não aceito; candidato preservado, sem publicar o conjunto bloqueado nem gerar APK. Próxima investigação: trace de apresentação/compositor e teste em hardware alvo; não reduzir arte por conjectura.

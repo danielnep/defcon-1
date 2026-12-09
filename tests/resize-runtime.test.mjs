@@ -20,3 +20,11 @@ test('real geometry changes invalidate textures, DPR-only changes retain CSS-spa
 test('initial sizing applies even when viewport matches constructor defaults',()=>{
  const {r}=fixture();delete r.deviceDpr;assert.equal(resize.call(r,430,820,1),true);assert.equal(r.applies,1);
 });
+test('real Renderer initializes a default HTML canvas even at the default CSS viewport',()=>{
+ const ctx={createRadialGradient(){return{addColorStop(){}}},fillRect(){},createLinearGradient(){return{addColorStop(){}}},beginPath(){},arc(){},fill(){},stroke(){},moveTo(){},lineTo(){},closePath(){},save(){},restore(){},translate(){},rotate(){},scale(){},ellipse(){},clip(){},quadraticCurveTo(){},bezierCurveTo(){},clearRect(){},setTransform(){},drawImage(){},createImageData(w,h){return{data:new Uint8ClampedArray(w*h*4)}},putImageData(){}};
+ const canvas={width:300,height:150,getContext(){return ctx}};
+ const r=new Renderer(canvas,{createCanvas:()=>null});
+ assert.equal(r.resize(430,820,1),true);
+ assert.equal(canvas.width,430);assert.equal(canvas.height,820);
+ assert.equal(r.resize(430,820,1),false);
+});

@@ -55,7 +55,7 @@ function colorThreat(c,x,y,on,q,size,width){
 }
 export class Renderer{
  constructor(canvas,{createCanvas,skyCanvas,sky2dCanvas}={}){
-  this.visual=visualSettings();this.rockFragments=new RockFragments();this.shipDestruction=new ShipDestruction();this.contactBursts=new ContactBursts();this.propulsionFX=new PropulsionFX();this.playerWakeFX=new PlayerWake();this.budget=new RenderBudget();this.deviceDpr=1;this.canvas=canvas;this.gpuSky=createGpuSky(skyCanvas);this.presentationRevision=0;
+  this.visual=visualSettings();this.rockFragments=new RockFragments();this.shipDestruction=new ShipDestruction();this.contactBursts=new ContactBursts();this.propulsionFX=new PropulsionFX();this.playerWakeFX=new PlayerWake();this.budget=new RenderBudget();this.deviceDpr=undefined;this.canvas=canvas;this.gpuSky=createGpuSky(skyCanvas);this.presentationRevision=0;
   // A lost composited surface must request one fresh scene even during pause.
   const invalidate=()=>{this.presentationRevision++;};
   for(const layer of [canvas,skyCanvas,sky2dCanvas]){

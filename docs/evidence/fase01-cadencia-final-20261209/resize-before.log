@@ -1,0 +1,35 @@
+✔ identical resize preserves textures and the current frame budget (1.31534ms)
+✔ real geometry changes invalidate textures, DPR-only changes retain CSS-space art (0.187611ms)
+✔ initial sizing applies even when viewport matches constructor defaults (0.192961ms)
+✖ real Renderer initializes a default HTML canvas even at the default CSS viewport (3.771517ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 132.732569
+
+✖ failing tests:
+
+test at tests/resize-runtime.test.mjs:23:1
+✖ real Renderer initializes a default HTML canvas even at the default CSS viewport (3.771517ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///srv/defcon-qa/fase01-cadencia-final-20261209/tests/resize-runtime.test.mjs:27:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
