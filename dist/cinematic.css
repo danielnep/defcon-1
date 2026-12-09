@@ -574,3 +574,33 @@ html[data-layout="mobile"] #hud #dash{left:auto;}
 #hud .hud-top #field-manual{display:block;position:fixed;left:auto;right:calc(var(--cockpit-margin) + 52px);top:auto;bottom:calc(var(--safe-bottom) + 12px);margin:0;width:44px;height:44px;min-width:44px;min-height:44px;z-index:5}
 html[data-layout="mobile"] #hud .hud-top #field-manual{bottom:calc(var(--safe-bottom) + 70px)}
 @media(prefers-reduced-motion:reduce){#spotlight-hole,#spotlight-card{transition:none}}
+
+/* Lote 13: preserve the independent, vertical attack/defense instrument. */
+#hud #wing-console .wing-line{
+ display:grid;grid-template-columns:48px 48px 48px;justify-content:center;align-items:center;gap:4px;
+}
+#hud #wing-console #wing-balance{
+ appearance:none;writing-mode:vertical-lr;direction:rtl;width:48px;height:76px;
+ margin:0;cursor:ns-resize;touch-action:none;background:transparent;
+}
+#hud #wing-console #wing-balance::-webkit-slider-runnable-track{
+ width:3px;height:100%;border-radius:5px;
+ background:linear-gradient(to top,var(--orbital-blue),#eef1ff var(--split),var(--orbital-lilac));
+}
+#hud #wing-console #wing-balance::-moz-range-track{
+ width:3px;height:100%;border-radius:5px;
+ background:linear-gradient(to top,var(--orbital-blue),#eef1ff var(--split),var(--orbital-lilac));
+}
+#hud #wing-console #wing-balance::-webkit-slider-thumb{width:12px;height:12px;margin:0 -4.5px}
+#hud #wing-console #wing-balance::-moz-range-thumb{width:12px;height:12px}
+#hud #wing-console :is(#wing-guard,#wing-strike){width:48px;height:48px;min-height:48px}
+#hud #wing-console #wing-recall{min-height:48px}
+@media(orientation:landscape) and (max-height:490px){
+ #hud #wing-console #wing-balance{height:58px}
+}
+@media(orientation:landscape) and (max-height:390px){
+ html[data-layout="mobile"] #hud #wing-console{
+  right:calc(var(--cockpit-margin) + var(--radar-width) + 8px);width:160px;
+  top:calc(var(--flight-top) + 24px);
+ }
+}

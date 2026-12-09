@@ -333,13 +333,12 @@ function updateWingConsole(g){
  hudProperty(mini,'hidden',!dock);hudProperty(panel,'hidden',g.mode!=='campaign'||!dock);
  if(!mini.hidden)syncOrbitButton();
  if(!dock)return;
- const state=wingAllocation(dock.wings.length,dock.wingAttack,dock.wingRecall);
+ const state=wingAllocation(dock.wings.filter(w=>!w.dead).length,dock.wingAttack,dock.wingRecall);
  const status=dock.hp<=0?'BAIA INATIVA':dock.wingRecall?'REAGRUPANDO':`${state.guard} D · ${state.strike} A`;
  hudText(count,status);
- if(String(range.value)!==String(dock.wingAttack)){
-  range.value=String(dock.wingAttack);
-  range.style.setProperty?.('--split',range.value+'%');
- }
+ if(String(range.value)!==String(dock.wingAttack))range.value=String(dock.wingAttack);
+ const split=range.value+'%';
+ if(range.style.getPropertyValue?.('--split')!==split)range.style.setProperty?.('--split',split);
  const readout=$('wing-split-readout'),splitText=`${100-dock.wingAttack} / ${dock.wingAttack}`;
  hudText(readout,splitText);
  hudProperty($('wing-guard'),'disabled',dock.hp<=0||dock.wingAttack<=0);

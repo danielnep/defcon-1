@@ -35,9 +35,9 @@ Base b82d8caa62b118b2e311eb463db746ab0acea243; branch may/fase01-continuidade-20
 | 08 | Confronto final e integração da fase | Implementado; duas rotas completas em simulação controlada |
 | 09 | Polimento e QA integral | Em validação: incorpore 10–15 antes do aceite; desempenho móvel físico e playtest humano pendentes |
 | 10 | Avarias perceptíveis na nave do jogador e na cena | Reaberto pelo playtest de Daniel; pendente |
-| 11 | Mais inimigos e resistência proporcional à frota aliada | Pendente; reconciliar com lote 06 e branch coordenadora |
+| 11 | Mais inimigos e resistência proporcional à frota aliada | Implementado em candidato; 18 cenários comparativos, playtest e aceite pendentes |
 | 12 | Acionamento do voo pelo jogador e retomada após colisões graves | Pendente; definir transição exata no fluxo de pilotagem |
-| 13 | Restaurar linha vertical de distribuição da frota no HUD | Reaberto pelo playtest de Daniel; pendente |
+| 13 | Restaurar linha vertical de distribuição da frota no HUD | Implementado em candidato; 5 resoluções e controles verificados, aceite pendente |
 | 14 | Restaurar zoom-in contextual da câmera | Reaberto pelo playtest de Daniel; pendente |
 | 15 | Asteroides resistentes ocasionais sob controle do Maestro | Implementado, testes objetivos aprovados; percepção de ritmo a validar no playtest humano |
 
@@ -96,3 +96,6 @@ Perfil controlado 430x820, 360 passos: 3870 ms acumulados em draw; background 32
 - Caminho standalone, 720 passos: p95/p99 móvel 19,2/28,7 -> 18,5/22 ms; desktop 20,5/27,8 -> 20/24 ms. Uma rodada por configuração, VPS compartilhada; resultado indicativo, não garantia de FPS nem causalidade da regressão anterior. A meta de 60 FPS ainda não foi comprovada. Teste humano prolongado pendente.
 - Novo teste de cobertura exata, deslocamento fracionário e continuidade de escala. Suíte 344/344; smoke completo passou; sem erros JavaScript nas capturas.
 - Escopo isolado de HUD e avisos: somente dist/scenery.mjs, tests/scenery.test.mjs e documentação de evidências. Sem merge em main ou deploy.
+
+## Checkpoint integrado — lotes 11 e 13
+Chaves defcon1:combate:resistencia-frota e defcon1:hud:distribuicao-vertical-frota; dono May; detalhes e evidências em [Resistência](FASE01-RESISTENCIA-FROTA-20261209.md) e [Ajustador](FASE01-AJUSTADOR-VERTICAL-20261209.md). Integra correções anteriores de mensageiros/reconstrução e main 578bd8e. Testes 392/392 e smoke; cinco resoluções de UI; 18 cenários de balanceamento. Candidato separado, sem publicação própria. Lotes 10, 12, 14 e 09 ainda abertos; conferir o outro chat antes de assumir.
