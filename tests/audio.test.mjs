@@ -81,3 +81,48 @@ test('campanha usa pulso crescente sem substituir o mix e apaga a trilha ao paus
   g.state='paused';a.music(g);assert.equal(a.scoreBus.gain.value,0);
  }finally{globalThis.AudioContext=previous;}
 });
+
+test('leaving a run releases game references and retires only its scheduled score voices',()=>{
+ const previous=globalThis.AudioContext;globalThis.AudioContext=Context;
+ try{
+  const a=new GameAudio();a.init();
+  const g={state:'playing',mode:'campaign',director:{phase:'assault'},player:{overloadTime:0}};
+  a.music(g);a.effect('dead');
+  const score=[...a.voices].filter(v=>v.output===a.scoreBus);
+  const effects=[...a.voices].filter(v=>v.output===a.effectsBus);
+  assert.ok(score.length&&effects.length);
+  a.ctx.advance(.02);a.music(null,'menu');
+  assert.equal(a.run,null);assert.equal(a.scoreGame,null);
+  assert.ok(score.every(v=>v.source.end<=.08+1e-8));
+  assert.ok(effects.every(v=>v.source.end>.08));
+  a.ctx.advance(.09);
+  assert.ok(score.every(v=>!a.voices.has(v)&&!v.source.connections.length));
+  assert.equal(a.nodes,a.voices.size);
+ }finally{globalThis.AudioContext=previous;}
+});
+test('score voices do not survive a scene change or immediate restart; repeated endings are idempotent',()=>{
+ const previous=globalThis.AudioContext;globalThis.AudioContext=Context;
+ try{
+  const a=new GameAudio();a.init();a.music(null,'menu');
+  const front=[...a.voices].filter(v=>v.output===a.frontBus);
+  assert.ok(front.length);a.ctx.advance(.01);
+  const g={state:'playing',mode:'campaign',director:{phase:'assault'},player:{overloadTime:0}};
+  a.music(g);const first=[...a.voices].filter(v=>v.output===a.scoreBus);
+  assert.ok(front.every(v=>v.source.end<=.07+1e-8));
+  a.ctx.advance(.02);a.music({...g});
+  assert.ok(first.every(v=>v.source.end<=.08+1e-8));
+  a.ctx.advance(.1);
+  const count=a.nodes;front[0].source.onended?.();assert.equal(a.nodes,count);assert.equal(a.nodes,a.voices.size);
+ }finally{globalThis.AudioContext=previous;}
+});
+test('returning to menu and ending a game never retain the old simulation in audio',()=>{
+ const previous=globalThis.AudioContext;globalThis.AudioContext=Context;
+ try{
+  const a=new GameAudio();a.init();
+  const g={state:'playing',mode:'campaign',director:{phase:'assault'},player:{overloadTime:0}};
+  a.music(g);g.state='paused';a.music(g);assert.equal(a.run,g);
+  a.music(null,'menu');assert.equal(a.run,null);assert.equal(a.scoreGame,null);
+  g.state='playing';a.music(g);g.state='victory';a.music(g);
+  assert.equal(a.run,null);assert.equal(a.scoreGame,null);
+ }finally{globalThis.AudioContext=previous;}
+});

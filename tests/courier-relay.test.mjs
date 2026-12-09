@@ -97,3 +97,16 @@ test('noncolliding scenery and destroyed debris do not deflect the courier',()=>
  }
  assert.deepEqual([b.interceptMission.courier.x,b.interceptMission.courier.y],[a.interceptMission.courier.x,a.interceptMission.courier.y]);
 });
+
+test('generic dock pressure cannot override a living messenger escort assignment',async()=>{
+ const {updateDock,dockTarget}=await import('../dist/orbital-defense.mjs');
+ const g=make(),d=g.orbitalDock,m=g.interceptMission;
+ Object.assign(g.player,{x:d.x,y:d.y-100});
+ for(const e of m.escorts)Object.assign(e,{x:d.x+100,y:d.y-140,warning:0});
+ g.stageTime=20;
+ updateDock(g,0);
+ assert.ok(m.escorts.every(e=>!e.dockRaider&&dockTarget(g,e)===null));
+ const independent=g.spawnEnemy('scout',d.x+100,d.y+120);
+ updateDock(g,0);
+ assert.equal(independent.dockRaider,true);
+});

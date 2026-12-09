@@ -176,7 +176,7 @@ export function updateDock(game,dt){
   const max=game.stageTime>16?2:1;
   for(const e of game.enemies){
    if(count>=max)break;
-   if(e.dead||e.dockRaider||e.hiveWing||e.interceptCourier||e.raidTarget||e.hp<=0||Math.hypot(e.x-d.x,e.y-d.y)>810)continue;
+   if(e.dead||e.dockRaider||e.hiveWing||e.interceptCourier||e.courierRelay||e.courierEscort||e.raidTarget||e.hp<=0||Math.hypot(e.x-d.x,e.y-d.y)>810)continue;
    e.dockRaider=true;count++;
   }
  }
