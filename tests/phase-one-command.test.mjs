@@ -75,3 +75,32 @@ test('actual hostile projectile hits the assigned allied wing; ally bolt reaches
  const old=h.hp;g.bullets.push({x:h.x,y:h.y+h.r+20,vx:0,vy:-6000,r:3,life:1,damage:10,escort:true});
  g.update(1/60);assert.ok(h.hp<old);
 });
+
+test('a destroyed allied target is reassigned even during the normal command cooldown',async()=>{
+ const {rebalanceCommandWave}=await import('../dist/hostile-carrier.mjs');
+ const g=make(),d=g.orbitalDock;
+ g.stageTime=14;updateDock(g,0);updateDock(g,0);
+ clear(g);stepInterceptCommand(g,'escaped');wait(g);
+ const command=g.interceptMission.command;
+ for(const e of command.active)e.warning=0;
+ rebalanceCommandWave(g,command);
+ const attacker=command.active.find(e=>e.raidTarget==='wing');
+ assert.ok(attacker);
+ const victim=d.wings.find(w=>w.slot===attacker.raidWingSlot);
+ damageWing(g,victim,999);
+ g.time+=.05;
+ rebalanceCommandWave(g,command);
+ assert.ok(command.active.every(e=>e.raidTarget!=='wing'||d.wings.some(w=>w.slot===e.raidWingSlot&&!w.dead&&w.hp>0)));
+});
+test('a reassigned attacker cannot retain a conflicting leader formation or messenger escort order',async()=>{
+ const {rebalanceCommandWave}=await import('../dist/hostile-carrier.mjs');
+ const g=make(),d=g.orbitalDock;
+ clear(g);stepInterceptCommand(g,'escaped');wait(g);
+ const command=g.interceptMission.command;
+ for(const e of command.active){e.warning=0;e.leaderId=123;e.courierEscort=1;e.squad={id:'stale'};}
+ d.hp=65;
+ rebalanceCommandWave(g,command);
+ const attackers=command.active.filter(e=>e.raidTarget==='dock');
+ assert.ok(attackers.length>0);
+ for(const e of attackers){assert.equal(e.leaderId,undefined);assert.equal(e.courierEscort,0);assert.equal(e.squad,undefined);}
+});

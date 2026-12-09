@@ -95,11 +95,13 @@ export function dispatchCommandWave(g,h,types,ordinal,reportCount){
  g.emit('hiveWing',{count:result.length,fromBay:true,x:h.x,y:h.y});return result;
 }
 export function rebalanceCommandWave(g,command){
- if(g.time<(command.nextBalance||0))return;
- command.nextBalance=g.time+2.8;
  const d=g.orbitalDock,p=g.player,ships=command.active.filter(e=>!e.dead&&e.hp>0&&e.warning<=0&&!e.interceptCourier&&!e.courierRelay);
  if(!ships.length)return;
  const wings=d.wings.filter(w=>!w.dead&&w.hp>0);
+ // Urgent loss of an assigned target invalidates the plan, not the tactical cooldown.
+ const invalidTarget=ships.some(e=>e.raidTarget==='wing'&&!wings.some(w=>w.slot===e.raidWingSlot)||e.raidTarget==='dock'&&d.hp<=0);
+ if(!invalidTarget&&g.time<(command.nextBalance||0))return;
+ command.nextBalance=g.time+2.8;
  // The same hull/pilot/wing state drives allocation, with no hidden damage or HP bonus.
  const dockWeak=d.hp/d.maxHp<.65, pilotWeak=p.hp/p.maxHp<.45;
  let dockSlots=d.hp>0?(ships.length>=2?Math.max(1,Math.round(ships.length*(dockWeak?.6:.32))):dockWeak?1:0):0;
@@ -111,6 +113,8 @@ export function rebalanceCommandWave(g,command){
   free.sort((a,b)=>(current(a,target)-current(b,target))*500+close(a,anchor)-close(b,anchor));
   for(const e of free.splice(0,n)){
    e.raidTarget=target;e.raidWingSlot=wing?.slot;e.dockRaider=target==='dock';e.orbitalRaider=target==='dock';
+   // The current command owns these ships; stale leader/escort orders must not override it.
+   e.courierEscort=0;delete e.leaderId;delete e.formationSide;delete e.formationDepth;
    if(target!=='pilot')delete e.squad;
   }
  };
