@@ -31,18 +31,26 @@ export function updateIntercept(g){
  }
  g.emit('interceptLaunch');
 }
+function cancelRelay(g,m){
+ if(m?.relay){m.relay.ship.courierRelay=false;m.relay=null;m.nextRelayAt=g.time+5;}
+}
+function validRelay(g,m){
+ return !!(m?.relay&&m.courier&&!m.courier.dead&&m.courier.hp>0&&m.destination&&!m.destination.dead&&m.destination.hp>0&&!m.result&&g.state==='playing'&&g.time<=m.relay.expires&&!m.relay.ship.dead&&m.relay.ship.hp>0);
+}
+function assignCourier(ship){
+ Object.assign(ship,{interceptCourier:true,courierRelay:false,courierEscort:0,dockRaider:false,orbitalRaider:false,raidTarget:'pilot',weapon:null,carrier:false});
+ delete ship.raidWingSlot;delete ship.squad;delete ship.leaderId;
+}
 export function moveCourier(g,e,dt){
  const m=g.interceptMission,elapsed=g.stageTime-m.sentAt,h=m.destination;
- if(!h||h.dead||m.result)return;
+ if(!h||h.dead||m.result){cancelRelay(g,m);return;}
  let destination=h;
  if(g.extendedCampaign){
   const waypoint=m.route[m.routeIndex];
   if(waypoint&&Math.hypot(e.x-waypoint.x,e.y-waypoint.y)<55)m.routeIndex++;
   destination=m.route[m.routeIndex]??h;
   // Finite rendezvous, no signal transfer by destruction or teleportation.
-  if(m.relay&&(m.relay.ship.dead||m.relay.ship.hp<=0||g.time>m.relay.expires)){
-   m.relay.ship.courierRelay=false;m.relay=null;m.nextRelayAt=g.time+5;
-  }
+  if(m.relay&&!validRelay(g,m))cancelRelay(g,m);
   if(!m.relay&&m.transfers<2&&g.time>=m.nextRelayAt&&Math.hypot(g.player.x-e.x,g.player.y-e.y)<500&&Math.hypot(h.x-e.x,h.y-e.y)>350){
    const eligible=m.escorts.filter(s=>s!==e&&!s.dead&&s.hp>0&&s.warning<=0&&Math.hypot(s.x-e.x,s.y-e.y)<640);
    eligible.sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y));
@@ -82,12 +90,13 @@ export function moveCourier(g,e,dt){
 }
 export function moveCourierRelay(g,e,dt){
  const m=g.interceptMission,c=m?.courier;
- if(!m?.relay||m.relay.ship!==e||!c||c.dead||c.hp<=0){e.courierRelay=false;return false;}
+ if(!m?.relay||m.relay.ship!==e){e.courierRelay=false;return false;}
+ if(!validRelay(g,m)){cancelRelay(g,m);return false;}
  const dx=c.x-e.x,dy=c.y-e.y,range=Math.hypot(dx,dy);
  if(range<=32&&e.warning<=0){
   const oldSlot=e.courierEscort||1;
   Object.assign(c,{interceptCourier:false,courierEscort:oldSlot,weapon:'bolt',fire:1.8});
-  Object.assign(e,{interceptCourier:true,courierRelay:false,courierEscort:0,weapon:null,carrier:false,counterFire:1.8});
+  assignCourier(e);e.counterFire=1.8;
   m.escorts=m.escorts.filter(s=>s!==e);m.escorts.push(c);
   m.courier=e;m.relay=null;m.transfers++;m.nextRelayAt=g.time+7;
   g.emit('courierRelay',{from:c.id,to:e.id,count:m.transfers,x:e.x,y:e.y});return true;
@@ -112,7 +121,7 @@ function launchSecondaryReport(g,m,c,ship){
  m.reportSerial++;m.transfers=0;m.relay=null;m.nextRelayAt=g.time+2.5;
  m.courier=ship;m.sentAt=g.stageTime;m.clearAt=null;m.result=null;m.routeIndex=0;
  m.route=[{x:ship.x+dx*.40-dy/n*210,y:ship.y+dy*.40+dx/n*210},{x:ship.x+dx*.72+dy/n*180,y:ship.y+dy*.72-dx/n*180}];
- Object.assign(ship,{interceptCourier:true,courierEscort:0,dockRaider:false,orbitalRaider:false,raidTarget:'pilot',weapon:null,counterFire:2.2,carrier:false});
+ assignCourier(ship);ship.counterFire=2.2;
  m.escorts=c.active.filter(e=>e!==ship&&alive(e));
  c.resumePhase=c.phase;c.phase='report';c.attempts++;
  g.emit('interceptLaunch',{report:m.reportSerial+1});

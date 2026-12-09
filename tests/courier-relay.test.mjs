@@ -27,3 +27,35 @@ test('destroyed messenger cannot hand off a signal remotely',()=>{
  assert.equal(settleIntercept(g),'clear');assert.equal(m.courier,previous);
 });
 function cKill(c){c.dead=true;c.hp=0;}
+
+test('a rendezvous cannot complete after its deadline, even when the receiving ship updates first',()=>{
+ const g=make(),m=g.interceptMission,c=m.courier,e=m.escorts[0];
+ c.warning=e.warning=0;Object.assign(e,{x:c.x+10,y:c.y,courierRelay:true});
+ m.relay={ship:e,expires:g.time-0.01};
+ assert.equal(moveCourierRelay(g,e,1/60),false);
+ assert.equal(m.courier,c);assert.equal(m.transfers,0);
+ assert.equal(m.relay,null);assert.equal(e.courierRelay,false);
+});
+test('a destroyed receiver or a closed mission cannot transfer the signal',()=>{
+ for(const cause of ['receiver','destination','result']){
+  const g=make(),m=g.interceptMission,c=m.courier,e=m.escorts[0];
+  Object.assign(e,{x:c.x+10,y:c.y,warning:0,courierRelay:true});
+  m.relay={ship:e,expires:g.time+6};
+  if(cause==='receiver'){e.dead=true;e.hp=0;}
+  if(cause==='destination'){m.destination.dead=true;m.destination.hp=0;}
+  if(cause==='result')m.result='escaped';
+  assert.equal(moveCourierRelay(g,e,1/60),false);
+  assert.equal(m.courier,c);assert.equal(m.transfers,0);
+  assert.equal(m.relay,null);assert.equal(e.courierRelay,false);
+ }
+});
+test('receiving a secondary report releases incompatible attack and squad assignments',()=>{
+ const g=make(),m=g.interceptMission,c=m.courier,e=m.escorts[0];
+ Object.assign(e,{x:c.x+10,y:c.y,warning:0,courierRelay:true,raidTarget:'dock',raidWingSlot:1,dockRaider:true,orbitalRaider:true,squad:{id:'old-attack'},leaderId:44});
+ m.relay={ship:e,expires:g.time+6};
+ const hp=e.hp;assert.equal(moveCourierRelay(g,e,1/60),true);
+ assert.equal(m.courier,e);assert.equal(e.hp,hp);assert.equal(e.raidTarget,'pilot');
+ assert.equal(e.dockRaider,false);assert.equal(e.orbitalRaider,false);
+ assert.equal(e.raidWingSlot,undefined);assert.equal(e.squad,undefined);assert.equal(e.leaderId,undefined);
+ assert.ok(m.escorts.includes(c));assert.ok(!m.escorts.includes(e));
+});
