@@ -1,3 +1,4 @@
+import {beforeMissionEvent} from './mission-notices.mjs';
 // The route is anchored once to the sector entry, not to the camera or current heading.
 export function createSiege(p,extended=false){
  const route=[{d:590,angle:p.angle},{d:715,angle:p.angle+.43}];
@@ -28,6 +29,7 @@ export function stepSiege(g){
  if(m.clearAt!==null)return g.time-m.clearAt>=1.45;
  const gate=m.gates[m.crossed];
  if(m.patrols===m.crossed&&(m.crossed>0||g.stageTime>=.8)){
+  if(!beforeMissionEvent(g,'siege:patrol:'+m.crossed,{title:m.crossed===0?'Atravesse o bloqueio':'Próxima patrulha · '+(m.crossed+1)+'/'+m.gates.length,copy:'Limpe os hostis e cruze o sinal verde no radar.',tone:'intel'}))return false;
   launch(g,gate,m.crossed);m.patrols++;if(m.crossed===0)g.emit('siegeStart');
  }
  if(remaining(m)>0||Math.hypot(g.player.x-gate.x,g.player.y-gate.y)>gate.r)return false;

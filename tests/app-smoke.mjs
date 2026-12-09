@@ -20,7 +20,7 @@ class Element{
 }
 const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');for(const m of html.matchAll(/<\w+\b([^>]*\bid="([^"]+)"[^>]*)>/g))elements.set(m[2],new Element(m[2],m[1]));
 const callbacks=new Map(),cache=new Map();let now=0,nextFrame;
-Object.assign(globalThis,{document:{getElementById:id=>{if(!elements.has(id))throw Error('Missing element: '+id);return elements.get(id);},activeElement:null,addEventListener:(k,fn)=>callbacks.set(k,fn),documentElement:{}},window:{addEventListener:(k,fn)=>callbacks.set(k,fn)},localStorage:{getItem:k=>cache.get(k)??null,setItem:(k,v)=>cache.set(k,v)},innerWidth:430,innerHeight:820,devicePixelRatio:1,matchMedia:()=>({matches:true}),requestAnimationFrame:fn=>nextFrame=fn,performance:{now:()=>now}});
+Object.assign(globalThis,{document:{querySelector:s=>s.startsWith('#')?elements.get(s.slice(1))??null:null,getElementById:id=>{if(!elements.has(id))throw Error('Missing element: '+id);return elements.get(id);},activeElement:null,addEventListener:(k,fn)=>callbacks.set(k,fn),documentElement:{}},window:{addEventListener:(k,fn)=>callbacks.set(k,fn)},localStorage:{getItem:k=>cache.get(k)??null,setItem:(k,v)=>cache.set(k,v)},innerWidth:430,innerHeight:820,devicePixelRatio:1,matchMedia:()=>({matches:true}),requestAnimationFrame:fn=>nextFrame=fn,performance:{now:()=>now}});
 Object.defineProperty(globalThis,'navigator',{value:{},configurable:true});
 await import('../dist/app.mjs');
 const click=id=>{const e=elements.get(id);assert.ok(e?.onclick,`Handler present for ${id}`);e.onclick();};
@@ -72,7 +72,14 @@ assert.ok(elements.get('modal').classes.has('hidden'));const continuing=activeGa
 activeGame.escorts=[];activeGame.player.overloadTime=0;activeGame.player.shield=0;activeGame.player.invul=0;activeGame.player.hp=6;activeGame.hurt(30);advance(6);assert.equal(saved().checkpoint.reserveUsed,true);assert.equal(elements.get('reserve-status').textContent,'RESERVA CONSUMIDA');
 click('pause');click('exit');assert.ok(!elements.get('menu').classes.has('hidden'));click('start');click('resume-run');advance(3);
 assert.equal(activeGame.stage,1);assert.equal(activeGame.progression.xp,checkpointXP);
-activeGame.stageTime=3;advance(1);assert.equal(activeGame.interceptMission.courier,null);for(const e of activeGame.campaignScreen.guards)e.dead=true;advance(1);assert.ok(activeGame.interceptMission.courier);
+activeGame.stageTime=3;advance(1);assert.equal(activeGame.interceptMission.courier,null);
+activeGame.player.invul=999;
+for(let i=0;i<900&&!activeGame.campaignScreen.launched;i++)advance(1,false);
+assert.ok(activeGame.campaignScreen.launched);
+for(const e of activeGame.campaignScreen.guards)e.dead=true;
+advance(1);assert.equal(activeGame.interceptMission.courier,null);
+for(let i=0;i<900&&!activeGame.interceptMission.courier;i++)advance(1,false);
+assert.ok(activeGame.interceptMission.courier);
 const {courier:msg,destination:receiver}=activeGame.interceptMission;assert.ok(receiver);Object.assign(msg,{x:receiver.x,y:receiver.y,warning:0});advance(1);
 assert.match(elements.get('modal-content').innerHTML,/mensageiro escapou/);assert.equal(saved().checkpoint.stage,1);
 click('retry');advance(3);assert.equal(activeGame.stage,1);assert.equal(activeGame.progression.xp,checkpointXP);
