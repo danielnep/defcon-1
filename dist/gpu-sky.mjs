@@ -95,7 +95,7 @@ export function createGpuSky(canvas){
    textures[i].source=source;
   };
   return {
-   resize(w,h,dpr){if(failed)return;const [px,py]=skySize(w,h,dpr);canvas.width=px;canvas.height=py;gl.viewport(0,0,px,py);},
+   resize(w,h,dpr){if(failed)return;const [px,py]=skySize(w,h,dpr);if(canvas.width!==px)canvas.width=px;if(canvas.height!==py)canvas.height=py;gl.viewport(0,0,px,py);},
    draw({w,h,base,nebula,stars,camera,effects,wake}){
     if(failed||gl.isContextLost()||!base||stars.length!==STAR_PLANES.length||stars.some(tile=>!tile)){fail();return false;}
     try{
