@@ -1,7 +1,7 @@
 import {openingAlarmFrame,contactThreat} from './contact-mission.mjs';
 import {siegeGate} from './siege-mission.mjs';
 import {orbitalEye,orbitalProjection,routePoint,courierCameraTarget,fleetCameraTarget,easeFleetCamera,combatCameraTarget,adaptivePilotCamera,fleetScreenPoint,fleetUnprojectPoint,earthChannelArrival,earthChannelPoint,EARTH_CHANNEL_SPAN} from './orbital-view.mjs';
-import {drawHostilePlanform,drawEarthDispenser,earthDispenserExits} from './capital-mesh.mjs';
+import {drawHostilePlanform,drawEarthDispenser,earthDispenserExits,capitalDockScale} from './capital-mesh.mjs';
 import {ROCK_LASER} from './rock-laser.mjs';
 import {RockFragments,rockFragmentScale,rockFragmentOpacity} from './rock-fragments.mjs';
 import {rayExit,impactFrame,ContactBursts} from './impact-visual.mjs';
@@ -563,7 +563,7 @@ export class Renderer{
   if(!h)return;
   const c=this.c,q=this.pos(h.x,h.y),v=h.variant;
   if(h.dead)return;
-  if(!this.visible(q,240)){
+  if(!this.visible(q,Math.max(240,h.r*1.9))){
    if(dist(game.player,h)<1440){
     const x=clamp(q.x,75,this.w-75),y=clamp(q.y,114,this.h-120);
     c.save();c.fillStyle=v.accent;c.font='bold 9px monospace';c.textAlign='center';c.fillText(h.relief?'2º VESPEIRO':v.label,x,y);c.restore();
@@ -571,7 +571,7 @@ export class Renderer{
    return;
   }
   const lit=game.time<h.bayUntil;
-  this.glow(q.x,q.y,145,h.alarm!==null?'enemy':'plasma',lit?.46:.28);
+  this.glow(q.x,q.y,145*h.r/v.r,h.alarm!==null?'enemy':'plasma',lit?.46:.28);
   c.save();c.translate(q.x,q.y);
   drawHostilePlanform(c,v.id,h.r/64,h.angle,{keel:'#181a2e',armor:h.hit?'#885663':'#293344',blue:'#23364a',bridge:'#718aa1',ridge:v.id==='manta'?'#566786':v.id==='forja'?'#725b51':'#654e5c',bay:lit?'#292b47':'#101c2a',glow:lit?v.hot:v.accent,edge:v.accent+'a8'});
   c.restore();
@@ -581,7 +581,7 @@ export class Renderer{
  drawEarthChannel(game,reduced){
   const window=earthChannelArrival(game),earth=this.earthChannelSource;
   if(!window||!earth)return;
-  const d=game.orbitalDock,c=this.c,[ox,oy]=earthDispenserExits[window.slot]??[0,-79],outlet=this.pos(d.x+ox,d.y+oy);
+  const d=game.orbitalDock,c=this.c,[ox,oy]=earthDispenserExits[window.slot]??[0,-79],outlet=this.pos(d.x+ox*capitalDockScale(d),d.y+oy*capitalDockScale(d));
   if(!this.visible(outlet,64))return;
   const end=this.screen(outlet),dx=end.x-earth.x,dy=end.y-earth.y,length=Math.hypot(dx,dy);
   if(length<earth.r+20)return;
@@ -601,7 +601,7 @@ export class Renderer{
  drawOrbitalDock(game,reduced){
   const d=game.orbitalDock;if(!d)return;
   const c=this.c,q=this.pos(d.x,d.y),active=d.hp>0,player=game.player;
-  if(!this.visible(q,180)){
+  if(!this.visible(q,Math.max(180,d.r*1.6))){
    if(Math.hypot(d.x-player.x,d.y-player.y)<1020){
     const x=clamp(q.x,75,this.w-75),y=clamp(q.y,100,this.h-98);
     c.save();c.fillStyle=active?'#b8eafe':'#ffd394';c.font='bold 9px monospace';c.textAlign='center';
@@ -609,10 +609,10 @@ export class Renderer{
    }
    return;
   }
-  this.glow(q.x,q.y,137,'player',active?.2:.04);
+  this.glow(q.x,q.y,137*capitalDockScale(d),'player',active?.2:.04);
   const alarm=openingAlarmFrame(game,reduced);
-  c.save();c.translate(q.x+(alarm?.dx||0),q.y+(alarm?.dy||0));c.rotate(alarm?.roll||0);
-  drawEarthDispenser(c,{active,hit:d.hit>0,integrity:d.hp/d.maxHp,time:game.time,damaged:!!game.contactMission&&!game.contactMission.done,reduced});
+  c.save();c.translate(q.x+(alarm?.dx||0),q.y+(alarm?.dy||0));c.rotate(alarm?.roll||0);c.scale(capitalDockScale(d),capitalDockScale(d));
+  drawEarthDispenser(c,{active,hit:d.hit>0,integrity:d.hp/d.maxHp,time:game.time,damaged:d.hp<d.maxHp,reduced});
   c.restore();
   c.save();c.fillStyle='#0e203d';c.fillRect(q.x-38,q.y+d.r+18,76,5);
   c.fillStyle=d.hp/d.maxHp<.45?'#ff9276':'#a1dcff';c.fillRect(q.x-38,q.y+d.r+18,76*d.hp/d.maxHp,4);

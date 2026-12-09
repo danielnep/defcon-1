@@ -13,7 +13,7 @@ export function spawnHostileCarrier(g){
  const continuous=g.extendedCampaign&&g.stage<=1;
  const a=p.angle+side*(g.mode==='duel'?1.10:.69),range=continuous?2600:940;
  const x=opening?side*390:p.x+Math.cos(a)*range,y=opening?(continuous?-2600:-1400):p.y+Math.sin(a)*range;
- return g.hostileCarrier={id:'hive-carrier',variant:v,x,y,side,baseX:x,baseY:y,r:v.r,vx:0,vy:0,angle:Math.PI/2,hp:v.hp,maxHp:v.hp,warning:0,hit:0,alarm:null,nextWing:Infinity,wingCount:0,cycles:0,dead:false,nextShot:g.time+3,raidSent:false,created:g.time};
+ return g.hostileCarrier={id:'hive-carrier',variant:v,x,y,side,baseX:x,baseY:y,r:continuous?v.r*1.30:v.r,vx:0,vy:0,angle:Math.PI/2,hp:v.hp,maxHp:v.hp,warning:0,hit:0,alarm:null,nextWing:Infinity,wingCount:0,cycles:0,dead:false,nextShot:g.time+3,raidSent:false,created:g.time};
 }
 export function hitHostileCarrier(g,damage,driver='pilot',h=g.hostileCarrier){
  if(!h||h.dead||!Number.isFinite(damage)||damage<=0||driver==='ally')return false;

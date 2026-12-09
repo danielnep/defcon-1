@@ -98,11 +98,53 @@ function plate2d(c,points,fill,edge){
  if(edge){c.strokeStyle=edge;c.stroke();}
 }
 
-export function drawEarthDispenser(c,{active,hit,integrity,time,damaged,reduced}){
+// Geometry in hull-local coordinates. Vertical offset represents height above the keel.
+export const capitalDockScale=d=>(d?.r||96)/96;
+export function dockLaunchPoint(d,slot=null){
+ const scale=capitalDockScale(d);
+ return {x:d.x+(slot===null?0:earthDispenserExits[slot]?.[0]||0)*scale,y:d.y-107*scale};
+}
+const damageSites=Object.freeze([
+ {x:-57,y:23,threshold:.96,angle:0},
+ {x:57,y:-22,threshold:.88,angle:1},
+ {x:30,y:53,threshold:.81,angle:2},
+ {x:-34,y:-43,threshold:.63,angle:3},
+ {x:8,y:21,threshold:.48,angle:4}
+]);
+export const capitalDamageSites=integrity=>damageSites.filter(s=>integrity<s.threshold);
+function raisedPlate(c,outline,offset,top,side,edge){
+ const wallEdge='#40516b';
+ const bottom=outline.map(([x,y])=>[x,y+offset]);
+ plate2d(c,bottom,side,wallEdge);
+ for(let i=0;i<outline.length;i++){
+  const j=(i+1)%outline.length;
+  if(outline[j][0]<outline[i][0])plate2d(c,[outline[i],outline[j],bottom[j],bottom[i]],side,wallEdge);
+ }
+ plate2d(c,outline,top,edge);
+}
+function hullWindow(c,x,y,w,h,color){
+ c.fillStyle='#0a1425';c.fillRect(x-1,y-1,w+2,h+2);
+ c.fillStyle=color;c.fillRect(x,y,w,h);
+}
+function scar(c,s,time,reduced){
+ const {x,y,angle}=s;
+ c.save();c.translate(x,y);c.rotate(angle*.68);
+ plate2d(c,[[-16,-6],[-9,-11],[-3,-8],[5,-9],[14,-4],[11,1],[15,7],[3,9],[-5,6],[-13,9],[-16,2]],'#10121c','#716073');
+ plate2d(c,[[-8,-4],[-3,-8],[2,-1],[8,-3],[5,5],[-4,6]],'#32242f');
+ c.strokeStyle='#080e19';c.lineWidth=1.5;c.beginPath();c.moveTo(-14,-4);c.lineTo(-20,-9);c.lineTo(-21,-14);c.moveTo(11,6);c.lineTo(18,10);c.lineTo(22,8);c.stroke();
+ c.strokeStyle='#e3a777';c.lineWidth=.85;c.beginPath();c.moveTo(-8,-4);c.lineTo(-2,0);c.lineTo(-4,5);c.lineTo(4,2);c.stroke();
+ if(!reduced){for(let j=0;j<4;j++){const t=(time*(.8+j*.12)+angle*.2+j*.23)%1;c.globalAlpha=(1-t)*.8;c.fillStyle=j%2?'#ffe8bd':'#ffa67e';c.fillRect(2+t*(8+j*2),-2-t*(8+j*4),1.6,1.3);}c.globalAlpha=1;}
+ c.restore();
+}
+function drawEarthHull(c,{active,hit}){
  c.save();c.lineWidth=1.2;
  const armor=c.createLinearGradient(-65,-75,76,72);
  armor.addColorStop(0,'#fcfdff');armor.addColorStop(.47,hit?'#becff7':'#e5ecfa');armor.addColorStop(1,'#8299c7');
- plate2d(c,earthDispenserOutline,'#172d53','#6187cd');
+ // Lower engineering deck and upper flight deck are separated by a visible armored wall.
+ const lower=earthDispenserOutline.map(([x,y])=>[x*.98,y*.98+8]);
+ raisedPlate(c,lower,18,'#223a5a','#101d35','#45658f');
+ for(let i=-3;i<=3;i++){hullWindow(c,i*12-3,87,6,3,active?'#74a6db':'#805363');}
+ raisedPlate(c,earthDispenserOutline,10,'#172d53','#253a5c','#6187cd');
  plate2d(c,earthDispenserOutline.map(([x,y])=>[x*.94,y*.94]),armor,'#e0e8ff');
  plate2d(c,[[-35,-73],[35,-73],[51,-39],[51,49],[28,68],[-28,68],[-51,49],[-51,-39]],'#192745','#7594d1');
  for(const side of [-1,1]){
@@ -120,22 +162,39 @@ export function drawEarthDispenser(c,{active,hit,integrity,time,damaged,reduced}
    c.fillStyle='#b39eff';c.fillRect(x+side*11-1,-44,2,5);
   }
  }
- plate2d(c,[[-22,2],[22,2],[33,15],[33,41],[22,54],[-22,54],[-33,41],[-33,15]],'#354f7e','#b7caff');
- plate2d(c,[[-12,15],[12,15],[20,22],[20,34],[12,42],[-12,42],[-20,34],[-20,22]],'#151b34','#aa8dea');
- c.fillStyle=active?'#a6c8ff':'#78536c';c.fillRect(-10,26,20,3);
- if(damaged||integrity<.82){
-  for(const [j,x,y] of [[0,-59,22],[1,59,-22],[2,36,51]]){
-   plate2d(c,[[x-8,y-6],[x+5,y-5],[x+8,y-1],[x+4,y+5],[x-6,y+3]],'#31374e','#816da8');
-   c.fillStyle=!reduced&&(time*2+j*.37)%1<.29?'#ffe0a9':'#df8d91';c.fillRect(x-3,y-1,6,2);
-   for(let i=0;i<(reduced?0:5);i++){
-    const t=(time*(.66+i*.05)+j*.31+i*.18)%1;
-    c.globalAlpha=(1-t)*.72;c.fillStyle=i%2?'#fbc2ff':'#ffe2aa';
-    c.fillRect(x+(j===0?-1:1)*t*(10+i*3),y-t*(14+i*4),i%2?1.2:2,1.4);
-   }
-   c.globalAlpha=1;
+ // Raised second-floor bridge: a separate volume, with side windows and a shadowed corridor.
+ raisedPlate(c,[[-29,-1],[29,-1],[39,11],[39,40],[25,55],[-25,55],[-39,40],[-39,11]],12,'#354f7e','#172b4b','#b7caff');
+ for(const side of [-1,1]){
+  const sx=side*43;
+  for(let j=0;j<3;j++){
+   plate2d(c,[[sx-6,-23+j*14],[sx+6,-23+j*14],[sx+6,-12+j*14],[sx-6,-12+j*14]],'#304d72','#668db9');
+   hullWindow(c,sx-3,-20+j*14,6,2,active?'#a2d4ff':'#936277');
   }
  }
+ for(let j=0;j<5;j++)hullWindow(c,-21+j*9,56,5,3,active?'#a2d4ff':'#936277');
+ raisedPlate(c,[[-22,2],[22,2],[33,15],[33,41],[22,54],[-22,54],[-33,41],[-33,15]],5,'#5978a7','#253a60','#b7caff');
+ plate2d(c,[[-12,15],[12,15],[20,22],[20,34],[12,42],[-12,42],[-20,34],[-20,22]],'#151b34','#aa8dea');
+ c.fillStyle=active?'#a6c8ff':'#78536c';c.fillRect(-10,26,20,3);
  c.restore();
+}
+const capitalArtCache=new Map();
+const TILE=256,HALF=TILE/2,RESOLUTION=2;
+function cachedHull(key,paint){
+ if(typeof OffscreenCanvas!=='function')return null;
+ if(capitalArtCache.has(key))return capitalArtCache.get(key);
+ const tile=new OffscreenCanvas(TILE*RESOLUTION,TILE*RESOLUTION),ctx=tile.getContext('2d');
+ if(!ctx)return null;
+ ctx.scale(RESOLUTION,RESOLUTION);ctx.translate(HALF,HALF);paint(ctx);
+ if(capitalArtCache.size>=24)capitalArtCache.delete(capitalArtCache.keys().next().value);
+ capitalArtCache.set(key,tile);return tile;
+}
+export function drawEarthDispenser(c,options){
+ const {active,hit,integrity,time,reduced}=options;
+ const tile=cachedHull('earth:'+Boolean(active)+':'+Boolean(hit),ctx=>drawEarthHull(ctx,options));
+ if(tile&&typeof c.drawImage==='function')c.drawImage(tile,-HALF,-HALF,TILE,TILE);
+ else drawEarthHull(c,options);
+ // Damage is driven by physical hull integrity; mission transitions cannot erase it.
+ for(const site of capitalDamageSites(integrity))scar(c,site,time,reduced);
 }
 
 // The alien matrix is an asymmetric open crescent, not a copy of Earth's dispenser.
@@ -144,16 +203,40 @@ export const hostilePlanform=kind=>kind==='manta'
  : kind==='forja'
  ? [[-89,-46],[-48,-72],[20,-64],[51,-88],[108,-51],[60,-29],[25,-32],[-5,-15],[-2,6],[29,29],[69,22],[79,53],[27,69],[-35,63],[-74,36],[-84,16]]
  : [[-84,-45],[-40,-72],[29,-75],[88,-48],[104,-16],[63,-35],[35,-29],[7,-9],[12,10],[47,23],[83,14],[74,52],[31,75],[-35,60],[-72,31],[-86,3]];
-export function drawHostilePlanform(c,kind,scale,angle,colors){
- c.save();c.rotate(angle);c.scale(scale,scale);c.lineWidth=1.35;c.lineJoin='round';
+function drawHostileHull(c,kind,scale,angle,colors){
+ c.save();c.rotate(angle);c.scale(scale,scale);c.lineWidth=.78;c.lineJoin='round';
+ const edge='#586079',seam='#333f55';
  const shell=c.createLinearGradient(-70,-56,53,57);
  shell.addColorStop(0,colors.ridge);shell.addColorStop(.38,colors.armor);shell.addColorStop(1,colors.keel);
  const outline=hostilePlanform(kind);
- c.save();c.translate(-3,3);plate2d(c,outline,'#090d19');c.restore();
- plate2d(c,outline,shell,colors.edge);
- plate2d(c,[[-75,-24],[-48,-51],[-13,-51],[15,-43],[-13,-28],[-28,-4],[-49,8],[-70,0]],colors.bridge,colors.edge);
- plate2d(c,[[-62,19],[-45,11],[-26,-7],[-14,-9],[-12,17],[30,41],[50,40],[31,54],[-28,45]],colors.bay,colors.edge);
+ const lower=outline.map(([x,y])=>[x*.99,y*.99+6]);
+ raisedPlate(c,lower,15,colors.keel,'#0c1423',edge);
+ raisedPlate(c,outline,9,shell,colors.keel,edge);
+ raisedPlate(c,[[-75,-24],[-48,-51],[-13,-51],[15,-43],[-13,-28],[-28,-4],[-49,8],[-70,0]],11,colors.bridge,colors.keel,edge);
+ raisedPlate(c,[[-58,-25],[-43,-42],[-19,-42],[-9,-37],[-30,-22],[-41,-10],[-57,-12]],7,colors.ridge,colors.keel,edge);
+ for(let i=0;i<4;i++)hullWindow(c,-58+i*9,-11+i*2,5,2,colors.glow);
+ const armorStrips=[[[18,-63],[42,-64],[59,-57],[36,-48],[13,-48]],[[36,46],[54,36],[71,34],[62,48],[40,57]],[[-65,26],[-51,20],[-33,28],[-24,44],[-47,39]]];
+ for(const strip of armorStrips)raisedPlate(c,strip,6,colors.ridge,colors.keel,seam);
+ plate2d(c,[[-62,19],[-45,11],[-26,-7],[-14,-9],[-12,17],[30,41],[50,40],[31,54],[-28,45]],colors.bay,edge);
  c.strokeStyle=colors.glow;c.lineWidth=2;c.beginPath();c.moveTo(-51,20);c.lineTo(-25,15);c.lineTo(-13,25);c.lineTo(29,46);c.stroke();
- for(let i=0;i<3;i++){c.fillStyle=colors.glow;c.fillRect(-61+i*7,-28-i*4,2.8,6);}
+ for(let i=0;i<3;i++){c.fillStyle=colors.glow;c.fillRect(-54+i*7,-28-i*4,2.8,6);}
+ // Recessed launch cavities and short illuminated seams, never decorative outer rings.
+ for(let i=0;i<3;i++){const x=-36+i*13,y=24+i*7;hullWindow(c,x,y,8,3,colors.glow);}
+ c.strokeStyle=seam;c.lineWidth=.8;c.beginPath();c.moveTo(32,-59);c.lineTo(51,-55);c.moveTo(45,49);c.lineTo(61,39);c.stroke();
+ // Segmented armor on the crescent's closed spine; subtle dark seams rather than neon outlines.
+ for(let j=0;j<4;j++){
+  const x=-80+j*3,y=-9+j*10;
+  plate2d(c,[[x,y],[x+9,y-3],[x+12,y+5],[x+2,y+8]],colors.armor,seam);
+  hullWindow(c,x+3,y,3,1.5,colors.glow);
+ }
+ c.strokeStyle=colors.ridge;c.lineWidth=.7;c.beginPath();c.moveTo(-25,-59);c.lineTo(-10,-56);c.lineTo(8,-48);c.moveTo(4,56);c.lineTo(18,58);c.lineTo(28,54);c.stroke();
  c.restore();
+}
+
+// Cache bounded static hull variants; hit/bay lighting selects a cached material state.
+export function drawHostilePlanform(c,kind,scale,angle,colors){
+ const key='hostile:'+kind+':'+JSON.stringify(colors);
+ const tile=cachedHull(key,ctx=>drawHostileHull(ctx,kind,1,0,colors));
+ if(!tile||typeof c.drawImage!=='function')return drawHostileHull(c,kind,scale,angle,colors);
+ c.save();c.rotate(angle);c.scale(scale,scale);c.drawImage(tile,-HALF,-HALF,TILE,TILE);c.restore();
 }
