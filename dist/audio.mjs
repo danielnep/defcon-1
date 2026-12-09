@@ -1,14 +1,34 @@
 // Original procedural score: no downloads, samples, accounts or external services.
 import {createPulse} from './pulse.mjs';
 export class GameAudio{
- constructor({enabled=()=>true,levels=()=>({music:1,effects:1})}={}){this.enabled=enabled;this.levels=levels;this.frontNext=0;this.frontBar=0;this.frontScene='';this.gainTargets=new WeakMap();this.ctx=null;this.next=0;this.step=0;this.last={};this.nodes=0;this.peakNodes=0;this.wasPlaying=false;this.rewardPending=false;this.duckUntil=0;this.shotUntil=0;}
+ constructor({enabled=()=>true,levels=()=>({music:1,effects:1})}={}){this.enabled=enabled;this.levels=levels;this.frontNext=0;this.frontBar=0;this.frontScene='';this.gainTargets=new WeakMap();this.ctx=null;this.next=0;this.step=0;this.last={};this.nodes=0;this.peakNodes=0;this.voices=new Set();this.run=null;this.scoreGame=null;this.wasPlaying=false;this.rewardPending=false;this.duckUntil=0;this.shotUntil=0;}
  init(){try{if(!this.ctx){this.ctx=new(globalThis.AudioContext||globalThis.webkitAudioContext||globalThis.window?.AudioContext||globalThis.window?.webkitAudioContext)();const c=this.ctx;this.master=c.createGain();this.master.gain.value=.32;this.compressor=c.createDynamicsCompressor();this.compressor.threshold.value=-16;this.compressor.ratio.value=4;this.compressor.connect(c.destination);this.master.connect(this.compressor);this.scoreBus=c.createGain();this.scoreBus.gain.value=0;this.scoreBus.connect(this.master);this.frontBus=c.createGain();this.frontBus.gain.value=0;this.frontBus.connect(this.master);this.effectsBus=c.createGain();this.effectsBus.gain.value=1;this.effectsBus.connect(this.master);this.noise=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const values=this.noise.getChannelData(0);for(let i=0;i<values.length;i++)values[i]=Math.random()*2-1;}if(this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});}catch{this.ctx=null;}}
- track(source,nodes,end){this.nodes++;this.peakNodes=Math.max(this.nodes,this.peakNodes);source.onended=()=>{for(const node of nodes)node.disconnect();this.nodes--;};source.stop(end+.03);}
+ track(source,nodes,end,output,gain){
+  const voice={source,nodes,output,gain,end:end+.03};
+  this.voices.add(voice);this.nodes=this.voices.size;this.peakNodes=Math.max(this.nodes,this.peakNodes);
+  source.onended=()=>{if(!this.voices.delete(voice))return;for(const node of nodes)node.disconnect();this.nodes=this.voices.size;};
+  source.stop(voice.end);
+ }
+ retireBus(output){
+  if(!output||!this.ctx)return;
+  const end=this.ctx.currentTime+.055;
+  for(const voice of this.voices)if(voice.output===output&&voice.end>end){
+   // End abandoned phrases after a short per-voice fade, without muting active SFX.
+   const gain=voice.gain;
+   if(gain?.cancelScheduledValues&&gain.linearRampToValueAtTime){
+    const t=this.ctx.currentTime;
+    if(gain.cancelAndHoldAtTime)gain.cancelAndHoldAtTime(t);
+    else{const value=gain.value;gain.cancelScheduledValues(t);gain.setValueAtTime(value,t);}
+    gain.linearRampToValueAtTime(.0001,end);
+   }
+   voice.end=end;voice.source.stop(end);
+  }
+ }
  note(f,duration,type,volume,time,slide=0,cutoff=0,attack=.008,output=this.effectsBus||this.master){
-  if(!this.ctx||!this.enabled()||this.ctx.state!=='running')return;const c=this.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,time);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,slide),time+duration);g.gain.setValueAtTime(.0001,time);g.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),time+Math.min(attack,duration*.4));g.gain.exponentialRampToValueAtTime(.0001,time+duration);const nodes=[o,g];o.connect(g);if(cutoff){const filter=c.createBiquadFilter();filter.type='lowpass';filter.frequency.value=cutoff;g.connect(filter);filter.connect(output);nodes.push(filter);}else g.connect(output);o.start(time);this.track(o,nodes,time+duration);
+  if(!this.ctx||!this.enabled()||this.ctx.state!=='running')return;const c=this.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,time);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,slide),time+duration);g.gain.setValueAtTime(.0001,time);g.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),time+Math.min(attack,duration*.4));g.gain.exponentialRampToValueAtTime(.0001,time+duration);const nodes=[o,g];o.connect(g);if(cutoff){const filter=c.createBiquadFilter();filter.type='lowpass';filter.frequency.value=cutoff;g.connect(filter);filter.connect(output);nodes.push(filter);}else g.connect(output);o.start(time);this.track(o,nodes,time+duration,output,g.gain);
  }
  noiseHit(duration,volume,time,frequency=2000,type='highpass',output=this.effectsBus||this.master){
-  if(!this.ctx||!this.enabled()||this.ctx.state!=='running')return;const c=this.ctx,s=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter();s.buffer=this.noise;f.type=type;f.frequency.setValueAtTime(frequency,time);g.gain.setValueAtTime(.0001,time);g.gain.exponentialRampToValueAtTime(volume,time+.006);g.gain.exponentialRampToValueAtTime(.0001,time+duration);s.connect(f);f.connect(g);g.connect(output);s.start(time,.1);this.track(s,[s,f,g],time+duration);
+  if(!this.ctx||!this.enabled()||this.ctx.state!=='running')return;const c=this.ctx,s=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter();s.buffer=this.noise;f.type=type;f.frequency.setValueAtTime(frequency,time);g.gain.setValueAtTime(.0001,time);g.gain.exponentialRampToValueAtTime(volume,time+.006);g.gain.exponentialRampToValueAtTime(.0001,time+duration);s.connect(f);f.connect(g);g.connect(output);s.start(time,.1);this.track(s,[s,f,g],time+duration,output,g.gain);
  }
  destruction(size,t,pressurized=false){
   // Larger hulls decay more slowly and resonate lower at similar peak levels.
@@ -93,7 +113,7 @@ export class GameAudio{
  }
  frontScore(scene){
   const c=this.ctx,bus=this.frontBus;if(!bus)return;
-  if(!scene||c.state!=='running'){this.mixGain(bus,0,.05);this.frontScene='';return;}
+  if(!scene||c.state!=='running'){this.mixGain(bus,0,.05);if(this.frontScene)this.retireBus(bus);this.frontScene='';return;}
   const hangar=scene==='hangar',volume=this.levels().music;
   this.mixGain(bus,(hangar?.66:.83)*volume,.16);
   if(!this.frontScene){this.frontNext=c.currentTime+.02;this.frontBar=0;}
@@ -153,7 +173,11 @@ export class GameAudio{
   this.mixGain(this.effectsBus,level.effects,.08);
   this.mixGain(this.master,!enabled?0:playing?.32:.26,.12);
   this.frontScore(!game&&enabled?scene:'');
+  if(this.run&&this.run!==game){
+   this.retireBus(this.scoreBus);this.run=null;this.scoreGame=null;this.wasPlaying=false;
+  }
   if(!playing||c.state!=='running'){
+   if(this.run&&(game?.state==='dead'||game?.state==='victory')){this.retireBus(this.scoreBus);this.run=null;this.scoreGame=null;}
    this.wasPlaying=false;this.rewardPending=false;this.next=c.currentTime;
    this.mixGain(this.scoreBus,0,.03);return;
   }
