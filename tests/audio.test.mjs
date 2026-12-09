@@ -126,3 +126,31 @@ test('returning to menu and ending a game never retain the old simulation in aud
   assert.equal(a.run,null);assert.equal(a.scoreGame,null);
  }finally{globalThis.AudioContext=previous;}
 });
+
+test('pause retires scheduled music without cancelling effects; fast resume preserves score position',()=>{
+ const previous=globalThis.AudioContext;globalThis.AudioContext=Context;
+ try{
+  const a=new GameAudio();a.init();
+  const g={state:'playing',mode:'campaign',director:{phase:'assault'},player:{overloadTime:0}};
+  a.music(g);a.effect('dead');
+  const score=[...a.voices].filter(v=>v.output===a.scoreBus),effects=[...a.voices].filter(v=>v.output===a.effectsBus);
+  assert.ok(score.length>0&&effects.length>0);
+  const step=a.step;
+  a.ctx.advance(.02);g.state='paused';a.music(g);
+  assert.ok(score.every(v=>v.source.end<=.075+1e-8));
+  assert.ok(effects.every(v=>v.source.end>.075));
+  assert.equal(a.step,step);assert.equal(a.run,g);
+  g.state='playing';a.ctx.advance(.03);a.music(g);assert.ok(a.step>step);
+  a.ctx.advance(.09);assert.ok(score.every(v=>!a.voices.has(v)));
+ }finally{globalThis.AudioContext=previous;}
+});
+test('shot waveform is prepared during enabled audio initialization, once per context',()=>{
+ const previous=globalThis.AudioContext;globalThis.AudioContext=Context;
+ try{
+  let enabled=false;const a=new GameAudio({enabled:()=>enabled});
+  a.init();assert.equal(a.pulseShot,undefined);
+  enabled=true;a.init();assert.ok(a.pulseShot);
+  const prepared=a.pulseShot;
+  a.init();a.effect('shot');assert.equal(a.pulseShot,prepared);
+ }finally{globalThis.AudioContext=previous;}
+});

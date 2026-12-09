@@ -2,7 +2,7 @@
 import {createPulse} from './pulse.mjs';
 export class GameAudio{
  constructor({enabled=()=>true,levels=()=>({music:1,effects:1})}={}){this.enabled=enabled;this.levels=levels;this.frontNext=0;this.frontBar=0;this.frontScene='';this.gainTargets=new WeakMap();this.ctx=null;this.next=0;this.step=0;this.last={};this.nodes=0;this.peakNodes=0;this.voices=new Set();this.run=null;this.scoreGame=null;this.wasPlaying=false;this.rewardPending=false;this.duckUntil=0;this.shotUntil=0;}
- init(){try{if(!this.ctx){this.ctx=new(globalThis.AudioContext||globalThis.webkitAudioContext||globalThis.window?.AudioContext||globalThis.window?.webkitAudioContext)();const c=this.ctx;this.master=c.createGain();this.master.gain.value=.32;this.compressor=c.createDynamicsCompressor();this.compressor.threshold.value=-16;this.compressor.ratio.value=4;this.compressor.connect(c.destination);this.master.connect(this.compressor);this.scoreBus=c.createGain();this.scoreBus.gain.value=0;this.scoreBus.connect(this.master);this.frontBus=c.createGain();this.frontBus.gain.value=0;this.frontBus.connect(this.master);this.effectsBus=c.createGain();this.effectsBus.gain.value=1;this.effectsBus.connect(this.master);this.noise=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const values=this.noise.getChannelData(0);for(let i=0;i<values.length;i++)values[i]=Math.random()*2-1;}if(this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});}catch{this.ctx=null;}}
+ init(){try{if(!this.ctx){this.ctx=new(globalThis.AudioContext||globalThis.webkitAudioContext||globalThis.window?.AudioContext||globalThis.window?.webkitAudioContext)();const c=this.ctx;this.master=c.createGain();this.master.gain.value=.32;this.compressor=c.createDynamicsCompressor();this.compressor.threshold.value=-16;this.compressor.ratio.value=4;this.compressor.connect(c.destination);this.master.connect(this.compressor);this.scoreBus=c.createGain();this.scoreBus.gain.value=0;this.scoreBus.connect(this.master);this.frontBus=c.createGain();this.frontBus.gain.value=0;this.frontBus.connect(this.master);this.effectsBus=c.createGain();this.effectsBus.gain.value=1;this.effectsBus.connect(this.master);this.noise=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const values=this.noise.getChannelData(0);for(let i=0;i<values.length;i++)values[i]=Math.random()*2-1;}if(this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});}catch{this.ctx=null;}if(this.ctx&&this.enabled()&&!this.pulseShot){try{this.pulseShot=createPulse(this.ctx,this.effectsBus||this.master);}catch{/* Keep audio available; the shot path can retry. */}}}
  track(source,nodes,end,output,gain){
   const voice={source,nodes,output,gain,end:end+.03};
   this.voices.add(voice);this.nodes=this.voices.size;this.peakNodes=Math.max(this.nodes,this.peakNodes);
@@ -177,6 +177,7 @@ export class GameAudio{
    this.retireBus(this.scoreBus);this.run=null;this.scoreGame=null;this.wasPlaying=false;
   }
   if(!playing||c.state!=='running'){
+   if(this.wasPlaying)this.retireBus(this.scoreBus);
    if(this.run&&(game?.state==='dead'||game?.state==='victory')){this.retireBus(this.scoreBus);this.run=null;this.scoreGame=null;}
    this.wasPlaying=false;this.rewardPending=false;this.next=c.currentTime;
    this.mixGain(this.scoreBus,0,.03);return;

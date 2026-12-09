@@ -1,0 +1,65 @@
+✔ trilha lenta tem harmonia e dinâmica, com agendamento e nós limitados (27.202226ms)
+✔ silêncio não agenda efeitos nem trilha; novo navegador sem áudio continua funcionando (1.348576ms)
+✔ death and escort loss reuse cinematic destruction audio (3.329666ms)
+✔ front score has its own bus, intentional first gesture and independent levels (9.227713ms)
+✔ menu, launch and distinct materials produce bounded sounds while mute suppresses them (3.188405ms)
+✔ escudo, casco e implosão limitam rajadas e liberam suas vozes (0.716334ms)
+✔ destruições por porte e ruptura interna do cargueiro (0.423952ms)
+✔ campanha usa pulso crescente sem substituir o mix e apaga a trilha ao pausar (25.250357ms)
+✔ leaving a run releases game references and retires only its scheduled score voices (1.154146ms)
+✔ score voices do not survive a scene change or immediate restart; repeated endings are idempotent (1.363656ms)
+✔ returning to menu and ending a game never retain the old simulation in audio (0.649002ms)
+✖ pause retires scheduled music without cancelling effects; fast resume preserves score position (8.260039ms)
+✖ shot waveform is prepared during enabled audio initialization, once per context (0.908074ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 11
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 210.876855
+
+✖ failing tests:
+
+test at tests/audio.test.mjs:130:1
+✖ pause retires scheduled music without cancelling effects; fast resume preserves score position (8.260039ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(score.every(v=>v.source.end<=.075+1e-8))
+
+      at TestContext.<anonymous> (file:///srv/defcon-qa/fase01-audio-pause-20261209/tests/audio.test.mjs:140:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/audio.test.mjs:147:1
+✖ shot waveform is prepared during enabled audio initialization, once per context (0.908074ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(a.pulseShot)
+
+      at TestContext.<anonymous> (file:///srv/defcon-qa/fase01-audio-pause-20261209/tests/audio.test.mjs:152:32)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
