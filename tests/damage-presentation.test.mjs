@@ -18,3 +18,18 @@ test('shield damage stays on shield; hull damage emits warm fragments at the str
  assert.equal(g.player.hp,hp-20);assert.equal(g.particles.length,12);
  assert.ok(g.particles.every(p=>p.x===g.player.r&&p.y===0&&p.color==='#ff956c'));
 });
+
+test('persistent hull damage follows structural HP, not shield, and disappears on repair or death',async()=>{
+ const {hullDamageLevel,drawHullAvaria}=await import('../dist/craft.mjs');
+ const p={hp:100,maxHp:100,shield:0};
+ assert.equal(hullDamageLevel(p),0);
+ p.hp=75;assert.equal(hullDamageLevel(p),.25);
+ p.hp=20;assert.equal(hullDamageLevel(p),.8);
+ const calls=[],c=new Proxy({}, {get(t,k){return (...args)=>calls.push([k,...args]);},set(){return true;}});
+ drawHullAvaria(c,14,'player',p,'arco');
+ assert.ok(calls.some(x=>x[0]==='clip'));
+ assert.ok(calls.some(x=>x[0]==='stroke'));
+ assert.ok(!calls.some(x=>x[0]==='arc'));
+ p.hp=100;calls.length=0;drawHullAvaria(c,14,'player',p,'arco');assert.equal(calls.length,0);
+ p.hp=0;drawHullAvaria(c,14,'player',p,'arco');assert.equal(calls.length,0);
+});

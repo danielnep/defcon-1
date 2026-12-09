@@ -34,7 +34,7 @@ Base b82d8caa62b118b2e311eb463db746ab0acea243; branch may/fase01-continuidade-20
 | 07 | Avisos narrativos sem cards | Implementado por outro chat; integrado em d55578b |
 | 08 | Confronto final e integração da fase | Implementado; duas rotas completas em simulação controlada |
 | 09 | Polimento e QA integral | Em validação: incorpore 10–15 antes do aceite; desempenho móvel físico e playtest humano pendentes |
-| 10 | Avarias perceptíveis na nave do jogador e na cena | Reaberto pelo playtest de Daniel; pendente |
+| 10 | Avarias visíveis e proporcionais na nave do jogador | Implementado em candidato; 4 naves e 2 resoluções verificadas, aceite pendente |
 | 11 | Mais inimigos e resistência proporcional à frota aliada | Implementado em candidato; 18 cenários comparativos, playtest e aceite pendentes |
 | 12 | Acionamento do voo pelo jogador e retomada após colisões graves | Pendente; definir transição exata no fluxo de pilotagem |
 | 13 | Restaurar linha vertical de distribuição da frota no HUD | Implementado em candidato; 5 resoluções e controles verificados, aceite pendente |
@@ -102,3 +102,6 @@ Chaves defcon1:combate:resistencia-frota e defcon1:hud:distribuicao-vertical-fro
 
 ## Checkpoint integrado — lote 14
 Chave defcon1:camera:zoom-in-contextual; dono May; detalhes em [Câmera](FASE01-CAMERA-CONTEXTUAL-20261209.md). 394/394 testes, smoke e Chromium em três resoluções; lotes 11, 13, 14 implementados no candidato e lote 15 integrado. Lotes 10, 12 e 09 permanecem abertos. Sem deploy próprio ou aceite independente.
+
+## Checkpoint integrado — lote 10
+Avarias estruturais persistentes nas quatro naves, detalhes em [Avarias](FASE01-AVARIAS-20261209.md). 395/395 testes, smoke, Chromium em duas resoluções; lotes 10, 11, 13 e 14 implementados em candidato e lote 15 integrado de main. Lotes 12 e 09 permanecem abertos; nenhuma publicação própria, sem aceite independente.

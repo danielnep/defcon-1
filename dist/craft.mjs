@@ -25,6 +25,38 @@ export function deltaOutline(kind,variant='arco'){
  const wing=span*(variant==='delta'?1:.92);
  return [[nose,0],[.43,-.19],[sweep,-wing],[-.68,-.39],[-1.10,-.32],[-.91,0],[-1.10,.32],[-.68,.39],[sweep,wing],[.43,.19]];
 }
+// Hull-local scars follow the authoritative structural integrity, including repairs.
+export function hullDamageLevel(p){
+ if(!Number.isFinite(p?.hp)||!Number.isFinite(p?.maxHp)||p.maxHp<=0||p.hp<=0)return 0;
+ return Math.max(0,Math.min(1,1-p.hp/p.maxHp));
+}
+export function drawHullAvaria(c,size,kind,p,variant='arco'){
+ const damage=hullDamageLevel(p);if(damage<=0)return;
+ const [,span,sweep]=DELTA_CLASSES[kind]||DELTA_CLASSES.player;
+ const wing=span*(variant==='delta'?1:.92);
+ c.save();c.scale(size,size);c.beginPath();
+ deltaOutline(kind,variant).forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+ c.closePath();c.clip();c.lineJoin='bevel';c.lineCap='round';
+ // Both wings and the rear fuselage share the existing delta outline.
+ // Each scar grows progressively; no additional hitbox, ring or timed gameplay state.
+ const scars=[
+  {at:0,side:-1,x:sweep+.14,y:wing*.60,len:.46},
+  {at:.28,side:1,x:sweep+.13,y:wing*.65,len:.48},
+  {at:.52,side:-1,x:-.65,y:.13,len:.34},
+ ];
+ for(const scar of scars){
+  const strength=Math.min(1,Math.max(0,(damage-scar.at)/.26));if(strength<=0)continue;
+  const {x,y,side,len}=scar,sy=y*side;
+  c.globalAlpha=.88*strength;
+  path(c,[[x-.18,sy-side*.10],[x+.11,sy-side*.13],[x+len,sy-side*.28],[x+.22,sy+side*.055],[x-.12,sy+side*.12]],'#1c1b27');
+  c.strokeStyle='#e1a080';c.lineWidth=.052;
+  c.beginPath();c.moveTo(x-.08,sy+side*.06);c.lineTo(x+.09,sy-side*.04);
+  c.lineTo(x+.17,sy+side*.035);c.lineTo(x+len*.78,sy-side*.23);c.stroke();
+  c.strokeStyle='#0a111e';c.lineWidth=.068;
+  c.beginPath();c.moveTo(x+.09,sy-side*.04);c.lineTo(x+.17,sy-side*.20);c.stroke();
+ }
+ c.restore();
+}
 const finish=(signature,marks,hostile=false)=>Object.freeze({signature,marks,hostile});
 const FINISH=Object.freeze({
  player:finish('ceramic',1),lancer:finish('rail',2),cyclone:finish('swept',3),bastion:finish('shielding',2),
