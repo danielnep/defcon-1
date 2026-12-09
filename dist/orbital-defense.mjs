@@ -75,6 +75,26 @@ function updateReconstruction(game,d,dt){
   if(!repair.complete){repair.complete=true;game.emit('dockReconstructed',{hp:d.hp,maxHp:d.maxHp});}
  }
 }
+// Versioned snapshot stores physical carrier state without serializing engine references.
+export function snapshotDock(d){
+ if(!d?.repair||d.hp<=0)return null;
+ return {version:1,x:d.x,y:d.y,vx:d.vx,vy:d.vy,hp:d.hp,field:d.field,
+  regions:d.repair.regions.map(r=>({remaining:r.remaining,initial:r.initial})),
+  robots:d.repair.robots.map(b=>({x:b.x,y:b.y,angle:b.angle,phase:b.phase,target:b.target})),
+  launches:d.launches,wings:d.wings.map(w=>({...w}))};
+}
+export function restoreDock(d,s){
+ const valid=(v,limit=1e7)=>Number.isFinite(v)&&Math.abs(v)<=limit;
+ if(!d?.repair||s?.version!==1||![s.x,s.y,s.vx,s.vy,s.hp,s.field].every(v=>valid(v))||s.hp<=0||s.hp>d.maxHp||s.field<0||s.field>d.fieldMax)return false;
+ if(!Array.isArray(s.regions)||s.regions.length!==d.repair.regions.length||!s.regions.every(r=>valid(r.remaining,d.maxHp)&&valid(r.initial,d.maxHp*2)&&r.remaining>=0&&r.initial>=r.remaining))return false;
+ if(Math.abs(s.regions.reduce((a,r)=>a+r.remaining,0)-(d.maxHp-s.hp))>1e-3)return false;
+ if(!Array.isArray(s.robots)||s.robots.length!==d.repair.robots.length||!s.robots.every(b=>valid(b.x,90)&&valid(b.y,90)&&Math.hypot(b.x,b.y)<91&&valid(b.angle)&&valid(b.phase)&& (b.target===null||Number.isInteger(b.target)&&b.target>=0&&b.target<s.regions.length)))return false;
+ if(!Number.isInteger(s.launches)||s.launches<0||s.launches>2||!Array.isArray(s.wings)||s.wings.length!==s.launches||!s.wings.every(w=>['x','y','vx','vy','angle','launchAt','launchX','launchY','fire'].every(k=>valid(w[k]))&&Number.isInteger(w.slot)&&w.slot>=0&&w.slot<2))return false;
+ Object.assign(d,{x:s.x,y:s.y,vx:s.vx,vy:s.vy,hp:s.hp,field:s.field,launches:s.launches,wings:s.wings.map(w=>({...w}))});
+ for(const [i,r] of d.repair.regions.entries())Object.assign(r,{remaining:s.regions[i].remaining,initial:s.regions[i].initial});
+ for(const [i,b] of d.repair.robots.entries())Object.assign(b,s.robots[i],{working:false});
+ d.repair.complete=d.hp>=d.maxHp;return true;
+}
 export function dockTarget(game,e){
  const d=game.orbitalDock;
  if(!d?.combat||!e.dockRaider||d.hp<=0||!e.orbitalRaider&&Math.hypot(game.player.x-d.x,game.player.y-d.y)>700)return null;

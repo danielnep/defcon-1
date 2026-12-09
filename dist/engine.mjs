@@ -4,7 +4,7 @@ import {createIntercept,updateIntercept,moveCourier,settleIntercept} from './int
 import {createContactMission,updateContactSorties,settleContactMission} from './contact-mission.mjs';
 import {AnomalyMap,mapBendShot} from './anomaly-map.mjs';
 import {updateHostileCarrier,hitHostileCarrier,hiveFleet} from './hostile-carrier.mjs';
-import {createOrbitalDock,damageDock,updateDock,initializeDockRepair} from './orbital-defense.mjs';
+import {createOrbitalDock,damageDock,updateDock,initializeDockRepair,snapshotDock,restoreDock} from './orbital-defense.mjs';
 import {dockLaunchPoint} from './capital-mesh.mjs';
 import {RockLaser} from './rock-laser.mjs';
 import {playerRockContacts} from './asteroid-impact.mjs';
@@ -226,9 +226,20 @@ export class Game{
     const hullDamage=Math.round(remaining*1.65),hpBefore=p.hp;p.hp=Math.max(0,p.hp-hullDamage);this.damageImpact=noteImpact(this.damageImpact,'hull',this.time,hpBefore-p.hp);if(hpBefore>p.hp&&source!=='asteroid')this.emit('visualContact',{material:'hull',...surfaceContact(p,origin?.x,origin?.y,Math.cos(p.angle),Math.sin(p.angle))});p.invul=.7;this.combo=0;this.multiplier=1;this.comboTimer=0;this.shake=9;this.flash=.3;const hit=surfaceContact(p,origin?.x,origin?.y,Math.cos(p.angle),Math.sin(p.angle));this.explode(hit.x,hit.y,12,'#ff956c');this.director.noteHurt();this.emit('hurt',{damage:hullDamage,source});
     this.resolvePlayerDefeat(source);return true;
   }
+  dockCheckpoint(){return snapshotDock(this.orbitalDock);}
+  restoreDockCheckpoint(snapshot){
+    if(!restoreDock(this.orbitalDock,snapshot))return false;
+    this.launchFromDock();refreshAsteroids(this);return true;
+  }
+  launchFromDock(){
+    const d=this.orbitalDock,p=this.player;
+    if(!d?.hp)return false;
+    Object.assign(p,dockLaunchPoint(d),{vx:d.vx||0,vy:(d.vy||0)-this.ship.speed,angle:-Math.PI/2,turnRate:0,dashTime:0,dashX:0,dashY:-1,trail:[],targetId:null,muzzle:0});
+    this.setInput(0,0);this.dockLaunchAt=this.time;return true;
+  }
   resolvePlayerDefeat(source){
     const p=this.player;if(this.state!=='playing'||p.hp>0)return;
-    if(p.hp<=0&&this.reserveEnabled&&!p.reserveUsed){p.reserveUsed=true;p.hp=Math.max(1,Math.round(p.maxHp*.1));p.invul=2;p.reserveFlash=1.8;this.hostile=this.hostile.filter(s=>dist(p,s)>240);this.bombs=this.bombs.filter(b=>dist(p,b)>b.r+100);this.director.recover(this,4.2);this.rewards.emergency(this);this.rings.push({x:p.x,y:p.y,r:0,max:260,life:.7,total:.7,color:'#a9efff'});this.emit('reserve');}
+    if(p.hp<=0&&this.reserveEnabled&&!p.reserveUsed&&(!this.extendedCampaign||this.orbitalDock?.hp>0)){if(this.extendedCampaign)this.launchFromDock();p.reserveUsed=true;p.hp=Math.max(1,Math.round(p.maxHp*.1));p.invul=2;p.reserveFlash=1.8;this.hostile=this.hostile.filter(s=>dist(p,s)>240);this.bombs=this.bombs.filter(b=>dist(p,b)>b.r+100);this.director.recover(this,4.2);this.rewards.emergency(this);this.rings.push({x:p.x,y:p.y,r:0,max:260,life:.7,total:.7,color:'#a9efff'});this.emit('reserve');}
     else if(p.hp<=0){this.state='dead';this.flightRecap.end(this.time,p,source);this.emit('dead');}
   }
   resolveGravityCore(){

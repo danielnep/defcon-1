@@ -28,8 +28,8 @@ Base b82d8caa62b118b2e311eb463db746ab0acea243; branch may/fase01-continuidade-20
 | 01 | Continuidade espacial inicial | Implementado parcialmente, transição Contato/Interceptação |
 | 02 | Cargueiros maiores, dois andares e avarias | Implementado, aceite visual pendente |
 | 03 | Robôs reconstrutores e campo de força | Implementado, testes objetivos passaram |
-| 04 | Checkpoint móvel e renascimento | Em execução |
-| 05 | Mensageiros e transferência de informações | Pendente |
+| 04 | Checkpoint móvel e renascimento | Implementado, validação objetiva |
+| 05 | Mensageiros e transferência de informações | Próxima tarefa |
 | 06 | Inteligência militar adaptativa | Pendente |
 | 07 | Avisos narrativos sem cards | Outro chat: c3fba21; integração combinada pendente |
 | 08 | Confronto final e integração da fase | Pendente |
@@ -37,3 +37,6 @@ Base b82d8caa62b118b2e311eb463db746ab0acea243; branch may/fase01-continuidade-20
 
 ## Lote 03
 Regiões de avaria e três robôs ancorados em coordenadas locais. Caminham até o dano, param para soldar, voltam à base; recuperação limitada a 0,92 HP/s por robô, pausa breve em impactos de casco. Campo de força de 24 pontos, sem reposição automática; ataque excedente danifica a região mais próxima. A abertura aguarda reconstrução real antes de avançar. Eventos de campo/reconstrução separados. Testes: 322/322 e smoke passaram; nenhum deploy. Valores candidatos a ajuste de dificuldade. O checklist não cria nova fila; seus critérios serão marcados após evidência final.
+
+## Lote 04
+Reserva opcional existente é consumida para relançar no cargueiro vivo, mantendo a regra de integridade de emergência e proteção curta; sem reserva ou sem cargueiro viável há derrota. Save versionado guarda posição/velocidade, integridade, campo, regiões, robôs e alas; restauração valida o conteúdo e relança no ponto atual. Saves antigos continuam aceitos. O save ainda retoma o setor, não um snapshot integral dos inimigos e projéteis. 325/325 testes e app-smoke passaram; nenhuma publicação.
