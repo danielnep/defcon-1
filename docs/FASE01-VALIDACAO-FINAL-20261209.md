@@ -38,7 +38,7 @@ Base b82d8caa62b118b2e311eb463db746ab0acea243; branch may/fase01-continuidade-20
 | 11 | Mais inimigos e resistência proporcional à frota aliada | Implementado em candidato; 18 cenários comparativos, playtest e aceite pendentes |
 | 12 | Acionamento do voo pelo jogador e retomada após colisões graves | Pendente; definir transição exata no fluxo de pilotagem |
 | 13 | Restaurar linha vertical de distribuição da frota no HUD | Implementado em candidato; 5 resoluções e controles verificados, aceite pendente |
-| 14 | Restaurar zoom-in contextual da câmera | Reaberto pelo playtest de Daniel; pendente |
+| 14 | Restaurar zoom-in contextual da câmera | Implementado em candidato; teste de câmera real em 3 resoluções, aceite pendente |
 | 15 | Asteroides resistentes ocasionais sob controle do Maestro | Implementado, testes objetivos aprovados; percepção de ritmo a validar no playtest humano |
 
 ## Direção de Daniel — novos pedidos do playtest de 09/12/2026
@@ -99,3 +99,6 @@ Perfil controlado 430x820, 360 passos: 3870 ms acumulados em draw; background 32
 
 ## Checkpoint integrado — lotes 11 e 13
 Chaves defcon1:combate:resistencia-frota e defcon1:hud:distribuicao-vertical-frota; dono May; detalhes e evidências em [Resistência](FASE01-RESISTENCIA-FROTA-20261209.md) e [Ajustador](FASE01-AJUSTADOR-VERTICAL-20261209.md). Integra correções anteriores de mensageiros/reconstrução e main 578bd8e. Testes 392/392 e smoke; cinco resoluções de UI; 18 cenários de balanceamento. Candidato separado, sem publicação própria. Lotes 10, 12, 14 e 09 ainda abertos; conferir o outro chat antes de assumir.
+
+## Checkpoint integrado — lote 14
+Chave defcon1:camera:zoom-in-contextual; dono May; detalhes em [Câmera](FASE01-CAMERA-CONTEXTUAL-20261209.md). 394/394 testes, smoke e Chromium em três resoluções; lotes 11, 13, 14 implementados no candidato e lote 15 integrado. Lotes 10, 12 e 09 permanecem abertos. Sem deploy próprio ou aceite independente.

@@ -38,7 +38,7 @@ export function fleetCameraTarget(pilot,carrier,w,h,enabled=true){
  const limit=(n,max)=>Math.min(max,Math.max(-max,n));
  const center=Math.max((1-zoom)*1.4,weight*.84*clamp01((distance-110)/390));
  return {x:pilot.x+limit((left+right)*.5-pilot.x,w*.40/zoom)*center,
-         y:pilot.y+limit((top+bottom)*.5-pilot.y,h*.30/zoom)*center,zoom};
+         y:pilot.y+limit((top+bottom)*.5-pilot.y,h*.30/zoom)*center,zoom,framing:'capital'};
 }
 // Nearby combat can widen the frame without chasing remote targets or losing the pilot.
 export function combatCameraTarget(pilot,base,threats,blast,w,h,enabled=true){
@@ -73,11 +73,14 @@ export function combatCameraTarget(pilot,base,threats,blast,w,h,enabled=true){
  // A capital, courier or explosion framing request takes priority over this layer.
 export function adaptivePilotCamera(pilot,framed,threats,w,h,enabled=true){
  if(!enabled||w<225||h<255)return framed;
- if(framed.zoom<.965||Math.hypot(framed.x-pilot.x,framed.y-pilot.y)>25)return framed;
+ if(framed.framing==='capital'||framed.zoom<.965||Math.hypot(framed.x-pilot.x,framed.y-pilot.y)>25)return framed;
  const speed=Math.hypot(pilot.vx||0,pilot.vy||0),boost=pilot.dashTime>0||speed>360;
  let near=0;
  for(const e of threats||[])if(e&&!e.dead&&e.hp>0&&e.warning<=.7&&Math.hypot(e.x-pilot.x,e.y-pilot.y)<430)near++;
- const zoom=boost?.86:near===0?1.10:near===1?1.035:1;
+ // A quiet close-up must be visibly distinct from the neutral combat frame.
+ // Existing exponential smoothing handles transitions; no world coordinates are changed.
+ const quiet=w<560&&h>w?1.22:1.24;
+ const zoom=boost?.86:near===0?quiet:near===1?1.10:1;
  const limit=(v,b)=>Math.max(-b,Math.min(b,v));
  const lead=boost?.075:.055;
  return {x:pilot.x+limit((pilot.vx||0)*lead,w*.09/zoom),y:pilot.y+limit((pilot.vy||0)*lead,h*.08/zoom),zoom};

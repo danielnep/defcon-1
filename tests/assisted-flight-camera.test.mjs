@@ -39,3 +39,21 @@ test('camera zooms in for calm flight, out for boost and keeps prior capital fra
   assert.equal(adaptivePilotCamera(p,base,[],w,h,false),base);
  }
 });
+
+test('quiet contextual zoom gives a visible close-up and backs off with nearby threats',()=>{
+ for(const [w,h] of [[360,640],[640,360],[1280,720]]){
+  const p={x:0,y:0,vx:215,vy:0,dashTime:0},base={x:0,y:0,zoom:1};
+  const quiet=adaptivePilotCamera(p,base,[],w,h);
+  assert.ok(quiet.zoom>=1.18&&quiet.zoom<=1.28);
+  const one=adaptivePilotCamera(p,base,[{x:170,y:0,hp:40,warning:0}],w,h);
+  assert.ok(one.zoom>1&&one.zoom<quiet.zoom);
+  const two=adaptivePilotCamera(p,base,[{x:170,y:0,hp:40,warning:0},{x:0,y:150,hp:40,warning:0}],w,h);
+  assert.ok(two.zoom<=1);
+  assert.equal(adaptivePilotCamera(p,base,[],w,h,false),base);
+ }
+});
+test('a centered capital framing cannot be overridden by quiet close-up',()=>{
+ const p={x:0,y:0,vx:215,vy:0},cap=fleetCameraTarget(p,{x:0,y:100,r:148,hp:100},1280,720);
+ assert.equal(cap.zoom,1);
+ assert.equal(adaptivePilotCamera(p,cap,[],1280,720),cap);
+});
