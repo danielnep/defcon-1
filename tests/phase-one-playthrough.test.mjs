@@ -3,15 +3,17 @@ import assert from 'node:assert/strict';
 import {Game} from '../dist/engine.mjs';
 import {MissionNotices} from '../dist/mission-notices.mjs';
 const dt=1/60;
-for(const delivered of [false,true]){
- test('continuous opening arc with '+(delivered?'delivered':'intercepted')+' report reaches next sector with one carrier and bounded sorties',()=>{
-  const g=new Game({orbitalIntro:true,campaignObjectives:true,extendedCampaign:true,random:()=>.51});
+for(const manualFlight of [false,true])for(const delivered of [false,true]){
+ test('continuous opening arc with '+(delivered?'delivered':'intercepted')+' report reaches next sector with one carrier and bounded sorties'+(manualFlight?' / manual flight':' / automatic flight'),()=>{
+  const g=new Game({orbitalIntro:true,campaignObjectives:true,extendedCampaign:true,manualFlight,random:()=>.51});
+  if(manualFlight){assert.equal(g.flightAwaiting,'launch');g.update(dt);assert.equal(g.time,0);assert.ok(g.startFlight());}
   const d=g.orbitalDock,notices=new MissionNotices(),events=[],seen=new Set();
   let h=null,previous=null,command=null,capitalShot=false;
   g.missionNoticeReady=(id,n)=>{seen.add(id);return notices.before(id,n);};
   g.asteroidTimer=999;g.asteroids=[];d.wingAttack=0;
   // Controlled driver isolates mission liveness; kills go through damage and actual capital collision.
   for(let frame=0;frame<60*220&&g.stage<2&&g.state==='playing';frame++){
+   if(g.flightAwaiting==='impact')assert.ok(g.startFlight());
    const p=g.player;p.invul=1;p.x=d.x;p.y=d.y-240;p.vx=p.vy=0;g.fireTimer=999;
    const m=g.interceptMission;
    for(const e of g.enemies){
@@ -35,6 +37,7 @@ for(const delivered of [false,true]){
    }
    events.push(...g.drain());
   }
+  assert.notEqual(g.flightAwaiting,'launch');
   assert.equal(g.stage,2,JSON.stringify({stage:g.stage,state:g.state,time:g.time,command:g.interceptMission?.command?.phase,remaining:g.enemies.length,position:g.interceptMission?.courier&&[g.interceptMission.courier.x,g.interceptMission.courier.y]}));
   assert.ok(capitalShot&&h.dead&&command.waves<=3);
   assert.ok(events.some(e=>e.type==='dockReconstructed'));

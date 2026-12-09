@@ -33,7 +33,7 @@ Base b82d8caa62b118b2e311eb463db746ab0acea243; branch may/fase01-continuidade-20
 | 06 | Inteligência militar adaptativa | Implementado; testes objetivos passaram |
 | 07 | Avisos narrativos sem cards | Implementado por outro chat; integrado em d55578b |
 | 08 | Confronto final e integração da fase | Implementado; duas rotas completas em simulação controlada |
-| 09 | Polimento e QA integral | Em validação: incorpore 10–15 antes do aceite; desempenho móvel físico e playtest humano pendentes |
+| 09 | Polimento e QA integral | 401/401 + smoke e quatro rotas aprovadas; desempenho inconclusivo, portão aberto |
 | 10 | Avarias visíveis e proporcionais na nave do jogador | Implementado em candidato; 4 naves e 2 resoluções verificadas, aceite pendente |
 | 11 | Mais inimigos e resistência proporcional à frota aliada | Implementado em candidato; 18 cenários comparativos, playtest e aceite pendentes |
 | 12 | Acionamento manual e retomada após colisões graves | Implementado em candidato; teclado/toque e colisão real verificados, limiar sujeito a aceite |
@@ -108,3 +108,6 @@ Avarias estruturais persistentes nas quatro naves, detalhes em [Avarias](FASE01-
 
 ## Checkpoint integrado — lote 12
 [Acionamento do voo](FASE01-VOO-MANUAL-20261209.md). 399/399, smoke e Chromium 3 resoluções; 5 resoluções do controle de alas retestadas. Lotes 10–15 implementados no candidato integrado. Portão 09 permanece em validação, sem promoção de main.
+
+## Checkpoint — QA integrada
+[Relatório e evidências](FASE01-QA-INTEGRADA-20261209.md). Todos os lotes de implementação 01–08 e 10–15 reunidos em candidato; 401/401 testes e quatro rotas controladas, smoke aprovado. Testes de cadência exibiram picos móveis; comparação pareada não isolou causa de código. Portão 09 continua aberto por desempenho/aceite, sem promover main.
