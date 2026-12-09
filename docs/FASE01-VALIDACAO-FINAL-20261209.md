@@ -53,6 +53,17 @@ Revisão de referência publicada: e88c015. Os lotes 10–14 integram a tabela o
 
 **Portão final (09):** retestar os 12 critérios originais com evidência fresca após integrar 10–14. Testes funcionais anteriores não encerram regressões relatadas pelo proprietário.
 
+## Centro de comando portátil — continuidade entre chats
+A tabela original deste arquivo é a fila canônica do DEFCON1. O chat que atua como centro de comando pode ser substituído quando ficar lento, perder contexto ou travar; a fila, os critérios e os checkpoints permanecem no repositório, não presos ao histórico de uma conversa. Não criar outra fila nem renumerar os lotes.
+
+**Entrada de um novo chat:** carregar May Game Engineering e Corregedoria; ler AGENTS.md, governança e este arquivo; conferir SHA de main e da revisão web efetivamente publicada, branches candidatas e worktrees na VPS. Reconciliar mudanças do outro executor antes de escolher uma tarefa. Assumir somente uma chave de trabalho por vez, sem duplicar o dono vigente. Se não for possível verificar a posse, não sobrescrever candidato existente: usar checkout isolado e registrar a dependência.
+
+**Checkpoint de passagem:** registrar no próprio lote a chave, dono/estado, SHA-base, SHA candidato, branch/worktree, arquivos, alterações verificadas, testes e logs, publicação/rollback, impedimentos e próxima ação concreta. Preservar trabalho incompleto; nunca marcar como concluído por troca de chat. Ao retomar, testar a conexão autorizada antes de alegar falta de acesso, conferir o estado real e continuar do ponto pendente. Não exigir repetição dos pedidos. Avançar pelos lotes autorizados após QA; o checklist de 12 critérios é o portão final, não uma segunda fila.
+
+**Ponto de partida confirmado em 09/12/2026:** revisão web e main 385cd076f278b3e7ef59c2579e2030b0dc1eccb9, cujo código jogável corresponde a e88c015 (377 testes e smoke aprovados; mudança posterior apenas documental). Lotes 10–14 registrados, sem implementação/validação neste checkpoint. Lote 09 aberto. Reconciliar as branches de mensageiros, ordens adaptativas e reconstrução do outro chat antes de mexer nesses subsistemas. Próxima tarefa sugerida: 10 (avarias do jogador), salvo trabalho já assumido pelo executor coordenador. Nenhum APK; publicação web de correções validadas segue a autorização vigente de Daniel.
+
+Comando de retomada: "Assuma o centro de comando DEFCON1. Carregue May Game Engineering, leia a tabela canônica e o último checkpoint no GitHub/VPS, reconcilie o que os outros chats fizeram e execute a próxima tarefa pendente. Teste, corrija e publique somente o que passar; registre o checkpoint e avance, sem duplicar trabalho."
+
 ## Lote 03
 Regiões de avaria e três robôs ancorados em coordenadas locais. Caminham até o dano, param para soldar, voltam à base; recuperação limitada a 0,92 HP/s por robô, pausa breve em impactos de casco. Campo de força de 24 pontos, sem reposição automática; ataque excedente danifica a região mais próxima. A abertura aguarda reconstrução real antes de avançar. Eventos de campo/reconstrução separados. Testes: 322/322 e smoke passaram; nenhum deploy. Valores candidatos a ajuste de dificuldade. O checklist não cria nova fila; seus critérios serão marcados após evidência final.
 
