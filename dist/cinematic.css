@@ -161,7 +161,6 @@
 #hud #wing-map{border-color:#7594cf8a}
 #hud #wing-recall{border-color:#9bb8f7a6;background:linear-gradient(120deg,#2a466b,#3e386e)}
 #hud #wing-recall[aria-pressed=true]{background:#554484;border-color:#e2c6ff}
-#hud #mission-signal{border-color:#ab9dec9b;background:#171936eb;color:#f1e7ff}
 #hud .bottom-status{color:#b6cff0}
 #menu :is(button,select):focus-visible,#hud :is(button,input):focus-visible,#modal :is(button,input,select):focus-visible{outline:2px solid #ddcdff;outline-offset:2px}
 @media(max-width:720px){#menu{background:linear-gradient(180deg,#060c22b0,transparent 43%,#060a1bc4 84%)}}
@@ -228,7 +227,6 @@
 @media(max-width:550px) and (max-height:580px){#hud #wing-console{top:164px}}
 @media(max-width:550px){
  #minimap-expand{min-height:24px;min-width:32px}
- #hud[data-mode='campaign'] #mission-signal{top:252px;left:16px;max-width:calc(100% - 142px);transform:none;text-align:left;box-sizing:border-box;padding:6px 8px}
 }
 
 /* Flight deck: left = survival and mission, right = navigation and wing orders. */
@@ -285,7 +283,6 @@
  #hud[data-mode="campaign"] .hud-mission{width:calc(100% - 150px)}
  #hud .hud-mission #objective{font-size:10px}
  #hud[data-mode="campaign"]:not(.boss-active) .capacitor-hud{right:133px;top:calc(235px + var(--safe-top))}
- #hud[data-mode="campaign"] #mission-signal{top:calc(292px + var(--safe-top));max-width:calc(100% - 150px)}
 }
 #hud #flight-telemetry{border:0;border-top:2px solid var(--deck-ice);background:linear-gradient(105deg,#0b182cf5,#090f1cbd);box-shadow:none}
 #hud :is(#hp-num,#shield-num){white-space:nowrap;font-size:9px}
@@ -293,7 +290,6 @@
 #hud #flight-mission{background:linear-gradient(90deg,#101a2ef5,#101a2e65 83%,transparent);border:0;border-left:2px solid #c5a7ff;box-shadow:none}
 #hud[data-mode="campaign"]:not(.boss-active) .evolution-hud{top:calc(168px + var(--safe-top))}
 @media(min-width:551px) and (max-height:560px){
- #hud[data-mode='campaign'] #mission-signal{top:calc(215px + var(--safe-top));left:16px;max-width:45vw;transform:none;text-align:left}
 }
 @media(max-width:550px){
  #hud[data-mode="campaign"]:not(.boss-active) .evolution-hud{top:calc(187px + var(--safe-top));max-width:calc(100% - 148px)}
@@ -303,7 +299,6 @@
  #hud #flight-mission{gap:6px;align-items:flex-start}
  #hud #flight-mission #timer{padding-top:3px}
  #hud[data-mode="campaign"]:not(.boss-active) .capacitor-hud{top:calc(256px + var(--safe-top));left:16px;right:auto;width:129px;text-align:left}
- #hud[data-mode="campaign"] #mission-signal{top:calc(302px + var(--safe-top))}
 }
 @media(max-width:550px) and (max-height:590px){
  #hud #wing-console{top:calc(191px + var(--safe-top));gap:4px;padding:4px 6px}
@@ -367,7 +362,6 @@
  #hud[data-mode='campaign'] #reserve-status{margin-left:0}
 }
 #hud #flight-mission .defcon{white-space:nowrap}
-#hud #mission-signal{border:0;background:none;text-shadow:0 1px 4px #040817,0 0 8px #02040c}
 
 /* A legenda acompanha os mesmos símbolos do radar, inclusive na borda. */
 #hud .scope-key{display:grid;grid-template-columns:repeat(2,max-content);row-gap:3px;font-size:11px}
@@ -410,23 +404,21 @@
 .orbital-settings button{border-color:var(--orbital-blue);color:#edf6ff;background:#0b3158}
 #visual-status{margin-inline-start:.7em}
 
-/* Major objectives only. Radio chatter still lives outside the flight line. */
+/* Mission radio: a single unboxed text channel below the flight objective/evolution. */
 #hud #mission-card{
- --signal:#f2ab82;position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:12;
- width:min(32rem,calc(100% - 2rem));box-sizing:border-box;pointer-events:none;
- border:1px solid #8daaff94;border-top:2px solid var(--signal);border-radius:13px;
- padding:clamp(14px,2.7vw,26px) clamp(18px,4vw,32px);text-align:center;
- background:linear-gradient(115deg,#142a46f2 0%,#101929f5 54%,#211735f5 100%);
- color:#eaf2ff;box-shadow:0 14px 34px #0008,inset 0 1px 12px #98aaff20;
+ --signal:#f2ab82;position:static;display:block;z-index:3;
+ width:var(--flight-left);max-width:var(--flight-left);margin:9px 0 0;padding:0 0 0 7px;
+ border:0;border-left:2px solid var(--signal);border-radius:0;background:none;box-shadow:none;
+ text-align:left;pointer-events:none;color:#eaf2ff;overflow-wrap:anywhere;
+ text-shadow:0 1px 4px #020612,0 0 6px #020612;
 }
-#hud #mission-card[data-tone=intel]{--signal:#c4aaff;}
-#hud #mission-card[hidden]{display:none;}
+#hud #mission-card[data-tone=intel],#hud #mission-card[data-tone=info]{--signal:#c4aaff;}
+#hud #mission-card[hidden]{display:none}
 #mission-card>span,#mission-card>strong{display:block;}
-#mission-card-source{color:var(--signal);font:700 clamp(.66rem,1.2vw,.84rem)/1.3 monospace;letter-spacing:.2em;}
-#mission-card-title{font-size:clamp(1.5rem,3.3vw,2.25rem);line-height:1.08;margin:.35em 0 .26em;}
-#mission-card-copy{color:#c6d7ef;font-size:clamp(.82rem,1.45vw,1rem);line-height:1.4;}
-
-
+#mission-card-source{color:var(--signal);font:700 9px/1.2 system-ui;letter-spacing:.06em}
+#mission-card-title{font:700 12px/1.22 system-ui;margin:3px 0}
+#mission-card-copy{color:#dce8f8;font:500 11px/1.25 system-ui}
+#mission-card-copy:empty{display:none}
 /* Mobile web entry. Keep the primary action in reach, without replicating it or
    hiding mode, pilot, difficulty, hangar or settings behind a second menu. */
 .mobile-flight-note{display:none}
@@ -503,7 +495,6 @@ html[data-layout="mobile"] #hud #pause{min-width:44px;min-height:44px}
 #hud #wing-console .wing-order{padding:1px 0}
 #hud #boss-hud{position:absolute;top:auto;bottom:calc(73px + var(--safe-bottom));left:var(--cockpit-margin);width:min(240px,40vw);transform:none;padding:0;border:0;background:none;box-shadow:none}
 #hud #shield-alert{left:var(--cockpit-margin);top:auto;bottom:calc(68px + var(--safe-bottom));transform:none;width:160px;text-align:left}
-#hud #mission-signal{position:absolute;left:var(--cockpit-margin);top:auto;bottom:calc(100px + var(--safe-bottom));width:min(42vw,280px);padding:0;border:0;text-align:left;font-size:10px;line-height:1.2}
 #hud #hint.control-brief{left:50%;right:auto;transform:translateX(-50%);width:min(450px,calc(100% - 106px));bottom:calc(10px + var(--safe-bottom));z-index:5;visibility:visible;font:650 11px/1.25 system-ui;color:#dff4ff;text-shadow:0 1px 5px #000;pointer-events:none}
 #hud .control-trace{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 10px}
 #hud .control-trace>span{white-space:nowrap;animation:controlPing 2.5s ease-out 1 both}
@@ -529,13 +520,11 @@ html[data-layout="mobile"] #hud #power-box{position:fixed;left:var(--cockpit-mar
 html[data-layout="mobile"] #hud #power-box button{min-height:23px;padding:2px 4px;font-size:9px}
 html[data-layout="mobile"] #hud #boss-hud{bottom:calc(114px + var(--safe-bottom))}
 html[data-layout="mobile"] #hud #shield-alert{bottom:calc(115px + var(--safe-bottom))}
-html[data-layout="mobile"] #hud #mission-signal{bottom:calc(124px + var(--safe-bottom))}
 html[data-layout="mobile"] #hud .overload-hud{top:auto;bottom:calc(117px + var(--safe-bottom));width:133px;left:auto;right:var(--cockpit-margin);transform:none;background:none;border:0}
 @media(max-width:365px){#hud #orbital-minimap .scope-key{font-size:8px;gap:3px 6px}#hud #flight-mission #objective,#hud #flight-mission.contact-objective #objective{font-size:12px}}
 @media(orientation:landscape) and (max-height:490px){html[data-layout="mobile"] #hud{--radar-width:clamp(176px,25vw,220px);--flight-left:min(230px,35vw)} html[data-layout="mobile"] #hud #wing-console{top:calc(var(--flight-top) + 64px + var(--radar-width)*.54)}}
 #hud #flight-telemetry{background:none;border:0;box-shadow:none;padding:0}
 html[data-layout="mobile"] #hud #wing-console{top:calc(var(--flight-top) + 74px + var(--radar-width)*.54)}
-html[data-layout="mobile"] #hud[data-mode="campaign"] #mission-signal{top:calc(144px + var(--safe-top));bottom:auto;left:var(--cockpit-margin);max-width:var(--flight-left)}
 html[data-layout="mobile"] #hud :is(.ability,#dash,#pulse,#cable-kit){bottom:calc(62px + var(--safe-bottom));width:48px;height:48px;margin:0}
 html[data-layout="mobile"] #hud .ability i{width:32px;height:32px;margin:0 auto;display:grid;place-items:center;border-radius:50%;font-size:15px;inset:unset}
 html[data-layout="mobile"] #hud .ability strong{font-size:8px;line-height:1;margin:2px auto 0}
@@ -543,17 +532,6 @@ html[data-layout="mobile"] #hud .ability small{display:block;font-size:7px;line-
 #hud #hint.control-brief .control-trace>span{display:inline-flex;align-items:center;gap:2px;padding:0;margin:0}
 #hud #hint.control-brief{font-variant:normal;letter-spacing:0}
 #hud #hint.control-brief small{padding:0;margin:4px auto 0}
-/* Mission glass: content-sized, ~80% of the previous alert footprint. */
-#hud #mission-card{
- width:fit-content;max-width:min(25.6rem,calc(80vw - 1.6rem));min-width:0;
- padding:clamp(9px,2.15vw,19px) clamp(12px,3.15vw,25px);
- border:1px solid #91bded67;border-top:1px solid color-mix(in srgb,var(--signal) 78%,transparent);
- border-radius:8px 3px 8px 3px;background:linear-gradient(120deg,#152d43bc,#0b1324c6 55%,#261735a6);
- box-shadow:0 6px 20px #0306135e,inset 0 1px 0 #a8d0ff22;
-}
-#mission-card-source{font-size:clamp(.54rem,.96vw,.68rem);letter-spacing:.15em;text-shadow:0 1px 3px #070a14}
-#mission-card-title{font-size:clamp(1.2rem,2.64vw,1.8rem);margin:.24em 0 .16em;text-shadow:0 1px 4px #070a14}
-#mission-card-copy{font-size:clamp(.70rem,1.16vw,.84rem);line-height:1.28;text-shadow:0 1px 3px #070a14}
 html[data-layout="mobile"] #hud.control-brief-live .evolution-toast:not(.hidden){bottom:calc(118px + var(--safe-bottom));}
 html[data-layout="mobile"] #hud #hint.control-brief{visibility:visible}
 html[data-layout="mobile"] #hud .ability i{position:static}

@@ -13,6 +13,8 @@ test('briefing is contextual and the campaign signal is not a new overlay',()=>{
  const app=read('app.mjs');
  assert.match(app,/mode-brief/);
  assert.match(app,/flight:'Explore o atlas solar.*Sem inimigos/);
- assert.match(app,/missionSignal.hidden=mode!=='campaign'\|\|!!cp/);
- assert.match(app,/now>=missionSignalUntil/);
+ assert.match(app,/mode==='campaign'&&!cp&&!game.contactMission/);
+ assert.match(app,/missionNotices.tick\(dt,game\?\.state==='playing'/);
+ assert.doesNotMatch(app,/missionSignalUntil/);
+ assert.equal((read('index.html').match(/id="mission-card"/g)||[]).length,1);
 });
