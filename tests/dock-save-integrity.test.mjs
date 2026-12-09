@@ -77,3 +77,30 @@ test('repair pause and cumulative structural damage survive save and restore',as
  assert.equal(r.orbitalDock.fieldHit,d.fieldHit);
  assert.equal(r.orbitalDock.fieldAngle,d.fieldAngle);
 });
+
+test('checkpoint re-bases wing age when the restored sector clock predates the reserve snapshot',()=>{
+ const g=setup(),d=g.orbitalDock;
+ g.time=34;
+ const age=g.time-d.wings[0].launchAt;
+ const save=copy(g.dockCheckpoint()),fresh=make();
+ fresh.time=2;
+ assert.equal(fresh.restoreDockCheckpoint(save),true);
+ assert.equal(fresh.time-fresh.orbitalDock.wings[0].launchAt,age);
+ assert.deepEqual(fresh.dockCheckpoint(),save);
+});
+test('legacy future launch timestamps cannot trap a restored wing in its entry animation',()=>{
+ const g=setup(),save=copy(g.dockCheckpoint()),fresh=make();
+ delete save.wingClock;
+ save.wings[0].launchAt=20;save.wings[1].launchAt=22;
+ fresh.time=2;
+ assert.equal(fresh.restoreDockCheckpoint(save),true);
+ assert.ok(fresh.orbitalDock.wings.every(w=>w.launchAt<=fresh.time));
+});
+test('unknown clock encodings and positive relative launch offsets fail atomically',()=>{
+ const g=setup(),save=copy(g.dockCheckpoint());
+ for(const change of [s=>s.wingClock='unknown',s=>{s.wingClock='relative';s.wings[0].launchAt=2;}]){
+  const bad=copy(save);change(bad);bad.x+=100;
+  assert.equal(g.restoreDockCheckpoint(bad),false);
+  assert.deepEqual(g.dockCheckpoint(),save);
+ }
+});
