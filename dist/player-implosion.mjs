@@ -70,7 +70,7 @@ export class ShipDestruction{
  draw(renderer,game,dt,reduced=false){
   const c=renderer.c;
   if(this.run!==game)this.run=game;
-  const pace=game.state==='paused'?0:Math.max(0,Math.min(.055,dt)), low=reduced||renderer.budget?.quality<.8;
+  const pace=game.state==='paused'?0:Math.max(0,Math.min(.055,dt)), low=reduced;
   for(const e of this.items){
    const f=destructionFrame(e,e.age,reduced);e.age+=pace;
    if(!f)continue;

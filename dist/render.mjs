@@ -376,7 +376,7 @@ export class Renderer{
     ctx.strokeStyle='#9fe8ec';ctx.lineWidth=1.2;ctx.fillStyle='#385163';ctx.beginPath();ctx.moveTo(q.x,q.y-8);ctx.lineTo(q.x+6,q.y);ctx.lineTo(q.x,q.y+8);ctx.lineTo(q.x-6,q.y);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#cbf5ff';ctx.fillText('DEPÓSITO',q.x,q.y-14);
    }ctx.restore();
   }
-  this.propulsionFX.step(game,this.budget.quality);
+  this.propulsionFX.step(game);
   const c=this.c;c.save();c.globalCompositeOperation='lighter';
   for(const fx of this.propulsionFX.particles){
    const p=this.pos(fx.x,fx.y);if(!this.visible(p,20))continue;
@@ -463,7 +463,7 @@ export class Renderer{
  }
  portal(p,r,elapsed,duration){
   const c=this.c;c.save();c.translate(p.x,p.y);
-  const count=this.effects?(this.budget.quality<.8?2:3):1;
+  const count=this.effects?3:1;
   for(let wave=0;wave<count;wave++){
    const t=(elapsed-wave*.16)/(duration-wave*.16);if(t<=0||t>=1)continue;
    const radius=(r+26)*t,yr=radius*(.33+.25*t);
@@ -892,7 +892,7 @@ export class Renderer{
    const hulls=[game.player,...game.enemies.filter(e=>!e.dead&&e.warning<=0),...game.escorts.filter(e=>e.hp>0)];
    if(game.boss?.hp>0&&game.boss.warning<=0)hulls.push(game.boss);
    this.rockFragments.step(dt,hulls);
-  }for(const layer of ['far','near'])for(const fx of this.rockFragments.items)if(fx.layer===layer&&(this.effects&&this.budget.quality>=.8||fx.r>=2.5))this.particle(fx);
+  }for(const layer of ['far','near'])for(const fx of this.rockFragments.items)if(fx.layer===layer&&(this.effects||fx.r>=2.5))this.particle(fx);
   const gate=siegeGate(game);
   if(gate){
    const q=this.pos(gate.x,gate.y);
@@ -908,7 +908,7 @@ export class Renderer{
     c.save();c.font='700 10px monospace';c.textAlign='center';c.fillStyle='#defff8';c.shadowColor='#03040a';c.shadowBlur=4;c.fillText('SINAL '+(game.siegeMission.crossed+1)+'/'+game.siegeMission.gates.length,q.x,q.y-24);c.restore();
    }
   }
-  this.targetMarker(game);if(this.effects){const step=this.budget.quality<.8?2:1;for(let i=0;i<game.particles.length;i+=step)if(game.particles[i].presentation!=='ship')this.particle(game.particles[i]);}for(const ring of game.rings){if(ring.presentation==='ship')continue;const s=this.pos(ring.x,ring.y);if(!this.visible(s,Math.max(ring.r,ring.max*.45)*this.camera.zoom+12))continue;if(ring.kind==='destruction'){this.glow(s.x,s.y,ring.max*.45,'gold',Math.pow(Math.max(0,ring.life/ring.total),3));continue;}c.save();c.globalAlpha=Math.max(0,ring.life/ring.total);c.strokeStyle=ring.color;c.lineWidth=ring.max>150?2:1.2;circle(c,s.x,s.y,ring.r,null,c.strokeStyle);if(this.effects&&ring.max<160){c.globalAlpha*=.3;c.lineWidth=5;circle(c,s.x,s.y,ring.r,null,c.strokeStyle);}c.restore();}
+  this.targetMarker(game);if(this.effects){for(let i=0;i<game.particles.length;i++)if(game.particles[i].presentation!=='ship')this.particle(game.particles[i]);}for(const ring of game.rings){if(ring.presentation==='ship')continue;const s=this.pos(ring.x,ring.y);if(!this.visible(s,Math.max(ring.r,ring.max*.45)*this.camera.zoom+12))continue;if(ring.kind==='destruction'){this.glow(s.x,s.y,ring.max*.45,'gold',Math.pow(Math.max(0,ring.life/ring.total),3));continue;}c.save();c.globalAlpha=Math.max(0,ring.life/ring.total);c.strokeStyle=ring.color;c.lineWidth=ring.max>150?2:1.2;circle(c,s.x,s.y,ring.r,null,c.strokeStyle);if(this.effects&&ring.max<160){c.globalAlpha*=.3;c.lineWidth=5;circle(c,s.x,s.y,ring.r,null,c.strokeStyle);}c.restore();}
   if(game.state!=='dead'&&(game.particles.some(f=>(f.x-p.x)**2+(f.y-p.y)**2<1156)||game.rings.some(f=>Math.abs(Math.hypot(f.x-p.x,f.y-p.y)-f.r)<26))){
    const q=this.pos(p.x,p.y);c.save();c.translate(q.x,q.y);if(game.playerLaunch&&game.time<.78){const size=.34+.66*clamp(game.time/.78,0,1);c.scale(size,size);}c.rotate(p.angle);c.scale(1,1-Math.abs(p.turnRate)*.022);drawPilotReadability(c,14,game.ship?.kind||'player',this.camera.zoom,this.hullShape);c.restore();
   }

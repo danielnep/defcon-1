@@ -1,0 +1,35 @@
+{
+  "w": 1280,
+  "h": 720,
+  "report": [
+    {
+      "quality": 1,
+      "dpr": 1,
+      "calls": {
+        "game": 90,
+        "rock": 12
+      },
+      "population": 90,
+      "fragments": 12,
+      "center": {
+        "x": 640,
+        "y": 360
+      }
+    },
+    {
+      "quality": 0.65,
+      "dpr": 1,
+      "calls": {
+        "game": 90,
+        "rock": 12
+      },
+      "population": 90,
+      "fragments": 12,
+      "center": {
+        "x": 640,
+        "y": 360
+      }
+    }
+  ],
+  "errors": []
+}

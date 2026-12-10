@@ -1,7 +1,7 @@
-// Rendering quality only. Simulation timestep and game rules never change.
+// Adaptive raster resolution only. Never change effect population, intensity or simulation.
 export function pixelRatio(w,h,device=1,quality=1){
  const cap=Math.max(1,Math.min(2,Math.max(1,device),Math.sqrt(2400000/Math.max(1,w*h))));
- // Never magnify a sub-CSS-resolution playfield. Shed optional FX first.
+ // Never magnify a sub-CSS-resolution playfield. Reduce supersampling only.
  return Math.max(1,cap*quality);
 }
 export class RenderBudget{

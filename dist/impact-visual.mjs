@@ -71,7 +71,7 @@ export class ContactBursts{
    const e=this.items[i],t=(game.time-e.time)/e.style.life;
    if(t>=1){this.items.splice(i,1);continue;}
    const q=renderer.pos(e.x,e.y);if(!renderer.visible(q,e.style.reach+20))continue;
-   const power=1-t,light=brightness,step=reduced||renderer.budget.quality<.8?3:1;
+   const power=1-t,light=brightness,step=reduced?3:1;
    const large=e.material==='mineral'||e.material==='shatter';
    c.save();c.translate(q.x,q.y);
    if(large&&!reduced){
@@ -90,7 +90,7 @@ export class ContactBursts{
     c.stroke();
    }
    // Batched secondary layer: luminous cores and short, square fragments.
-   if(!reduced&&renderer.budget.quality>=.8){
+   if(!reduced){
     c.globalAlpha=light*.75*power*power;c.strokeStyle=e.style.hot;c.lineWidth=.8;
     c.beginPath();
     for(let k=0;k<e.rays.length;k+=3){
