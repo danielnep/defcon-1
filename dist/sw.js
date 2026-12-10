@@ -1,4 +1,4 @@
-const CACHE='defcon1-runtime-b6d563784ac655cb69b88c6b';
+const CACHE='defcon1-runtime-2c730836433f89c2574d88ae';
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const manifest=await fetch('./offline-manifest.json',{cache:'no-store'});
  if(!manifest.ok)throw new Error('Offline manifest unavailable');

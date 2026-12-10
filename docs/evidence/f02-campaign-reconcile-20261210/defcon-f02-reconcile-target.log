@@ -1,0 +1,62 @@
+CAMPAIGN_QA {"seed":51,"manualFlight":false,"time":171,"stages":[0,1,2,3,4],"peak":{"particles":114,"bullets":7,"hostile":16,"pickups":30,"rings":3,"bombs":1,"chainLinks":0}}
+CAMPAIGN_QA {"seed":2026,"manualFlight":false,"time":168,"stages":[0,1,2,3,4],"peak":{"particles":114,"bullets":7,"hostile":16,"pickups":27,"rings":3,"bombs":1,"chainLinks":0}}
+CAMPAIGN_QA {"seed":61209,"manualFlight":false,"time":168,"stages":[0,1,2,3,4],"peak":{"particles":114,"bullets":8,"hostile":16,"pickups":26,"rings":3,"bombs":1,"chainLinks":0}}
+CAMPAIGN_QA {"seed":51,"manualFlight":true,"time":171,"stages":[0,1,2,3,4],"peak":{"particles":114,"bullets":7,"hostile":16,"pickups":30,"rings":3,"bombs":1,"chainLinks":0}}
+CAMPAIGN_QA {"seed":2026,"manualFlight":true,"time":168,"stages":[0,1,2,3,4],"peak":{"particles":114,"bullets":7,"hostile":16,"pickups":27,"rings":3,"bombs":1,"chainLinks":0}}
+CAMPAIGN_QA {"seed":61209,"manualFlight":true,"time":168,"stages":[0,1,2,3,4],"peak":{"particles":114,"bullets":8,"hostile":16,"pickups":26,"rings":3,"bombs":1,"chainLinks":0}}
+✔ controlled continuous campaign reaches real victory, seed 51 / automatic (1089.161707ms)
+✔ controlled continuous campaign reaches real victory, seed 2026 / automatic (759.84763ms)
+✔ controlled continuous campaign reaches real victory, seed 61209 / automatic (574.091679ms)
+✔ controlled continuous campaign reaches real victory, seed 51 / manual (665.714705ms)
+✔ controlled continuous campaign reaches real victory, seed 2026 / manual (680.724744ms)
+✔ controlled continuous campaign reaches real victory, seed 61209 / manual (590.344682ms)
+✔ extended messenger has a finite route with lateral deviations and leaves the carrier coordinates alone (5.580521ms)
+✔ handoff occurs only on real proximity and does not heal either ship (1.150784ms)
+✔ destroyed messenger cannot hand off a signal remotely (0.743723ms)
+✔ a rendezvous cannot complete after its deadline, even when the receiving ship updates first (0.734103ms)
+✔ a destroyed receiver or a closed mission cannot transfer the signal (1.717956ms)
+✔ receiving a secondary report releases incompatible attack and squad assignments (0.652142ms)
+✔ a failed rendezvous receives a fresh notice before a second attempt (1.188765ms)
+✔ noncolliding scenery and destroyed debris do not deflect the courier (1.971188ms)
+✔ generic dock pressure cannot override a living messenger escort assignment (1.894578ms)
+✔ extended courier must finish its diversion route before delivering at the carrier (0.419911ms)
+✔ one remaining reserve launches from the current moving carrier, not the fatal position (6.879497ms)
+✔ no reserve or no viable dock prevents a campaign respawn (2.760711ms)
+✔ checkpoint round trip preserves the carrier position, damage, shield, repair regions and crawling robots (5.515562ms)
+✔ saved hostile capital preserves identity variant and world position, without creating another hull (1.764308ms)
+✔ siege checkpoint retains the original world-space route after restarting from the moving carrier (1.481216ms)
+✔ legacy siege checkpoint builds its restart route at the restored launch point (0.920173ms)
+✔ invalid siege geometry fails atomically before restoring any hull or mission state (0.698703ms)
+✔ checkpoint preserves recall, allocation and ally damage across reload (10.487222ms)
+✔ malformed nested save is rejected without mutating carrier, pilot or reserve (3.790984ms)
+✔ legacy checkpoint defaults safely and arbitrary properties do not enter simulation (1.404346ms)
+✔ matrix checkpoint keeps actual sortie and shot delays and does not silently disable a pending response (2.092839ms)
+✔ invalid capital counters and boolean state are rejected atomically (1.245225ms)
+✔ repair pause and cumulative structural damage survive save and restore (3.995545ms)
+✔ checkpoint re-bases wing age when the restored sector clock predates the reserve snapshot (0.611632ms)
+✔ legacy future launch timestamps cannot trap a restored wing in its entry animation (0.449432ms)
+✔ unknown clock encodings and positive relative launch offsets fail atomically (0.677373ms)
+✔ delivered report does not end run and deploys stronger fighter response than intercepted report (6.546826ms)
+✔ five progressive waves are gated by warnings and actual kills before capital opens (2.995402ms)
+✔ second delivered report adds one bounded response wave, not endless reinforcements (1.964588ms)
+✔ wing is a physical target with finite hull and stops fighting on destruction (1.654826ms)
+✔ allies damage the capital only during the final phase, and do not grant pilot credit (0.608003ms)
+✔ adaptive allocation shifts pressure to damaged carrier and retargets after losing a wing (2.215368ms)
+✔ terrestrial carrier remains identical on the transition to the next sector (2.61459ms)
+✔ actual hostile projectile hits the assigned allied wing; ally bolt reaches exposed matrix (4.433628ms)
+✔ a destroyed allied target is reassigned even during the normal command cooldown (2.688611ms)
+✔ a reassigned attacker cannot retain a conflicting leader formation or messenger escort order (0.987704ms)
+✔ surviving allied wings increase finite reinforcement strength only when a new wave launches (1.174604ms)
+✔ anti-wing shots lead a moving ally without changing the shot damage or speed (1.459396ms)
+✔ continuous opening arc with intercepted report reaches next sector with one carrier and bounded sorties / automatic flight (710.984803ms)
+✔ continuous opening arc with delivered report reaches next sector with one carrier and bounded sorties / automatic flight (496.601351ms)
+✔ continuous opening arc with intercepted report reaches next sector with one carrier and bounded sorties / manual flight (231.251719ms)
+✔ continuous opening arc with delivered report reaches next sector with one carrier and bounded sorties / manual flight (228.015856ms)
+ℹ tests 48
+ℹ suites 0
+ℹ pass 48
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6738.400103
