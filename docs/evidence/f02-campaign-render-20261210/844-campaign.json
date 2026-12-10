@@ -1,0 +1,34 @@
+{
+  "w": 844,
+  "h": 390,
+  "motion": "no-preference",
+  "seed": 2026,
+  "state": "victory",
+  "stages": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "time": 169.00000000002663,
+  "peak": {
+    "particles": 113,
+    "bullets": 8,
+    "hostile": 15,
+    "pickups": 26,
+    "rings": 2,
+    "bombs": 1,
+    "chainLinks": 0
+  },
+  "impact": "hull",
+  "impactShift": 11,
+  "maxShift": 11,
+  "maxCenter": 0,
+  "frames": 91,
+  "drawP95": 32.700000286102295,
+  "drawP99": 158.7000002861023,
+  "victories": 1,
+  "rewards": 4,
+  "errors": []
+}

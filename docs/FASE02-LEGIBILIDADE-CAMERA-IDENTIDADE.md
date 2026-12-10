@@ -44,11 +44,14 @@ Distinguir rochas decorativas das colidíveis. Priorizar corpo e rastro do pilot
 
 ### F02-18 | P0 | QA real e comparação visual
 Matriz de cinco viewports, cenas de voo calmo, batalha de 12+ inimigos, cruzamento entre 4 aliados, perseguição do mensageiro e capital final. Capturas e coordenadas do jogador, vídeo/trace quando útil, medidas de sobreposição/área de toque, contraste, zoom e FPS. Regressões de joystick/lados, freio, ataque, pausa, campanha, XP, bônus e radar; testar modo de movimento reduzido. Manter provas antes/depois e SHA.
-**Aceite:** testes objetivos aprovados; experiência e estabilidade em aparelho físico dependem de avaliação de Daniel, não de simulação. **Estado: QA objetivo parcialmente concluído; homologação visual e física pendente.**
+**Aceite:** testes objetivos aprovados; experiência e estabilidade em aparelho físico dependem de avaliação de Daniel, não de simulação. **Estado: QA objetivo de campanha e movimento reduzido concluído; inspeção visual independente e estabilidade em aparelho físico pendentes.**
 
 ### F02-19 | P1 | Publicação web e Android sincronizados
 Depois do QA, sincronizar main, versão web e APK/AAB offline; incrementar versionCode e assinatura de homologação existente, executar release-check Android SDK36, verificar hash do APK público e ter rollback. Não alegar Play Store ou instalação física inexistentes.
 **Aceite:** revisão SHA exata publicada, web/APK com mesma origem, testes e inspeção de download. **Estado: bloqueado até homologação e autorização de publicação.**
+
+### F02-20 | Reformulação dos sprites das naves (nova tarefa, depois das anteriores)
+Diretriz do proprietário em 10/12/2026: naves excessivamente pontudas e grandes; reformular sprites em etapa separada, sem antecipar esta tarefa. Prioridade visual: protagonista Vanguarda de origem terrestre, compacto, comprimento e largura aproximadamente iguais (envelope próximo de um quadrado), frente curta, sem asas ou aletas aeronáuticas. Revisar as outras naves por família para reduzir pontas e tamanho excessivo, preservando distinção de funções e origem. Manter dois propulsores e revisar ancoragem de rastros, disparos, danos, pivô e coerência do envelope de colisão. A dimensão exata e o desenho final ainda não foram aprovados; comparar em escala de jogo e obter aceite visual. Não modificar os sprites no lote F02-18/19. **Estado: enfileirado após F02-19.**
 
 ## Ordem de execução
 13 (câmera) -> 14 (protagonista) -> 15 (aliados) -> 17 (efeitos/indicação). O 16 (HUD) pode ser prototipado em paralelo, mas sua aceitação depende do enquadramento final. Depois 18 (QA) -> 19 (publicação). Não reabrir Fase 01 nem marcar arte como aceita sem evidências. Consultar branches e tarefas de outros chats antes de cada merge.
@@ -82,3 +85,11 @@ Base 4471330. Objetivos fora do quadro agora são projetados para um perímetro 
 - Benchmark pareado, 300 amostras por revisão/resolução após aquecimento, mesmo navegador e cenário: mobile p95 draw 13,6 → 13,2 ms e p99 28,6 → 18,9 ms; desktop p95 11,2 → 11,0 ms e p99 16,9 → 14,0 ms. Mediana aumentou ligeiramente (mobile 1,2 → 1,4; desktop 1,1 → 1,3 ms). São tempos de submissão de desenho CPU, não FPS de aparelho físico. Picos de duração de frame foram observados em outros cenários e não se declara ausência de travamentos.
 - Evidências: `docs/evidence/f02-qa-integrado-20261210/`. Este checkpoint modifica documentação, evidências e roteiro de teste, não o runtime.
 - Pendências: avaliação estética independente, aparelho físico, campanha completa e redução de movimento no navegador. F02-18 permanece em homologação; F02-19 não publicado. Nenhuma alteração na produção nem APK/AAB gerado.
+
+## Checkpoint F02-18 | Continuação 10/12/2026
+- Base 9630359; runtime 05db850 permanece intacto. May Game Engineering, GAME_QA e Academia May: travessia determinística e inspeção de renderização real.
+- Testes direcionados de campanha: 16/16, incluindo seis travessias completas (3 seeds, voo manual e automático), quatro variantes de interceptação/entrega do mensageiro, continuidade e condição real de vitória.
+- Chromium: três travessias controladas com renderização amostrada, resoluções 430x820, 844x390 e 1280x720; cinco setores, quatro recompensas, exatamente uma vitória por execução, 273 amostras, nenhum erro JS e desvio lógico de câmera zero. Movimento reduzido: deslocamento por impacto zero; modo normal: 11 unidades de deslocamento transitório. Todas as contagens ficaram dentro dos limites.
+- Método: simulação real e transições naturais do motor, com posicionamento, invulnerabilidade e dano controlados pelo roteiro, não partidas humanas. Capturas de cada setor e impactos em docs/evidence/f02-campaign-render-20261210/. Tempos de desenho incluem amostragem esparsa e aquecimento; há picos e não são certificação de FPS.
+- A revisão visual do proprietário apontou naves pontudas/grandes. Decisão expressa posterior: não interromper o lote atual; reformulação dos sprites registrada exclusivamente como F02-20, após as tarefas anteriores. Nenhum sprite alterado neste checkpoint.
+- F02-18: evidências objetivas adicionais concluídas; aceite visual independente/aparelho físico ainda pendentes. F02-19: produção não alterada e APK/AAB não gerados. Não promover sem gate e autorização vigente.

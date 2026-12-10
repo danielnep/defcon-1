@@ -1,0 +1,30 @@
+✔ Contatos e objetivos não recriam o cargueiro nem a matriz sobrevivente (5.873672ms)
+✔ Mensageiro não teletransporta a matriz que já existe (1.681642ms)
+✔ Deriva avariada é contínua e cessa gradualmente com casco recuperado (5.206037ms)
+✔ Matriz inicia distante e reage por movimento contínuo à aproximação (1.182539ms)
+CAMPAIGN_QA {"seed":51,"manualFlight":false,"time":171,"stages":[0,1,2,3,4],"peak":{"particles":114,"bullets":7,"hostile":16,"pickups":30,"rings":3,"bombs":1,"chainLinks":0}}
+CAMPAIGN_QA {"seed":2026,"manualFlight":false,"time":168,"stages":[0,1,2,3,4],"peak":{"particles":114,"bullets":7,"hostile":16,"pickups":27,"rings":3,"bombs":1,"chainLinks":0}}
+CAMPAIGN_QA {"seed":61209,"manualFlight":false,"time":168,"stages":[0,1,2,3,4],"peak":{"particles":114,"bullets":8,"hostile":16,"pickups":26,"rings":3,"bombs":1,"chainLinks":0}}
+CAMPAIGN_QA {"seed":51,"manualFlight":true,"time":171,"stages":[0,1,2,3,4],"peak":{"particles":114,"bullets":7,"hostile":16,"pickups":30,"rings":3,"bombs":1,"chainLinks":0}}
+CAMPAIGN_QA {"seed":2026,"manualFlight":true,"time":168,"stages":[0,1,2,3,4],"peak":{"particles":114,"bullets":7,"hostile":16,"pickups":27,"rings":3,"bombs":1,"chainLinks":0}}
+CAMPAIGN_QA {"seed":61209,"manualFlight":true,"time":168,"stages":[0,1,2,3,4],"peak":{"particles":114,"bullets":8,"hostile":16,"pickups":26,"rings":3,"bombs":1,"chainLinks":0}}
+✔ controlled continuous campaign reaches real victory, seed 51 / automatic (1617.748243ms)
+✔ controlled continuous campaign reaches real victory, seed 2026 / automatic (889.132314ms)
+✔ controlled continuous campaign reaches real victory, seed 61209 / automatic (675.560703ms)
+✔ controlled continuous campaign reaches real victory, seed 51 / manual (775.307995ms)
+✔ controlled continuous campaign reaches real victory, seed 2026 / manual (849.675577ms)
+✔ controlled continuous campaign reaches real victory, seed 61209 / manual (755.053167ms)
+✔ final campaign transmission cannot claim victory before the player destroys the mother ship (8.280398ms)
+✔ legacy boss damage and ending remain unchanged (3.005161ms)
+✔ continuous opening arc with intercepted report reaches next sector with one carrier and bounded sorties / automatic flight (516.134399ms)
+✔ continuous opening arc with delivered report reaches next sector with one carrier and bounded sorties / automatic flight (387.992576ms)
+✔ continuous opening arc with intercepted report reaches next sector with one carrier and bounded sorties / manual flight (276.827311ms)
+✔ continuous opening arc with delivered report reaches next sector with one carrier and bounded sorties / manual flight (235.75024ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7617.736646
