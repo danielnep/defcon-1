@@ -1,0 +1,204 @@
+{
+  "lower": 244.8,
+  "rects": [
+    {
+      "id": "pulse",
+      "x": 160,
+      "y": 88.8125,
+      "w": 48,
+      "h": 48,
+      "b": 136.8125,
+      "visible": true,
+      "hit": true
+    },
+    {
+      "id": "dash",
+      "x": 160,
+      "y": 139.8125,
+      "w": 48,
+      "h": 48,
+      "b": 187.8125,
+      "visible": true,
+      "hit": true
+    },
+    {
+      "id": "cable-kit",
+      "x": 160,
+      "y": 190.8125,
+      "w": 48,
+      "h": 48,
+      "b": 238.8125,
+      "visible": true,
+      "hit": true
+    },
+    {
+      "id": "power",
+      "x": 213,
+      "y": 118.8125,
+      "w": 61,
+      "h": 44,
+      "b": 162.8125,
+      "visible": true,
+      "hit": true
+    },
+    {
+      "id": "power-next",
+      "x": 213,
+      "y": 164.8125,
+      "w": 61,
+      "h": 44,
+      "b": 208.8125,
+      "visible": true,
+      "hit": true
+    },
+    {
+      "id": "pause",
+      "x": 588,
+      "y": 9,
+      "w": 44,
+      "h": 44,
+      "b": 53,
+      "visible": true,
+      "hit": true
+    },
+    {
+      "id": "field-manual",
+      "x": 536,
+      "y": 9,
+      "w": 44,
+      "h": 44,
+      "b": 53,
+      "visible": true,
+      "hit": true
+    },
+    {
+      "id": "wing-guard",
+      "x": 356,
+      "y": 76.296875,
+      "w": 44,
+      "h": 44,
+      "b": 120.296875,
+      "visible": true,
+      "hit": true
+    },
+    {
+      "id": "wing-strike",
+      "x": 446,
+      "y": 76.296875,
+      "w": 44,
+      "h": 44,
+      "b": 120.296875,
+      "visible": true,
+      "hit": true
+    },
+    {
+      "id": "wing-balance",
+      "x": 401,
+      "y": 75.796875,
+      "w": 44,
+      "h": 45,
+      "b": 120.796875,
+      "visible": true,
+      "hit": true
+    },
+    {
+      "id": "wing-recall",
+      "x": 408.484375,
+      "y": 125.796875,
+      "w": 81.515625,
+      "h": 44,
+      "b": 169.796875,
+      "visible": true,
+      "hit": true
+    },
+    {
+      "id": "minimap-expand",
+      "x": 583,
+      "y": 61,
+      "w": 44,
+      "h": 44,
+      "b": 105,
+      "visible": true,
+      "hit": true
+    }
+  ],
+  "hits": [
+    {
+      "x": 12,
+      "y": 252.8,
+      "id": "space"
+    },
+    {
+      "x": 128,
+      "y": 252.8,
+      "id": "space"
+    },
+    {
+      "x": 320,
+      "y": 252.8,
+      "id": "space"
+    },
+    {
+      "x": 512,
+      "y": 252.8,
+      "id": "space"
+    },
+    {
+      "x": 628,
+      "y": 252.8,
+      "id": "space"
+    },
+    {
+      "x": 12,
+      "y": 306,
+      "id": "space"
+    },
+    {
+      "x": 128,
+      "y": 306,
+      "id": "space"
+    },
+    {
+      "x": 320,
+      "y": 306,
+      "id": "space"
+    },
+    {
+      "x": 512,
+      "y": 306,
+      "id": "space"
+    },
+    {
+      "x": 628,
+      "y": 306,
+      "id": "space"
+    },
+    {
+      "x": 12,
+      "y": 348,
+      "id": "space"
+    },
+    {
+      "x": 128,
+      "y": 348,
+      "id": "space"
+    },
+    {
+      "x": 320,
+      "y": 348,
+      "id": "space"
+    },
+    {
+      "x": 512,
+      "y": 348,
+      "id": "space"
+    },
+    {
+      "x": 628,
+      "y": 348,
+      "id": "space"
+    }
+  ],
+  "overlaps": [],
+  "centerClear": true
+}

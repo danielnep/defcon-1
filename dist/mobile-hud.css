@@ -234,3 +234,15 @@ html[data-layout="mobile"] #hud #hint.control-brief{
 html[data-layout="mobile"] #hud #wing-console #wing-balance{
  width:44px;min-width:44px;max-width:44px;
 }
+
+/* F02-16: do not put interactive instruments over the center-locked pilot. */
+html[data-layout="mobile"] #hud #minimap-expand{min-height:44px}
+@media(orientation:landscape) and (max-height:490px) and (max-width:700px){
+ html[data-layout="mobile"] #hud .abilities{
+  left:calc(var(--mobile-left) + 12px);
+  width:114px;grid-template-columns:48px 61px;
+ }
+ html[data-layout="mobile"] #hud .abilities #power-box{
+  width:61px;max-width:61px;
+ }
+}

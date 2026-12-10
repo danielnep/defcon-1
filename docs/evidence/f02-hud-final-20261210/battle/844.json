@@ -1,0 +1,134 @@
+{
+  "geometry": [
+    {
+      "id": "battle-readout",
+      "x": 8,
+      "y": 183,
+      "w": 188,
+      "h": 44.03125,
+      "right": 196,
+      "bottom": 227.03125,
+      "visible": true
+    },
+    {
+      "id": "flight-mission",
+      "x": 8,
+      "y": 56,
+      "w": 188,
+      "h": 57.21875,
+      "right": 196,
+      "bottom": 113.21875,
+      "visible": true
+    },
+    {
+      "id": "evolution-hud",
+      "x": 8,
+      "y": 120,
+      "w": 188,
+      "h": 57.78125,
+      "right": 196,
+      "bottom": 177.78125,
+      "visible": true
+    },
+    {
+      "id": "orbital-minimap",
+      "x": 702,
+      "y": 57,
+      "w": 134,
+      "h": 98,
+      "right": 836,
+      "bottom": 155,
+      "visible": true
+    },
+    {
+      "id": "wing-console",
+      "x": 555,
+      "y": 56,
+      "w": 134,
+      "h": 118.796875,
+      "right": 689,
+      "bottom": 174.796875,
+      "visible": true
+    },
+    {
+      "id": "desktop-commands",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0,
+      "visible": false
+    },
+    {
+      "id": "pulse",
+      "x": 210,
+      "y": 109.203125,
+      "w": 48,
+      "h": 48,
+      "right": 258,
+      "bottom": 157.203125,
+      "visible": true
+    },
+    {
+      "id": "dash",
+      "x": 210,
+      "y": 160.203125,
+      "w": 48,
+      "h": 48,
+      "right": 258,
+      "bottom": 208.203125,
+      "visible": true
+    },
+    {
+      "id": "flight-engage",
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "right": 0,
+      "bottom": 0,
+      "visible": false
+    }
+  ],
+  "touching": [],
+  "threshold": 265.20000000000005,
+  "underSteering": false,
+  "hits": [
+    {
+      "x": 101.28,
+      "y": 273.20000000000005,
+      "id": "space"
+    },
+    {
+      "x": 101.28,
+      "y": 331.5,
+      "id": "space"
+    },
+    {
+      "x": 422,
+      "y": 273.20000000000005,
+      "id": "space"
+    },
+    {
+      "x": 422,
+      "y": 331.5,
+      "id": "space"
+    },
+    {
+      "x": 742.72,
+      "y": 273.20000000000005,
+      "id": "space"
+    },
+    {
+      "x": 742.72,
+      "y": 331.5,
+      "id": "space"
+    }
+  ],
+  "phase": "RESGATE",
+  "wave": "0 / 1",
+  "hostiles": "0",
+  "bonus": "FERRÃO TURBO",
+  "timer": "49s"
+}

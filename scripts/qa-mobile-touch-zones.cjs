@@ -19,10 +19,11 @@ for(const viewport of [{width:360,height:640},{width:430,height:820},{width:640,
  const lower=innerHeight*(innerWidth>innerHeight?.68:innerHeight<=720?.69:.62);
  const hits=[];for(const y of [lower+8,innerHeight*.85,innerHeight-12])for(const x of [12,innerWidth*.2,innerWidth*.5,innerWidth*.8,innerWidth-12])hits.push({x,y,id:document.elementFromPoint(x,y)?.id});
  const overlaps=[];for(let i=0;i<rects.length;i++)for(let j=i+1;j<rects.length;j++){const a=rects[i],b=rects[j];if(Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)>1&&Math.min(a.b,b.b)-Math.max(a.y,b.y)>1)overlaps.push([a.id,b.id]);}
- return {lower,rects,hits,overlaps};
+ const centerClear=rects.every(r=>r.x+r.w<=innerWidth/2-16||r.x>=innerWidth/2+16||r.b<=innerHeight/2-16||r.y>=innerHeight/2+16);
+ return {lower,rects,hits,overlaps,centerClear};
  });
  console.log(JSON.stringify({viewport,...result,errors}));fs.writeFileSync(path.join(out,viewport.width+'.json'),JSON.stringify(result,null,2));await p.screenshot({path:path.join(out,viewport.width+'.png')});
- assert.ok(result.rects.every(r=>r.x>=0&&r.y>=0&&r.x+r.w<=viewport.width+.5&&r.b<=result.lower+.5&&r.hit),JSON.stringify(result.rects));assert.deepEqual(result.overlaps,[]);assert.ok(result.hits.every(r=>r.id==='space'),JSON.stringify(result.hits));
+ assert.ok(result.rects.every(r=>r.x>=0&&r.y>=0&&r.x+r.w<=viewport.width+.5&&r.b<=result.lower+.5&&r.hit),JSON.stringify(result.rects));assert.deepEqual(result.overlaps,[]);assert.ok(result.centerClear,'player center is not covered by an action');assert.ok(result.rects.every(r=>Math.min(r.w,r.h)>=44),JSON.stringify(result.rects));assert.ok(result.hits.every(r=>r.id==='space'),JSON.stringify(result.hits));
  const session=await c.newCDPSession(p);
  for(const [x,sign] of [[viewport.width*.15,-1],[viewport.width*.85,1]]){
   const y=Math.round(viewport.height*.85);
