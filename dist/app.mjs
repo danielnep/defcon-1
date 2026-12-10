@@ -468,7 +468,10 @@ function updateBattleReadout(g){
  const b=battleReadout(g),panel=$('battle-readout');
  if(!panel)return;
  hudProperty(panel,'hidden',!b);
+ hudProperty($('mobile-wave-indicator'),'hidden',!b||!touchLayout());
  if(!b)return;
+ hudText($('mobile-wave-phase'),b.phase);
+ hudText($('mobile-wave-value'),b.wave);
  hudText($('battle-phase'),b.phase);hudText($('battle-wave'),b.wave);
  hudText($('battle-hostiles'),b.hostiles);hudText($('battle-allies'),b.guard+' / '+b.strike);
  hudText($('battle-kills'),b.kills);

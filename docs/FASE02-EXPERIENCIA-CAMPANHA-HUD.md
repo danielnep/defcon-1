@@ -17,6 +17,12 @@ ERRO APONTADO: testes técnicos anteriores não garantiram o fluxo de experiênc
 | F02-10 | P1 | Maestro integra pressão, força das alas, nível real de armas, dano recente, dificuldade e recompensas. Orçamento de spawn limitado; recuperação em picos; rochas duras ocasionais. Não inflar HP de inimigos vivos, não fazer grind obrigatório ou medir dopamina fictícia. | F02-05, F02-06, F02-08 | Implementado e testado: orçamento Maestro de reforços por poder, aliados e pressão, sem alterar HP ativo |
 | F02-11 | P1 | QA integrado em browser: duas rotas do mensageiro; prova de primeira onda -> perseguição -> múltiplas ondas -> capital; sem vitória antecipada, contadores e bônus coerentes; checkpoint/retomada, morte, pause, controles, outros modos e desempenho. Driver de combate controlado não comprova diversão; Daniel testa percepção/estabilidade no equipamento. | F02-02 a F02-10 | Implementado e testado: 427 testes, smoke, 6 campanhas, controles, 5 viewports HUD, câmera e offline; aceitação humana pendente |
 | F02-12 | P1 | Publicar web + APK/AAB sincronizados, SDK36 e assinatura staging vigente, incrementar versão, verificar HTTPS/hash/rollback; sem Play Store ou alegação de engine reescrita. | F02-11 | Preparado SDK36 APK/AAB v0.5; publicar após release gate, HTTPS e assinatura |
+## Complemento obrigatório: orientação, identidade e HUD mobile | 10/12/2026
+
+[Ficha F02-13 a F02-19: câmera sempre centrada no piloto, identificação visual de naves, HUD e QA](FASE02-LEGIBILIDADE-CAMERA-IDENTIDADE.md).
+
+O proprietário identificou em jogo confusão entre a própria nave, aliados e escorts pequenos. Diagnóstico: drawDefenseWings reutiliza modelo player e câmera contextual desloca a posição x/y para enquadrar objetivos. O zoom deve variar sem deslocar o jogador do centro. A nova ficha inclui etapas objetivas, cenas de QA e critérios de aprovação. O layout HUD novo está em branch isolada, **não publicado nem aprovado no aparelho**.
+
 ## Diagnóstico de base
 - contact-mission.mjs: extendedSorties contém três ondas; settleContactMission espera todas, dois lançamentos, reparo completo e intervalo seguro.
 - intercept-mission.mjs: comando passa fighters -> medium -> capitalPending -> capital (onda extra condicional). Se capital morto, commandClear pode ocorrer ao limpar hostis sem completar arco pretendido.

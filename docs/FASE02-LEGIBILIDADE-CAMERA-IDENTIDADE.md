@@ -1,0 +1,62 @@
+# DEFCON1 | Fase 02 — ficha de orientação, identidade visual e HUD mobile
+
+Data: 10/12/2026. Base examinada: revisão 13c0cb5, web/APK 0.5.
+Solicitação do proprietário: o zoom deve mudar conforme contexto, mas a nave principal precisa ficar no centro da navegação; o piloto precisa ser identificado imediatamente entre aliados menores, hostis e efeitos; jogo limpo, informações compactas, controles visuais padronizados e corretamente posicionados.
+
+Esta é uma ficha de implementação/aceite, não uma confirmação de conclusão dos lotes novos. Preservar identidade aprovada do DEFCON1 e não copiar a arte de terceiros.
+
+## Diagnóstico técnico anterior às mudanças
+
+- Em dist/render.mjs, a câmera escolhe enquadramento de mensageiro e nave inimiga usando courierCameraTarget, pursuitCameraTarget, fleetCameraTarget e contextualFlightCamera. Essas funções deslocam camera.x/y em relação ao jogador. O zoom é contextual, mas o piloto sai da âncora do centro.
+- Renderer.pos usa o eixo x em 50% e eixo y em 56% da tela. O novo contrato é centro visual em 50%/50% após estabilização, qualquer que seja o zoom. Tremor curtíssimo de impacto continua permitido.
+- drawDefenseWings renderiza os caças aliados terrestres com a geometria da própria nave do jogador: this.ship(..., 'player'). Isso explica confusão de silhuetas que não se resolve apenas alterando cores.
+- HUD v0.5 é funcional, mas caixa longa de orientações, objetivo, radar, evolução, prêmio e comandos competem por atenção, principalmente em paisagem; reduzir e priorizar, não multiplicar painéis.
+
+## Jogos usados como referências, sem reprodução de assets
+
+- Nova Drift: nave principal legível, propulsão associada ao emissor correto e evolução do armamento; avaliar figura/fundo e mensagens em combate intenso. https://store.steampowered.com/app/858210/Nova_Drift/
+- Geometry Wars 3: formas e comportamentos diferentes para elementos hostis; reconhecer ameaças pelos contornos, não somente pela cor. https://www.shacknews.com/article/87263/geometry-wars-3-dimensions-review-do-call-it-a-comeback
+- Apple Designing for Games: legibilidade e interface adaptada a safe areas. https://developer.apple.com/design/human-interface-guidelines/designing-for-games/
+- IGDA Game Accessibility SIG: redundância entre forma, cor e feedback, inclusive para daltonismo. https://igda-gasig.org/get-involved/sig-initiatives/resources-for-game-developers/sig-guidelines/on-visual-disabilities/
+- Xbox Accessibility Guideline 102: contraste de informação importante com o fundo. https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/102
+
+## Etapas e critérios de aprovação
+
+### F02-13 | P0 | Câmera centrada e zoom contextual
+Separar cálculo de zoom dos eixos camera.x/y. Ancorar a câmera na posição real do jogador e corrigir a referência de desenho para centro de viewport; manter zoom in/out suave conforme aproximação, batalha, impulso e nave-mãe. Proibir que mensageiro, inimigos ou aliados desloquem a nave principal; mostrar alvo distante por radar, seta de borda e distância. Testar cena, com 0,55x, 0,83x, 1x e 1,25x, em campanha e voo.
+**Aceite:** depois da transição, projeção do piloto em x 50% e y 50%, tolerância máxima de 3% nas cinco resoluções. Sem salto ao trocar alvo, pausa, retomada ou redução de movimento. Tremor de impacto é exceção transitória, não reposicionamento permanente. **Estado: pendente.**
+
+### F02-14 | P0 | Protagonista reconhecível em menos de um olhar
+Conservar modelo principal aprovado. Dar assinatura de silhueta frontal, asas e luzes/propulsão próprias; contorno sóbrio que não simule aro permanente de escudo. Garantir legibilidade mínima do piloto no zoom out sem alterar caixa de colisão. Manter o rastro no propulsor e feedback de dano.
+**Aceite:** personagem identificável em uma cena com 4 naves terrestres, escorts mínimos e 12 hostis, inclusive em captura pequena e escala de cinza; sem precisar ler nomes. **Estado: pendente.**
+
+### F02-15 | P0 | Diferenciar aliados, assistentes e hostis
+Corrigir drawDefenseWings para não empregar a geometria player, criando silhueta aliada própria e um sinal discreto da função defesa/ataque. Escorts pequenos devem ter formas e trajetórias visualmente distintas; hostis devem se diferenciar por forma, perfil de tiro e cor, não cor isolada. Garantir que naves grandes se destaquem das menores sem tapar o piloto.
+**Aceite:** inspeção lado a lado, zoom 0,55x/1,25x e captura monocromática; nenhum aliado terrestre visualmente idêntico ao protagonista; IA, escala e física preservadas. **Estado: pendente.**
+
+### F02-16 | P0 | HUD mobile compacto e padrão de botões
+Padronizar posição, formatos e estados de botões (pronto, recarga, ativo, indisponível, pressionado). Topo: casco/escudo e onda atual; radar compacto no canto; abaixo objetivo e XP resumidos; frota com controle vertical; ações de pulso, impulso e poderes acima da área de toque; bônus e integridade de boss aparecem contextualmente. A área inferior/lateral deve continuar livre para rotação/gestos e não hospedar blocos textuais grandes.
+**Aceite:** 360x640, 430x820, 640x360, 844x390, 1280x720 sem cortes, sobreposição ou botão perdido; alvos interativos 44px ou mais, preferir 48px e safe areas. Contadores leem estado real. Desktop preserva teclas. **Estado: protótipo em branch isolada, aguarda QA completo e aceite visual.**
+
+### F02-17 | P1 | Hierarquia dos efeitos e orientação em batalha
+Distinguir rochas decorativas das colidíveis. Priorizar corpo e rastro do piloto durante explosões e partículas sem eliminar efeitos já aprovados. Substituir avisos repetitivos por indicadores curtos na periferia do campo e setas de objetivo. Radar e marcadores informam mensageiro e nave-mãe fora de tela sem puxar a câmera.
+**Aceite:** piloto e direção reconhecíveis no meio de ondas densas; alvos distantes identificáveis; avisos não cobrem centro nem controles. **Estado: pendente.**
+
+### F02-18 | P0 | QA real e comparação visual
+Matriz de cinco viewports, cenas de voo calmo, batalha de 12+ inimigos, cruzamento entre 4 aliados, perseguição do mensageiro e capital final. Capturas e coordenadas do jogador, vídeo/trace quando útil, medidas de sobreposição/área de toque, contraste, zoom e FPS. Regressões de joystick/lados, freio, ataque, pausa, campanha, XP, bônus e radar; testar modo de movimento reduzido. Manter provas antes/depois e SHA.
+**Aceite:** testes objetivos aprovados; experiência e estabilidade em aparelho físico dependem de avaliação de Daniel, não de simulação. **Estado: pendente.**
+
+### F02-19 | P1 | Publicação web e Android sincronizados
+Depois do QA, sincronizar main, versão web e APK/AAB offline; incrementar versionCode e assinatura de homologação existente, executar release-check Android SDK36, verificar hash do APK público e ter rollback. Não alegar Play Store ou instalação física inexistentes.
+**Aceite:** revisão SHA exata publicada, web/APK com mesma origem, testes e inspeção de download. **Estado: pendente.**
+
+## Ordem de execução
+13 (câmera) -> 14 (protagonista) -> 15 (aliados) -> 17 (efeitos/indicação). O 16 (HUD) pode ser prototipado em paralelo, mas sua aceitação depende do enquadramento final. Depois 18 (QA) -> 19 (publicação). Não reabrir Fase 01 nem marcar arte como aceita sem evidências. Consultar branches e tarefas de outros chats antes de cada merge.
+
+## Diretriz preventiva verificável
+Em nova funcionalidade de câmera, nunca aceitar apenas teste de zoom: exigir a posição projetada do piloto perto de 50%/50% nas cenas de piloto, mensageiro, boss e combate. Em naves auxiliares, verificar que a forma player não seja reutilizada por aliados. Em HUD, medir a área de tela e provar controle por toque nas posições reais. Registrar erro, causa, correção e teste.
+
+## Primeiro checkpoint de implementação | 10/12/2026
+O protótipo isolado do F02-16 foi verificado: novo topo com casco/escudo e fase, objetivo/XP compacto, radar/ala agrupados, botões acima da região de pilotagem; CSS separado mobile-hud.css sem afetar desktop. Corrigido overlap do slider da frota com o botão de ataque. Evidências antes/depois 430x820 e 844x390 em docs/evidence/f02-hud-mobile-20261210.
+
+Portões executados: 427/427 testes, smoke integral, giro real por toques nos lados (360x640,430x820,640x360,844x390), ações de poder, cinco geometrias HUD (inclusive 1280x720), caso crítico bônus + vida da nave-mãe sem colisões de interface. O mundo, a nave, a câmera e a lógica de combate não foram alterados neste checkpoint. Implementações F02-13, F02-14, F02-15 e F02-17 permanecem pendentes. F02-18 e F02-19 dependem delas. A branch não foi promovida a main nem convertida em APK; não há aceite de conforto visual no aparelho físico.
