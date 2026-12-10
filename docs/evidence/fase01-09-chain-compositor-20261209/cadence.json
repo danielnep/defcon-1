@@ -1,0 +1,522 @@
+{
+  "compositor": {
+    "base1/1280.json": {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "result": {
+        "n": 300,
+        "p95": 33.400000000000546,
+        "p99": 50,
+        "max": 66.70000000000073,
+        "over50": 3,
+        "over100": 0,
+        "simP95": 2,
+        "drawP95": 3.700000286102295,
+        "audioP95": 0.5,
+        "wallSeconds": 10.290400000095367,
+        "simSeconds": 10.333333333333439,
+        "maxEnemies": 9,
+        "maxNodes": 26,
+        "state": "playing",
+        "sky": "2D",
+        "quality": 0.65,
+        "audioContext": "running",
+        "canvas": [
+          1280,
+          720
+        ],
+        "steering": 1
+      },
+      "errors": [],
+      "pausedAndResumed": true
+    },
+    "base2/1280.json": {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "result": {
+        "n": 300,
+        "p95": 33.399999999999636,
+        "p99": 50,
+        "max": 66.59999999999945,
+        "over50": 2,
+        "over100": 0,
+        "simP95": 2.499999523162842,
+        "drawP95": 3.700000286102295,
+        "audioP95": 0.5,
+        "wallSeconds": 10.349800000190735,
+        "simSeconds": 10.383333333333441,
+        "maxEnemies": 9,
+        "maxNodes": 26,
+        "state": "playing",
+        "sky": "2D",
+        "quality": 0.65,
+        "audioContext": "running",
+        "canvas": [
+          1280,
+          720
+        ],
+        "steering": 1
+      },
+      "errors": [],
+      "pausedAndResumed": true
+    },
+    "single1/1280.json": {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "result": {
+        "n": 300,
+        "p95": 33.400000000000546,
+        "p99": 50,
+        "max": 66.59999999999854,
+        "over50": 3,
+        "over100": 0,
+        "simP95": 2.3000001907348633,
+        "drawP95": 13.400000095367432,
+        "audioP95": 0.5,
+        "wallSeconds": 11.153799999713899,
+        "simSeconds": 11.20000000000015,
+        "maxEnemies": 9,
+        "maxNodes": 26,
+        "state": "playing",
+        "sky": "2D",
+        "quality": 0.65,
+        "audioContext": "running",
+        "canvas": [
+          1280,
+          720
+        ],
+        "steering": 1
+      },
+      "errors": [],
+      "pausedAndResumed": true
+    },
+    "single2/1280.json": {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "result": {
+        "n": 300,
+        "p95": 49.899999999999636,
+        "p99": 66.69999999999891,
+        "max": 100,
+        "over50": 7,
+        "over100": 0,
+        "simP95": 2.5999999046325684,
+        "drawP95": 15.200000286102295,
+        "audioP95": 0.7000002861022949,
+        "wallSeconds": 11.860299999713897,
+        "simSeconds": 11.883333333333518,
+        "maxEnemies": 9,
+        "maxNodes": 26,
+        "state": "playing",
+        "sky": "2D",
+        "quality": 0.65,
+        "audioContext": "running",
+        "canvas": [
+          1280,
+          720
+        ],
+        "steering": 1
+      },
+      "errors": [],
+      "pausedAndResumed": true
+    }
+  },
+  "bitmap": {
+    "base1/1280.json": {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "result": {
+        "n": 300,
+        "p95": 33.399999999999636,
+        "p99": 49.900000000001455,
+        "max": 50.099999999999454,
+        "over50": 2,
+        "over100": 0,
+        "simP95": 2.200000286102295,
+        "drawP95": 3.5999999046325684,
+        "audioP95": 0.5,
+        "wallSeconds": 10.0005,
+        "simSeconds": 10.050000000000093,
+        "maxEnemies": 9,
+        "maxNodes": 26,
+        "state": "playing",
+        "sky": "2D",
+        "quality": 0.65,
+        "audioContext": "running",
+        "canvas": [
+          1280,
+          720
+        ],
+        "steering": 1
+      },
+      "errors": [],
+      "pausedAndResumed": true
+    },
+    "base2/1280.json": {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "result": {
+        "n": 300,
+        "p95": 33.399999999999636,
+        "p99": 49.899999999999636,
+        "max": 50,
+        "over50": 0,
+        "over100": 0,
+        "simP95": 2.5,
+        "drawP95": 4.099999904632568,
+        "audioP95": 0.5,
+        "wallSeconds": 9.791,
+        "simSeconds": 9.833333333333414,
+        "maxEnemies": 9,
+        "maxNodes": 25,
+        "state": "playing",
+        "sky": "2D",
+        "quality": 0.65,
+        "audioContext": "running",
+        "canvas": [
+          1280,
+          720
+        ],
+        "steering": 1
+      },
+      "errors": [],
+      "pausedAndResumed": true
+    },
+    "bitmap1/1280.json": {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "result": {
+        "n": 300,
+        "p95": 33.400000000000546,
+        "p99": 50,
+        "max": 66.60000000000036,
+        "over50": 3,
+        "over100": 0,
+        "simP95": 2.500000476837158,
+        "drawP95": 3.5999999046325684,
+        "audioP95": 0.5999999046325684,
+        "wallSeconds": 10.4655,
+        "simSeconds": 10.500000000000114,
+        "maxEnemies": 9,
+        "maxNodes": 26,
+        "state": "playing",
+        "sky": "2D",
+        "quality": 0.65,
+        "audioContext": "running",
+        "canvas": [
+          1280,
+          720
+        ],
+        "steering": 1
+      },
+      "errors": [],
+      "pausedAndResumed": true
+    },
+    "bitmap2/1280.json": {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "result": {
+        "n": 300,
+        "p95": 33.399999999999636,
+        "p99": 50,
+        "max": 50.099999999999454,
+        "over50": 1,
+        "over100": 0,
+        "simP95": 2.4000000953674316,
+        "drawP95": 3.799999713897705,
+        "audioP95": 0.5,
+        "wallSeconds": 10.441199999809266,
+        "simSeconds": 10.500000000000115,
+        "maxEnemies": 9,
+        "maxNodes": 26,
+        "state": "playing",
+        "sky": "2D",
+        "quality": 0.65,
+        "audioContext": "running",
+        "canvas": [
+          1280,
+          720
+        ],
+        "steering": 1
+      },
+      "errors": [],
+      "pausedAndResumed": true
+    }
+  },
+  "css": {
+    "base1/1280.json": {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "result": {
+        "n": 300,
+        "p95": 49.899999999999636,
+        "p99": 50.100000000000364,
+        "max": 83.39999999999964,
+        "over50": 5,
+        "over100": 0,
+        "simP95": 2.5999999046325684,
+        "drawP95": 3.6999998092651367,
+        "audioP95": 0.6999998092651367,
+        "wallSeconds": 10.70689999961853,
+        "simSeconds": 10.750000000000126,
+        "maxEnemies": 9,
+        "maxNodes": 26,
+        "state": "playing",
+        "sky": "2D",
+        "quality": 0.65,
+        "audioContext": "running",
+        "canvas": [
+          1280,
+          720
+        ],
+        "steering": 1
+      },
+      "errors": [],
+      "pausedAndResumed": true
+    },
+    "base2/1280.json": {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "result": {
+        "n": 300,
+        "p95": 33.400000000000546,
+        "p99": 50,
+        "max": 66.70000000000073,
+        "over50": 1,
+        "over100": 0,
+        "simP95": 2.5999999046325684,
+        "drawP95": 4.800000190734863,
+        "audioP95": 0.5999999046325684,
+        "wallSeconds": 10.613199999809265,
+        "simSeconds": 10.650000000000123,
+        "maxEnemies": 9,
+        "maxNodes": 26,
+        "state": "playing",
+        "sky": "2D",
+        "quality": 0.65,
+        "audioContext": "running",
+        "canvas": [
+          1280,
+          720
+        ],
+        "steering": 1
+      },
+      "errors": [],
+      "pausedAndResumed": true
+    },
+    "css1/1280.json": {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "result": {
+        "n": 300,
+        "p95": 49.899999999999636,
+        "p99": 50.099999999998545,
+        "max": 100,
+        "over50": 4,
+        "over100": 0,
+        "simP95": 2.200000286102295,
+        "drawP95": 3.9000000953674316,
+        "audioP95": 0.7999997138977051,
+        "wallSeconds": 13.658099999904632,
+        "simSeconds": 13.683333333333634,
+        "maxEnemies": 9,
+        "maxNodes": 27,
+        "state": "playing",
+        "sky": "2D",
+        "quality": 0.65,
+        "audioContext": "running",
+        "canvas": [
+          1280,
+          720
+        ],
+        "steering": 1
+      },
+      "errors": [],
+      "pausedAndResumed": true
+    },
+    "css2/1280.json": {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "result": {
+        "n": 300,
+        "p95": 66.60000000000036,
+        "p99": 100.10000000000036,
+        "max": 150,
+        "over50": 16,
+        "over100": 4,
+        "simP95": 8,
+        "drawP95": 6.200000286102295,
+        "audioP95": 2.1000003814697266,
+        "wallSeconds": 12.616900000095367,
+        "simSeconds": 12.58333333333355,
+        "maxEnemies": 9,
+        "maxNodes": 24,
+        "state": "playing",
+        "sky": "2D",
+        "quality": 0.65,
+        "audioContext": "running",
+        "canvas": [
+          1280,
+          720
+        ],
+        "steering": 1
+      },
+      "errors": [],
+      "pausedAndResumed": true
+    }
+  },
+  "final-compare": {
+    "baseline/1280.json": {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "result": {
+        "n": 600,
+        "p95": 33.399999999999636,
+        "p99": 33.5,
+        "max": 83.30000000000109,
+        "over50": 3,
+        "over100": 0,
+        "simP95": 1.700000286102295,
+        "drawP95": 4.699999809265137,
+        "audioP95": 0.5,
+        "wallSeconds": 17.797,
+        "simSeconds": 17.416666666666945,
+        "maxEnemies": 9,
+        "maxNodes": 26,
+        "state": "playing",
+        "sky": "2D",
+        "quality": 0.65,
+        "audioContext": "running",
+        "canvas": [
+          1280,
+          720
+        ],
+        "steering": 1
+      },
+      "errors": [],
+      "pausedAndResumed": true
+    },
+    "baseline/430.json": {
+      "viewport": {
+        "width": 430,
+        "height": 820
+      },
+      "result": {
+        "n": 600,
+        "p95": 16.800000000000182,
+        "p99": 33.399999999999636,
+        "max": 66.69999999999982,
+        "over50": 1,
+        "over100": 0,
+        "simP95": 1.700000286102295,
+        "drawP95": 2.8000001907348633,
+        "audioP95": 0.5,
+        "wallSeconds": 12.973,
+        "simSeconds": 13.016666666666904,
+        "maxEnemies": 9,
+        "maxNodes": 23,
+        "state": "playing",
+        "sky": "2D",
+        "quality": 0.75,
+        "audioContext": "running",
+        "canvas": [
+          430,
+          820
+        ],
+        "steering": 0
+      },
+      "errors": [],
+      "pausedAndResumed": true
+    },
+    "candidate/1280.json": {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "result": {
+        "n": 600,
+        "p95": 33.399999999999636,
+        "p99": 50,
+        "max": 66.69999999999891,
+        "over50": 4,
+        "over100": 0,
+        "simP95": 1.4000000953674316,
+        "drawP95": 3.1999998092651367,
+        "audioP95": 0.5,
+        "wallSeconds": 15.610199999809264,
+        "simSeconds": 15.633333333333708,
+        "maxEnemies": 9,
+        "maxNodes": 23,
+        "state": "playing",
+        "sky": "2D",
+        "quality": 0.65,
+        "audioContext": "running",
+        "canvas": [
+          1280,
+          720
+        ],
+        "steering": 1
+      },
+      "errors": [],
+      "pausedAndResumed": true
+    },
+    "candidate/430.json": {
+      "viewport": {
+        "width": 430,
+        "height": 820
+      },
+      "result": {
+        "n": 600,
+        "p95": 16.800000000000182,
+        "p99": 33.399999999999636,
+        "max": 50,
+        "over50": 0,
+        "over100": 0,
+        "simP95": 1,
+        "drawP95": 3,
+        "audioP95": 0.5999999046325684,
+        "wallSeconds": 12.977099999904633,
+        "simSeconds": 13.016666666666907,
+        "maxEnemies": 9,
+        "maxNodes": 22,
+        "state": "playing",
+        "sky": "2D",
+        "quality": 0.65,
+        "audioContext": "running",
+        "canvas": [
+          430,
+          820
+        ],
+        "steering": 0
+      },
+      "errors": [],
+      "pausedAndResumed": true
+    }
+  }
+}

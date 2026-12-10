@@ -14,7 +14,7 @@ try{for(const [viewport,mobile] of [[{width:430,height:820},true],[{width:1280,h
  await ctx.setOffline(true);await p.reload({waitUntil:'domcontentloaded'});
  await p.evaluate(async()=>{const {Game}=await import('/engine.mjs');const update=Game.prototype.update;Game.prototype.update=function(...a){window.g=this;return update.apply(this,a);};});
  await p.locator('#start').click();await p.waitForFunction(()=>window.g?.flightAwaiting==='launch');
- await p.locator('#flight-engage').click();await p.waitForFunction(()=>g.flightAwaiting===null&&g.time>1);
+ if(mobile)await p.locator('#flight-engage').tap();else await p.keyboard.press('ArrowUp');await p.waitForFunction(()=>g.flightAwaiting===null&&g.time>1);
  await p.screenshot({path:path.join(out,viewport.width+'x'+viewport.height+'.png')});
  assert.deepEqual(errors,[]);console.log(JSON.stringify({viewport,cache,offline:true,elapsed:await p.evaluate(()=>g.time),errors}));await ctx.close();
 }}finally{await b.close();server.close();}})().catch(e=>{console.error(e);server.close();process.exitCode=1;});
