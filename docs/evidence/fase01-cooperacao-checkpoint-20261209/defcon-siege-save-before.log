@@ -1,0 +1,128 @@
+✔ one remaining reserve launches from the current moving carrier, not the fatal position (8.88784ms)
+✔ no reserve or no viable dock prevents a campaign respawn (2.39999ms)
+✔ checkpoint round trip preserves the carrier position, damage, shield, repair regions and crawling robots (9.377071ms)
+✔ saved hostile capital preserves identity variant and world position, without creating another hull (2.415281ms)
+✖ siege checkpoint retains the original world-space route after restarting from the moving carrier (3.530305ms)
+✖ legacy siege checkpoint builds its restart route at the restored launch point (1.998299ms)
+✖ invalid siege geometry fails atomically before restoring any hull or mission state (0.955204ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 4
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 174.254586
+
+✖ failing tests:
+
+test at ../defcon-siege-base-Kgxg/tests/dock-checkpoint.test.mjs:41:1
+✖ siege checkpoint retains the original world-space route after restarting from the moving carrier (3.530305ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      {
+        angle: -1.5707963267948966,
+        r: 108,
+  +     x: 3.612708057484692e-14,
+  +     y: -545
+  -     x: 2300,
+  -     y: -2402.9583333333335
+      },
+      {
+        angle: -1.1407963267948966,
+        r: 108,
+  +     x: 298.06262373688577,
+  +     y: -1194.9105110175428
+  -     x: 2598.0626237368856,
+  -     y: -3052.8688443508763
+      },
+      {
+        angle: -2.2907963267948963,
+        r: 108,
+  +     x: -219.55434376072043,
+  +     y: -1785.0780083931454
+  -     x: 2080.4456562392797,
+  -     y: -3643.036341726479
+      }
+    ]
+
+      at TestContext.<anonymous> (file:///tmp/defcon-siege-base-Kgxg/tests/dock-checkpoint.test.mjs:49:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { x: 3.612708057484692e-14, y: -545, angle: -1.5707963267948966, r: 108 }, { x: 298.06262373688577, y: -1194.9105110175428, angle: -1.1407963267948966, r: 108 }, { x: -219.55434376072043, y: -1785.0780083931454, angle: -2.2907963267948963, r: 108 } ],
+    expected: [ { x: 2300, y: -2402.9583333333335, angle: -1.5707963267948966, r: 108 }, { x: 2598.0626237368856, y: -3052.8688443508763, angle: -1.1407963267948966, r: 108 }, { x: 2080.4456562392797, y: -3643.036341726479, angle: -2.2907963267948963, r: 108 } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../defcon-siege-base-Kgxg/tests/dock-checkpoint.test.mjs:54:1
+✖ legacy siege checkpoint builds its restart route at the restored launch point (1.998299ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      {
+        angle: -1.5707963267948966,
+        r: 108,
+  +     x: 3.612708057484692e-14,
+  +     y: -545
+  -     x: 900,
+  -     y: -3954.9583333333335
+      },
+      {
+        angle: -1.1407963267948966,
+        r: 108,
+  +     x: 298.06262373688577,
+  +     y: -1194.9105110175428
+  -     x: 1198.0626237368856,
+  -     y: -4604.868844350876
+      },
+      {
+        angle: -2.2907963267948963,
+        r: 108,
+  +     x: -219.55434376072043,
+  +     y: -1785.0780083931454
+  -     x: 680.4456562392794,
+  -     y: -5195.036341726479
+      }
+    ]
+
+      at TestContext.<anonymous> (file:///tmp/defcon-siege-base-Kgxg/tests/dock-checkpoint.test.mjs:60:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { x: 3.612708057484692e-14, y: -545, angle: -1.5707963267948966, r: 108 }, { x: 298.06262373688577, y: -1194.9105110175428, angle: -1.1407963267948966, r: 108 }, { x: -219.55434376072043, y: -1785.0780083931454, angle: -2.2907963267948963, r: 108 } ],
+    expected: [ { x: 900, y: -3954.9583333333335, angle: -1.5707963267948966, r: 108 }, { x: 1198.0626237368856, y: -4604.868844350876, angle: -1.1407963267948966, r: 108 }, { x: 680.4456562392794, y: -5195.036341726479, angle: -2.2907963267948963, r: 108 } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../defcon-siege-base-Kgxg/tests/dock-checkpoint.test.mjs:62:1
+✖ invalid siege geometry fails atomically before restoring any hull or mission state (0.955204ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  true !== false
+
+      at TestContext.<anonymous> (file:///tmp/defcon-siege-base-Kgxg/tests/dock-checkpoint.test.mjs:65:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

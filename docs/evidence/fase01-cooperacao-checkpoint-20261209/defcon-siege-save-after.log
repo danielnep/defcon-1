@@ -1,0 +1,36 @@
+✔ one remaining reserve launches from the current moving carrier, not the fatal position (6.91187ms)
+✔ no reserve or no viable dock prevents a campaign respawn (3.659367ms)
+✔ checkpoint round trip preserves the carrier position, damage, shield, repair regions and crawling robots (7.234622ms)
+✔ saved hostile capital preserves identity variant and world position, without creating another hull (2.19758ms)
+✔ siege checkpoint retains the original world-space route after restarting from the moving carrier (2.805632ms)
+✔ legacy siege checkpoint builds its restart route at the restored launch point (2.32545ms)
+✔ invalid siege geometry fails atomically before restoring any hull or mission state (0.986904ms)
+✔ checkpoint preserves recall, allocation and ally damage across reload (11.29677ms)
+✔ malformed nested save is rejected without mutating carrier, pilot or reserve (6.029537ms)
+✔ legacy checkpoint defaults safely and arbitrary properties do not enter simulation (1.954209ms)
+✔ matrix checkpoint keeps actual sortie and shot delays and does not silently disable a pending response (4.5009ms)
+✔ invalid capital counters and boolean state are rejected atomically (3.159765ms)
+✔ repair pause and cumulative structural damage survive save and restore (5.310362ms)
+✔ checkpoint re-bases wing age when the restored sector clock predates the reserve snapshot (1.845707ms)
+✔ legacy future launch timestamps cannot trap a restored wing in its entry animation (0.519272ms)
+✔ unknown clock encodings and positive relative launch offsets fail atomically (1.436956ms)
+✔ delivered report does not end run and deploys stronger fighter response than intercepted report (10.406917ms)
+✔ waves are gated by actual notice and cleared enemies; medium follows fighters; capital must be defeated (3.394836ms)
+✔ raid damage may send a second existing live ship with a report, but never create unlimited waves (1.555767ms)
+✔ wing is a physical target with finite hull and stops fighting on destruction (2.921422ms)
+✔ allies damage the capital only during the final phase, and do not grant pilot credit (1.544666ms)
+✔ adaptive allocation shifts pressure to damaged carrier and retargets after losing a wing (2.467251ms)
+✔ terrestrial carrier remains identical on the transition to the next sector (4.734991ms)
+✔ actual hostile projectile hits the assigned allied wing; ally bolt reaches exposed matrix (7.412533ms)
+✔ a destroyed allied target is reassigned even during the normal command cooldown (1.174264ms)
+✔ a reassigned attacker cannot retain a conflicting leader formation or messenger escort order (0.861775ms)
+✔ surviving allied wings increase finite reinforcement strength only when a new wave launches (1.884739ms)
+✔ anti-wing shots lead a moving ally without changing the shot damage or speed (0.986625ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 523.613119

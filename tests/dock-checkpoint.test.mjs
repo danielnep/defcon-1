@@ -37,3 +37,33 @@ test('saved hostile capital preserves identity variant and world position, witho
  assert.deepEqual(r.dockCheckpoint().hostile,save.hostile);
  assert.equal(spawnHostileCarrier(r),null);
 });
+const enterSiege=opts=>{const g=make({stage:1,...opts});g.state='intermission';g.choosePerk('none');return g;};
+test('siege checkpoint retains the original world-space route after restarting from the moving carrier',()=>{
+ const g=enterSiege({manualFlight:true});
+ Object.assign(g.orbitalDock,{x:1100,y:-2400});
+ g.siegeMission.gates.forEach(q=>{q.x+=2300;q.y-=1800;});
+ const expected=structuredClone(g.siegeMission.gates);
+ g.siegeMission.crossed=1;
+ const snapshot=JSON.parse(JSON.stringify(g.dockCheckpoint())),resumed=make({stage:2,manualFlight:true});
+ assert.equal(resumed.restoreDockCheckpoint(snapshot),true);
+ assert.deepEqual(resumed.siegeMission.gates,expected);
+ assert.equal(resumed.siegeMission.crossed,0);
+ assert.equal(resumed.flightAwaiting,'launch');
+ assert.deepEqual(resumed.dockCheckpoint(),snapshot);
+});
+test('legacy siege checkpoint builds its restart route at the restored launch point',async()=>{
+ const {createSiege}=await import('../dist/siege-mission.mjs');
+ const g=enterSiege();Object.assign(g.orbitalDock,{x:900,y:-3200});
+ const snapshot=JSON.parse(JSON.stringify(g.dockCheckpoint()));delete snapshot.siegeRoute;
+ const resumed=make({stage:2});
+ assert.equal(resumed.restoreDockCheckpoint(snapshot),true);
+ assert.deepEqual(resumed.siegeMission.gates,createSiege(resumed.player,true).gates);
+});
+test('invalid siege geometry fails atomically before restoring any hull or mission state',()=>{
+ const g=enterSiege(),before=structuredClone(g.dockCheckpoint()),gates=structuredClone(g.siegeMission.gates);
+ for(const route of [[],[null,null,null],gates.map(q=>({...q,r:0})),gates.map(q=>({...q,x:1e9}))]){
+  assert.equal(g.restoreDockCheckpoint({...before,x:before.x+100,siegeRoute:route}),false);
+  assert.deepEqual(g.dockCheckpoint(),before);
+  assert.deepEqual(g.siegeMission.gates,gates);
+ }
+});

@@ -1,0 +1,41 @@
+✔ extended messenger has a finite route with lateral deviations and leaves the carrier coordinates alone (6.381148ms)
+✔ handoff occurs only on real proximity and does not heal either ship (1.715757ms)
+✔ destroyed messenger cannot hand off a signal remotely (1.097965ms)
+✔ a rendezvous cannot complete after its deadline, even when the receiving ship updates first (0.831733ms)
+✔ a destroyed receiver or a closed mission cannot transfer the signal (1.840818ms)
+✔ receiving a secondary report releases incompatible attack and squad assignments (1.067095ms)
+✔ a failed rendezvous receives a fresh notice before a second attempt (1.306557ms)
+✔ noncolliding scenery and destroyed debris do not deflect the courier (2.17342ms)
+✔ generic dock pressure cannot override a living messenger escort assignment (1.632597ms)
+✖ extended courier must finish its diversion route before delivering at the carrier (1.449307ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 145.478206
+
+✖ failing tests:
+
+test at tests/courier-relay.test.mjs:114:1
+✖ extended courier must finish its diversion route before delivering at the carrier (1.449307ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  'escaped' !== null
+
+      at TestContext.<anonymous> (file:///tmp/defcon-relay-qa-l07OeU/tests/courier-relay.test.mjs:118:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'escaped',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

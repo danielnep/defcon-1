@@ -1,6 +1,6 @@
 import {beforeMissionEvent} from './mission-notices.mjs';
 import {CableLauncher} from './hangar-arsenal.mjs';
-import {createSiege,stepSiege} from './siege-mission.mjs';
+import {createSiege,stepSiege,decodeSiegeRoute} from './siege-mission.mjs';
 import {createIntercept,updateIntercept,moveCourier,moveCourierRelay,settleIntercept,stepInterceptCommand} from './intercept-mission.mjs';
 import {createContactMission,updateContactSorties,settleContactMission} from './contact-mission.mjs';
 import {AnomalyMap,mapBendShot} from './anomaly-map.mjs';
@@ -243,15 +243,26 @@ export class Game{
     const hullDamage=Math.round(remaining*1.65),hpBefore=p.hp;p.hp=Math.max(0,p.hp-hullDamage);this.damageImpact=noteImpact(this.damageImpact,'hull',this.time,hpBefore-p.hp);if(hpBefore>p.hp&&source!=='asteroid')this.emit('visualContact',{material:'hull',...surfaceContact(p,origin?.x,origin?.y,Math.cos(p.angle),Math.sin(p.angle))});p.invul=.7;this.combo=0;this.multiplier=1;this.comboTimer=0;this.shake=9;this.flash=.3;const hit=surfaceContact(p,origin?.x,origin?.y,Math.cos(p.angle),Math.sin(p.angle));this.explode(hit.x,hit.y,12,'#ff956c');this.director.noteHurt();this.emit('hurt',{damage:hullDamage,source});
     this.resolvePlayerDefeat(source);return true;
   }
-  dockCheckpoint(){const dock=snapshotDock(this.orbitalDock,this.time);return dock?{...dock,hostile:snapshotHostileCarrier(this.hostileCarrier,this.time)}:null;}
+  dockCheckpoint(){
+    const dock=snapshotDock(this.orbitalDock,this.time);
+    return dock?{...dock,hostile:snapshotHostileCarrier(this.hostileCarrier,this.time),...(this.siegeMission?{siegeRoute:this.siegeMission.gates.map(({x,y,angle,r})=>({x,y,angle,r}))}:{})}:null;
+  }
   restoreDockCheckpoint(snapshot){
     let d=this.orbitalDock;
-    if(this.extendedCampaign&&!d.repair&&snapshot?.version===1){
+    const route=snapshot?.siegeRoute===undefined?null:decodeSiegeRoute(snapshot.siegeRoute,this.siegeMission);
+    if(snapshot?.siegeRoute!==undefined&&!route)return false;
+    if(this.extendedCampaign&&d&&!d.repair&&snapshot?.version===1){
       d=createOrbitalDock(this.mode,this.stage);d.r=148;initializeDockRepair(d);
     }
     const hostile=snapshot?.hostile?restoreHostileCarrier(this,snapshot.hostile):null;
     if(snapshot?.hostile&&!hostile||!restoreDock(d,snapshot,this.time))return false;
-    this.orbitalDock=d;if('hostile' in snapshot)this.hostileCarrier=hostile;this.launchFromDock();refreshAsteroids(this);return true;
+    this.orbitalDock=d;if('hostile' in snapshot)this.hostileCarrier=hostile;this.launchFromDock();
+    // Checkpoints restart sector progress, but saved objectives retain their world coordinates.
+    if(this.siegeMission){
+      this.siegeMission=createSiege(this.player,this.extendedCampaign);
+      if(route)this.siegeMission.gates=route;
+    }
+    refreshAsteroids(this);return true;
   }
   launchFromDock(){
     const d=this.orbitalDock,p=this.player;

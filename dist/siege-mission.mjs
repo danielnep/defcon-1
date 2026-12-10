@@ -7,6 +7,13 @@ export function createSiege(p,extended=false){
  const gates=route.map(({d,angle})=>({x:x+=Math.cos(angle)*d,y:y+=Math.sin(angle)*d,angle,r:108}));
  return {gates,crossed:0,patrols:0,clearAt:null,extended,guards:[]};
 }
+// Validate the saved geometry before committing any part of the checkpoint.
+export function decodeSiegeRoute(route,mission){
+ if(!mission||!Array.isArray(route)||route.length!==mission.gates.length)return null;
+ const valid=v=>Number.isFinite(v)&&Math.abs(v)<=1e7;
+ if(!Array.from(route).every(q=>q&&valid(q.x)&&valid(q.y)&&valid(q.angle)&&q.r===108))return null;
+ return route.map(({x,y,angle,r})=>({x,y,angle,r}));
+}
 const remaining=m=>m.extended?m.guards.filter(e=>!e.dead&&e.hp>0).length:0;
 export function siegeGate(g){const m=g.siegeMission;return m&&!remaining(m)?m.gates[m.crossed]??null:null;}
 export function siegeStatus(g){
