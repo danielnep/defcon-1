@@ -48,13 +48,13 @@ Matriz de cinco viewports, cenas de voo calmo, batalha de 12+ inimigos, cruzamen
 
 ### F02-19 | P1 | Publicação web e Android sincronizados
 Depois do QA, sincronizar main, versão web e APK/AAB offline; incrementar versionCode e assinatura de homologação existente, executar release-check Android SDK36, verificar hash do APK público e ter rollback. Não alegar Play Store ou instalação física inexistentes.
-**Aceite:** revisão SHA exata publicada, web/APK com mesma origem, testes e inspeção de download. **Estado: bloqueado até homologação e autorização de publicação.**
+**Aceite:** revisão SHA exata publicada, web/APK com mesma origem, testes e inspeção de download. **Estado: pré-validação web/offline aprovada; publicação bloqueada até homologação e autorização vigente.**
 
 ### F02-20 | Reformulação dos sprites das naves (nova tarefa, depois das anteriores)
 Diretriz do proprietário em 10/12/2026: naves excessivamente pontudas e grandes; reformular sprites em etapa separada, sem antecipar esta tarefa. Prioridade visual: protagonista Vanguarda de origem terrestre, compacto, comprimento e largura aproximadamente iguais (envelope próximo de um quadrado), frente curta, sem asas ou aletas aeronáuticas. Revisar as outras naves por família para reduzir pontas e tamanho excessivo, preservando distinção de funções e origem. Manter dois propulsores e revisar ancoragem de rastros, disparos, danos, pivô e coerência do envelope de colisão. A dimensão exata e o desenho final ainda não foram aprovados; comparar em escala de jogo e obter aceite visual. Não modificar os sprites no lote F02-18/19. **Estado: enfileirado após F02-19.**
 
 ## Ordem de execução
-13 (câmera) -> 14 (protagonista) -> 15 (aliados) -> 17 (efeitos/indicação). O 16 (HUD) pode ser prototipado em paralelo, mas sua aceitação depende do enquadramento final. Depois 18 (QA) -> 19 (publicação). Não reabrir Fase 01 nem marcar arte como aceita sem evidências. Consultar branches e tarefas de outros chats antes de cada merge.
+13 (câmera) -> 14 (protagonista) -> 15 (aliados) -> 17 (efeitos/indicação). O 16 (HUD) pode ser prototipado em paralelo, mas sua aceitação depende do enquadramento final. Depois 18 (QA) -> 19 (publicação) -> 20 (reformulação dos sprites). Não reabrir Fase 01 nem marcar arte como aceita sem evidências. Consultar branches e tarefas de outros chats antes de cada merge.
 
 ## Diretriz preventiva verificável
 Em nova funcionalidade de câmera, nunca aceitar apenas teste de zoom: exigir a posição projetada do piloto perto de 50%/50% nas cenas de piloto, mensageiro, boss e combate. Em naves auxiliares, verificar que a forma player não seja reutilizada por aliados. Em HUD, medir a área de tela e provar controle por toque nas posições reais. Registrar erro, causa, correção e teste.
@@ -93,3 +93,6 @@ Base 4471330. Objetivos fora do quadro agora são projetados para um perímetro 
 - Método: simulação real e transições naturais do motor, com posicionamento, invulnerabilidade e dano controlados pelo roteiro, não partidas humanas. Capturas de cada setor e impactos em docs/evidence/f02-campaign-render-20261210/. Tempos de desenho incluem amostragem esparsa e aquecimento; há picos e não são certificação de FPS.
 - A revisão visual do proprietário apontou naves pontudas/grandes. Decisão expressa posterior: não interromper o lote atual; reformulação dos sprites registrada exclusivamente como F02-20, após as tarefas anteriores. Nenhum sprite alterado neste checkpoint.
 - F02-18: evidências objetivas adicionais concluídas; aceite visual independente/aparelho físico ainda pendentes. F02-19: produção não alterada e APK/AAB não gerados. Não promover sem gate e autorização vigente.
+
+## Checkpoint F02-19 | Pré-validação 10/12/2026
+Runtime 05db850 sem alterações desde o último lote funcional. Testes offline/revisão web 7/7. Chromium em 430x820 e 1280x720 com service worker real e contexto desconectado: 77 arquivos em cache, recarga e início do voo com entrada real de toque/teclado, sem erros JS. Cache defcon1-runtime-fb19c4d4c89dbd3abe7e0169. Evidências em docs/evidence/f02-19-preflight-20261210/. Pré-validação não é publicação, teste APK/AAB ou verificação de produção. O gate visual e físico continua aberto. A tarefa de sprites continua enfileirada como 20, sem implementação antecipada.

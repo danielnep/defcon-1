@@ -1,0 +1,15 @@
+✔ o manifesto offline contém toda a árvore de imports e não há SDK ou serviço externo (11.089143ms)
+✔ service worker instala todos os arquivos e entrega jogo e agentes sem rede (99.126968ms)
+✔ an installed worker serves its own runtime even after network revision changes (3.002539ms)
+✔ sync produces a deterministic runtime-specific cache namespace (468.663862ms)
+✔ waits until the game returns to the menu, then reloads once (1.287199ms)
+✔ ignores unchanged, unavailable, offline or malformed version markers (0.380253ms)
+✔ skips version polling in Android and local preview when no deploy revision is marked (0.180721ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 741.777486
