@@ -1,0 +1,11 @@
+✔ final campaign transmission cannot claim victory before the player destroys the mother ship (12.757148ms)
+✔ legacy boss damage and ending remain unchanged (1.301085ms)
+✔ campaign requires multiple varied waves before mother ship armor opens (7.074248ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 281.939197

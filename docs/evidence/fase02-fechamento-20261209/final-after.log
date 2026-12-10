@@ -1,0 +1,12 @@
+✔ Núcleo exige chefe, voo fora da interferência e transmissão manual (11.689921ms)
+✔ a melhoria de Ruptura entra no mesmo combate do checkpoint (1.323504ms)
+✔ final campaign transmission cannot claim victory before the player destroys the mother ship (6.726304ms)
+✔ legacy boss damage and ending remain unchanged (0.949394ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 231.363158

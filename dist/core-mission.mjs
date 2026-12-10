@@ -39,8 +39,11 @@ export function transmit(game) {
 }
 
 export function finishTransmission(game) {
+  if(game.extendedCampaign&&!game.finalMotherShipDestroyed)return false;
+  if(game.coreMission?.phase!=='transmitting')return false;
   game.coreMission.phase = 'complete';
   game.cores += 60;
   game.state = 'victory';
   game.emit('victory');
+  return true;
 }

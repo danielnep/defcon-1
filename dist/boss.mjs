@@ -13,7 +13,7 @@ function turretShot(game,b,side,angle,speed,r,kind,damage){
 }
 export function createBoss(game,final=true){
  const p=game.player,variant=game.maestro?.variant('gunner'),position=game.entryPoint(p.angle,180),maxHp=(final?(game.extendedCampaign?5300:4000):1550)*game.rules.boss*(game.agentPolicy?.healthScale||1)*(variant?.hp||1);
- return {variant,fireScale:clamp((variant?.cooldown||3)/3,.8,1.2),projectileDamage:clamp((variant?.damage||18)*(game.agentPolicy?.damageScale||1),14,24),id:'boss',name:final?'NÊMESIS · COMANDO':'NÊMESIS · NAVE DE ASSALTO',final,tier:3,x:position.x,y:position.y,r:39,hp:maxHp,maxHp,phase:1,t:0,fire:1.6,missile:3.1,laser:4.5,summon:10,warning:2.5,angle:Math.atan2(p.y-position.y,p.x-position.x),turretAngle:p.angle+Math.PI,hit:0,trail:[],vx:0,vy:0};
+ return {variant,fireScale:clamp((variant?.cooldown||3)/3,.8,1.2),projectileDamage:clamp((variant?.damage||18)*(game.agentPolicy?.damageScale||1),14,24),id:'boss',name:final&&game.extendedCampaign?'NÊMESIS · NAVE-MÃE INVASORA':final?'NÊMESIS · COMANDO':'NÊMESIS · NAVE DE ASSALTO',final,tier:3,x:position.x,y:position.y,r:final&&game.extendedCampaign?58:39,hp:maxHp,maxHp,phase:1,t:0,fire:1.6,missile:3.1,laser:4.5,summon:10,warning:2.5,angle:Math.atan2(p.y-position.y,p.x-position.x),turretAngle:p.angle+Math.PI,hit:0,trail:[],vx:0,vy:0};
 }
 export function updateBoss(game,b,dt){
  const p=game.player;b.t+=dt;b.hit=Math.max(0,b.hit-dt);b.warning-=dt;if(b.warning>0)return;

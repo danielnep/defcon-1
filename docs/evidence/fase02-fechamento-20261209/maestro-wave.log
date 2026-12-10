@@ -1,0 +1,10 @@
+✔ campaign requires multiple varied waves before mother ship armor opens (8.607933ms)
+✔ Maestro commits balanced next-wave reinforcements based on earned capability and danger, never manipulating current hulls (1.525406ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 113.173992

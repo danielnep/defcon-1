@@ -699,3 +699,82 @@ html[data-layout="mobile"] #hud #hint.control-brief{bottom:calc(var(--safe-botto
  html[data-layout="mobile"] #hud .hud-top #pause{bottom:var(--command-floor);right:var(--cockpit-margin)}
  html[data-layout="mobile"] #hud .hud-top #field-manual{bottom:var(--command-floor);right:calc(var(--cockpit-margin) + 50px)}
 }
+
+/* Fase 02: genuine combat status, compact in the instrument column. */
+#hud #battle-readout{
+ position:relative;display:block;margin:8px 0 0;box-sizing:border-box;
+ width:min(224px,var(--flight-left));max-width:var(--flight-left);
+ padding:6px 7px;color:#e9e8ff;border-left:2px solid #a790e8;
+ background:linear-gradient(90deg,#071422d9,#0d1733a8 75%,transparent);
+ font:600 10px/1.28 system-ui,sans-serif;pointer-events:none;z-index:2;
+ text-shadow:0 1px 3px #040612;
+}
+#hud #battle-readout[hidden],#hud #battle-prize[hidden],#hud #battle-capital[hidden]{display:none!important}
+#hud #battle-readout .battle-head{display:flex;align-items:center;justify-content:space-between;gap:7px}
+#hud #battle-readout .battle-head strong{font:800 10px/1.15 system-ui;color:#d9bcff;letter-spacing:.035em}
+#hud #battle-readout output{font:800 11px/1.15 'IBM Plex Mono',monospace;color:#f7e9ff;white-space:nowrap}
+#hud #battle-readout .battle-numbers{display:flex;gap:10px;justify-content:space-between;margin-top:5px}
+#hud #battle-readout .battle-numbers span{min-width:0;display:grid;gap:0}
+#hud #battle-readout small,#hud #battle-prize>span{display:block;font:700 8px/1.2 system-ui;color:#b3bcd9;letter-spacing:.05em}
+#hud #battle-readout .battle-numbers strong{font:800 15px/1.1 'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+#hud #battle-capital,#hud #battle-prize{position:relative;margin-top:6px;padding-top:4px;border-top:1px solid #9b9bff3a}
+#hud #battle-capital>strong{float:right;font:800 10px monospace;color:#ffd5c5}
+#hud #battle-capital .capital-track,#hud #battle-prize .prize-track{height:4px;background:#354057a6;overflow:hidden;margin-top:5px}
+#hud #battle-capital .capital-track i,#hud #battle-prize .prize-track i{display:block;height:100%;width:100%}
+#hud #battle-capital .capital-track i{background:linear-gradient(90deg,#fd9985,#fdd8ad)}
+#hud #battle-prize .prize-track i{background:linear-gradient(90deg,#956deb,#c2e2ff)}
+#hud #battle-prize-name{display:block;max-width:calc(100% - 34px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:#ffe3b7}
+#hud #battle-prize-time{position:absolute;right:0;bottom:8px;color:#ffdfb5}
+#hud[data-mode="flight"] #battle-readout{display:none!important}
+@media(max-width:560px) and (orientation:portrait){
+ html[data-layout="mobile"] #hud #battle-readout{width:min(188px,var(--flight-left));margin-top:6px;padding:4px 5px}
+ html[data-layout="mobile"] #hud #battle-readout .battle-numbers{gap:4px}
+ html[data-layout="mobile"] #hud #battle-readout .battle-numbers strong{font-size:12px}
+}
+@media(orientation:landscape) and (max-height:490px){
+ html[data-layout="mobile"] #hud #battle-readout{position:absolute;top:calc(118px + var(--safe-top));left:calc(var(--flight-left) + 14px);width:170px;max-width:170px;margin:0;padding:3px 5px}
+ html[data-layout="mobile"] #hud #battle-readout .battle-numbers strong{font-size:12px}
+ html[data-layout="mobile"] #hud #battle-prize{margin-top:3px}
+}
+@media(max-height:700px) and (orientation:portrait){
+ html[data-layout="mobile"] #hud #battle-readout{margin-top:3px;padding:3px 5px}
+ html[data-layout="mobile"] #hud #battle-prize{margin-top:2px;padding-top:2px}
+ html[data-layout="mobile"] #hud #battle-prize>span{display:none}
+ html[data-layout="mobile"] #hud #battle-prize .prize-track{display:none}
+ html[data-layout="mobile"] #hud #battle-readout .battle-numbers{margin-top:2px}
+ html[data-layout="mobile"] #hud #battle-capital{margin-top:3px;padding-top:2px}
+}
+@media(orientation:landscape) and (max-height:490px){
+ html[data-layout="mobile"] #hud #battle-readout{
+  position:absolute;top:calc(68dvh - 42px);left:var(--cockpit-margin);
+  width:calc(100vw - var(--radar-width) - 35px);
+  max-width:calc(100vw - var(--radar-width) - 35px);
+  height:34px;margin:0;padding:3px 6px;display:flex;align-items:center;gap:10px;
+ }
+ html[data-layout="mobile"] #hud #battle-readout .battle-head{display:flex;gap:5px;flex:0 0 auto;white-space:nowrap}
+ html[data-layout="mobile"] #hud #battle-readout .battle-head strong{font-size:9px}
+ html[data-layout="mobile"] #hud #battle-readout .battle-head output{font-size:9px}
+ html[data-layout="mobile"] #hud #battle-readout .battle-numbers{display:flex;align-items:center;flex:1;gap:8px;margin:0;min-width:0}
+ html[data-layout="mobile"] #hud #battle-readout .battle-numbers span{display:flex;align-items:center;gap:3px}
+ html[data-layout="mobile"] #hud #battle-readout .battle-numbers small{font-size:7px;white-space:nowrap}
+ html[data-layout="mobile"] #hud #battle-readout .battle-numbers strong{font-size:11px}
+ html[data-layout="mobile"] #hud #battle-prize,html[data-layout="mobile"] #hud #battle-capital{
+  display:flex;align-items:center;gap:4px;flex:0 0 auto;margin:0;padding:0;border:0
+ }
+ html[data-layout="mobile"] #hud #battle-prize>span,
+ html[data-layout="mobile"] #hud #battle-prize .prize-track,
+ html[data-layout="mobile"] #hud #battle-capital .capital-track,
+ html[data-layout="mobile"] #hud #battle-capital>small{display:none}
+ html[data-layout="mobile"] #hud #battle-prize-name{max-width:95px;font-size:9px}
+ html[data-layout="mobile"] #hud #battle-prize-time{position:static;font-size:9px}
+ html[data-layout="mobile"] #hud #battle-capital>strong{float:none;font-size:10px}
+}
+/* Mobile mother-ship integrity is rendered once in the tactical readout.
+   The legacy bottom boss bar would cover the side-steering thumb field. */
+html[data-layout="mobile"] #hud #boss-hud{display:none!important}
+@media(max-height:700px) and (orientation:portrait){
+ html[data-layout="mobile"] #hud #battle-capital .capital-track{display:none}
+}
+@media(orientation:landscape) and (max-height:490px){
+ html[data-layout="mobile"] #hud #battle-readout.capital-visible .battle-numbers span:last-child{display:none}
+}

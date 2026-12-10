@@ -117,6 +117,16 @@ export function settleIntercept(g){
  return null;
 }
 const alive=e=>!e.dead&&e.hp>0;
+// Escalation is deterministic. Damage/difficulty affect the original weapon and
+// Maestro systems, not a secret HP multiplier on enemies already in flight.
+export const COMMAND_WAVES=Object.freeze([
+ {phase:'fighters',label:'Batedores',types:['scout','scout','hunter']},
+ {phase:'flank',label:'Flancos',types:['hunter','scout','gunner','scout']},
+ {phase:'medium',label:'Esquadrão misto',types:['hunter','gunner','tank']},
+ {phase:'heavy',label:'Contra-ataque blindado',types:['gunner','tank','hunter','gunner']},
+ {phase:'breakthrough',label:'Última barreira',types:['hunter','tank','gunner','tank','hunter']}
+]);
+
 function raidBaseline(g){return {damage:g.orbitalDock.damageTaken||0,pilot:g.player.hp+g.player.shield,wings:g.orbitalDock.wings.reduce((n,w)=>n+(w.hp||0),0)};}
 function launchSecondaryReport(g,m,c,ship){
  const h=m.destination,dx=h.x-ship.x,dy=h.y-ship.y,n=Math.hypot(dx,dy)||1;
@@ -152,13 +162,21 @@ export function stepInterceptCommand(g,outcome){
    if(!beforeMissionEvent(g,'phase1:capital',{title:'Matriz exposta',copy:'As alas inimigas foram repelidas. Ataque o casco junto dos caças aliados.',tone:'alert'}))return false;
    c.phase='capital';c.awaiting=false;h.alarm??=g.time;h.nextShot=g.time+1.3;h.nextWing=Infinity;g.emit('capitalAssault');return false;
   }
-  const types=c.phase==='medium'?['hunter','gunner','tank']:c.waves>0?['scout','hunter','scout']:c.reports?['scout','scout','scout','hunter','scout']:['scout','scout','hunter'];
-  // Commit reinforcements only at the next sortie; never inflate a living enemy's hull.
+  const plan=COMMAND_WAVES.find(w=>w.phase===c.phase);
+  if(!plan)return false;
+  const types=[...plan.types];
+  // Add reinforcements only to the next wave. Surviving allies protect Earth;
+  // new attackers primarily engage the pursuing pilot.
   const allied=g.orbitalDock.wings.filter(w=>!w.dead&&w.hp>0).length;
-  const extra=Math.min(g.difficulty==='cadet'?1:2,allied);
-  for(let i=0;i<extra;i++)types.push(c.phase==='medium'?'hunter':i===0?'hunter':'scout');
-  if(!beforeMissionEvent(g,'phase1:wave:'+c.waves,{title:c.phase==='medium'?'Naves intermediárias a caminho':'Nova ala de ataque',copy:c.reports?'A matriz recebeu informações. Proteja o cargueiro e os caças.':'A matriz reage às perdas. Intercepte a nova ala.',tone:'alert'}))return false;
-  c.active=dispatchCommandWave(g,h,types,c.waves,c.reports);c.waves++;c.awaiting=false;c.baseline=raidBaseline(g);c.waveAt=g.time;return false;
+  const budget=g.maestro?.commandWaveBudget(allied);
+  const extra=Math.min(g.difficulty==='cadet'?1:3,budget?.extra??Math.min(2,allied));
+  for(let i=0;i<extra;i++)types.push(c.phase==='heavy'||c.phase==='breakthrough'?'hunter':i===0?'hunter':'scout');
+  if(c.reports)types.push(c.phase==='fighters'?'hunter':'gunner');
+  const number=c.waves+1;
+  if(!beforeMissionEvent(g,'phase1:wave:'+c.waves,{title:`Onda ${number} · ${plan.label}`,copy:c.reports?'Mensageiro entregou dados. A matriz mudou a formação.':'Avance contra os esquadrões; a defesa terrestre está com seus aliados.',tone:'alert'}))return false;
+  c.active=dispatchCommandWave(g,h,types,c.waves,c.reports);c.waves++;c.awaiting=false;c.baseline=raidBaseline(g);c.waveAt=g.time;
+  g.emit('commandWave',{number,total:COMMAND_WAVES.length+(c.extra?1:0),label:plan.label,count:c.active.length});
+  return false;
  }
  rebalanceCommandWave(g,c);
  if(c.phase==='fighters'&&c.attempts<2&&g.time-c.waveAt>=3){
@@ -167,16 +185,20 @@ export function stepInterceptCommand(g,outcome){
   if(success&&ship&&beforeMissionEvent(g,'phase1:report:'+c.attempts,{title:'Novo relatório hostil detectado',copy:'Um caça tenta levar à matriz informações sobre os danos causados.',tone:'intel'})){launchSecondaryReport(g,m,c,ship);return false;}
  }
  if(unresolved.length)return false;
- c.awaiting=true;c.nextAt=g.time+1.4;
+ c.awaiting=true;
+ // A skilled pilot cannot skip the intended counterattack by wiping one wave in one frame.
+ c.nextAt=Math.max(g.time+2.2,c.waveAt+8);
  if(c.phase==='fighters'&&c.extra){c.extra=false;}
- else if(c.phase==='fighters')c.phase='medium';
- else c.phase='capitalPending';
+ else {
+  const at=COMMAND_WAVES.findIndex(w=>w.phase===c.phase);
+  c.phase=at>=0&&at<COMMAND_WAVES.length-1?COMMAND_WAVES[at+1].phase:'capitalPending';
+ }
  return false;
 }
 export function interceptStatus(g){
  const m=g.interceptMission;
  const c=m.command;
- if(c&&c.phase!=='report')return c.phase==='capital'?'Destrua a matriz com os aliados':c.phase==='capitalPending'?'Prepare o assalto à matriz':c.phase==='medium'?'Intercepte as naves intermediárias':'Proteja o cargueiro · Repila os caças';
+ if(c&&c.phase!=='report')return c.phase==='capital'?'Ataque a matriz inimiga · seu fogo é decisivo':c.phase==='capitalPending'?'Avance até a matriz · blindagem cedendo':`Destrua a onda ${Math.max(1,c.waves)} / ${COMMAND_WAVES.length}`;
  if(m.clearAt!==null)return 'Sinal bloqueado';
  if(!m.courier)return 'Busque o sinal hostil';
  const h=m.destination,carrier=m.courier;

@@ -1,0 +1,30 @@
+✖ campaign requires multiple varied waves before mother ship armor opens (6.045689ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 109.566089
+
+✖ failing tests:
+
+test at tests/fase02-wave-escalation.test.mjs:14:1
+✖ campaign requires multiple varied waves before mother ship armor opens (6.045689ms)
+  AssertionError [ERR_ASSERTION]: locked capital during pursuit
+
+  true !== false
+
+      at TestContext.<anonymous> (file:///srv/defcon-qa/fase02-ondas-ofensivas-20261209/tests/fase02-wave-escalation.test.mjs:16:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

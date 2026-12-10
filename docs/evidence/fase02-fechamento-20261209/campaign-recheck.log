@@ -1,0 +1,20 @@
+CAMPAIGN_QA {"seed":51,"manualFlight":false,"time":168,"stages":[0,1,2,3,4],"peak":{"particles":109,"bullets":7,"hostile":16,"pickups":28,"rings":3,"bombs":1,"chainLinks":0}}
+CAMPAIGN_QA {"seed":2026,"manualFlight":false,"time":166,"stages":[0,1,2,3,4],"peak":{"particles":112,"bullets":8,"hostile":16,"pickups":26,"rings":3,"bombs":1,"chainLinks":0}}
+CAMPAIGN_QA {"seed":61209,"manualFlight":false,"time":166,"stages":[0,1,2,3,4],"peak":{"particles":103,"bullets":8,"hostile":16,"pickups":25,"rings":3,"bombs":1,"chainLinks":0}}
+CAMPAIGN_QA {"seed":51,"manualFlight":true,"time":168,"stages":[0,1,2,3,4],"peak":{"particles":109,"bullets":7,"hostile":16,"pickups":28,"rings":3,"bombs":1,"chainLinks":0}}
+CAMPAIGN_QA {"seed":2026,"manualFlight":true,"time":166,"stages":[0,1,2,3,4],"peak":{"particles":112,"bullets":8,"hostile":16,"pickups":26,"rings":3,"bombs":1,"chainLinks":0}}
+CAMPAIGN_QA {"seed":61209,"manualFlight":true,"time":166,"stages":[0,1,2,3,4],"peak":{"particles":103,"bullets":8,"hostile":16,"pickups":25,"rings":3,"bombs":1,"chainLinks":0}}
+✔ controlled continuous campaign reaches real victory, seed 51 / automatic (1550.229127ms)
+✔ controlled continuous campaign reaches real victory, seed 2026 / automatic (1070.310082ms)
+✔ controlled continuous campaign reaches real victory, seed 61209 / automatic (685.061423ms)
+✔ controlled continuous campaign reaches real victory, seed 51 / manual (670.877379ms)
+✔ controlled continuous campaign reaches real victory, seed 2026 / manual (736.616408ms)
+✔ controlled continuous campaign reaches real victory, seed 61209 / manual (643.526227ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5487.609024

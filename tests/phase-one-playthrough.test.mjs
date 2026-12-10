@@ -39,7 +39,7 @@ for(const manualFlight of [false,true])for(const delivered of [false,true]){
   }
   assert.notEqual(g.flightAwaiting,'launch');
   assert.equal(g.stage,2,JSON.stringify({stage:g.stage,state:g.state,time:g.time,command:g.interceptMission?.command?.phase,remaining:g.enemies.length,position:g.interceptMission?.courier&&[g.interceptMission.courier.x,g.interceptMission.courier.y]}));
-  assert.ok(capitalShot&&h.dead&&command.waves<=3);
+  assert.ok(capitalShot&&h.dead&&command.waves>=5&&command.waves<=6);
   assert.ok(events.some(e=>e.type==='dockReconstructed'));
   assert.ok(events.some(e=>e.type==='capitalAssault'));
   assert.ok(events.some(e=>e.type=== (delivered?'courierDelivered':'interceptClear')));

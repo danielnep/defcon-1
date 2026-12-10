@@ -1,0 +1,12 @@
+✔ HUD counts only actual living wings and enemies, never fabricated waves (5.194479ms)
+✔ HUD tracks battle escalation, capital hull, prizes and actual countdown (1.638616ms)
+✔ three capitals grant three actually different, bounded runtime powers (4.737138ms)
+✔ dead capital can only grant its one active prize once and supports checkpoint recovery (2.470478ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 229.896399

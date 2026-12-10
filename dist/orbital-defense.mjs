@@ -108,7 +108,7 @@ export function restoreDock(d,s,now=0){
  if(!Array.isArray(s.regions)||s.regions.length!==d.repair.regions.length||!Array.from(s.regions).every(r=>record(r)&&valid(r.remaining,d.maxHp)&&valid(r.initial,d.maxHp*2)&&r.remaining>=0&&r.initial>=r.remaining))return false;
  if(Math.abs(s.regions.reduce((a,r)=>a+r.remaining,0)-(d.maxHp-s.hp))>1e-3)return false;
  if(!Array.isArray(s.robots)||s.robots.length!==d.repair.robots.length||!Array.from(s.robots).every(b=>record(b)&&valid(b.x,90)&&valid(b.y,90)&&Math.hypot(b.x,b.y)<91&&valid(b.angle)&&valid(b.phase)&& (b.target===null||Number.isInteger(b.target)&&b.target>=0&&b.target<s.regions.length)))return false;
- if(!Number.isInteger(s.launches)||s.launches<0||s.launches>2||!Array.isArray(s.wings)||s.wings.length!==s.launches)return false;
+ if(!Number.isInteger(s.launches)||s.launches<0||s.launches>4||!Array.isArray(s.wings)||s.wings.length!==s.launches)return false;
  const wingAttack=s.wingAttack===undefined?50:s.wingAttack,wingRecall=s.wingRecall===undefined?false:s.wingRecall;
  if(!valid(wingAttack,100)||wingAttack<0||typeof wingRecall!=='boolean')return false;
  const damageTaken=s.damageTaken??0,hit=s.hit??0,fieldHit=s.fieldHit??0,fieldAngle=s.fieldAngle??0;
@@ -181,8 +181,13 @@ export function updateDock(game,dt){
   }
  }
  const total=d.launches;
- if(d.hp>0&&activeDistance<1250&&total<2&&game.stageTime>=(game.contactMission?[4,13]:[5,16])[total]){
-  d.launches++;const {x,y}=dockLaunchPoint(d,total);
+ // Later reinforcements launch from Earth while the pilot is pursuing the enemy.
+ // Only the extended campaign expands to four ships; other modes retain two.
+ const maxWings=game.extendedCampaign?4:2;
+ const clocks=game.contactMission?[4,13,24,38]:game.extendedCampaign?[3.5,12,22,36]:[5,16];
+ const canLaunch=activeDistance<1250||game.extendedCampaign&&game.stage>=1;
+ if(d.hp>0&&canLaunch&&total<maxWings&&game.stageTime>=clocks[total]){
+  d.launches++;const {x,y}=dockLaunchPoint(d,total%2);
   d.wings.push({slot:total,x,y,vx:0,vy:-125,r:10,angle:-Math.PI/2,launchAt:game.time,launchX:x,launchY:y,fire:1.12,...(d.repair?{hp:60,maxHp:60,dead:false,hit:0}:{})});
   game.emit('dockLaunch',{count:d.launches});
   game.orbitBriefUntil=game.time+2.8;
@@ -190,15 +195,15 @@ export function updateDock(game,dt){
  const living=d.wings.filter(w=>!w.dead),commanded=game.mode==='campaign',allocation=wingAllocation(living.length,d.wingAttack,d.wingRecall);
  for(const [index,w] of living.entries()){
   w.hit=Math.max(0,(w.hit||0)-dt);
-  const age=game.time-w.launchAt,side=w.slot?1:-1;
+  const age=game.time-w.launchAt,side=w.slot%2?1:-1,lane=Math.floor(w.slot/2);
   const regroup=commanded&&d.wingRecall,strike=commanded&&index>=allocation.guard;
   w.assignment=regroup?'recall':strike?'strike':'guard';
   const courier=strike?game.interceptMission?.courier:null;
   const pursuit=courier&&!courier.dead&&courier.hp>0&&courier.warning<=0;
   w.mission=regroup?'Reagrupar':!strike?'Defesa':pursuit?'Interceptação':'Cobertura';
   const anchor=strike?p:d;
-  let tx=regroup?d.x+side*74:anchor.x+side*(strike?88:120);
-  let ty=regroup?d.y-54:strike?p.y-Math.cos(p.angle||0)*45:d.y-140,best=regroup?0:330,target=null;
+  let tx=regroup?d.x+side*(74+lane*43):anchor.x+side*((strike?88:120)+lane*43);
+  let ty=(regroup?d.y-54:strike?p.y-Math.cos(p.angle||0)*45:d.y-140)-lane*28,best=regroup?0:330,target=null;
   if(d.combat&&d.hp>0&&!regroup)for(const e of game.enemies){const gap=Math.hypot(e.x-w.x,e.y-w.y);if(e.dead||e.warning>0||e.hp<=0||Math.hypot(e.x-anchor.x,e.y-anchor.y)>450||gap>=best)continue;best=gap;target=e;}
   if(pursuit&&Math.hypot(courier.x-p.x,courier.y-p.y)<780&&Math.hypot(courier.x-w.x,courier.y-w.y)<640)target=courier;
   const matrix=game.hostileCarrier,assault=strike&&game.interceptMission?.command?.phase==='capital'&&matrix&&!matrix.dead;

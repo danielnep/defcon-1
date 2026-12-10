@@ -1,4 +1,5 @@
 import {launchRoute} from './orbital-view.mjs';
+import {grantSuperReward} from './super-reward.mjs';
 const close=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export const carrierVariants=Object.freeze([
  {id:'vespa',label:'VESPEIRO · FERRÃO',accent:'#ff9e72',hot:'#ffe4c5',paint:'#422740',r:112,hp:1740,pattern:'pincer'},
@@ -33,8 +34,16 @@ export function restoreHostileCarrier(game,s){
 }
 export function hitHostileCarrier(g,damage,driver='pilot',h=g.hostileCarrier){
  if(!h||h.dead||!Number.isFinite(damage)||damage<=0||driver==='ally'&&g.interceptMission?.command?.phase!=='capital')return false;
+ if(g.extendedCampaign&&g.mode==='campaign'&&g.stage===1&&g.interceptMission?.command?.phase!=='capital'){
+  if(!Number.isFinite(h.lastArmorWarning)||g.time-h.lastArmorWarning>2.4){h.lastArmorWarning=g.time;g.emit('hiveArmored',{x:h.x,y:h.y});}
+  return false;
+ }
  const factor=driver==='pulse'?.26:g.time<h.bayUntil?.63:.43;
- const hpBefore=h.hp;h.hp=Math.max(0,h.hp-Math.max(1,Math.round(damage*factor)));h.hit=.24;
+ const hpBefore=h.hp,scaled=Math.max(1,Math.round(damage*factor));
+ // Allied fire exposes the inner hull; the pilot must deliver the final assault.
+ const pilotRequired=g.extendedCampaign&&g.interceptMission?.command?.phase==='capital'&&driver==='ally';
+ const floor=pilotRequired?Math.ceil(h.maxHp*.12):0;
+ h.hp=Math.min(hpBefore,Math.max(floor,h.hp-scaled));h.hit=.24;
  if(g.mode==='campaign'&&(driver==='pilot'||driver==='pulse'))h.pilotDamage=(h.pilotDamage||0)+hpBefore-h.hp;
  if(h.alarm===null){
   h.alarm=g.time;h.nextWing=g.time+.60;
@@ -43,6 +52,7 @@ export function hitHostileCarrier(g,damage,driver='pilot',h=g.hostileCarrier){
  if(h.hp===0){
   h.dead=true;h.defeatedAt=g.time;h.nextWing=Infinity;
   g.score+=950;
+  grantSuperReward(g,h.variant.id);
   g.emit('hiveDown',{x:h.x,y:h.y,accent:h.variant.hot,blast:{r:h.r,angle:h.angle,vx:h.vx,vy:h.vy},reward:{type:'claim-vespeiro',mode:g.mode,target:'vespeiro',destroyed:true,playerAlive:g.state==='playing'&&g.player.hp>0,effectiveDamage:h.pilotDamage||0}});
  }
  return true;
@@ -79,7 +89,9 @@ export function dispatchCommandWave(g,h,types,ordinal,reportCount){
  if(!h||h.dead)return [];
  const dock=g.orbitalDock,pilot=g.player,wings=dock.wings.filter(w=>!w.dead);
  const weakened=dock.hp/dock.maxHp<.65||reportCount>0;
- const targets=types.map((_,i)=>i===0?'dock':i===1&&wings.length?'wing':i===2?'pilot':weakened&&i%2===1?'dock':'pilot');
+ const forward=g.extendedCampaign&&g.stage===1&&ordinal>0;
+ const targets=types.map((_,i)=>forward?(i===0&&weakened?'dock':i===1&&wings.length?'wing':'pilot'):
+  i===0?'dock':i===1&&wings.length?'wing':i===2?'pilot':weakened&&i%2===1?'dock':'pilot');
  const result=[];
  for(const [i,type] of types.entries()){
   const target=targets[i],wing=target==='wing'?wings[i%wings.length]:null,anchor=target==='dock'?dock:wing||pilot;
@@ -104,7 +116,8 @@ export function rebalanceCommandWave(g,command){
  command.nextBalance=g.time+2.8;
  // The same hull/pilot/wing state drives allocation, with no hidden damage or HP bonus.
  const dockWeak=d.hp/d.maxHp<.65, pilotWeak=p.hp/p.maxHp<.45;
- let dockSlots=d.hp>0?(ships.length>=2?Math.max(1,Math.round(ships.length*(dockWeak?.6:.32))):dockWeak?1:0):0;
+ const pursuit=g.extendedCampaign&&g.stage===1&&command.waves>1;
+ let dockSlots=d.hp>0?(pursuit?(dockWeak?Math.max(1,Math.floor(ships.length*.3)):0):ships.length>=2?Math.max(1,Math.round(ships.length*(dockWeak?.6:.32))):dockWeak?1:0):0;
  const wingSlots=wings.length&&ships.length>=3&&!dockWeak?1:0;
  dockSlots=Math.min(dockSlots,Math.max(0,ships.length-wingSlots-(ships.length>1||pilotWeak?1:0)));
  const current=(e,target)=>e.raidTarget===target?0:1;

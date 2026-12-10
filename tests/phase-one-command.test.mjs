@@ -17,26 +17,34 @@ test('delivered report does not end run and deploys stronger fighter response th
  assert.ok(a.interceptMission.command.active.length>b.interceptMission.command.active.length);
  assert.ok(a.interceptMission.command.active.every(e=>e.phaseOneRaider));
 });
-test('waves are gated by actual notice and cleared enemies; medium follows fighters; capital must be defeated',()=>{
+test('five progressive waves are gated by warnings and actual kills before capital opens',()=>{
  const g=make(),m=g.interceptMission,h=m.destination;clear(g);
  stepInterceptCommand(g,'clear');let ready=false;g.missionNoticeReady=()=>ready;
  wait(g);assert.equal(m.command.waves,0);ready=true;wait(g);
  assert.equal(m.command.phase,'fighters');assert.equal(m.command.waves,1);
  wait(g);assert.equal(m.command.waves,1);
- clear(g);wait(g);wait(g);assert.equal(m.command.phase,'medium');assert.ok(m.command.active.some(e=>e.type==='gunner'));
+ for(const phase of ['flank','medium','heavy','breakthrough']){
+  clear(g);wait(g);wait(g);
+  assert.equal(m.command.phase,phase);
+  assert.ok(m.command.active.length>=3);
+ }
  clear(g);wait(g);wait(g);assert.equal(m.command.phase,'capital');
+ assert.equal(m.command.waves,5);
  assert.equal(wait(g),false);hitHostileCarrier(g,999999,'pilot',h);
- assert.equal(wait(g),true);assert.ok(m.command.waves<=3);
+ assert.equal(wait(g),true);
 });
-test('raid damage may send a second existing live ship with a report, but never create unlimited waves',()=>{
+test('second delivered report adds one bounded response wave, not endless reinforcements',()=>{
  const g=make(),m=g.interceptMission;clear(g);stepInterceptCommand(g,'escaped');wait(g);
  const count=g.enemies.length,ship=m.command.active[0];ship.warning=0;
  damageDock(g,40,g.orbitalDock);wait(g);
  assert.equal(m.command.phase,'report');assert.equal(m.courier,ship);assert.equal(g.enemies.length,count);
  stepInterceptCommand(g,'escaped');assert.equal(m.command.reports,2);
  clear(g);wait(g);wait(g);assert.equal(m.command.phase,'fighters');assert.equal(m.command.waves,2);
- clear(g);wait(g);wait(g);assert.equal(m.command.phase,'medium');clear(g);wait(g);wait(g);
- assert.equal(m.command.phase,'capital');assert.equal(m.command.waves,3);
+ for(const phase of ['flank','medium','heavy','breakthrough']){
+  clear(g);wait(g);wait(g);assert.equal(m.command.phase,phase);
+ }
+ clear(g);wait(g);wait(g);
+ assert.equal(m.command.phase,'capital');assert.equal(m.command.waves,6);
 });
 test('wing is a physical target with finite hull and stops fighting on destruction',()=>{
  const g=make(),d=g.orbitalDock;g.stageTime=6;updateDock(g,0);

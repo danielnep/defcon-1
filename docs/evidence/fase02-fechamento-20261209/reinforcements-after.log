@@ -1,0 +1,13 @@
+✔ Earth launches up to four finite physical wings while pilot is on the offensive (29.504132ms)
+✔ all four physical wings roundtrip through validated checkpoint without duplicating ships (19.061995ms)
+✔ all modes have a launch dock, with combat reserved for the shared battle modes (8.60212ms)
+✔ assigned raiders fire at the dock and a real travelling shot lowers its hull (6.247031ms)
+✔ operational dock launches two distinct defenders and a disabled dock launches none (2.618369ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 262.228313

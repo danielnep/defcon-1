@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Game} from '../dist/engine.mjs';
+import {hitHostileCarrier,spawnHostileCarrier} from '../dist/hostile-carrier.mjs';
+import {SUPER_REWARDS,grantSuperReward,snapshotSuperReward,restoreSuperReward,updateSuperReward} from '../dist/super-reward.mjs';
+const game=()=>new Game({mode:'campaign',stage:1,orbitalIntro:true,campaignObjectives:true,extendedCampaign:true,random:()=>.51});
+test('three capitals grant three actually different, bounded runtime powers',()=>{
+ const g=game();g.player.pulseCd=12;g.player.shield=4;
+ assert.equal(grantSuperReward(g,'vespa'),true);const quick=snapshotSuperReward(g);
+ assert.equal(quick.id,'vespa');assert.equal(quick.remaining,50);
+ assert.equal(grantSuperReward(g,'manta'),true);updateSuperReward(g,1);
+ assert.ok(g.player.shield>4,'manta repairs field');
+ assert.equal(grantSuperReward(g,'forja'),true);const old=g.pulseDamage,cd=g.player.pulseCd;
+ assert.ok(old>=190);updateSuperReward(g,1);assert.ok(g.player.pulseCd<cd-.25);
+ assert.equal(g.superReward.remaining,49);
+ assert.equal(grantSuperReward(g,'fake'),false);
+ for(const id of Object.keys(SUPER_REWARDS))assert.equal(restoreSuperReward({id,remaining:40}).id,id);
+ assert.equal(restoreSuperReward({id:'vespa',remaining:500}),null);
+ assert.equal(restoreSuperReward({id:'__proto__',remaining:2}),null);
+ assert.equal(restoreSuperReward({id:'vespa',remaining:-1}),null);
+ updateSuperReward(g,100);assert.equal(g.superReward,null);
+});
+test('dead capital can only grant its one active prize once and supports checkpoint recovery',()=>{
+ const g=game(),h=spawnHostileCarrier(g);g.interceptMission.command={phase:'capital'};assert.equal(h.variant.id,'manta');
+ hitHostileCarrier(g,999999,'pilot',h);assert.ok(h.dead);
+ assert.equal(g.superReward?.id,'manta');const first=g.events.filter(e=>e.type==='superReward');assert.equal(first.length,1);
+ hitHostileCarrier(g,999999,'pilot',h);assert.equal(g.events.filter(e=>e.type==='superReward').length,1);
+ const saved=snapshotSuperReward(g);const resumed=game();resumed.superReward=restoreSuperReward(saved);
+ assert.deepEqual(resumed.superReward,saved);
+});
