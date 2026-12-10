@@ -1,0 +1,39 @@
+CAMPAIGN_QA {"seed":51,"manualFlight":false,"time":144.5,"stages":[0,1,2,3,4],"peak":{"particles":90,"bullets":6,"hostile":16,"pickups":27,"rings":2,"bombs":1,"chainLinks":0}}
+CAMPAIGN_QA {"seed":2026,"manualFlight":false,"time":143,"stages":[0,1,2,3,4],"peak":{"particles":107,"bullets":7,"hostile":16,"pickups":22,"rings":2,"bombs":1,"chainLinks":0}}
+CAMPAIGN_QA {"seed":61209,"manualFlight":false,"time":143.5,"stages":[0,1,2,3,4],"peak":{"particles":109,"bullets":7,"hostile":16,"pickups":25,"rings":2,"bombs":1,"chainLinks":0}}
+CAMPAIGN_QA {"seed":51,"manualFlight":true,"time":144.5,"stages":[0,1,2,3,4],"peak":{"particles":90,"bullets":6,"hostile":16,"pickups":27,"rings":2,"bombs":1,"chainLinks":0}}
+CAMPAIGN_QA {"seed":2026,"manualFlight":true,"time":143,"stages":[0,1,2,3,4],"peak":{"particles":107,"bullets":7,"hostile":16,"pickups":22,"rings":2,"bombs":1,"chainLinks":0}}
+CAMPAIGN_QA {"seed":61209,"manualFlight":true,"time":143.5,"stages":[0,1,2,3,4],"peak":{"particles":109,"bullets":7,"hostile":16,"pickups":25,"rings":2,"bombs":1,"chainLinks":0}}
+✔ controlled continuous campaign reaches real victory, seed 51 / automatic (1361.962142ms)
+✔ controlled continuous campaign reaches real victory, seed 2026 / automatic (914.550153ms)
+✔ controlled continuous campaign reaches real victory, seed 61209 / automatic (562.002428ms)
+✔ controlled continuous campaign reaches real victory, seed 51 / manual (731.650511ms)
+✔ controlled continuous campaign reaches real victory, seed 2026 / manual (595.565776ms)
+✔ controlled continuous campaign reaches real victory, seed 61209 / manual (621.22313ms)
+✔ extended messenger has a finite route with lateral deviations and leaves the carrier coordinates alone (9.358762ms)
+✔ handoff occurs only on real proximity and does not heal either ship (3.666977ms)
+✔ destroyed messenger cannot hand off a signal remotely (1.689467ms)
+✔ a rendezvous cannot complete after its deadline, even when the receiving ship updates first (0.628124ms)
+✔ a destroyed receiver or a closed mission cannot transfer the signal (1.603247ms)
+✔ receiving a secondary report releases incompatible attack and squad assignments (0.898734ms)
+✔ a failed rendezvous receives a fresh notice before a second attempt (2.049199ms)
+✔ noncolliding scenery and destroyed debris do not deflect the courier (2.366981ms)
+✔ generic dock pressure cannot override a living messenger escort assignment (2.21418ms)
+✔ extended courier must finish its diversion route before delivering at the carrier (0.565872ms)
+✔ apenas o mensageiro encerra Interceptação; abates comuns continuam sendo pontos (71.845339ms)
+✔ só atracar ao cargueiro móvel encerra a Interceptação como derrota (8.304677ms)
+✔ a rota aproxima do cargueiro e termina quando o mensageiro chega, sem teleporte (135.324172ms)
+✔ a missão entra ao avançar a Campanha e ao reabrir checkpoint do setor (1.301515ms)
+✔ Mensageiro dispara em fuga e as duas escoltas entram por lados opostos (14.653425ms)
+✔ continuous opening arc with intercepted report reaches next sector with one carrier and bounded sorties / automatic flight (329.060552ms)
+✔ continuous opening arc with delivered report reaches next sector with one carrier and bounded sorties / automatic flight (289.900718ms)
+✔ continuous opening arc with intercepted report reaches next sector with one carrier and bounded sorties / manual flight (320.561404ms)
+✔ continuous opening arc with delivered report reaches next sector with one carrier and bounded sorties / manual flight (192.357294ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6647.225105
