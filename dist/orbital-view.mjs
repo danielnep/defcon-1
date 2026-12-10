@@ -38,6 +38,10 @@ export function fleetCameraTarget(pilot,carrier,w,h,enabled=true){
 // After the first courier entrance, keep following its actual world position
 // while it is interceptable. A remote target stays on the radar: never collapse
 // to an unreadable ultra-wide camera just to include it.
+export function activeObjectiveCourier(mission){
+ const courier=mission?.courier;
+ return !mission?.result&&courier&&!courier.dead&&courier.hp>0?courier:null;
+}
 export function pursuitCameraTarget(pilot,mission,stageTime,w,h,enabled=true){
  const courier=mission?.courier;
  if(!enabled||!courier||courier.dead||courier.hp<=0||mission.result||w<225||h<255)return null;
@@ -120,6 +124,36 @@ export function projectObjectiveEdge(target,pilot,w,h,zoom=1){
  const on=Math.abs(sx)<=rx&&Math.abs(sy)<=ry;
  const factor=on?1:Math.min(rx/(Math.abs(sx)||1e-9),ry/(Math.abs(sy)||1e-9));
  return {x:Math.max(cx-rx,Math.min(cx+rx,cx+sx*factor)),y:Math.max(cy-ry,Math.min(cy+ry,cy+sy*factor)),angle:Math.atan2(dy,dx),distance,on};
+}
+
+// Screen-space objective label and arrow share one bounded reservation.
+export function placeObjectiveMarker(m,textWidth,w,h,blocked=[]){
+ const half=Math.min((w-8)*.5,Math.max(12,textWidth*.5+5));
+ const minX=half+4,maxX=w-half-4,minY=33,maxY=h-14;
+ if(minX>maxX||minY>maxY)return null;
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const x0=clamp(m.x,minX,maxX),y0=clamp(m.y,minY,maxY);
+ const center={left:w*.5-32,right:w*.5+32,top:h*.5-32,bottom:h*.5+32};
+ const overlaps=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+ const candidate=(x,y)=>{
+  if(x<minX||x>maxX||y<minY||y>maxY)return null;
+  const box={left:x-half,right:x+half,top:y-29,bottom:y+10};
+  return overlaps(box,center)||blocked.some(b=>overlaps(box,b))?null:{x,y,box};
+ };
+ let best=candidate(x0,y0);if(best)return best;
+ // Search around the actual bearing first, then the remaining visible field.
+ // Bounded work; no layout reads in the renderer.
+ for(let d=40;d<=Math.max(w,h);d+=40){
+  for(const [dx,dy] of [[0,-d],[0,d],[-d,0],[d,0],[-d,-d],[d,-d],[-d,d],[d,d]]){
+   best=candidate(clamp(x0+dx,minX,maxX),clamp(y0+dy,minY,maxY));if(best)return best;
+  }
+ }
+ let score=Infinity;
+ for(let y=minY;y<=maxY;y+=20)for(let x=minX;x<=maxX;x+=20){
+  const pos=candidate(x,y);if(!pos)continue;
+  const d=(x-x0)**2+(y-y0)**2;if(d<score){score=d;best=pos;}
+ }
+ return best;
 }
 
 export const EARTH_CHANNEL_SPAN=.94;

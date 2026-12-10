@@ -1,0 +1,76 @@
+{
+  "w": 1280,
+  "h": 720,
+  "hud": 9,
+  "cached": 0,
+  "reports": [
+    {
+      "direction": 0,
+      "marks": 2,
+      "collisions": [
+        "MENSAGEIRO · 3000 u:wing-console",
+        "VESPEIRO · MANTA · 5000 u:wing-console"
+      ],
+      "outside": [],
+      "intersect": true
+    },
+    {
+      "direction": 1,
+      "marks": 2,
+      "collisions": [],
+      "outside": [],
+      "intersect": true
+    },
+    {
+      "direction": 2,
+      "marks": 2,
+      "collisions": [
+        "MENSAGEIRO · 3000 u:desktop-commands",
+        "VESPEIRO · MANTA · 5000 u:desktop-commands"
+      ],
+      "outside": [],
+      "intersect": true
+    },
+    {
+      "direction": 3,
+      "marks": 2,
+      "collisions": [
+        "VESPEIRO · MANTA · 5000 u:desktop-commands"
+      ],
+      "outside": [],
+      "intersect": true
+    },
+    {
+      "direction": 4,
+      "marks": 2,
+      "collisions": [],
+      "outside": [],
+      "intersect": true
+    },
+    {
+      "direction": 5,
+      "marks": 2,
+      "collisions": [],
+      "outside": [],
+      "intersect": true
+    },
+    {
+      "direction": 6,
+      "marks": 2,
+      "collisions": [],
+      "outside": [],
+      "intersect": true
+    },
+    {
+      "direction": 7,
+      "marks": 2,
+      "collisions": [
+        "MENSAGEIRO · 3000 u:orbital-minimap",
+        "VESPEIRO · MANTA · 5000 u:orbital-minimap"
+      ],
+      "outside": [],
+      "intersect": true
+    }
+  ],
+  "errors": []
+}

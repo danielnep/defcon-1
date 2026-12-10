@@ -1,0 +1,65 @@
+{
+  "w": 844,
+  "h": 390,
+  "hud": 13,
+  "cached": 13,
+  "reports": [
+    {
+      "direction": 0,
+      "marks": 2,
+      "collisions": [],
+      "outside": [],
+      "intersect": false
+    },
+    {
+      "direction": 1,
+      "marks": 2,
+      "collisions": [],
+      "outside": [],
+      "intersect": false
+    },
+    {
+      "direction": 2,
+      "marks": 2,
+      "collisions": [],
+      "outside": [],
+      "intersect": false
+    },
+    {
+      "direction": 3,
+      "marks": 2,
+      "collisions": [],
+      "outside": [],
+      "intersect": false
+    },
+    {
+      "direction": 4,
+      "marks": 2,
+      "collisions": [],
+      "outside": [],
+      "intersect": false
+    },
+    {
+      "direction": 5,
+      "marks": 2,
+      "collisions": [],
+      "outside": [],
+      "intersect": false
+    },
+    {
+      "direction": 6,
+      "marks": 2,
+      "collisions": [],
+      "outside": [],
+      "intersect": false
+    },
+    {
+      "direction": 7,
+      "marks": 2,
+      "collisions": [],
+      "outside": [],
+      "intersect": false
+    }
+  ],
+  "errors": []
+}

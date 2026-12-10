@@ -1,0 +1,80 @@
+{
+  "w": 844,
+  "h": 390,
+  "hud": 13,
+  "cached": 0,
+  "reports": [
+    {
+      "direction": 0,
+      "marks": 2,
+      "collisions": [
+        "MENSAGEIRO · 3000 u:wing-console"
+      ],
+      "outside": [],
+      "intersect": true
+    },
+    {
+      "direction": 1,
+      "marks": 2,
+      "collisions": [],
+      "outside": [],
+      "intersect": true
+    },
+    {
+      "direction": 2,
+      "marks": 2,
+      "collisions": [],
+      "outside": [],
+      "intersect": true
+    },
+    {
+      "direction": 3,
+      "marks": 2,
+      "collisions": [],
+      "outside": [],
+      "intersect": true
+    },
+    {
+      "direction": 4,
+      "marks": 2,
+      "collisions": [
+        "MENSAGEIRO · 3000 u:evolution-hud",
+        "MENSAGEIRO · 3000 u:battle-readout",
+        "VESPEIRO · MANTA · 5000 u:battle-readout",
+        "VESPEIRO · MANTA · 5000 u:dash"
+      ],
+      "outside": [],
+      "intersect": true
+    },
+    {
+      "direction": 5,
+      "marks": 2,
+      "collisions": [
+        "VESPEIRO · MANTA · 5000 u:mobile-wave-indicator"
+      ],
+      "outside": [],
+      "intersect": true
+    },
+    {
+      "direction": 6,
+      "marks": 2,
+      "collisions": [
+        "MENSAGEIRO · 3000 u:mobile-wave-indicator",
+        "VESPEIRO · MANTA · 5000 u:wing-console"
+      ],
+      "outside": [],
+      "intersect": true
+    },
+    {
+      "direction": 7,
+      "marks": 2,
+      "collisions": [
+        "MENSAGEIRO · 3000 u:wing-console",
+        "VESPEIRO · MANTA · 5000 u:wing-console"
+      ],
+      "outside": [],
+      "intersect": true
+    }
+  ],
+  "errors": []
+}

@@ -13,7 +13,7 @@ import {snapshotSuperReward} from './super-reward.mjs';
 import {battleReadout} from './battle-readout.mjs';
 import {contactFocus,contactThreat} from './contact-mission.mjs';
 import {orderOrbitalWing,wingAllocation} from './orbital-defense.mjs';
-import {orbitalEye,projectRadarContact} from './orbital-view.mjs';
+import {orbitalEye,projectRadarContact,activeObjectiveCourier} from './orbital-view.mjs';
 import {LocalPerformance} from './local-performance.mjs';
 import {surveyNames,surveyRoute,surveyOrbitSites} from './solar.mjs';
 import {FLEET,shipSpec,normalizeFleet,hullHandling} from './fleet.mjs';
@@ -407,7 +407,7 @@ function updateWingConsole(g){
   if(!(e.hiveWing||e.squad)){if(singles<14&&!loc(e).out){mark(e,'hostile',5,'#f5acd8');singles++;}continue;}const key=e.squad?.id||(e.orbitalRaider?'raiders':'hostile');if(!groups.has(key)&&groups.size>=8)continue;const cell=groups.get(key)||{x:0,y:0,n:0};cell.x+=e.x;cell.y+=e.y;cell.n++;groups.set(key,cell);}
  for(const cell of groups.values())mark({x:cell.x/cell.n,y:cell.y/cell.n},'hostile',Math.min(6,2.5+cell.n*.5),'#eda9d4');
  for(const wing of dock.wings)mark(wing,'ally',5,wing.assignment==='strike'?'#c7baff':'#88f2ed');
- const courier=g.interceptMission?.courier;
+ const courier=activeObjectiveCourier(g.interceptMission);
  const atlasName=g.mode==='flight'?surveyRoute(pilot.x,pilot.y,surveyed,g.time).next?.name:null;
  const atlasTarget=atlasName?surveyOrbitSites(g.time).find(s=>s.name===atlasName):null;
  const objective=atlasTarget||contactThreat(g)||siegeGate(g) || ruptureTarget(g) || (courier&&!courier.dead&&courier.hp>0?courier:null)
@@ -487,6 +487,17 @@ function updateBattleReadout(g){
   hudStyle($('battle-prize-bar'),'width',b.reward.remaining/b.reward.seconds*100+'%');
  }
 }
+// Measure actual visible HUD rectangles on the existing throttled HUD cycle,
+ // not per draw; canvas objective markers must never cover controls or instruments.
+let objectiveHudAt=-Infinity;
+function refreshObjectiveHud(){
+ const active=game&&(activeObjectiveCourier(game.interceptMission)||game.hostileCarrier?.hp>0||game.boss?.hp>0);
+ if(!active){renderer.objectiveHudRects=[];objectiveHudAt=-Infinity;return;}
+ const now=performance.now();if(now-objectiveHudAt<150)return;objectiveHudAt=now;
+ const ids=['flight-telemetry','flight-mission','evolution-hud','battle-readout','orbital-minimap','wing-console','mission-card','mobile-wave-indicator','pulse','dash','cable-kit','power','power-next','pause','field-manual','flight-engage','desktop-commands','shield-alert'];
+ renderer.objectiveHudRects=ids.map(id=>$(id)?.getBoundingClientRect?.()).filter(r=>r&&r.width>0&&r.height>0)
+  .map(r=>({left:r.left-4,right:r.right+4,top:r.top-4,bottom:r.bottom+4}));
+}
 function updateHUD(){if(!game)return;updateKeyboardReadout(game);updateBattleReadout(game);const engage=$('flight-engage');hudProperty(engage,'hidden',!game.flightAwaiting||game.state!=='playing');if(game.flightAwaiting)hudText(engage,game.flightAwaiting==='launch'?'↑ INICIAR VOO':'↑ RETOMAR VOO');const kit=$('cable-kit');if(kit){hudProperty(kit,'hidden',game.arsenal!=='cable');hudProperty(kit,'disabled',game.cable.ready>game.time||game.cable.active?.phase==='launch');hudText(kit.querySelector('small'),game.cable.active?.phase==='hold'?'Lançar':game.cable.ready>game.time?'Recarga':'Engatar');}updateWingConsole(game);if(game.mode==="flight")updateSurvey();const count=powerCount(game);hudProperty($('power-box'),'hidden',!count);if(count){const power=powers[game.powerSlot%count];hudText($('power'),power[1]+' · '+(game.powerReady>game.time?Math.ceil(game.powerReady-game.time)+'s':'F'));hudProperty($('power'),'disabled',game.powerReady>game.time);hudProperty($('power-next'),'hidden',count<2);}const p=game.player;hudStyle($('hp-bar'),'width',`${p.hp/p.maxHp*100}%`);hudStyle($('hp-bar'),'background',p.hp/p.maxHp<.3?'linear-gradient(90deg,#ff557c,#ffd0d9)':'linear-gradient(90deg,#986dec,#e4d5ff)');hudStyle($('shield-bar'),'width',`${p.shield/p.maxShield*100}%`);hudText($('shield-num'),`${Math.ceil(p.shield)} / ${p.maxShield}`);hudClass($('shield-field'),'low',p.shield/p.maxShield<.28);hudText($('hp-num'),`${Math.ceil(p.hp)} / ${p.maxHp}`);hudText($('score'),pad(game.score));hudText($('combo'),game.multiplier>1?`×${game.multiplier} / ${game.combo} EM SEQUÊNCIA`:'');const level=game.mode==='endless'?5-Math.min(4,Math.floor(game.time/38)):5-game.stage;hudText($('defcon'),game.mode==='flight'?'VOO LIVRE':game.mode==='duel'?'DUELO':`DEFCON ${level}`);hudText($('sector-name'),game.mode==='flight'?'ESPAÇO ABERTO':game.mode==='duel'?'COMBATE OFFLINE':game.mode==='endless'?'ESPAÇO SEM FIM':game.sector.name);presentObjective(game.mode==='flight'?'':game.mode==='duel'?(game.duelRival?`Oponente: ${game.duelRival.pilot}`:'Oponente a caminho.'):game.campaignScreen?.ready===false?game.campaignScreen.title+' · '+(game.campaignScreen.guards.filter(e=>!e.dead&&e.hp>0).length||'a caminho'):game.contactMission?'':game.interceptMission?interceptStatus(game):game.siegeMission?siegeStatus(game):game.ruptureMission?ruptureStatus(game):game.coreMission?coreStatus(game):game.boss?'Torres travam a mira antes do laser. Desvie.':game.mode==='endless'?`${game.nearMisses} desvios por pouco`:`${game.stageKills} / ${game.sector.goal} alvos neutralizados`);hudText($('timer'),clock(game.time));hudText($('kills'),`${game.nearMisses} DESVIOS / ${game.cores} ◇ PLASMA`);hudText($('kill-total'),game.kills);hudText($('kill-record'),`RECORDE ${Math.max(game.kills,data.killRecords.total)}`);for(const tier of [1,2,3])hudText($('kill-tier-'+tier),`N${tier} · ${game.killsByTier[tier]}`);hudText($('speed'),p.dashTime>0?'IMPULSO ATIVO':game.braking?(p.vx*Math.cos(p.angle)+p.vy*Math.sin(p.angle)<0?'RECUO ATIVO':'RETROPROPULSORES ATIVOS'):Math.abs(p.trimLevel)>.50?'DERIVA':p.targetId?'ALVO À FRENTE':p.invul>0?'PROTEÇÃO ATIVA':'VOO CONTÍNUO');hudClass($('boss-hud'),'hidden',!game.boss);hudClass($('hud'),'boss-active',!!game.boss);if(game.boss){hudStyle($('boss-bar'),'width',`${game.boss.hp/game.boss.maxHp*100}%`);hudText($('boss-name'),game.boss.name);hudText($('boss-phase'),game.boss.phase);hudText($('boss-percent'),`${Math.ceil(game.boss.hp/game.boss.maxHp*100)}%`);}
   for(const [id,cd,max]of[['pulse',p.pulseCd,game.pulseMax],['dash',p.dashCd,game.dashMax]]){const button=$(id);hudProperty(button,'disabled',cd>0||game.state!=='playing');hudText(button.querySelector('small'),cd>0?`${cd.toFixed(1)}s`:'Pronto');hudStyle(button.querySelector('.cooldown'),'height',`${cd/max*100}%`);}
   hudDataset($('combat-strip'),'phase','field');
@@ -495,6 +506,7 @@ function updateHUD(){if(!game)return;updateKeyboardReadout(game);updateBattleRea
   hudClass($('overload-hud'),'hidden',p.overloadTime<=0);hudText($('overload-time'),`${p.overloadTime.toFixed(1)}s`);hudStyle($('overload-bar'),'width',`${p.overloadTime/6*100}%`);
   const next=game.progression.next;hudText($('evolution-name'),next?`NÍVEL ${game.progression.index+2} · ${next.name.toUpperCase()}`:'TODOS OS SISTEMAS EVOLUÍDOS');hudStyle($('evolution-bar'),'width',`${game.progression.fraction*100}%`);hudText($('evolution-xp'),next?`${game.progression.xp} / ${next.xp} XP · ${Math.max(0,Math.ceil(Math.max(next.flightTime,game.progression.nextEligible)-game.progression.flightTime))}s DE VOO RESTANTE`:`${game.progression.xp} XP · MÁXIMO`);hudText($('escort-status'),game.escorts.length?game.escorts.map(e=>`${ESCORT_NAMES[e.role].toUpperCase()} ${e.level}${e.role==='guardian'?` · ${e.charges}/${e.chargeMax}`:e.role==='assault'?e.hp>0?` · ${Math.ceil(e.hp)} INTEGRIDADE`:` · RECONSTRUÇÃO ${Math.ceil(e.rebuild)}s`:' · ACOPLADO'}`).join(' / '):'SISTEMAS / A CONQUISTAR');hudStyle($('capacitor-bar'),'width',`${game.capacitorCharge}%`);hudText($('capacitor-value'),`CARGA ${game.capacitorCharge}%`);
   if(game.time>game.controlBriefUntil){hudStyle($('hint'),'opacity','0');hudClass($('hud'),'control-brief-live',false);}
+  refreshObjectiveHud();
 }
 function processEvents(){
   const events=game.drain(),fatal=events.some(e=>e.type==='dead');
@@ -597,6 +609,7 @@ function resize(){
  syncLayout();
  const changed=renderer.resize(innerWidth,innerHeight,devicePixelRatio||1),layoutChanged=layoutBefore!==document.documentElement?.dataset?.layout;
  if(changed||layoutChanged){
+  objectiveHudAt=-Infinity;refreshObjectiveHud();
   hangarBackdropDirty=true;retainedFrame.reset();
   if(game)game.resize(innerWidth,innerHeight);clearInput();
  }

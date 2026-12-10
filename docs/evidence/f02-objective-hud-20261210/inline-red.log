@@ -1,0 +1,36 @@
+✔ F02-17 distant objectives retain direction and world distance at all viewports and zooms (2.468164ms)
+✔ F02-17 objective markers for courier and capital are emitted in screen space and include distance (1.837981ms)
+✔ F02-18 three simultaneous offscreen objectives avoid HUD rectangles, center and each other in every compass direction (7.886335ms)
+✔ F02-18 resolved courier is not marked as an active objective (0.374792ms)
+✖ F02-18 courier behind an instrument becomes a directional marker in free space (8.452157ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 144.089464
+
+✖ failing tests:
+
+test at tests/fase02-objective-edge.test.mjs:64:1
+✖ F02-18 courier behind an instrument becomes a directional marker in free space (8.452157ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(calls.some(a=>a[0]==='fillText'&&a[1].includes('180 u')))
+
+      at TestContext.<anonymous> (file:///srv/defcon-qa/fase02-camera-central-20261210/tests/fase02-objective-edge.test.mjs:68:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

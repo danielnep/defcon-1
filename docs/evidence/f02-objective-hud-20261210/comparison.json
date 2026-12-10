@@ -1,0 +1,16 @@
+{
+  "before": {
+    "directions": 40,
+    "markers": 80,
+    "hudCollisions": 69,
+    "outside": 0,
+    "markerOverlapCases": 40
+  },
+  "after": {
+    "directions": 40,
+    "markers": 80,
+    "hudCollisions": 0,
+    "outside": 0,
+    "markerOverlapCases": 0
+  }
+}

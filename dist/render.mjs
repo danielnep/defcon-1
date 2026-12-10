@@ -2,7 +2,7 @@ import {placeRewardBeacons} from './beacon-layout.mjs';
 import {sceneryShower} from './asteroid-showers.mjs';
 import {openingAlarmFrame,contactThreat} from './contact-mission.mjs';
 import {siegeGate} from './siege-mission.mjs';
-import {orbitalEye,orbitalProjection,routePoint,courierCameraTarget,pursuitCameraTarget,fleetCameraTarget,contextualFlightCamera,fleetScreenPoint,fleetUnprojectPoint,projectObjectiveEdge,earthChannelArrival,earthChannelPoint,EARTH_CHANNEL_SPAN} from './orbital-view.mjs';
+import {orbitalEye,orbitalProjection,routePoint,courierCameraTarget,pursuitCameraTarget,fleetCameraTarget,contextualFlightCamera,fleetScreenPoint,fleetUnprojectPoint,projectObjectiveEdge,placeObjectiveMarker,activeObjectiveCourier,earthChannelArrival,earthChannelPoint,EARTH_CHANNEL_SPAN} from './orbital-view.mjs';
 import {drawHostilePlanform,drawEarthDispenser,earthDispenserExits,capitalDockScale,drawDockField} from './capital-mesh.mjs';
 import {ROCK_LASER} from './rock-laser.mjs';
 import {RockFragments,rockFragmentScale,rockFragmentOpacity} from './rock-fragments.mjs';
@@ -725,33 +725,43 @@ export class Renderer{
  }
  drawObjectiveMarkers(game){
   if(game.state==='dead')return;
-  const c=this.c,p=game.player,z=this.camera.zoom,occupied=[];
-  const courier=game.interceptMission?.courier,carrier=game.hostileCarrier,boss=game.boss;
+  const c=this.c,p=game.player,z=this.camera.zoom,occupied=[...(this.objectiveHudRects||[])];
+  const courier=activeObjectiveCourier(game.interceptMission),carrier=game.hostileCarrier,boss=game.boss;
   const arrow=(target,label,color,bracket=false)=>{
    if(!target||target.dead||target.hp<=0)return;
    const m=projectObjectiveEdge(target,p,this.w,this.h,z);
    if(m.on&&!bracket)return;
    if(m.on&&m.distance*z<32)return; // never draw an objective label across the pilot
    let {x,y}=m;
-   if(!m.on){
-    // Keep co-directional courier/capital messages apart, without changing their bearing.
-    for(const q of occupied)if(Math.abs(q.x-x)<122&&Math.abs(q.y-y)<32){
-     if(Math.abs(x-this.w*.5)>this.w*.5-64)y=y+38<=this.h-44?y+38:y-38;
-     else x=x+124<=this.w-62?x+124:Math.max(62,x-124);
-    }
-    occupied.push({x,y});
+   let inline=m.on;
+   const radius=Math.max(12,target.r*z*.88),offset=Math.max(22,target.r*z+13);
+   if(inline){
+    const align=x<this.w*.28?'left':x>this.w*.72?'right':'center';
+    const width=label.length*6.2,dy=y>this.h*.5?-offset:offset+5;
+    const left=align==='left'?x:align==='right'?x-width:x-width*.5;
+    const box={left:Math.min(x-radius-7,left-3),right:Math.max(x+radius+7,left+width+3),top:Math.min(y-radius-3,y+dy-12),bottom:Math.max(y+radius+3,y+dy+4)};
+    const center={left:this.w*.5-32,right:this.w*.5+32,top:this.h*.5-32,bottom:this.h*.5+32};
+    const overlap=b=>box.left<b.right&&box.right>b.left&&box.top<b.bottom&&box.bottom>b.top;
+    inline=box.left>=4&&box.right<=this.w-4&&box.top>=4&&box.bottom<=this.h-4&&!overlap(center)&&!occupied.some(overlap);
+    if(inline)occupied.push(box);
+   }
+   const text=inline?label:label+' · '+Math.round(m.distance)+' u';
+   if(!inline){
+    // Label width is exact for the actual monospace font; test contexts use a conservative fallback.
+    c.save();c.font='bold 10px monospace';const width=c.measureText?.(text)?.width??text.length*6.2;c.restore();
+    const slot=placeObjectiveMarker(m,width,this.w,this.h,occupied);
+    if(!slot)return; // Radar retains the target when every safe slot is occupied.
+    x=slot.x;y=slot.y;occupied.push(slot.box);
    }
    c.save();c.translate(x,y);c.strokeStyle=color;c.fillStyle=color;c.lineWidth=1.6;
-   if(m.on){
-    const r=Math.max(12,target.r*z*.88),a=r+5;
+   if(inline){
+    const r=radius,a=r+5;
     for(const side of [-1,1]){c.beginPath();c.moveTo(side*(a-6),-r);c.lineTo(side*a,-r);c.lineTo(side*a,r);c.lineTo(side*(a-6),r);c.stroke();}
    }else{
     c.save();c.rotate(m.angle);polygon(c,[[9,0],[-5,-6],[-2,0],[-5,6]],color,'#241a26');c.restore();
    }
-   const text=m.on?label:label+' · '+Math.round(m.distance)+' u';
-   const offset=m.on?Math.max(22,target.r*z+13):14;
-   const dy=m.on?(y>this.h*.5?-offset:offset+5):(y<70?23:-22);
-   c.font='bold 10px monospace';c.textAlign=x<this.w*.28?'left':x>this.w*.72?'right':'center';
+   const dy=inline?(y>this.h*.5?-offset:offset+5):-18;
+   c.font='bold 10px monospace';c.textAlign=inline?(x<this.w*.28?'left':x>this.w*.72?'right':'center'):'center';
    c.strokeStyle='#120c1b';c.lineWidth=3;c.strokeText(text,0,dy);c.fillText(text,0,dy);c.restore();
   };
   arrow(courier,'MENSAGEIRO','#ffe1a0',true);

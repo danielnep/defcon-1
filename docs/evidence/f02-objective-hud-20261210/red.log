@@ -1,0 +1,58 @@
+✔ F02-17 distant objectives retain direction and world distance at all viewports and zooms (2.041522ms)
+✔ F02-17 objective markers for courier and capital are emitted in screen space and include distance (1.501989ms)
+✖ F02-18 three simultaneous offscreen objectives avoid HUD rectangles, center and each other in every compass direction (1.274498ms)
+✖ F02-18 resolved courier is not marked as an active objective (11.425698ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 2
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 160.380753
+
+✖ failing tests:
+
+test at tests/fase02-objective-edge.test.mjs:34:1
+✖ F02-18 three simultaneous offscreen objectives avoid HUD rectangles, center and each other in every compass direction (1.274498ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'undefined'
+  - 'function'
+
+      at TestContext.<anonymous> (file:///srv/defcon-qa/fase02-camera-central-20261210/tests/fase02-objective-edge.test.mjs:35:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/fase02-objective-edge.test.mjs:55:1
+✖ F02-18 resolved courier is not marked as an active objective (11.425698ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(!calls.some(a=>a[0]==='fillText'))
+
+      at TestContext.<anonymous> (file:///srv/defcon-qa/fase02-camera-central-20261210/tests/fase02-objective-edge.test.mjs:59:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
