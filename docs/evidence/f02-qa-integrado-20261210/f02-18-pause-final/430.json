@@ -1,0 +1,35 @@
+{
+  "viewport": {
+    "width": 430,
+    "height": 820
+  },
+  "pause": {
+    "n": 120,
+    "p95": 33.40000000000009,
+    "p99": 33.40000000000009,
+    "duration": 2433.2999999999997,
+    "draws": 0,
+    "drawCost": 0,
+    "visualSeconds": 0,
+    "pixelsStable": true,
+    "labelsBefore": [
+      0.9167000000000002
+    ],
+    "labelsAfter": [
+      0.9167000000000002
+    ]
+  },
+  "resize": {
+    "draws": 1,
+    "width": 450,
+    "height": 820,
+    "canvasWidth": 450,
+    "nonblank": true
+  },
+  "resumed": {
+    "time": 0.41666666666666663,
+    "draws": 47,
+    "visualTime": 1.0205999998092652
+  },
+  "errors": []
+}

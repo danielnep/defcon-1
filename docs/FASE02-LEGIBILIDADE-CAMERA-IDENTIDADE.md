@@ -24,31 +24,31 @@ Esta é uma ficha de implementação/aceite, não uma confirmação de conclusã
 
 ### F02-13 | P0 | Câmera centrada e zoom contextual
 Separar cálculo de zoom dos eixos camera.x/y. Ancorar a câmera na posição real do jogador e corrigir a referência de desenho para centro de viewport; manter zoom in/out suave conforme aproximação, batalha, impulso e nave-mãe. Proibir que mensageiro, inimigos ou aliados desloquem a nave principal; mostrar alvo distante por radar, seta de borda e distância. Testar cena, com 0,55x, 0,83x, 1x e 1,25x, em campanha e voo.
-**Aceite:** depois da transição, projeção do piloto em x 50% e y 50%, tolerância máxima de 3% nas cinco resoluções. Sem salto ao trocar alvo, pausa, retomada ou redução de movimento. Tremor de impacto é exceção transitória, não reposicionamento permanente. **Estado: pendente.**
+**Aceite:** depois da transição, projeção do piloto em x 50% e y 50%, tolerância máxima de 3% nas cinco resoluções. Sem salto ao trocar alvo, pausa, retomada ou redução de movimento. Tremor de impacto é exceção transitória, não reposicionamento permanente. **Estado: implementado e testado; homologação integrada pendente.**
 
 ### F02-14 | P0 | Protagonista reconhecível em menos de um olhar
 Conservar modelo principal aprovado. Dar assinatura de silhueta frontal, asas e luzes/propulsão próprias; contorno sóbrio que não simule aro permanente de escudo. Garantir legibilidade mínima do piloto no zoom out sem alterar caixa de colisão. Manter o rastro no propulsor e feedback de dano.
-**Aceite:** personagem identificável em uma cena com 4 naves terrestres, escorts mínimos e 12 hostis, inclusive em captura pequena e escala de cinza; sem precisar ler nomes. **Estado: pendente.**
+**Aceite:** personagem identificável em uma cena com 4 naves terrestres, escorts mínimos e 12 hostis, inclusive em captura pequena e escala de cinza; sem precisar ler nomes. **Estado: implementado e testado; aceite visual independente pendente.**
 
 ### F02-15 | P0 | Diferenciar aliados, assistentes e hostis
 Corrigir drawDefenseWings para não empregar a geometria player, criando silhueta aliada própria e um sinal discreto da função defesa/ataque. Escorts pequenos devem ter formas e trajetórias visualmente distintas; hostis devem se diferenciar por forma, perfil de tiro e cor, não cor isolada. Garantir que naves grandes se destaquem das menores sem tapar o piloto.
-**Aceite:** inspeção lado a lado, zoom 0,55x/1,25x e captura monocromática; nenhum aliado terrestre visualmente idêntico ao protagonista; IA, escala e física preservadas. **Estado: pendente.**
+**Aceite:** inspeção lado a lado, zoom 0,55x/1,25x e captura monocromática; nenhum aliado terrestre visualmente idêntico ao protagonista; IA, escala e física preservadas. **Estado: implementado e testado; aceite visual independente pendente.**
 
 ### F02-16 | P0 | HUD mobile compacto e padrão de botões
 Padronizar posição, formatos e estados de botões (pronto, recarga, ativo, indisponível, pressionado). Topo: casco/escudo e onda atual; radar compacto no canto; abaixo objetivo e XP resumidos; frota com controle vertical; ações de pulso, impulso e poderes acima da área de toque; bônus e integridade de boss aparecem contextualmente. A área inferior/lateral deve continuar livre para rotação/gestos e não hospedar blocos textuais grandes.
-**Aceite:** 360x640, 430x820, 640x360, 844x390, 1280x720 sem cortes, sobreposição ou botão perdido; alvos interativos 44px ou mais, preferir 48px e safe areas. Contadores leem estado real. Desktop preserva teclas. **Estado: protótipo em branch isolada, aguarda QA completo e aceite visual.**
+**Aceite:** 360x640, 430x820, 640x360, 844x390, 1280x720 sem cortes, sobreposição ou botão perdido; alvos interativos 44px ou mais, preferir 48px e safe areas. Contadores leem estado real. Desktop preserva teclas. **Estado: implementado e revalidado em cinco resoluções; aceite físico pendente.**
 
 ### F02-17 | P1 | Hierarquia dos efeitos e orientação em batalha
 Distinguir rochas decorativas das colidíveis. Priorizar corpo e rastro do piloto durante explosões e partículas sem eliminar efeitos já aprovados. Substituir avisos repetitivos por indicadores curtos na periferia do campo e setas de objetivo. Radar e marcadores informam mensageiro e nave-mãe fora de tela sem puxar a câmera.
-**Aceite:** piloto e direção reconhecíveis no meio de ondas densas; alvos distantes identificáveis; avisos não cobrem centro nem controles. **Estado: pendente.**
+**Aceite:** piloto e direção reconhecíveis no meio de ondas densas; alvos distantes identificáveis; avisos não cobrem centro nem controles. **Estado: implementado e testado; homologação integrada pendente.**
 
 ### F02-18 | P0 | QA real e comparação visual
 Matriz de cinco viewports, cenas de voo calmo, batalha de 12+ inimigos, cruzamento entre 4 aliados, perseguição do mensageiro e capital final. Capturas e coordenadas do jogador, vídeo/trace quando útil, medidas de sobreposição/área de toque, contraste, zoom e FPS. Regressões de joystick/lados, freio, ataque, pausa, campanha, XP, bônus e radar; testar modo de movimento reduzido. Manter provas antes/depois e SHA.
-**Aceite:** testes objetivos aprovados; experiência e estabilidade em aparelho físico dependem de avaliação de Daniel, não de simulação. **Estado: pendente.**
+**Aceite:** testes objetivos aprovados; experiência e estabilidade em aparelho físico dependem de avaliação de Daniel, não de simulação. **Estado: QA objetivo parcialmente concluído; homologação visual e física pendente.**
 
 ### F02-19 | P1 | Publicação web e Android sincronizados
 Depois do QA, sincronizar main, versão web e APK/AAB offline; incrementar versionCode e assinatura de homologação existente, executar release-check Android SDK36, verificar hash do APK público e ter rollback. Não alegar Play Store ou instalação física inexistentes.
-**Aceite:** revisão SHA exata publicada, web/APK com mesma origem, testes e inspeção de download. **Estado: pendente.**
+**Aceite:** revisão SHA exata publicada, web/APK com mesma origem, testes e inspeção de download. **Estado: bloqueado até homologação e autorização de publicação.**
 
 ## Ordem de execução
 13 (câmera) -> 14 (protagonista) -> 15 (aliados) -> 17 (efeitos/indicação). O 16 (HUD) pode ser prototipado em paralelo, mas sua aceitação depende do enquadramento final. Depois 18 (QA) -> 19 (publicação). Não reabrir Fase 01 nem marcar arte como aceita sem evidências. Consultar branches e tarefas de outros chats antes de cada merge.
@@ -72,3 +72,13 @@ Base 04add61. Revalidação integrada revelou dois defeitos novos: minimap-expan
 
 ## Checkpoint F02-17 | 10/12/2026
 Base 4471330. Objetivos fora do quadro agora são projetados para um perímetro em coordenadas de tela, conservando a direção a partir do piloto e distância em unidades do mundo; nenhuma alteração de câmera. Mensageiro, capital hostil e nave-mãe recebem marcadores; radar existente permanece. Dois alvos no mesmo rumo são separados, inclusive o texto (o primeiro teste visual revelou sobreposição, corrigida e reproduzida em regressão). Asteroides colidíveis recebem arcos descontínuos de contraste; decorativos mantêm paralaxe escurecida. O contorno do piloto é recuperado quando partículas ou anéis próximos o encobrem, sem reduzir efeitos. Testes negativos e depois positivos; suíte final 433/433 e smoke aprovados. Chromium 5/5 viewports, 4 caças, 3 assistentes, 13 inimigos incluindo mensageiro remoto, capital a 5000u, explosão, zoom 0,55/1,25, labels confirmados e zero erros JS. Capturas comparadas e logs em docs/evidence/f02-objective-edge-20261210. Picos de tempo de draw continuam observáveis; fixture controlada não equivale a FPS em aparelho físico. F02-18 ainda precisa consolidar pausa, teclado, desempenho comparativo e homologação visual independente.
+
+## Checkpoint F02-18 | 10/12/2026
+
+- Runtime candidato: `05db8504455f1eff3fa243e1def37037874da6d6`; baseline: HUD `46bccd6`.
+- Suíte do candidato: 433/433; smoke aprovado. Cenários de câmera, identidade visual, combate e indicadores remotos registrados nos checkpoints anteriores.
+- Teclado/toque: três resoluções no navegador (1280x720, 430x820, 844x390); pulso, dash e poder aprovados.
+- Pausa/retomada: desktop e mobile aprovados após corrigir exclusivamente o roteiro de QA para iniciar o voo pela entrada real de teclado/toque. Durante pausa, zero redesenhos do jogo; redimensionamento com um redesenho; retomada e persistência da imagem verificadas. A execução inicial que expirou foi preservada.
+- Benchmark pareado, 300 amostras por revisão/resolução após aquecimento, mesmo navegador e cenário: mobile p95 draw 13,6 → 13,2 ms e p99 28,6 → 18,9 ms; desktop p95 11,2 → 11,0 ms e p99 16,9 → 14,0 ms. Mediana aumentou ligeiramente (mobile 1,2 → 1,4; desktop 1,1 → 1,3 ms). São tempos de submissão de desenho CPU, não FPS de aparelho físico. Picos de duração de frame foram observados em outros cenários e não se declara ausência de travamentos.
+- Evidências: `docs/evidence/f02-qa-integrado-20261210/`. Este checkpoint modifica documentação, evidências e roteiro de teste, não o runtime.
+- Pendências: avaliação estética independente, aparelho físico, campanha completa e redução de movimento no navegador. F02-18 permanece em homologação; F02-19 não publicado. Nenhuma alteração na produção nem APK/AAB gerado.

@@ -1,0 +1,6 @@
+{"viewport":{"width":430,"height":820},"pause":{"n":120,"p95":33.30000000000018,"p99":33.40000000000009,"duration":2233.2,"draws":0,"drawCost":0,"visualSeconds":0,"pixelsStable":true,"labelsBefore":[0.9334000000000002],"labelsAfter":[0.9334000000000002]},"resize":{"draws":1,"width":450,"height":820,"canvasWidth":450,"nonblank":true},"resumed":{"time":0.4333333333333333,"draws":44,"visualTime":1.1443000001907346},"errors":[]}
+page.waitForFunction: Timeout 30000ms exceeded.
+    at /srv/defcon-qa/fase02-camera-central-20261210/scripts/qa-pause-retention.cjs:26:46 {
+  log: [],
+  name: 'TimeoutError'
+}
