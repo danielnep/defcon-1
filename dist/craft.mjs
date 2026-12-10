@@ -1,7 +1,7 @@
 const palettes={lancer:['#d9d4ef','#cdb3ff'],cyclone:['#e5d5c3','#ffcb87'],bastion:['#c4ded7','#81ffd8'],player:['#d9e8f0','#80e8ff'],assault:['#bdcedf','#9ef2ff'],scout:['#ffd7aa','#ff8863'],hunter:['#eed3bb','#ff975f'],gunner:['#81778b','#ff756b'],tank:['#a3949b','#ffc27d'],boss:['#9c8f9d','#ff7866'],interceptor:['#b4a9cb','#cfb2ff'],guardian:['#b0c7c7','#81ffd8']};
 const path=(c,points,fill,stroke)=>{c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.stroke();}};
 const aftPorts={
- player:[-1,.27],lancer:[-1.065,.105],cyclone:[-.955,.27],bastion:[-.985,.32],boss:[-1.05,.68],
+ player:[-1,.27],'earth-wing':[-.82,.50],lancer:[-1.065,.105],cyclone:[-.955,.27],bastion:[-.985,.32],boss:[-1.05,.68],
 };
 export function aftNozzle(kind,size,side,turnRate=0){
  const [rear,span]=aftPorts[kind]||[-.99,.27];
@@ -143,8 +143,41 @@ function drawVanguarda(c,size,hit,variant){
  c.restore();
 }
 
+// Pilot-only contrast, anchored to the existing outline, never an external halo.
+// The stroke is in world units but bounded in screen pixels at distant zoom.
+export function drawPilotReadability(c,size,kind,zoom,variant='arco'){
+ const outline=deltaOutline(kind,variant),z=Math.max(.55,zoom||1);
+ c.save();c.lineJoin='round';c.lineCap='round';
+ c.beginPath();outline.forEach(([x,y],i)=>i?c.lineTo(x*size,y*size):c.moveTo(x*size,y*size));c.closePath();
+ c.strokeStyle='#081221';c.lineWidth=2.6/z;c.stroke();
+ c.strokeStyle='#e2f4ff';c.lineWidth=1.15/z;c.stroke();
+ c.restore();
+}
+const SUPPORT_OUTLINES=Object.freeze({
+ 'earth-wing':[[.88,-.16],[.22,-.22],[.32,-.67],[-.82,-.67],[-.92,-.36],[-.52,-.20],[-.64,0],[-.52,.20],[-.92,.36],[-.82,.67],[.32,.67],[.22,.22],[.88,.16]],
+ interceptor:[[.88,0],[.16,-.76],[-.50,-.52],[-.24,0],[-.50,.52],[.16,.76]],
+ guardian:[[.64,-.55],[.84,0],[.64,.55],[-.48,.55],[-.82,0],[-.48,-.55]]
+});
+export const supportOutline=kind=>SUPPORT_OUTLINES[kind]?.map(p=>[...p])||null;
+function drawSupportCraft(c,size,kind,hit){
+ const outline=SUPPORT_OUTLINES[kind],earth=kind==='earth-wing',guard=kind==='guardian',accent=guard?'#81ffd8':earth?'#a8ecd9':'#d6c0ff';
+ c.save();c.scale(size,size);c.lineJoin='round';c.lineWidth=.07;
+ path(c,outline,hit>0?'#f4fffb':earth?'#7fabb4':guard?'#6a9e96':'#a99bc9','#132839');
+ if(earth){
+  for(const side of [-1,1]){
+   path(c,[[-.76,side*.36],[.22,side*.37],[.15,side*.59],[-.76,side*.59]],'#304c59');
+   c.fillStyle=accent;c.fillRect(-.84,side*.50-.075,.14,.15);
+   c.fillStyle='#d7ebe7';c.fillRect(-.12,side*.48-.07,.28,.14);
+  }
+  path(c,[[.69,0],[.16,-.13],[-.35,0],[.16,.13]],'#d9efec');
+ }else if(guard){path(c,[[.45,-.31],[.58,0],[.45,.31],[-.28,.31],[-.52,0],[-.28,-.31]],'#173f43',accent);}
+ else{path(c,[[.50,0],[.08,-.43],[-.18,0],[.08,.43]],'#352d53',accent);}
+ c.restore();
+}
+
 // Small fabricated hulls. Silhouette, moving hardware and light identify each role.
 export function drawCraft(c,size,kind='player',hit=0,geometry='rail',hullShape='arco'){
+ if(Object.hasOwn(SUPPORT_OUTLINES,kind)){drawSupportCraft(c,size,kind,hit);return;}
  if(kind==='player'){drawVanguarda(c,size,hit,hullShape);return;}
  if(kind!=='boss'){drawDelta(c,kind,size,hit,geometry,hullShape);return;}
  const [metal,accent]=palettes[kind]||palettes.scout;c.save();c.scale(size,size);c.lineWidth=.018;const g=c.createLinearGradient(0,-.75,0,.7);g.addColorStop(0,metal);g.addColorStop(.25,'#3b4354');g.addColorStop(.55,'#161d2c');g.addColorStop(1,metal);const fill=hit>0?'#f3fbff':g;
