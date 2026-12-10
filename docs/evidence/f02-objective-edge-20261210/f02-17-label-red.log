@@ -1,0 +1,30 @@
+✔ F02-17 distant objectives retain direction and world distance at all viewports and zooms (4.548016ms)
+✖ F02-17 objective markers for courier and capital are emitted in screen space and include distance (3.016411ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 250.455298
+
+✖ failing tests:
+
+test at tests/fase02-objective-edge.test.mjs:20:1
+✖ F02-17 objective markers for courier and capital are emitted in screen space and include distance (3.016411ms)
+  AssertionError [ERR_ASSERTION]: two co-directional objective labels must not overlap
+      at TestContext.<anonymous> (file:///srv/defcon-qa/fase02-camera-central-20261210/tests/fase02-objective-edge.test.mjs:31:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

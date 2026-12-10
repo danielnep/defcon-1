@@ -111,6 +111,17 @@ export function easeFleetCamera(current,target,dt){
 export function fleetScreenPoint(x,y,w,h,zoom=1){const a=w*.5,b=h*.5;return {x:a+(x-a)*zoom,y:b+(y-b)*zoom};}
 export function fleetUnprojectPoint(x,y,w,h,zoom=1){const a=w*.5,b=h*.5;return {x:a+(x-a)/zoom,y:b+(y-b)/zoom};}
 
+// Independent of the renderer's contextual zoom target: project world objectives
+// from the actual pilot onto a screen-space safe perimeter.
+export function projectObjectiveEdge(target,pilot,w,h,zoom=1){
+ const dx=target.x-pilot.x,dy=target.y-pilot.y,distance=Math.hypot(dx,dy);
+ const cx=w*.5,cy=h*.5,sx=dx*zoom,sy=dy*zoom;
+ const rx=Math.max(1,cx-62),ry=Math.max(1,cy-44);
+ const on=Math.abs(sx)<=rx&&Math.abs(sy)<=ry;
+ const factor=on?1:Math.min(rx/(Math.abs(sx)||1e-9),ry/(Math.abs(sy)||1e-9));
+ return {x:Math.max(cx-rx,Math.min(cx+rx,cx+sx*factor)),y:Math.max(cy-ry,Math.min(cy+ry,cy+sy*factor)),angle:Math.atan2(dy,dx),distance,on};
+}
+
 export const EARTH_CHANNEL_SPAN=.94;
 export function earthChannelArrival(game){
  const dock=game.orbitalDock;

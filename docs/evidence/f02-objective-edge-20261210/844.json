@@ -1,0 +1,40 @@
+{
+  "w": 844,
+  "h": 390,
+  "data": [
+    {
+      "zoom": 0.55,
+      "q": {
+        "x": 422,
+        "y": 195
+      },
+      "wings": 4,
+      "escorts": 3,
+      "enemies": 13,
+      "labels": [
+        "MENSAGEIRO · 3000 u",
+        "VESPEIRO · MANTA · 5000 u"
+      ]
+    },
+    {
+      "zoom": 1.25,
+      "q": {
+        "x": 422,
+        "y": 195
+      },
+      "wings": 4,
+      "escorts": 3,
+      "enemies": 13,
+      "labels": [
+        "MENSAGEIRO · 3000 u",
+        "VESPEIRO · MANTA · 5000 u"
+      ]
+    }
+  ],
+  "timing": {
+    "p95": 13,
+    "p99": 14.200000286102295,
+    "n": 180
+  },
+  "errors": []
+}
