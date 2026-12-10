@@ -110,3 +110,14 @@ test('generic dock pressure cannot override a living messenger escort assignment
  updateDock(g,0);
  assert.equal(independent.dockRaider,true);
 });
+
+test('extended courier must finish its diversion route before delivering at the carrier',()=>{
+ const g=make(),m=g.interceptMission,c=m.courier,h=m.destination;
+ Object.assign(c,{x:h.x,y:h.y,warning:0});
+ assert.equal(m.routeIndex,0);
+ assert.equal(settleIntercept(g),null);
+ m.routeIndex=m.route.length-1;
+ assert.equal(settleIntercept(g),null);
+ m.routeIndex=m.route.length;
+ assert.equal(settleIntercept(g),'escaped');
+});

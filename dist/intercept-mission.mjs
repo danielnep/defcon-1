@@ -113,7 +113,7 @@ export function settleIntercept(g){
  if(m.courier.dead||m.courier.hp<=0||m.destination?.dead){
   if(m.clearAt===null){m.clearAt=g.time;g.emit('interceptClear');}
   if(g.time-m.clearAt>=1.8)return m.result='clear';
- }else if(m.destination&&m.courier.warning<=0&&Math.hypot(m.courier.x-m.destination.x,m.courier.y-m.destination.y)<=m.destination.r+24)return m.result='escaped';
+ }else if(m.destination&&m.courier.warning<=0&&(!g.extendedCampaign||m.routeIndex>=m.route.length)&&Math.hypot(m.courier.x-m.destination.x,m.courier.y-m.destination.y)<=m.destination.r+24)return m.result='escaped';
  return null;
 }
 const alive=e=>!e.dead&&e.hp>0;

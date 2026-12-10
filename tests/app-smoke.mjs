@@ -79,7 +79,7 @@ assert.equal(activeGame.campaignScreen,null);
 assert.equal(activeGame.interceptMission.courier,null);
 for(let i=0;i<900&&!activeGame.interceptMission.courier;i++)advance(1,false);
 assert.ok(activeGame.interceptMission.courier);
-const {courier:msg,destination:receiver}=activeGame.interceptMission;assert.ok(receiver);Object.assign(msg,{x:receiver.x,y:receiver.y,warning:0});advance(1);
+const {courier:msg,destination:receiver}=activeGame.interceptMission;assert.ok(receiver);activeGame.interceptMission.routeIndex=activeGame.interceptMission.route.length;Object.assign(msg,{x:receiver.x,y:receiver.y,warning:0});advance(1);
 assert.equal(activeGame.state,'playing');assert.equal(activeGame.interceptMission.command.reports,1);assert.ok(elements.get('modal').classes.has('hidden'));assert.equal(saved().checkpoint.stage,1);
 click('pause');click('exit');click('start');click('resume-run');advance(3);assert.equal(activeGame.flightAwaiting,'launch');click('flight-engage');advance(3);assert.equal(activeGame.stage,1);assert.equal(activeGame.progression.xp,checkpointXP);
 assert.equal(activeGame.interceptMission.courier,null);activeGame.escorts=[];assert.equal(activeGame.player.reserveUsed,true);assert.equal(elements.get('reserve-status').textContent,'RESERVA CONSUMIDA');

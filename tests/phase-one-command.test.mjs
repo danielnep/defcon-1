@@ -72,7 +72,7 @@ test('terrestrial carrier remains identical on the transition to the next sector
  const g=make(),d=g.orbitalDock;d.x=303;d.y=-123;
  g.state='intermission';g.choosePerk('none');
  assert.equal(g.stage,2);assert.equal(g.orbitalDock,d);assert.deepEqual([d.x,d.y],[303,-123]);
- const reopened=make();reopened.stage=2;assert.equal(reopened.restoreDockCheckpoint(g.dockCheckpoint()),true);
+ const reopened=new Game({stage:2,orbitalIntro:true,campaignObjectives:true,extendedCampaign:true,random:()=>.51});assert.equal(reopened.restoreDockCheckpoint(g.dockCheckpoint()),true);
 });
 test('actual hostile projectile hits the assigned allied wing; ally bolt reaches exposed matrix',()=>{
  const g=make(),d=g.orbitalDock,m=g.interceptMission,h=m.destination;
