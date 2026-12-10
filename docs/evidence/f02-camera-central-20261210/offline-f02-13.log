@@ -1,0 +1,17 @@
+✔ F02-13: world projection anchors the player at the viewport center in all five resolutions and four zooms (1.778513ms)
+✔ F02-13: distant courier, capital, boost and asymmetric combat affect zoom, never camera position (1.102932ms)
+✔ o manifesto offline contém toda a árvore de imports e não há SDK ou serviço externo (12.954842ms)
+✔ service worker instala todos os arquivos e entrega jogo e agentes sem rede (57.246139ms)
+✔ an installed worker serves its own runtime even after network revision changes (3.208716ms)
+✔ sync produces a deterministic runtime-specific cache namespace (319.148522ms)
+✔ waits until the game returns to the menu, then reloads once (3.480925ms)
+✔ ignores unchanged, unavailable, offline or malformed version markers (0.518262ms)
+✔ skips version polling in Android and local preview when no deploy revision is marked (0.200641ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 652.110657

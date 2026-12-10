@@ -2,7 +2,7 @@ import {placeRewardBeacons} from './beacon-layout.mjs';
 import {sceneryShower} from './asteroid-showers.mjs';
 import {openingAlarmFrame,contactThreat} from './contact-mission.mjs';
 import {siegeGate} from './siege-mission.mjs';
-import {orbitalEye,orbitalProjection,routePoint,courierCameraTarget,pursuitCameraTarget,fleetCameraTarget,easeFleetCamera,contextualFlightCamera,fleetScreenPoint,fleetUnprojectPoint,earthChannelArrival,earthChannelPoint,EARTH_CHANNEL_SPAN} from './orbital-view.mjs';
+import {orbitalEye,orbitalProjection,routePoint,courierCameraTarget,pursuitCameraTarget,fleetCameraTarget,contextualFlightCamera,fleetScreenPoint,fleetUnprojectPoint,earthChannelArrival,earthChannelPoint,EARTH_CHANNEL_SPAN} from './orbital-view.mjs';
 import {drawHostilePlanform,drawEarthDispenser,earthDispenserExits,capitalDockScale,drawDockField} from './capital-mesh.mjs';
 import {ROCK_LASER} from './rock-laser.mjs';
 import {RockFragments,rockFragmentScale,rockFragmentOpacity} from './rock-fragments.mjs';
@@ -106,14 +106,14 @@ export class Renderer{
  }
  applyRenderBudget(){this.dpr=pixelRatio(this.w,this.h,this.deviceDpr,this.budget.quality);const width=Math.round(this.w*this.dpr),height=Math.round(this.h*this.dpr);if(this.canvas.width!==width)this.canvas.width=width;if(this.canvas.height!==height)this.canvas.height=height;this.c.imageSmoothingEnabled=true;this.c.imageSmoothingQuality='high';this.gpuSky?.resize(this.w,this.h,this.dpr*this.budget.quality);}
  observeFrame(ms,active){if(!active){this.budget.reset();return;}if(this.budget.observe(ms))this.applyRenderBudget();}
- pos(x,y){return {x:x-this.camera.x+this.w*.5,y:y-this.camera.y+this.h*.56};}
+ pos(x,y){return {x:x-this.camera.x+this.w*.5,y:y-this.camera.y+this.h*.5};}
  screen(p){return fleetScreenPoint(p.x,p.y,this.w,this.h,this.camera.zoom);}
  visible(p,padding=80){const q=this.screen(p);return q.x>-padding&&q.y>-padding&&q.x<this.w+padding&&q.y<this.h+padding;}
  // Conservative screen-space bounds: never discard a beam crossing the viewport.
  // Use world-space padding transformed with the same camera and impact shake.
  visibleSegment(a,b,padding=0){
   const z=this.camera.zoom,dx=this.sceneShiftX||0,dy=this.sceneShiftY||0;
-  const x=this.w*.5,y=this.h*.56,p=padding*z+2;
+  const x=this.w*.5,y=this.h*.5,p=padding*z+2;
   const ax=x+(a.x+dx-x)*z,ay=y+(a.y+dy-y)*z;
   const bx=x+(b.x+dx-x)*z,by=y+(b.y+dy-y)*z;
   return Math.max(ax,bx)>=-p&&Math.min(ax,bx)<=this.w+p&&Math.max(ay,by)>=-p&&Math.min(ay,by)<=this.h+p;
@@ -825,17 +825,17 @@ export class Renderer{
    const pursuit=pursuitCameraTarget(game.player,game.interceptMission,game.stageTime,this.w,this.h,active);
    const base=fleetCameraTarget(game.player,game.hostileCarrier,this.w,this.h,game.mode!=='flight'&&active);
    const blast=this.shipDestruction.focus(game.player);
-   const pilot=game.player,boost=pilot.dashTime>0||Math.hypot(pilot.vx||0,pilot.vy||0)>360;
+   const pilot=game.player;
    const threats=game.boss?[...game.enemies,game.boss]:game.enemies;
    const target=departure??pursuit??contextualFlightCamera(pilot,base,threats,blast,this.w,this.h,active);
+   // Center follows the actual rendered pilot every frame, even on pause/resize. Only zoom eases.
+   this.camera.x=pilot.x;this.camera.y=pilot.y;
    if(game.state!=='paused'){
     const rate=target.zoom<this.camera.zoom?6.5:1.85;
-    const eased=easeFleetCamera(this.camera,target,(departure?dt*1.6:dt));
-    eased.zoom=this.camera.zoom+(target.zoom-this.camera.zoom)*(1-Math.exp(-Math.max(0,dt)*rate));
-    Object.assign(this.camera,eased);
+    this.camera.zoom+=(target.zoom-this.camera.zoom)*(1-Math.exp(-Math.max(0,dt)*rate));
    }
   }else{this.camera.x=Math.sin(this.time*.045)*160;this.camera.y=this.time*2;this.camera.zoom=1;}
-  const moving=dt>0&&game?.state==='playing';this.background(!game,moving?(this.camera.x-oldX)/dt:0,moving?(this.camera.y-oldY)/dt:0,game?.mode==='flight'?game.player:null,game?.time??0);if(!game)return;c.save();c.translate(this.w*.5,this.h*.56);c.scale(this.camera.zoom,this.camera.zoom);c.translate(-this.w*.5,-this.h*.56);if(game.gravityField)this.gravityField(game.gravityField);if(game.playerAnomalies?.length)drawPlayerAnomalies(this,game);this.drawEarthChannel(game,typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches);this.drawOrbitalDock(game,!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches));for(const rock of game.asteroids){const a=this.pos(rock.x,rock.y);if(this.visible(a,rock.r*1.3)){this.rock(a.x,a.y,rock.r,rock.seed||0,1,true);this.drawRockCracks(a,rock);}}const p=game.player, reduced=!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches),impact=impactFrame(game.damageImpact,game.time,reduced);c.save();this.sceneShiftX=0;this.sceneShiftY=0;if(!reduced){if(impact){this.sceneShiftX=impact.x;this.sceneShiftY=impact.y;}else if(game.shake>.1&&!game.flash){this.sceneShiftX=Math.sin(this.time*85)*game.shake*.65;this.sceneShiftY=Math.cos(this.time*97)*game.shake*.45;}c.translate(this.sceneShiftX,this.sceneShiftY);}for(const bomb of game.bombs)this.bomb(bomb);
+  const moving=dt>0&&game?.state==='playing';this.background(!game,moving?(this.camera.x-oldX)/dt:0,moving?(this.camera.y-oldY)/dt:0,game?.mode==='flight'?game.player:null,game?.time??0);if(!game)return;c.save();c.translate(this.w*.5,this.h*.5);c.scale(this.camera.zoom,this.camera.zoom);c.translate(-this.w*.5,-this.h*.5);if(game.gravityField)this.gravityField(game.gravityField);if(game.playerAnomalies?.length)drawPlayerAnomalies(this,game);this.drawEarthChannel(game,typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches);this.drawOrbitalDock(game,!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches));for(const rock of game.asteroids){const a=this.pos(rock.x,rock.y);if(this.visible(a,rock.r*1.3)){this.rock(a.x,a.y,rock.r,rock.seed||0,1,true);this.drawRockCracks(a,rock);}}const p=game.player, reduced=!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches),impact=impactFrame(game.damageImpact,game.time,reduced);c.save();this.sceneShiftX=0;this.sceneShiftY=0;if(!reduced){if(impact){this.sceneShiftX=impact.x;this.sceneShiftY=impact.y;}else if(game.shake>.1&&!game.flash){this.sceneShiftX=Math.sin(this.time*85)*game.shake*.65;this.sceneShiftY=Math.cos(this.time*97)*game.shake*.45;}c.translate(this.sceneShiftX,this.sceneShiftY);}for(const bomb of game.bombs)this.bomb(bomb);
   for(const loot of game.pickups)this.pickup(loot);
   if(game.decoy){const s=this.pos(game.decoy.x,game.decoy.y);c.save();c.translate(s.x,s.y);c.rotate(p.angle);c.globalAlpha=.48;this.ship(c,17,'player',0);c.restore();}
   this.drawHostileCarrier(game,reduced,game.hostileCarrier);this.drawPropulsion(game);this.drawDefenseWings(game);for(const escort of game.escorts)this.escort(escort);for(const shot of game.bullets)this.laser(shot);for(const shot of game.hostile)this.laser(shot,true);for(const e of game.enemies)this.enemy(e);

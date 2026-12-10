@@ -32,7 +32,7 @@ test('camera zooms in for calm flight, out for boost and keeps prior capital fra
   const p={x:0,y:0,vx:215,vy:0,dashTime:0},base={x:0,y:0,zoom:1};
   const close=adaptivePilotCamera(p,base,[],w,h);assert.ok(close.zoom>1);
   const boost=adaptivePilotCamera({...p,dashTime:.2,vx:920},base,[],w,h);assert.ok(boost.zoom<1);
-  const q=fleetScreenPoint(w*.5-boost.x,h*.56-boost.y,w,h,boost.zoom);
+  const q=fleetScreenPoint(w*.5-boost.x,h*.5-boost.y,w,h,boost.zoom);
   assert.ok(q.x>w*.25&&q.x<w*.75);
   const cap=fleetCameraTarget(p,{x:590,y:-250,r:112},w,h);
   assert.equal(adaptivePilotCamera(p,cap,[],w,h),cap);

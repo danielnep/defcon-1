@@ -29,12 +29,12 @@ test('câmera abre para um grupo ou capital próxima, sem tirar o jogador do qua
  const p={x:0,y:0},base={x:0,y:0,zoom:1},size=[390,844];
  const pack=[{x:330,y:-120,r:10},{x:270,y:140,r:10}];
  const danger=combatCameraTarget(p,base,pack,null,...size,true);
- assert.ok(danger.zoom<.97&&danger.zoom>=.57);assert.ok(danger.x>0&&danger.x<150);
+ assert.ok(danger.zoom<.97&&danger.zoom>=.57);assert.equal(danger.x,p.x);assert.equal(danger.y,p.y);
  assert.equal(combatCameraTarget(p,base,[{x:1400,y:0}],null,...size,true),base);
  assert.equal(combatCameraTarget(p,base,pack,null,...size,false),base);
  const big=combatCameraTarget(p,base,[],{x:295,y:-60,radius:115},...size,true);
  assert.ok(big.zoom<.99);
- const q=fleetScreenPoint(195-big.x,844*.56-big.y,...size,big.zoom);
+ const q=fleetScreenPoint(195-big.x,844*.5-big.y,...size,big.zoom);
  assert.ok(q.x>=70&&q.x<=320&&q.y>200&&q.y<740,q);
 });
 test('destruir nave gera um efeito e não duplica derrota ou pontos',async()=>{
