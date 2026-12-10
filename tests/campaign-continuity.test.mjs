@@ -19,7 +19,7 @@ test('Contatos e objetivos não recriam o cargueiro nem a matriz sobrevivente',(
  assert.ok(Math.hypot(h.x-hostileXY[0],h.y-hostileXY[1])<10);
 });
 test('Mensageiro não teletransporta a matriz que já existe',()=>{
- const g=make(1);g.campaignScreen.ready=true;const h=spawnHostileCarrier(g),before=[h.x,h.y,h.baseX,h.baseY];
+ const g=make(1);assert.equal(g.campaignScreen,null);const h=spawnHostileCarrier(g),before=[h.x,h.y,h.baseX,h.baseY];
  g.stageTime=g.time=3;updateIntercept(g);
  assert.equal(g.interceptMission.destination,h);
  assert.deepEqual([h.x,h.y,h.baseX,h.baseY],before);

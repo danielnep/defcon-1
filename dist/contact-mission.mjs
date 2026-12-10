@@ -4,11 +4,9 @@ const sorties=[
  {at:3.4,types:['scout','scout'],label:'Caças do Vespeiro nas baias',side:1,kind:'fighters'},
  {at:7.8,types:['hunter','gunner'],label:'Reforços médios do Vespeiro',side:-1,kind:'medium'}
 ];
-const extendedSorties=[
- {...sorties[0],types:['scout','scout','scout']},
- {...sorties[1],types:['hunter','gunner','hunter']},
- {at:14.5,types:['gunner','scout','hunter','gunner'],label:'Contra-ataque do Vespeiro',side:1,kind:'counter'}
-];
+// F02: the opening is a short rescue, not three defensive rounds.
+ // Subsequent mixed wings belong to the pursuit and offensive battle.
+const extendedSorties=[{...sorties[0],types:['scout','scout','scout']}];
 export function createContactMission(extended=false){return {sorties:extended?extendedSorties:sorties,lastClearAt:null,sent:0,launchBrief:false,withdrawAt:null,secureSince:null,firstClearAt:null,raiders:[],done:false};}
 export function openingAlarmFrame(g,reduced=false){
  if(!g.contactMission||g.contactMission.done||g.state!=='playing'||!g.orbitalDock?.hp)return null;
@@ -24,13 +22,14 @@ export function updateContactSorties(g){
  const m=g.contactMission,d=g.orbitalDock,h=g.hostileCarrier;
  if(!m||!d?.hp||m.done||m.withdrawAt!==null)return;
  if(!m.launchBrief&&g.stageTime>=1.08){m.launchBrief=true;g.emit('contactLaunch');}
- const w=m.sorties[m.sent];
- if(!w)return;
+ // The last wave also reports the first clear; do not require a fictitious next wave.
  if(m.sent>0){
   if(m.raiders.some(e=>!e.dead&&e.hp>0))return;
   if(m.lastClearAt===null){m.lastClearAt=g.time;if(m.sent===1){m.firstClearAt=g.time;g.emit('contactSectorSecured');}}
   if(g.time-m.lastClearAt<1.55)return;
  }
+ const w=m.sorties[m.sent];
+ if(!w)return;
  if(g.stageTime+1e-8<w.at)return;
  if(!beforeMissionEvent(g,'contact:sortie:'+m.sent,m.sent===0?openingNotice:{source:'COMANDO ORBITAL',title:w.label,copy:'Mantenha a defesa do cargueiro. Nova ala a caminho.',tone:'alert'}))return;
  // If the mothership was already destroyed, surviving reserves enter from its last bearing.
@@ -53,7 +52,7 @@ export function settleContactMission(g){
  const m=g.contactMission,d=g.orbitalDock;
  if(!m||m.done||g.state!=='playing')return null;
  if(!d?.hp){m.done=true;return 'lost';}
- if(m.sent<m.sorties.length||d.launches<2||m.raiders.some(e=>!e.dead&&e.hp>0)||d.repair&&!d.repair.complete){
+ if(m.sent<m.sorties.length||d.launches<(g.extendedCampaign?1:2)||m.raiders.some(e=>!e.dead&&e.hp>0)||d.repair&&!d.repair.complete){
   m.secureSince=null;return null;
  }
  if(m.withdrawAt===null){
@@ -63,7 +62,7 @@ export function settleContactMission(g){
  }
  // A renewed structural breach resets the safe interval, not the carrier's retreat.
  if(m.secureSince==null)m.secureSince=g.time;
- if(g.time-m.secureSince>=2.6){m.done=true;g.emit('courierBrief');return 'clear';}
+ if(g.time-m.secureSince>=(g.extendedCampaign?1.25:2.6)){m.done=true;g.emit('courierBrief');return 'clear';}
  return null;
 }
 export function contactStatus(g){
@@ -75,7 +74,7 @@ export function contactStatus(g){
  if(d.repair&&!d.repair.complete&&m.sent>=m.sorties.length)return `${hull} · Reconstrução em curso`;
  if(m.lastClearAt!==null)return `Cargueiro protegido · Reforços chegando`;
  if(pressure)return `${hull} · Intercepte ${pressure} ${pressure===1?'invasor':'invasores'}`;
- return `${hull} · Caças lançados ${d.launches}/2`;
+ return `${hull} · Caças lançados ${d.launches}/${g.extendedCampaign?1:2}`;
 }
 
 // The objective view derives from mission state, never from translated strings.

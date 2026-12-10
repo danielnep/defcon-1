@@ -37,7 +37,7 @@ function finish(q,id){
 test('first attack, courier and siege patrol wait for their displayed warning, once per event',()=>{
  let {g,q}=gated(0);g.stageTime=5;updateContactSorties(g);assert.equal(g.contactMission.sent,0);
  finish(q,'contact:sortie:0');updateContactSorties(g);assert.equal(g.contactMission.sent,1);
- ({g,q}=gated(1));g.campaignScreen.ready=true;g.stageTime=3;updateIntercept(g);assert.equal(g.interceptMission.courier,null);
+ ({g,q}=gated(1));assert.equal(g.campaignScreen,null);g.stageTime=3;updateIntercept(g);assert.equal(g.interceptMission.courier,null);
  finish(q,'intercept:courier');updateIntercept(g);assert.ok(g.interceptMission.courier);
  ({g,q}=gated(2));g.stageTime=1;stepSiege(g);assert.equal(g.siegeMission.patrols,0);
  finish(q,'siege:patrol:0');stepSiege(g);assert.equal(g.siegeMission.patrols,1);

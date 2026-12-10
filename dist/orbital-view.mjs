@@ -40,6 +40,41 @@ export function fleetCameraTarget(pilot,carrier,w,h,enabled=true){
  return {x:pilot.x+limit((left+right)*.5-pilot.x,w*.40/zoom)*center,
          y:pilot.y+limit((top+bottom)*.5-pilot.y,h*.30/zoom)*center,zoom,framing:'capital'};
 }
+// After the first courier entrance, keep following its actual world position
+// while it is interceptable. A remote target stays on the radar: never collapse
+// to an unreadable ultra-wide camera just to include it.
+export function pursuitCameraTarget(pilot,mission,stageTime,w,h,enabled=true){
+ const courier=mission?.courier;
+ if(!enabled||!courier||courier.dead||courier.hp<=0||mission.result||w<225||h<255)return null;
+ if(!Number.isFinite(mission.sentAt)||stageTime-mission.sentAt<=4.2)return null;
+ const dx=courier.x-pilot.x,dy=courier.y-pilot.y,d=Math.hypot(dx,dy);
+ if(d>1120)return null;
+ const safeW=w*(w<560?.72:.77),safeH=h*(w<560?.56:.68);
+ const zoom=Math.max(.55,Math.min(.98,safeW/(Math.abs(dx)+90),safeH/(Math.abs(dy)+110)));
+ const blend=Math.max(.08,Math.min(.5,(1120-d)/330));
+ const shiftX=Math.max(-w*.33/zoom,Math.min(w*.33/zoom,dx*blend));
+ const shiftY=Math.max(-h*.27/zoom,Math.min(h*.27/zoom,dy*blend));
+ return {x:pilot.x+shiftX,y:pilot.y+shiftY,zoom,framing:'courier'};
+}
+export function contextualFlightCamera(pilot,base,threats,blast,w,h,enabled=true){
+ if(!enabled)return base;
+ const combat=combatCameraTarget(pilot,base,threats,blast,w,h,enabled);
+ const pilotFrame=adaptivePilotCamera(pilot,combat,threats,w,h,enabled);
+ let active=0,sx=0,sy=0;
+ for(const e of threats||[]){
+  if(!e||e.dead||e.hp<=0||e.warning>.7)continue;
+  const dx=e.x-pilot.x,dy=e.y-pilot.y;
+  if(dx*dx+dy*dy<550*550){active++;if(active<=6){sx+=dx;sy+=dy;}}
+ }
+ if(active<2)return pilotFrame;
+ // A dense pack widens even when bounding-box framing alone would stay at 1.0.
+ const combatZoom=Math.max(.68,active>=5?.74:active>=3?.83:.91);
+ const zoom=Math.min(pilotFrame.zoom,combatZoom),count=Math.min(6,active);
+ const pull=.16;
+ return {x:pilotFrame.x+Math.max(-w*.12/zoom,Math.min(w*.12/zoom,sx/count*pull)),
+         y:pilotFrame.y+Math.max(-h*.09/zoom,Math.min(h*.09/zoom,sy/count*pull)),
+         zoom,framing:base.framing||'combat'};
+}
 // Nearby combat can widen the frame without chasing remote targets or losing the pilot.
 export function combatCameraTarget(pilot,base,threats,blast,w,h,enabled=true){
  if(!enabled||w<225||h<255)return base;

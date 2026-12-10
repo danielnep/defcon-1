@@ -1,0 +1,11 @@
+✔ the first defended wave leads directly to courier alert after quick repair (1781.541321ms)
+✔ quiet flight zooms IN while combat and boost zoom OUT, never moving the physical pilot (11.415779ms)
+✔ during chase camera continues to frame courier after intro shot, never ultra-wide at long range (0.322421ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6595.726454

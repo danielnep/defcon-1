@@ -14,15 +14,16 @@ test('pedras quebram em pedaços opacos que só desvanecem depois de espalhar',(
 });
 test('Contato ganha mais uma ala real e Cerco tem três bloqueios com combate obrigatório',()=>{
  let g=make(0);for(const t of [5,9,11,16,19]){g.time=g.stageTime=t;updateContactSorties(g);for(const e of g.contactMission.raiders)e.dead=true;}
- assert.equal(g.contactMission.sent,3); assert.ok(g.contactMission.raiders.length>=9);
+ assert.equal(g.contactMission.sent,1); assert.ok(g.contactMission.raiders.length>=3);
  g=make(2);g.stageTime=1;assert.equal(g.siegeMission.gates.length,3);
  stepSiege(g);let gate=g.siegeMission.gates[0];Object.assign(g.player,{x:gate.x,y:gate.y});
  assert.equal(siegeGate(g),null);stepSiege(g);assert.equal(g.siegeMission.crossed,0);
  for(const e of g.enemies)e.dead=true;
  assert.equal(siegeGate(g),gate);stepSiege(g);assert.equal(g.siegeMission.crossed,1);
 });
-test('Interceptação, Ruptura e Núcleo têm esquadrões antes do objetivo principal',()=>{
- for(const stage of [1,3,4]){
+test('Mensageiro parte sem guarda intermediária; Ruptura e Núcleo têm escolta própria',()=>{
+ const opening=make(1);assert.equal(opening.campaignScreen,null);
+ for(const stage of [3,4]){
   const g=make(stage);g.update(1/30);assert.ok(g.campaignScreen&&!g.campaignScreen.ready);
   assert.equal(g.boss,null);assert.equal(g.interceptMission?.courier??null,null);
   for(let i=0;i<125;i++)g.update(1/60);

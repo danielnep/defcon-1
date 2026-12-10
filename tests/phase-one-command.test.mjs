@@ -4,7 +4,7 @@ import {Game} from '../dist/engine.mjs';
 import {updateIntercept,settleIntercept,stepInterceptCommand} from '../dist/intercept-mission.mjs';
 import {damageDock,updateDock,damageWing,wingTarget} from '../dist/orbital-defense.mjs';
 import {hitHostileCarrier} from '../dist/hostile-carrier.mjs';
-const make=()=>{const g=new Game({stage:1,orbitalIntro:true,campaignObjectives:true,extendedCampaign:true,random:()=>.51});g.campaignScreen.ready=true;g.stageTime=g.time=3;updateIntercept(g);return g;};
+const make=()=>{const g=new Game({stage:1,orbitalIntro:true,campaignObjectives:true,extendedCampaign:true,random:()=>.51});assert.equal(g.campaignScreen,null);g.stageTime=g.time=3;updateIntercept(g);return g;};
 const wait=g=>{g.time+=10;return stepInterceptCommand(g,null);};
 const clear=g=>{for(const e of g.enemies){e.dead=true;e.hp=0;}};
 test('delivered report does not end run and deploys stronger fighter response than intercepted report',()=>{

@@ -9,7 +9,7 @@ test('a abertura tem uma ação de cada vez, com condição e progresso explíci
  g.stageTime=2;assert.equal(contactFocus(g).key,'protect');
  m.sent=1;m.raiders=[{id:'one',x:g.orbitalDock.x+10,y:g.orbitalDock.y-60,hp:8,warning:0}];
  const f=contactFocus(g);assert.equal(f.key,'intercept');assert.match(f.detail,/1 hostil/);
- assert.equal(f.wave,'1/3');
+ assert.equal(f.wave,'1/1');
  g.player.x=2000;assert.equal(contactFocus(g).key,'return');
  g.player.x=0;m.raiders[0].dead=true;m.lastClearAt=g.time;
  assert.equal(contactFocus(g).key,'reforming');m.withdrawAt=g.time;

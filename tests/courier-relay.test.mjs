@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Game} from '../dist/engine.mjs';
 import {updateIntercept,moveCourier,moveCourierRelay,settleIntercept} from '../dist/intercept-mission.mjs';
-const make=()=>{const g=new Game({stage:1,orbitalIntro:true,campaignObjectives:true,extendedCampaign:true,random:()=>.51});g.campaignScreen.ready=true;g.stageTime=g.time=3;updateIntercept(g);return g;};
+const make=()=>{const g=new Game({stage:1,orbitalIntro:true,campaignObjectives:true,extendedCampaign:true,random:()=>.51});assert.equal(g.campaignScreen,null);g.stageTime=g.time=3;updateIntercept(g);return g;};
 test('extended messenger has a finite route with lateral deviations and leaves the carrier coordinates alone',()=>{
  const g=make(),m=g.interceptMission,c=m.courier,h=m.destination;
  assert.equal(m.route.length,2);

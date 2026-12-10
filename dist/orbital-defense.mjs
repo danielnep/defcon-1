@@ -60,14 +60,14 @@ function updateReconstruction(game,d,dt){
   }
   if(b.target!==null)claimed.add(b.target);
   const r=repair.regions[b.target],tx=r?.x??b.homeX,ty=r?.y??b.homeY;
-  const dx=tx-b.x,dy=ty-b.y,dist=Math.hypot(dx,dy),speed=21;
+  const dx=tx-b.x,dy=ty-b.y,dist=Math.hypot(dx,dy),speed=game.extendedCampaign&&game.stage===0?35:21;
   if(dist>.15){
    const step=Math.min(dist,speed*dt);b.x+=dx/dist*step;b.y+=dy/dist*step;
    b.angle=Math.atan2(dy,dx);b.phase+=step*.54;
   }else if(r&&r.remaining>0){
    // Welding feedback and actual repair share the same active state.
    b.working=d.hit<=0;
-   if(b.working){const amount=Math.min(r.remaining,dt*.92,d.maxHp-d.hp);r.remaining-=amount;d.hp+=amount;}
+   if(b.working){const rate=game.extendedCampaign&&game.stage===0?3.4:.92;const amount=Math.min(r.remaining,dt*rate,d.maxHp-d.hp);r.remaining-=amount;d.hp+=amount;}
   }
  }
  if(d.maxHp-d.hp<1e-5){

@@ -157,7 +157,9 @@ export class Game{
     return {...this.entryPoint(angle,margin),arrival:margin>=100?'outside':margin>=0?'edge':'visible'};
   }
   createCampaignScreen(escape=false){
-    if(!this.extendedCampaign||escape)return null;
+    // Stage 1 starts the courier pursuit immediately after the rescued opening.
+    // The old intermediate guard screen postponed the messenger until another fight.
+    if(!this.extendedCampaign||escape||this.stage===1)return null;
     const plans={
       1:{title:'Escolta avançada do Mensageiro',types:['scout','hunter','hunter'],loot:'capacitor',value:25},
       3:{title:'Quebre a escolta do Vespeiro',types:['hunter','gunner','scout','hunter'],loot:'coolant',value:1},

@@ -74,10 +74,9 @@ click('pause');click('exit');assert.ok(!elements.get('menu').classes.has('hidden
 assert.equal(activeGame.stage,1);assert.equal(activeGame.progression.xp,checkpointXP);
 activeGame.stageTime=3;advance(1);assert.equal(activeGame.interceptMission.courier,null);
 activeGame.player.invul=999;
-for(let i=0;i<900&&!activeGame.campaignScreen.launched;i++)advance(1,false);
-assert.ok(activeGame.campaignScreen.launched);
-for(const e of activeGame.campaignScreen.guards)e.dead=true;
-advance(1);assert.equal(activeGame.interceptMission.courier,null);
+// Fase 02: the messenger is presented directly after the first saved rescue.
+assert.equal(activeGame.campaignScreen,null);
+assert.equal(activeGame.interceptMission.courier,null);
 for(let i=0;i<900&&!activeGame.interceptMission.courier;i++)advance(1,false);
 assert.ok(activeGame.interceptMission.courier);
 const {courier:msg,destination:receiver}=activeGame.interceptMission;assert.ok(receiver);Object.assign(msg,{x:receiver.x,y:receiver.y,warning:0});advance(1);

@@ -38,12 +38,13 @@ test('no repair or new shield in legacy modes; state survives the first transiti
 
 test('a structural impact stops the welding animation as well as actual repair',()=>{
  const g=make(),d=g.orbitalDock;
- tick(g,9);assert.ok(d.repair.robots.some(b=>b.working));
+ tick(g,5);assert.ok(d.repair.robots.some(b=>b.working));
  damageDock(g,d.field+5,{x:d.x+d.r,y:d.y});
  const hp=d.hp;tick(g,.1);
  assert.equal(d.hp,hp);
  assert.ok(d.repair.robots.every(b=>!b.working));
- tick(g,.4);assert.ok(d.repair.robots.some(b=>b.working));assert.ok(d.hp>hp);
+ let resumed=false;for(let i=0;i<45&&d.hp<=hp;i++){tick(g,.1);resumed ||= d.repair.robots.some(b=>b.working);}
+ assert.ok(resumed,'robots resume only after traveling to the new wound');assert.ok(d.hp>hp);
 });
 
 test('new structural damage during withdrawal requires a fresh uninterrupted safety interval',()=>{
@@ -56,7 +57,7 @@ test('new structural damage during withdrawal requires a fresh uninterrupted saf
  assert.equal(settleContactMission(g),null);
  for(let i=0;i<900&&d.hp<d.maxHp;i++){tick(g,1/60);assert.equal(settleContactMission(g),null);}
  assert.equal(d.hp,d.maxHp);assert.equal(m.withdrawAt,withdrawal);
- tick(g,2.5);assert.equal(settleContactMission(g),null);
- tick(g,.11);assert.equal(settleContactMission(g),'clear');
+ tick(g,1.1);assert.equal(settleContactMission(g),null);
+ tick(g,.2);assert.equal(settleContactMission(g),'clear');
  assert.equal(g.events.filter(e=>e.type==='contactClear').length,1);
 });
