@@ -1,0 +1,16 @@
+warning: [options] bootstrap class path not set in conjunction with -source 8
+Note: android/src/FlightActivity.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+1 warning
+jar signed.
+
+Warning:
+The signer's certificate is self-signed.
+defcon-1.apk sha256=9d3c4cb7a83512a5ecdb739788fb6928865e33fa5df8ef4d33c8b891e904c8a5
+defcon-1.aab sha256=f3cc4f9c61aaad9f1597d74b936ad5b510bc873d7b36d1a7eb02fb8c6fc54ae5
+APK: assinatura e certificado conferidos
+AAB: assinatura e certificado conferidos
+APK: package/versionCode/targetSdk conferidos
+PASS: verificação estática de ambos os artefatos; QA visual, 16 KB e aceite Play permanecem gates separados.
+EMBEDDED_RUNTIME_MATCH 80 b3cd7d4dd9c032dd5b18dd0a0601d2979a771600
+BUILD_VALIDATED b3cd7d4dd9c032dd5b18dd0a0601d2979a771600

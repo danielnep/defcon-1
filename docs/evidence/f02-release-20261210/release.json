@@ -1,0 +1,18 @@
+{
+  "webRevision": "ef7d68163fc7194ce031f76e23cd0b9dc78de983",
+  "androidRevision": "b3cd7d4dd9c032dd5b18dd0a0601d2979a771600",
+  "sharedDistTree": "d2b83f1fd3698fe72b54a3c342209a1c292bab36",
+  "versionCode": 6,
+  "versionName": "0.6",
+  "package": "tech.hzsys.defcon1.staging",
+  "targetSdk": 36,
+  "apkUrl": "https://defcon-1.hzsys.tech/defcon-1.apk?v=0.6",
+  "apkSha256": "9d3c4cb7a83512a5ecdb739788fb6928865e33fa5df8ef4d33c8b891e904c8a5",
+  "aabSha256": "f3cc4f9c61aaad9f1597d74b936ad5b510bc873d7b36d1a7eb02fb8c6fc54ae5",
+  "certificateSha256": "8cd47b8f31b830c351cb9b664597113ed0ab6b6603e06bfb3da71a10697bb45e",
+  "apkBytes": 5757087,
+  "webRollback": "13c0cb5d85266b31cf9e871788bcb8f6ccc6c491",
+  "physicalAndroidTest": false,
+  "playStorePublished": false,
+  "authorization": "Daniel: publicar o que estiver pronto; disponibilizar APK de teste com correções."
+}
