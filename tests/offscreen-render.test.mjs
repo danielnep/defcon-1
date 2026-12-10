@@ -25,3 +25,15 @@ test('offscreen mining laser skips strokes but a crossing laser keeps both strok
  calls.length=0;g.rockLaser.beams[0]={x:-2000,y:0,tx:2000,ty:0,until:1.1,owner:'player'};
  r.drawRockLaser(g);assert.equal(calls.filter(c=>c[0]==='stroke').length,2);
 });
+
+test('chain lightning skips offscreen shadows but preserves crossing and edge segments',()=>{
+ const {r,calls}=fixture(.5,40);r.effects=true;
+ const far={x:-3000,y:-3000,tx:-2800,ty:-2800,life:.1,total:.2};
+ const crossing={x:-3000,y:0,tx:3000,ty:0,life:.1,total:.2};
+ r.drawChainLinks({chainLinks:[far]});assert.equal(calls.length,0);
+ r.drawChainLinks({chainLinks:[crossing]});assert.equal(calls.filter(c=>c[0]==='stroke').length,1);
+ calls.length=0;
+ const x=r.camera.x+(r.w/2+20)/r.camera.zoom-r.sceneShiftX;
+ r.drawChainLinks({chainLinks:[{x,y:0,tx:x,ty:40,life:.1,total:.2}]});
+ assert.equal(calls.filter(c=>c[0]==='stroke').length,1);
+});

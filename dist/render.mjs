@@ -805,6 +805,18 @@ export class Renderer{
   for(const b of system.beams){const a=this.pos(b.x,b.y),z=this.pos(b.tx,b.ty);if(!this.visibleSegment(a,z,8))continue;c.globalAlpha=Math.min(1,(b.until-game.time)/ROCK_LASER.beamLife);c.strokeStyle=b.owner==='player'?'#91f8c9':'#ffd4a0';c.lineWidth=3;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(z.x,z.y);c.stroke();c.lineWidth=1;c.strokeStyle='#f2fff5';c.stroke();}
   c.restore();
  }
+ drawChainLinks(game){
+  const c=this.c,padding=(this.effects?40:4)/Math.max(.01,this.camera.zoom)+2;
+  for(const link of game.chainLinks){
+   const a=this.pos(link.x,link.y),b=this.pos(link.tx,link.ty);
+   const bend={x:(a.x+b.x)*.5+9,y:(a.y+b.y)*.5-7};
+   // Screen-space margin covers the glow and both parts of the zigzag.
+   if(!this.visibleSegment(a,bend,padding)&&!this.visibleSegment(bend,b,padding))continue;
+   c.save();c.globalAlpha=link.life/link.total;c.strokeStyle='#ffdf96';c.lineWidth=this.effects?2:1;
+   if(this.effects){c.globalCompositeOperation='lighter';c.shadowColor='#ffc66f';c.shadowBlur=8;}
+   c.beginPath();c.moveTo(a.x,a.y);c.lineTo(bend.x,bend.y);c.lineTo(b.x,b.y);c.stroke();c.restore();
+  }
+ }
  draw(game,dt=1/60){
   dt=game?.state==='paused'?0:clamp(dt,0,.05);this.time+=dt;const c=this.c,oldX=this.camera.x,oldY=this.camera.y;c.setTransform(this.dpr,0,0,this.dpr,0,0);if(game){const reducedMotion=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
    const departure=courierCameraTarget(game.player,game.interceptMission,game.stageTime,this.w,this.h,!reducedMotion);
@@ -845,7 +857,7 @@ export class Renderer{
   if(game.boss&&game.boss.hp>0){const b=game.boss,s=this.pos(b.x,b.y);if(this.visible(s,150)){this.glow(s.x,s.y,110,'enemy',.5);c.save();c.translate(s.x,s.y);c.rotate(b.angle);this.ship(c,39,'boss',b.hit,b.variant?.geometry);c.restore();for(const side of [-1,1]){c.save();const mount=turretMount(b,side),point=this.pos(mount.x,mount.y);const ray=game.beams.find(beam=>beam.side===side);c.translate(point.x,point.y);c.rotate(ray?.angle??Math.atan2(p.y-mount.y,p.x-mount.x));this.ship(c,9,'gunner',b.hit);c.restore();}c.save();c.translate(s.x,s.y);c.lineWidth=.8;circle(c,0,0,54,null,'#ff725437');c.restore();}this.threat(b,p);}
   if(game.state!=='dead'){const s=this.pos(p.x,p.y);this.glow(s.x,s.y,p.overloadTime>0?65:45,p.overloadTime>0?'gold':'player',p.overloadTime>0?.5:p.dashTime>0?.7:.16);c.save();c.translate(s.x,s.y);if(game.playerLaunch&&game.time<.78){const t=clamp(game.time/.78,0,1),size=.34+.66*t;c.scale(size,size);}c.rotate(p.angle);this.shieldFilm(p,game.ship?.kind||'player');
     c.save();c.scale(1,1-Math.abs(p.turnRate)*.022);this.ship(c,14,game.ship?.kind||'player');drawHullAvaria(c,14,game.ship?.kind||'player',p,this.hullShape);this.reactionJets(14,p);c.restore();this.barrelLight(game,p);c.restore();c.save();c.globalAlpha=.45;c.strokeStyle='#a4eaff';c.lineWidth=.8;const fx=Math.cos(p.angle),fy=Math.sin(p.angle);c.beginPath();c.moveTo(s.x+fx*45-fy*3,s.y+fy*45+fx*3);c.lineTo(s.x+fx*49,s.y+fy*49);c.lineTo(s.x+fx*45+fy*3,s.y+fy*45-fx*3);c.stroke();c.restore();}
-  for(const link of game.chainLinks){const a=this.pos(link.x,link.y),b=this.pos(link.tx,link.ty);c.save();c.globalAlpha=link.life/link.total;c.strokeStyle='#ffdf96';c.lineWidth=this.effects?2:1;if(this.effects){c.globalCompositeOperation='lighter';c.shadowColor='#ffc66f';c.shadowBlur=8;}c.beginPath();c.moveTo(a.x,a.y);c.lineTo((a.x+b.x)*.5+9,(a.y+b.y)*.5-7);c.lineTo(b.x,b.y);c.stroke();c.restore();}
+  this.drawChainLinks(game);
   if(game.state==='dead'&&Number.isFinite(game.implosionAge))drawImplosion(this,game,game.implosionAge,reduced);
   this.shipDestruction.draw(this,game,dt,reduced);
   this.drawRockLaser(game);this.contactBursts.draw(this,game,reduced,this.visual.impacts/100);
