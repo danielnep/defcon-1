@@ -1,0 +1,92 @@
+{
+  "project": "DEFCON1",
+  "task": "F02-18 objective/HUD regression",
+  "baseline_revision": "79d4e591ac753089b5ebd8cdc1ea4b7881efb6c0",
+  "candidate_revision": "9d3c40620e5117a48b273fb82382af7905eec38f",
+  "scenario": "paired-frame-cost seed 51; objective/HUD geometry in separate browser fixture",
+  "seed": 51,
+  "viewport": "430x820",
+  "environment": "Chromium headless, VPS, paired Canvas draw CPU submission; not physical mobile FPS",
+  "references": [
+    {
+      "path": "docs/evidence/f02-objective-hud-20261210/baseline-requirements.md",
+      "sha256": "a3dfa56bdbf992e3343ea3fc410c390e4bd749b325dd7ad08b749631a4b9e1c4"
+    }
+  ],
+  "budget": {
+    "p95_ms_max": 16.7,
+    "p99_ms_max": 25,
+    "allowed_p95_regression_pct": 10,
+    "notes": "provisional engineering comparison budget, not owner-approved FPS target"
+  },
+  "tests": [
+    {
+      "name": "436 tests",
+      "passed": true,
+      "evidence": {
+        "path": "docs/evidence/f02-objective-hud-20261210/unit-final.log",
+        "sha256": "6c4dda1ca551d0222e4f84e0dcfa9b62c893b6068233770cf441c07fdee7c1f9"
+      }
+    },
+    {
+      "name": "app smoke",
+      "passed": true,
+      "evidence": {
+        "path": "docs/evidence/f02-objective-hud-20261210/smoke-final.log",
+        "sha256": "3a785b0d04bc272b5af333560856afa58450de9b4cc8441a9d211cc80f6808e2"
+      }
+    },
+    {
+      "name": "40 HUD/direction cases",
+      "passed": true,
+      "evidence": {
+        "path": "docs/evidence/f02-objective-hud-20261210/browser-final.log",
+        "sha256": "18c3b59439c48c76f092bdfc0e9b3f47452686bcd8c44b1e45ec3ca35e6797df"
+      }
+    },
+    {
+      "name": "offline reload",
+      "passed": true,
+      "evidence": {
+        "path": "docs/evidence/f02-objective-hud-20261210/offline-final.log",
+        "sha256": "b4cb29bda567c2972aeac8b75e483c5e7aebfe293aff370727e3226105d09b1d"
+      }
+    }
+  ],
+  "visual_review": {
+    "passed": false,
+    "reviewer": "implementer",
+    "notes": "May inspected screenshots; independent/owner acceptance not obtained. Physical device not tested.",
+    "evidence": {
+      "path": "docs/evidence/f02-objective-hud-20261210/after/430-north.png",
+      "sha256": "bd7232ecbf2a1df35463da993592f396dcda4001fc81f4860e21ac5c27c83d08"
+    }
+  },
+  "publish_authorized": false,
+  "baseline": {
+    "seed": 51,
+    "viewport": "430x820",
+    "environment": "Chromium headless, VPS, paired Canvas draw CPU submission; not physical mobile FPS",
+    "p95_ms": 14.299999713897705,
+    "p99_ms": 17.300000190734863,
+    "evidence": [
+      {
+        "path": "docs/evidence/f02-objective-hud-20261210/paired-final.log",
+        "sha256": "2467d9d69c7da0bcf0598b09c2ebea0eaa7af2542554f276bb89477a40457264"
+      }
+    ]
+  },
+  "candidate": {
+    "seed": 51,
+    "viewport": "430x820",
+    "environment": "Chromium headless, VPS, paired Canvas draw CPU submission; not physical mobile FPS",
+    "p95_ms": 14.599999904632568,
+    "p99_ms": 20.600000381469727,
+    "evidence": [
+      {
+        "path": "docs/evidence/f02-objective-hud-20261210/paired-final.log",
+        "sha256": "2467d9d69c7da0bcf0598b09c2ebea0eaa7af2542554f276bb89477a40457264"
+      }
+    ]
+  }
+}

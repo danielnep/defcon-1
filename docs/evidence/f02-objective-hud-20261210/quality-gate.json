@@ -1,0 +1,9 @@
+{
+  "evidence_gate": "blocked",
+  "publication": "blocked",
+  "errors": [
+    "visual review incomplete",
+    "no independent/owner review declared"
+  ],
+  "notice": "Completeness and hash check only; not a playtest or authenticated approval."
+}
