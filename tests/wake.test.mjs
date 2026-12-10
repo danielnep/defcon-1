@@ -10,9 +10,9 @@ test('player wake starts at each actual aft port and retains older headings thro
  const r={effects:true,wakePaths:[[],[]],trail:points=>paths.push(points)};
  Renderer.prototype.playerWake.call(r,p,'player',14);
  assert.equal(paths.length,2);
- near(paths[0][0].x,103.78);near(paths[1][0].x,96.22);near(paths[0][0].y,186);near(paths[1][0].y,186);
- near(paths[0][1].x,66);near(paths[1][1].x,66);
- near(paths[0][1].y,176.22);near(paths[1][1].y,183.78);
+ near(paths[0][0].x,105.376);near(paths[1][0].x,94.624);near(paths[0][0].y,190.48);near(paths[1][0].y,190.48);
+ near(paths[0][1].x,70.48);near(paths[1][1].x,70.48);
+ near(paths[0][1].y,174.624);near(paths[1][1].y,185.376);
  for(const kind of ['player','lancer','cyclone','bastion'])assert.notDeepEqual(aftWake(p,kind,14,-1),aftWake(p,kind,14,1));
 });
 test('Voo Livre stays a no-enemy scene while combat still spawns opponents',()=>{
@@ -29,6 +29,7 @@ test('player exhaust wake uses fewer historical samples without moving the nozzl
   const paths=[];const r={effects:true,budget:{quality},wakePaths:[[],[]],trail:points=>paths.push(points)};
   Renderer.prototype.playerWake.call(r,p,'player',14);
   assert.equal(paths.length,2);assert.ok(paths.every(x=>x.length===expected));
-  near(paths[0][0].x,86);near(paths[1][0].x,86);
+  near(paths[0][0].x,90.48);near(paths[1][0].x,90.48);
+  near(paths[0][0].y,194.624);near(paths[1][0].y,205.376);
  }
 });

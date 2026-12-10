@@ -1,11 +1,13 @@
 const palettes={lancer:['#d9d4ef','#cdb3ff'],cyclone:['#e5d5c3','#ffcb87'],bastion:['#c4ded7','#81ffd8'],player:['#d9e8f0','#80e8ff'],assault:['#bdcedf','#9ef2ff'],scout:['#ffd7aa','#ff8863'],hunter:['#eed3bb','#ff975f'],gunner:['#81778b','#ff756b'],tank:['#a3949b','#ffc27d'],boss:['#9c8f9d','#ff7866'],interceptor:['#b4a9cb','#cfb2ff'],guardian:['#b0c7c7','#81ffd8']};
 const path=(c,points,fill,stroke)=>{c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.stroke();}};
+export const pilotHullScale=kind=>kind==='player'?.80:1;
 const aftPorts={
- player:[-1,.27],'earth-wing':[-.82,.50],lancer:[-1.065,.105],cyclone:[-.955,.27],bastion:[-.985,.32],boss:[-1.05,.68],
+ player:[-.85,.48],'earth-wing':[-.82,.50],lancer:[-1.065,.105],cyclone:[-.955,.27],bastion:[-.985,.32],boss:[-1.05,.68],
 };
 export function aftNozzle(kind,size,side,turnRate=0){
  const [rear,span]=aftPorts[kind]||[-.99,.27];
- return [rear*size,side*span*size*(1-Math.abs(turnRate)*.022)];
+ const scale=pilotHullScale(kind);
+ return [rear*size*scale,side*span*size*scale*(1-Math.abs(turnRate)*.022)];
 }
 export function aftWake(point,kind,size,side,out={}){
  const [x,y]=aftNozzle(kind,size,side,point.turnRate);
@@ -20,7 +22,13 @@ export const DELTA_CLASSES=Object.freeze({
  hunter:[1.19,.83,-.94],gunner:[.98,1.02,-.91],tank:[.94,1.04,-1.02],
  interceptor:[1.15,.72,-.76],guardian:[.95,.88,-.85]
 });
+// F02-20: two compact terrestrial Vanguarda silhouettes. Front +X, local origin preserved.
+const VANGUARDA_OUTLINES=Object.freeze({
+ arco:[[.80,-.27],[.64,-.51],[.27,-.72],[-.36,-.83],[-.77,-.72],[-.85,-.55],[-.85,-.36],[-.57,-.22],[-.57,.22],[-.85,.36],[-.85,.55],[-.77,.72],[-.36,.83],[.27,.72],[.64,.51],[.80,.27]],
+ delta:[[.80,-.27],[.53,-.49],[.08,-.78],[-.50,-.85],[-.85,-.59],[-.85,-.36],[-.57,-.22],[-.57,.22],[-.85,.36],[-.85,.59],[-.50,.85],[.08,.78],[.53,.49],[.80,.27]]
+});
 export function deltaOutline(kind,variant='arco'){
+ if(kind==='player')return (VANGUARDA_OUTLINES[variant]||VANGUARDA_OUTLINES.arco).map(p=>p.map(v=>v*pilotHullScale(kind)));
  const [nose,span,sweep]=DELTA_CLASSES[kind]||DELTA_CLASSES.player;
  const wing=span*(variant==='delta'?1:.92);
  return [[nose,0],[.43,-.19],[sweep,-wing],[-.68,-.39],[-1.10,-.32],[-.91,0],[-1.10,.32],[-.68,.39],[sweep,wing],[.43,.19]];
@@ -36,7 +44,7 @@ export function drawHullAvaria(c,size,kind,p,variant='arco'){
  const wing=span*(variant==='delta'?1:.92);
  c.save();c.scale(size,size);c.beginPath();
  deltaOutline(kind,variant).forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
- c.closePath();c.clip();c.lineJoin='bevel';c.lineCap='round';
+ c.closePath();c.clip();c.scale(pilotHullScale(kind),pilotHullScale(kind));c.lineJoin='bevel';c.lineCap='round';
  // Both wings and the rear fuselage share the existing delta outline.
  // Each scar grows progressively; no additional hitbox, ring or timed gameplay state.
  const scars=[
@@ -102,43 +110,36 @@ function drawDelta(c,kind,size,hit,geometry,hullShape){
 }
 // Vanguarda: light belongs to the hardware, not to the outside contour.
 function drawVanguarda(c,size,hit,variant){
- const outline=deltaOutline('player',variant),wing=.82*(variant==='delta'?1:.92);
- c.save();c.scale(size,size);c.lineJoin='bevel';c.lineCap='butt';
- const ceramic=c.createLinearGradient(-.48,-wing,.32,wing);
- ceramic.addColorStop(0,'#eff5ff');ceramic.addColorStop(.34,'#aabbd0');ceramic.addColorStop(.58,'#687e9b');ceramic.addColorStop(1,'#344e6e');
- path(c,outline,hit>0?'#f0f9ff':ceramic);
- c.save();
- c.clip();
+ const scale=pilotHullScale('player'),outline=VANGUARDA_OUTLINES[variant]||VANGUARDA_OUTLINES.arco;
+ c.save();c.scale(size*scale,size*scale);c.lineJoin='bevel';c.lineCap='butt';
+ const hull=c.createLinearGradient(0,-.85,0,.85);
+ hull.addColorStop(0,'#edf4fc');hull.addColorStop(.35,'#aebed0');hull.addColorStop(.62,'#788da3');hull.addColorStop(1,'#3c506a');
+ path(c,outline,hit>0?'#f0f9ff':hull);
+ c.save();c.clip();
+ // Short integrated wing shoulders and armored twin drive housings.
  for(const side of [-1,1]){
-  const lit=side<0;
-  path(c,[[.47,side*.18],[-.77,side*wing],[-.65,side*.40],[-.21,side*.26]],lit?'#a5bed616':'#151c3d55');
-  const vent=c.createLinearGradient(-.72,0,.24,0);
-  vent.addColorStop(0,'#0c1427');vent.addColorStop(1,'#354d6c');
-  path(c,[[.27,side*.26],[-.64,side*(wing-.105)],[-.61,side*.47],[-.10,side*.27]],vent);
-  c.strokeStyle=lit?'#e5f6ff89':'#98b4dc75';c.lineWidth=.018;
-  c.beginPath();c.moveTo(.55,side*.145);c.lineTo(.22,side*.22);c.lineTo(-.59,side*(wing-.095));c.stroke();
-  c.strokeStyle='#1c2d4a';c.lineWidth=.020;c.beginPath();c.moveTo(-.08,side*.30);c.lineTo(-.20,side*.24);c.lineTo(-.49,side*.26);c.stroke();
-  if(size>=50){
-   c.fillStyle=lit?'#c0d6eb':'#96a7cc';for(let i=0;i<3;i++)c.fillRect(-.53+i*.064,side*.42-.008,.034,.016);
-  }
-  c.strokeStyle=lit?'#84dcff78':'#aaa3ff72';c.lineWidth=.027;
-  c.beginPath();c.moveTo(-.47,side*.50);c.lineTo(-.28,side*.39);c.stroke();
+  const y=side;
+  path(c,[[.59,y*.31],[.16,y*.57],[-.48,y*.72],[-.72,y*.60],[-.72,y*.35],[-.15,y*.28]],side<0?'#91a7be':'#4d627c');
+  path(c,[[.12,y*.37],[-.62,y*.40],[-.73,y*.58],[-.45,y*.64],[.04,y*.54]],'#24364d');
+  c.strokeStyle='#dcecf7a0';c.lineWidth=.035;c.beginPath();c.moveTo(.45,y*.34);c.lineTo(.04,y*.62);c.lineTo(-.44,y*.71);c.stroke();
+  c.fillStyle='#172b41';c.fillRect(.49,y*.34-.075,.27,.15);
+  c.fillStyle='#b7e7f6';c.fillRect(.68,y*.34-.032,.09,.064);
+  const [x,py]=aftNozzle('player',1/scale,side);
+  path(c,[[x,py-.12],[x+.27,py-.14],[x+.37,py],[x+.27,py+.14],[x,py+.12]],'#15273d');
+  c.fillStyle='#c9f5ff';c.fillRect(x-.025,py-.065,.11,.13);
  }
- const nose=c.createLinearGradient(-.43,0,1.24,0);
- nose.addColorStop(0,'#2a3955');nose.addColorStop(.48,'#778aa5');nose.addColorStop(1,'#e6f1fc');
- path(c,[[1.24,0],[.24,-.14],[-.42,-.12],[-.72,0],[-.42,.12],[.24,.14]],nose);
- const glass=c.createLinearGradient(-.19,-.08,.39,.08);
- glass.addColorStop(0,'#101a31');glass.addColorStop(.62,'#1e5270');glass.addColorStop(1,'#8abed7');
- path(c,[[.44,0],[.12,-.095],[-.25,-.077],[-.36,0],[-.25,.077],[.12,.095]],glass);
- c.fillStyle='#a0eeff';c.fillRect(.03,-.022,.12,.044);
+ const armor=c.createLinearGradient(-.55,0,.8,0);
+ armor.addColorStop(0,'#32445e');armor.addColorStop(.42,'#9eafc0');armor.addColorStop(1,'#e7eef6');
+ path(c,[[.80,-.22],[.58,-.33],[-.35,-.29],[-.56,-.17],[-.56,.17],[-.35,.29],[.58,.33],[.80,.22]],armor);
+ const glass=c.createLinearGradient(-.20,-.18,.44,.18);
+ glass.addColorStop(0,'#172840');glass.addColorStop(.7,'#40748d');glass.addColorStop(1,'#a2d9e9');
+ path(c,[[.43,-.16],[.29,-.24],[-.12,-.22],[-.24,-.13],[-.24,.13],[-.12,.22],[.29,.24],[.43,.16]],'#192b40');
+ path(c,[[.36,-.12],[.25,-.17],[-.10,-.16],[-.17,-.08],[-.17,.08],[-.10,.16],[.25,.17],[.36,.12]],glass);
+ c.fillStyle='#e0f7ff';c.fillRect(.19,-.055,.09,.11);
  c.restore();
- for(const side of [-1,1]){
-  const [x,y]=aftNozzle('player',1,side);
-  path(c,[[x-.073,y-.075],[x+.23,y-.085],[x+.34,y],[x+.23,y+.085],[x-.073,y+.075]],'#17233a');
-  const light=c.createRadialGradient(x,y,0,x,y,.19);
-  light.addColorStop(0,side<0?'#91f3ffc9':'#b3aeffd0');light.addColorStop(1,'#768dff00');
-  c.fillStyle=light;c.fillRect(x-.19,y-.19,.38,.38);
-  c.fillStyle='#e8faff';c.fillRect(x-.034,y-.046,.085,.092);
+ for(const side of [-1,1]){const [x,y]=aftNozzle('player',1/scale,side);
+  const light=c.createRadialGradient(x,y,0,x,y,.19);light.addColorStop(0,side<0?'#91f3ffc9':'#b3aeffd0');light.addColorStop(1,'#768dff00');c.fillStyle=light;c.fillRect(x-.19,y-.19,.38,.38);
+  c.fillStyle=side<0?'#b8f5ff':'#c1bcff';c.fillRect(x-.025,y-.065,.09,.13);
  }
  c.restore();
 }
@@ -290,7 +291,7 @@ export function drawEnemyCraft(c,size,kind,hit=0,geometry='rail'){
 export function salvoLight(kind,muzzle,level=1,overload=false){
  if(!(muzzle>0))return null;
  const n=Math.max(1,Math.min(3,level|0));
- const ports=kind==='lancer'?[[16.8,0]]:kind==='cyclone'?[[13.3,0]]:kind==='bastion'?[[10.8,-7],[10.8,7]]:[[12.5,-5.6],[12.5,5.6]];
+ const ports=kind==='lancer'?[[16.8,0]]:kind==='cyclone'?[[13.3,0]]:kind==='bastion'?[[10.8,-7],[10.8,7]]:kind==='player'?[[10.5,-4.76],[10.5,4.76]].map(p=>p.map(v=>v*pilotHullScale(kind))):[[12.5,-5.6],[12.5,5.6]];
  const [,accent]=palettes[kind]||palettes.player;
  const pulse=Math.min(1,muzzle/.08);
  return {ports,alpha:pulse*pulse,length:(overload?15:8)+n*1.8,accent:overload?'#ffd497':accent};

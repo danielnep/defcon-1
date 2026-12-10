@@ -17,7 +17,7 @@ import {visualSettings} from './orbital-style.mjs';
 import {createGpuSky} from './gpu-sky.mjs';
 import {TAU,clamp,dist} from './engine.mjs';
 import {shipSpec} from './fleet.mjs';
-import {drawCraft,drawEnemyCraft,drawPilotReadability,aftNozzle,aftWake,salvoLight,drawHullAvaria} from './craft.mjs';
+import {drawCraft,drawEnemyCraft,drawPilotReadability,pilotHullScale,aftNozzle,aftWake,salvoLight,drawHullAvaria} from './craft.mjs';
 import {drawScenicRock} from './rock-art.mjs';
 import {STAR_PLANES,ROCK_PLANES,starTrail,repeatTile} from './scenery.mjs';
 import {earthTexture,earthDisc,drawEarthAndMoon,drawMoon} from './earth.mjs';
@@ -425,8 +425,8 @@ export class Renderer{
   }
   c.restore();
  }
- reactionJets(size,p){
-  const c=this.c,retro=p.retroLevel||0,lateral=p.rcsLevel||0;
+ reactionJets(size,p,kind){
+  const c=this.c,retro=p.retroLevel||0,lateral=p.rcsLevel||0,anchor=size*pilotHullScale(kind);
   if(retro<.08&&Math.abs(lateral)<.08)return;
   c.save();
   const plume=(x,y,dx,dy)=>{
@@ -438,11 +438,11 @@ export class Renderer{
   };
   // Exhaust points away from the impulse. Axial reverse and lateral correction are distinct.
   if(retro>=.08)for(const side of [-1,1]){
-   const n=size*(.20+.50*retro);plume(size*.12,side*size*.49,n,0);
+   const n=size*(.20+.50*retro);plume(anchor*.12,side*anchor*.49,n,0);
   }
   if(Math.abs(lateral)>=.08){
    const side=Math.sign(lateral),n=size*(.20+.47*Math.abs(lateral));
-   plume(-size*.12,side*size*.67,0,side*n);
+   plume(-anchor*.12,side*anchor*.67,0,side*n);
   }
   c.restore();
  }
@@ -883,7 +883,7 @@ export class Renderer{
   }
   if(game.boss&&game.boss.hp>0){const b=game.boss,s=this.pos(b.x,b.y);if(this.visible(s,150)){this.glow(s.x,s.y,110,'enemy',.5);c.save();c.translate(s.x,s.y);c.rotate(b.angle);this.ship(c,39,'boss',b.hit,b.variant?.geometry);c.restore();for(const side of [-1,1]){c.save();const mount=turretMount(b,side),point=this.pos(mount.x,mount.y);const ray=game.beams.find(beam=>beam.side===side);c.translate(point.x,point.y);c.rotate(ray?.angle??Math.atan2(p.y-mount.y,p.x-mount.x));this.ship(c,9,'gunner',b.hit);c.restore();}c.save();c.translate(s.x,s.y);c.lineWidth=.8;circle(c,0,0,54,null,'#ff725437');c.restore();}this.threat(b,p);}
   if(game.state!=='dead'){const s=this.pos(p.x,p.y);this.glow(s.x,s.y,p.overloadTime>0?65:45,p.overloadTime>0?'gold':'player',p.overloadTime>0?.5:p.dashTime>0?.7:.16);c.save();c.translate(s.x,s.y);if(game.playerLaunch&&game.time<.78){const t=clamp(game.time/.78,0,1),size=.34+.66*t;c.scale(size,size);}c.rotate(p.angle);this.shieldFilm(p,game.ship?.kind||'player');
-    c.save();c.scale(1,1-Math.abs(p.turnRate)*.022);drawPilotReadability(c,14,game.ship?.kind||'player',this.camera.zoom,this.hullShape);this.ship(c,14,game.ship?.kind||'player');drawHullAvaria(c,14,game.ship?.kind||'player',p,this.hullShape);this.reactionJets(14,p);c.restore();this.barrelLight(game,p);c.restore();c.save();c.globalAlpha=.45;c.strokeStyle='#a4eaff';c.lineWidth=.8;const fx=Math.cos(p.angle),fy=Math.sin(p.angle);c.beginPath();c.moveTo(s.x+fx*45-fy*3,s.y+fy*45+fx*3);c.lineTo(s.x+fx*49,s.y+fy*49);c.lineTo(s.x+fx*45+fy*3,s.y+fy*45-fx*3);c.stroke();c.restore();}
+    c.save();c.scale(1,1-Math.abs(p.turnRate)*.022);drawPilotReadability(c,14,game.ship?.kind||'player',this.camera.zoom,this.hullShape);this.ship(c,14,game.ship?.kind||'player');drawHullAvaria(c,14,game.ship?.kind||'player',p,this.hullShape);this.reactionJets(14,p,game.ship?.kind||'player');c.restore();this.barrelLight(game,p);c.restore();c.save();c.globalAlpha=.45;c.strokeStyle='#a4eaff';c.lineWidth=.8;const fx=Math.cos(p.angle),fy=Math.sin(p.angle);c.beginPath();c.moveTo(s.x+fx*45-fy*3,s.y+fy*45+fx*3);c.lineTo(s.x+fx*49,s.y+fy*49);c.lineTo(s.x+fx*45+fy*3,s.y+fy*45-fx*3);c.stroke();c.restore();}
   this.drawChainLinks(game);
   if(game.state==='dead'&&Number.isFinite(game.implosionAge))drawImplosion(this,game,game.implosionAge,reduced);
   this.shipDestruction.draw(this,game,dt,reduced);
