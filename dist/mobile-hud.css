@@ -246,3 +246,32 @@ html[data-layout="mobile"] #hud #minimap-expand{min-height:44px}
   width:61px;max-width:61px;
  }
 }
+
+/* Mission radio must occupy a dedicated lane, not the absolute-positioned
+   hull/mission/evolution instrument stack. Keep the steering surface clear. */
+html[data-layout="mobile"] #hud #mission-card{
+ position:absolute;left:50%;right:auto;top:calc(var(--safe-top) + 9px);
+ transform:translateX(-50%);margin:0;padding:6px 9px;
+ width:min(264px,calc(100vw - 32px));max-width:none;
+ border:1px solid #88a9d568;border-left:2px solid var(--signal);
+ border-radius:5px;background:#0b1426e8;z-index:4;
+ text-align:left;box-shadow:0 4px 14px #02071380;
+}
+@media(orientation:landscape) and (max-height:490px){
+ html[data-layout="mobile"] #hud #mission-card{
+  width:min(230px,calc(100vw - 430px));top:calc(var(--safe-top) + 49px);
+ }
+}
+@media(orientation:portrait){
+ html[data-layout="mobile"] #hud #mission-card{
+  top:auto;bottom:calc(var(--safe-bottom) + 14px);width:min(245px,calc(100vw - 40px));
+ }
+ html[data-layout="mobile"] #hud:has(#mission-card:not([hidden])) #hint.control-brief{visibility:hidden}
+}
+
+@media(orientation:landscape) and (max-height:490px) and (max-width:760px){
+ html[data-layout="mobile"] #hud #mission-card{
+  top:auto;bottom:calc(var(--safe-bottom) + 10px);width:min(245px,calc(100vw - 40px));
+ }
+ html[data-layout="mobile"] #hud:has(#mission-card:not([hidden])) #hint.control-brief{visibility:hidden}
+}

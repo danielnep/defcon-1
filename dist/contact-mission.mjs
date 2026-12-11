@@ -21,7 +21,7 @@ export function openingAlarmFrame(g,reduced=false){
 export function updateContactSorties(g){
  const m=g.contactMission,d=g.orbitalDock,h=g.hostileCarrier;
  if(!m||!d?.hp||m.done||m.withdrawAt!==null)return;
- if(!m.launchBrief&&g.stageTime>=1.08){m.launchBrief=true;g.emit('contactLaunch');}
+ if(!m.launchBrief&&g.stageTime>=.2){m.launchBrief=true;g.emit('contactLaunch');}
  // The last wave also reports the first clear; do not require a fictitious next wave.
  if(m.sent>0){
   if(m.raiders.some(e=>!e.dead&&e.hp>0))return;

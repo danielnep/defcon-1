@@ -1,3 +1,4 @@
+import {interceptVector} from './aim-solution.mjs';
 import {beforeMissionEvent} from './mission-notices.mjs';
 import {CableLauncher} from './hangar-arsenal.mjs';
 import {createSiege,stepSiege,decodeSiegeRoute} from './siege-mission.mjs';
@@ -139,13 +140,18 @@ export class Game{
   }
   setSteer(turn){this.steering=clamp(turn,-1,1);this.input={x:0,y:0};}
   forwardTarget(){
-    const p=this.player,fx=Math.cos(p.angle),fy=Math.sin(p.angle);let target=null,best=720;
+    const p=this.player,fx=Math.cos(p.angle),fy=Math.sin(p.angle);let target=null,best=720,guide=null,nearest=720;
+    const velocity=this.ship.weapon==='rail'?PILOT_SHOT_SPEED.rail:p.overloadTime>0?PILOT_SHOT_SPEED.overload:PILOT_SHOT_SPEED.standard;
     for(const e of [...this.enemies,...(this.boss?[this.boss]:[]),...hiveFleet(this),...this.bombs.filter(b=>!b.primed).map(b=>({...b,r:b.bodyR||9,hp:1,warning:0,id:'grenade'}))]){
       if(e.dead||e.hp<=0||e.warning>0)continue;
-      const dx=e.x-p.x,dy=e.y-p.y,along=dx*fx+dy*fy;
+      const distance=Math.hypot(e.x-p.x,e.y-p.y);if(distance>720)continue;
+      const lead=interceptVector(p,e,velocity,this.flight.inherit);if(!lead)continue;
+      const dx=lead.x,dy=lead.y,along=dx*fx+dy*fy;
       const across=Math.abs(dx*fy-dy*fx);
       if(along>p.r&&along<best&&across<=e.r+9+along*.035){target=e;best=along;}
+      if(distance<nearest){nearest=distance;guide={x:p.x+dx,y:p.y+dy,targetX:e.x,targetY:e.y};}
     }
+    this.aimGuide=guide;
     return target;
   }
   pause(){if(this.state==='playing'){this.state='paused';this.setInput(0,0);return true;}return false;}

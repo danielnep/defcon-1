@@ -39,5 +39,5 @@ export class MissionNotices {
 export function beforeMissionEvent(game,id,notice){
  return !game.extendedCampaign||!game.missionNoticeReady||game.missionNoticeReady(id,notice);
 }
-export const openingNotice=Object.freeze({source:'ALERTA VERMELHO',title:'A Terra conta com esta baia',copy:'Mire o caça na direção dos invasores. Os canhões disparam quando você alinha.',tone:'alert'});
+export const openingNotice=Object.freeze({source:'ALERTA VERMELHO',title:'Defenda o cargueiro',copy:'Alinhe o caça. Disparo automático.',tone:'alert'});
 export const courierNotice=Object.freeze({source:'CENTRAL DE INTELIGÊNCIA',title:'Mensageiro prestes a partir',copy:'Prepare a interceptação. Siga o sinal âmbar no radar.',tone:'intel'});
