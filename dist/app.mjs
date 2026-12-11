@@ -1,3 +1,4 @@
+import {radarContacts,radarObjectiveText,drawTacticalRadar} from './tactical-radar.mjs';
 import {FrameRetention} from './frame-retention.mjs';
 import {hudText,hudProperty,hudDataset,hudStyle,hudClass} from './hud-presentation.mjs';
 import {MissionNotices,openingNotice,courierNotice} from './mission-notices.mjs';
@@ -13,7 +14,7 @@ import {snapshotSuperReward} from './super-reward.mjs';
 import {battleReadout} from './battle-readout.mjs';
 import {contactFocus,contactThreat} from './contact-mission.mjs';
 import {orderOrbitalWing,wingAllocation} from './orbital-defense.mjs';
-import {orbitalEye,projectRadarContact,activeObjectiveCourier} from './orbital-view.mjs';
+import {orbitalEye,activeObjectiveCourier} from './orbital-view.mjs';
 import {LocalPerformance} from './local-performance.mjs';
 import {surveyNames,surveyRoute,surveyOrbitSites} from './solar.mjs';
 import {FLEET,shipSpec,normalizeFleet,hullHandling} from './fleet.mjs';
@@ -33,7 +34,8 @@ import {FLIGHT_MODULES,moduleSpec} from './solo-variant.mjs';
 import {visualSettings,visualControls,visualCards} from './orbital-style.mjs';
 const $=id=>document.getElementById(id), STORAGE='defcon1-edition2016', pad=n=>String(Math.floor(n)).padStart(6,'0'), clock=n=>`${String(Math.floor(n/60)).padStart(2,'0')}:${String(Math.floor(n%60)).padStart(2,'0')}`;
 const layoutChoice=new URLSearchParams(globalThis.location?.search||'').get('layout');
-const touchLayout=()=>layoutChoice==='mobile'||(layoutChoice!=='desktop'&&typeof matchMedia==='function'&&matchMedia('(pointer: coarse), (max-width: 700px)').matches);
+// Mobile is the product layout. Explicit desktop remains a diagnostic path only.
+const touchLayout=()=>layoutChoice!=='desktop';
 function syncLayout(){if(document.documentElement?.dataset)document.documentElement.dataset.layout=touchLayout()?'mobile':'desktop';}
 syncLayout();
 const defaults={cores:0,upgrades:{hull:0,cannon:0,pulse:0,magnet:0},records:{},achievements:[],sound:true,musicVolume:80,fxVolume:90,effects:true,tutorial:false,controls:'joystick',controlsVersion:0,difficulty:'pilot',checkpoint:null,reserveEnabled:false,seenLessons:[],flightModule:'standard',anomaly:false,mapAnomalies:true};
@@ -333,9 +335,9 @@ let wingMapTick=-Infinity,wingMapGame=null;
 function updateWingConsole(g){
  const panel=$('wing-console'),mini=$('orbital-minimap'),range=$('wing-balance'),recall=$('wing-recall'),count=$('wing-count'),map=$('wing-map'),dock=g.orbitalDock;
  if(!panel||!mini||!range||!recall||!count||!map)return;
- hudProperty(mini,'hidden',!dock);hudProperty(panel,'hidden',g.mode!=='campaign'||!dock);
+ hudProperty(mini,'hidden',false);hudProperty(panel,'hidden',g.mode!=='campaign'||!dock);
  if(!mini.hidden)syncOrbitButton();
- if(!dock)return;
+ if(dock){
  const state=wingAllocation(dock.wings.filter(w=>!w.dead).length,dock.wingAttack,dock.wingRecall);
  const status=dock.hp<=0?'BAIA INATIVA':dock.wingRecall?'REAGRUPANDO':`${state.guard} D · ${state.strike} A`;
  hudText(count,status);
@@ -350,10 +352,11 @@ function updateWingConsole(g){
  if(range.getAttribute?.('aria-valuetext')!==valueLabel)range.setAttribute('aria-valuetext',valueLabel);
  const disabled=dock.hp<=0;hudProperty(range,'disabled',disabled);hudProperty(recall,'disabled',disabled);
  const pressed=String(dock.wingRecall);if(recall.getAttribute?.('aria-pressed')!==pressed)recall.setAttribute('aria-pressed',pressed);
+ }
  if(wingMapGame===g&&g.time-wingMapTick<.10)return;
  wingMapTick=g.time;wingMapGame=g;
  const c=map.getContext?.('2d');if(!c)return;
- const w=map.width,h=map.height,host=g.hostileCarrier,pilot=g.player,tracked=trackAnomaly(g.playerAnomalies,pilot),signal=$('radar-anomaly');
+ const w=map.width,h=map.height,pilot=g.player,tracked=trackAnomaly(g.playerAnomalies,pilot),signal=$('radar-anomaly');
  if(signal){
   hudProperty(signal,'hidden',!tracked);
   const brief=tracked?ANOMALY_SIGNAL[tracked.field.kind]:null;
@@ -361,75 +364,26 @@ function updateWingConsole(g){
   hudText(signal,text);
   if(brief)hudStyle(signal,'color',brief.color);
  }
- // Keep room around the pilot while extending the outer sweep for distant targets.
- const loc=p=>projectRadarContact(p,pilot,w,h);
- const mark=(p,shape,r,color)=>{const q=loc(p),{x,y}=q;c.fillStyle=color;c.strokeStyle=color;c.lineWidth=2.5;c.beginPath();
-  if(q.out){c.save();c.translate(x,y);c.rotate(q.angle);c.moveTo(9,-4);c.lineTo(14,0);c.lineTo(9,4);c.stroke();c.restore();c.beginPath();}
-  if(shape==='orbit'){c.arc(x,y,r,0,Math.PI*2);c.stroke();c.beginPath();c.arc(x,y,2,0,Math.PI*2);c.fill();return;}
-  if(shape==='ally'){c.roundRect(x-r,y-r*.45,r*2,r*.9,2);c.stroke();c.fillRect(x-r*.6,y-1,r*1.2,2);return;}
-  if(shape==='hostile'){c.moveTo(x-r,y);c.lineTo(x,y-r*.65);c.lineTo(x+r,y);c.lineTo(x,y+r*.65);c.closePath();c.stroke();return;}
-  if(shape==='courier'){
-   c.moveTo(x-r*.85,y-r*.56);c.lineTo(x+r*.67,y);c.lineTo(x-r*.85,y+r*.56);
-   c.moveTo(x-r*.20,y-r*.56);c.lineTo(x+r*1.18,y);c.lineTo(x-r*.20,y+r*.56);c.stroke();return;
-  }
-  if(shape==='carrier'){
-   c.moveTo(x-r,y-r*.62);c.lineTo(x+r*.65,y-r*.62);c.lineTo(x+r,y);
-   c.lineTo(x+r*.65,y+r*.62);c.lineTo(x-r,y+r*.62);c.closePath();c.stroke();
-   c.moveTo(x-r*.60,y);c.lineTo(x+r*.60,y);c.stroke();return;
-  }
-  if(shape==='objective'){
-   for(const dx of [-1,1])for(const dy of [-1,1]){
-    c.moveTo(x+dx*r,y+dy*(r-6));c.lineTo(x+dx*r,y+dy*r);c.lineTo(x+dx*(r-6),y+dy*r);
-   }
-   c.stroke();return;
-  }
-  if(shape==='hazard'){c.lineWidth=2.15;c.moveTo(x,y-r);c.lineTo(x+r,y);c.lineTo(x,y+r);c.lineTo(x-r,y);c.closePath();c.stroke();return;}
-  c.arc(x,y,r,0,Math.PI*2);c.fill();
- };
- c.clearRect(0,0,w,h);
- const cx=w*.5,cy=h*.5;
- c.strokeStyle='#75bcf56d';c.lineWidth=1.5;
- for(const r of [30,59,88]){c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.stroke();}
- c.strokeStyle='#8fc9ff8a';c.beginPath();
- for(let i=0;i<12;i++){const a=i*Math.PI/6,cs=Math.cos(a),sn=Math.sin(a),r=i%3===0?80:84;c.moveTo(cx+cs*r,cy+sn*r);c.lineTo(cx+cs*88,cy+sn*88);}
- for(const x of [9,w-9]){c.moveTo(x,cy-6);c.lineTo(x,cy+6);}
- c.stroke();
- mark(orbitalEye,'orbit',9,'#82bfff');
- const t=loc(orbitalEye),left=t.x>w-82;c.font='700 20px monospace';c.textAlign=left?'right':'left';
- c.strokeStyle='#080e19';c.lineWidth=4;c.fillStyle='#e0eeff';
- const labelX=t.x+(left?-12:12),labelY=Math.max(17,Math.min(h-5,t.y+5));
- c.strokeText('TERRA',labelX,labelY);c.fillText('TERRA',labelX,labelY);
- mark(dock,'ally',11,dock.hp>0?'#78d8fa':'#8194a6');if(host&&!host.dead)mark(host,'carrier',11,g.interceptMission?.destination===host?'#ff9bbd':'#f6a9dc');
- const groups=new Map();
- let singles=0;
- for(const e of g.enemies){if(e.dead||e.hp<=0)continue;
-  if(e.interceptCourier)continue;
-  if(e.openingRaider){mark(e,'hostile',8,'#ffb49b');continue;}
-  if(!(e.hiveWing||e.squad)){if(singles<14&&!loc(e).out){mark(e,'hostile',5,'#f5acd8');singles++;}continue;}const key=e.squad?.id||(e.orbitalRaider?'raiders':'hostile');if(!groups.has(key)&&groups.size>=8)continue;const cell=groups.get(key)||{x:0,y:0,n:0};cell.x+=e.x;cell.y+=e.y;cell.n++;groups.set(key,cell);}
- for(const cell of groups.values())mark({x:cell.x/cell.n,y:cell.y/cell.n},'hostile',Math.min(6,2.5+cell.n*.5),'#eda9d4');
- for(const wing of dock.wings)mark(wing,'ally',5,wing.assignment==='strike'?'#c7baff':'#88f2ed');
  const courier=activeObjectiveCourier(g.interceptMission);
  const atlasName=g.mode==='flight'?surveyRoute(pilot.x,pilot.y,surveyed,g.time).next?.name:null;
  const atlasTarget=atlasName?surveyOrbitSites(g.time).find(s=>s.name===atlasName):null;
- const objective=atlasTarget||contactThreat(g)||siegeGate(g) || ruptureTarget(g) || (courier&&!courier.dead&&courier.hp>0?courier:null)
-  || (g.contactMission&&dock.hp>0?dock:null) || (g.boss?.hp>0?g.boss:null);
- if(tracked)mark(tracked.field,'hazard',8,ANOMALY_SIGNAL[tracked.field.kind].color);
- if(objective)mark(objective,'objective',13,'#fff396');
- if(atlasTarget){
-  const q=loc(atlasTarget),left=q.x>w*.55;
-  c.font='700 17px monospace';c.textAlign=left?'right':'left';c.strokeStyle='#080e19';c.fillStyle='#fff396';c.lineWidth=4;
-  const tx=q.x+(left?-17:17),ty=Math.max(17,Math.min(h-7,q.y+19));
-  c.strokeText(atlasTarget.name.toUpperCase(),tx,ty);c.fillText(atlasTarget.name.toUpperCase(),tx,ty);
- }
- if(courier&&!courier.dead&&courier.hp>0){
-  mark(courier,'courier',9,'#ffd08b');
-  const target=loc(courier),toLeft=target.x>w*.51;
-  c.textAlign=toLeft?'right':'left';c.font='bold 13px monospace';c.fillStyle='#ffd28f';c.strokeStyle='#0c101b';c.lineWidth=4;
-  const x=target.x+(toLeft?-13:13),y=Math.max(17,Math.min(h-9,target.y+(target.y<h*.55?17:-12)));
-  c.strokeText('MENSAGEIRO',x,y);c.fillText('MENSAGEIRO',x,y);
- }
- const q=loc(pilot);c.save();c.translate(q.x,q.y);c.rotate(pilot.angle||0);c.fillStyle='#fff';c.beginPath();c.moveTo(13,0);c.lineTo(-8,-7);c.lineTo(-4,0);c.lineTo(-8,7);c.closePath();c.fill();c.restore();
+ const objective=atlasTarget||contactThreat(g)||siegeGate(g)||ruptureTarget(g)||courier||(g.contactMission&&dock?.hp>0?dock:null)||(g.boss?.hp>0?g.boss:null);
+ const hazard=tracked?{field:tracked.field,color:ANOMALY_SIGNAL[tracked.field.kind].color}:null;
+ const contacts=radarContacts(g,{objective,courier,hazard,earth:(dock||g.mode==='flight')?orbitalEye:null});
+ hudText($('radar-target'),radarObjectiveText(pilot,objective));
+ drawTacticalRadar(c,w,h,pilot,contacts,g.time);
 }
+let wingIdleTimer;
+const wingPointers=new Set();
+function wakeWingControl(){
+ const panel=$('wing-console');if(!panel)return;
+ panel.classList.add('is-engaged');clearTimeout(wingIdleTimer);
+ if(!wingPointers.size)wingIdleTimer=setTimeout(()=>panel.classList.remove('is-engaged'),1900);
+}
+$('wing-console')?.addEventListener('pointerdown',e=>{wingPointers.add(e.pointerId);wakeWingControl();});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,e=>{if(wingPointers.delete(e.pointerId))wakeWingControl();});
+window.addEventListener('blur',()=>{if(wingPointers.size){wingPointers.clear();wakeWingControl();}});
+for(const type of ['input','change','focusin'])$('wing-console')?.addEventListener(type,wakeWingControl);
 $('wing-balance')?.addEventListener('input',e=>{if(game&&orderOrbitalWing(game,'split',Number(e.target.value)))updateWingConsole(game);});
 function recallWing(){if(game&&orderOrbitalWing(game,'recall'))updateWingConsole(game);}
 function nudgeWing(delta){
@@ -495,11 +449,11 @@ function refreshObjectiveHud(){
  const active=game&&(activeObjectiveCourier(game.interceptMission)||game.hostileCarrier?.hp>0||game.boss?.hp>0);
  if(!active){renderer.objectiveHudRects=[];objectiveHudAt=-Infinity;return;}
  const now=performance.now();if(now-objectiveHudAt<150)return;objectiveHudAt=now;
- const ids=['flight-telemetry','flight-mission','evolution-hud','battle-readout','orbital-minimap','wing-console','mission-card','mobile-wave-indicator','pulse','dash','cable-kit','power','power-next','pause','field-manual','flight-engage','desktop-commands','shield-alert'];
+ const ids=['flight-telemetry','flight-mission','evolution-hud','battle-readout','orbital-minimap','wing-console','mission-card','mobile-wave-indicator','pulse','dash','cable-kit','power','power-next','pause','field-manual','flight-engage','desktop-commands','shield-alert','banner','evolution-toast','hint','overload-hud'];
  renderer.objectiveHudRects=ids.map(id=>$(id)?.getBoundingClientRect?.()).filter(r=>r&&r.width>0&&r.height>0)
   .map(r=>({left:r.left-4,right:r.right+4,top:r.top-4,bottom:r.bottom+4}));
 }
-function updateHUD(){if(!game)return;updateKeyboardReadout(game);updateBattleReadout(game);const engage=$('flight-engage');hudProperty(engage,'hidden',!game.flightAwaiting||game.state!=='playing');if(game.flightAwaiting)hudText(engage,game.flightAwaiting==='launch'?'↑ INICIAR VOO':'↑ RETOMAR VOO');const kit=$('cable-kit');if(kit){hudProperty(kit,'hidden',game.arsenal!=='cable');hudProperty(kit,'disabled',game.cable.ready>game.time||game.cable.active?.phase==='launch');hudText(kit.querySelector('small'),game.cable.active?.phase==='hold'?'Lançar':game.cable.ready>game.time?'Recarga':'Engatar');}updateWingConsole(game);if(game.mode==="flight")updateSurvey();const count=powerCount(game);hudProperty($('power-box'),'hidden',!count);if(count){const power=powers[game.powerSlot%count];hudText($('power'),power[1]+' · '+(game.powerReady>game.time?Math.ceil(game.powerReady-game.time)+'s':'F'));hudProperty($('power'),'disabled',game.powerReady>game.time);hudProperty($('power-next'),'hidden',count<2);}const p=game.player;hudStyle($('hp-bar'),'width',`${p.hp/p.maxHp*100}%`);hudStyle($('hp-bar'),'background',p.hp/p.maxHp<.3?'linear-gradient(90deg,#ff557c,#ffd0d9)':'linear-gradient(90deg,#986dec,#e4d5ff)');hudStyle($('shield-bar'),'width',`${p.shield/p.maxShield*100}%`);hudText($('shield-num'),`${Math.ceil(p.shield)} / ${p.maxShield}`);hudClass($('shield-field'),'low',p.shield/p.maxShield<.28);hudText($('hp-num'),`${Math.ceil(p.hp)} / ${p.maxHp}`);hudText($('score'),pad(game.score));hudText($('combo'),game.multiplier>1?`×${game.multiplier} / ${game.combo} EM SEQUÊNCIA`:'');const level=game.mode==='endless'?5-Math.min(4,Math.floor(game.time/38)):5-game.stage;hudText($('defcon'),game.mode==='flight'?'VOO LIVRE':game.mode==='duel'?'DUELO':`DEFCON ${level}`);hudText($('sector-name'),game.mode==='flight'?'ESPAÇO ABERTO':game.mode==='duel'?'COMBATE OFFLINE':game.mode==='endless'?'ESPAÇO SEM FIM':game.sector.name);presentObjective(game.mode==='flight'?'':game.mode==='duel'?(game.duelRival?`Oponente: ${game.duelRival.pilot}`:'Oponente a caminho.'):game.campaignScreen?.ready===false?game.campaignScreen.title+' · '+(game.campaignScreen.guards.filter(e=>!e.dead&&e.hp>0).length||'a caminho'):game.contactMission?'':game.interceptMission?interceptStatus(game):game.siegeMission?siegeStatus(game):game.ruptureMission?ruptureStatus(game):game.coreMission?coreStatus(game):game.boss?'Torres travam a mira antes do laser. Desvie.':game.mode==='endless'?`${game.nearMisses} desvios por pouco`:`${game.stageKills} / ${game.sector.goal} alvos neutralizados`);hudText($('timer'),clock(game.time));hudText($('kills'),`${game.nearMisses} DESVIOS / ${game.cores} ◇ PLASMA`);hudText($('kill-total'),game.kills);hudText($('kill-record'),`RECORDE ${Math.max(game.kills,data.killRecords.total)}`);for(const tier of [1,2,3])hudText($('kill-tier-'+tier),`N${tier} · ${game.killsByTier[tier]}`);hudText($('speed'),p.dashTime>0?'IMPULSO ATIVO':game.braking?(p.vx*Math.cos(p.angle)+p.vy*Math.sin(p.angle)<0?'RECUO ATIVO':'RETROPROPULSORES ATIVOS'):Math.abs(p.trimLevel)>.50?'DERIVA':p.targetId?'ALVO À FRENTE':p.invul>0?'PROTEÇÃO ATIVA':'VOO CONTÍNUO');hudClass($('boss-hud'),'hidden',!game.boss);hudClass($('hud'),'boss-active',!!game.boss);if(game.boss){hudStyle($('boss-bar'),'width',`${game.boss.hp/game.boss.maxHp*100}%`);hudText($('boss-name'),game.boss.name);hudText($('boss-phase'),game.boss.phase);hudText($('boss-percent'),`${Math.ceil(game.boss.hp/game.boss.maxHp*100)}%`);}
+function updateHUD(){if(!game)return;updateKeyboardReadout(game);updateBattleReadout(game);const engage=$('flight-engage');hudProperty(engage,'hidden',!game.flightAwaiting||game.state!=='playing');if(game.flightAwaiting)hudText(engage,game.flightAwaiting==='launch'?'↑ INICIAR VOO':'↑ RETOMAR VOO');const kit=$('cable-kit');if(kit){hudProperty(kit,'hidden',game.arsenal!=='cable');hudProperty(kit,'disabled',game.cable.ready>game.time||game.cable.active?.phase==='launch');hudText(kit.querySelector('small'),game.cable.active?.phase==='hold'?'Lançar':game.cable.ready>game.time?'Recarga':'Engatar');}updateWingConsole(game);if(game.mode==="flight")updateSurvey();const count=powerCount(game);hudProperty($('power-box'),'hidden',!count);if(count){const power=powers[game.powerSlot%count];hudText($('power'),power[1]+(game.powerReady>game.time?' · '+Math.ceil(game.powerReady-game.time)+'s':touchLayout()?'':' · F'));hudProperty($('power'),'disabled',game.powerReady>game.time);hudProperty($('power-next'),'hidden',count<2);}const p=game.player;hudStyle($('hp-bar'),'width',`${p.hp/p.maxHp*100}%`);hudStyle($('hp-bar'),'background',p.hp/p.maxHp<.3?'linear-gradient(90deg,#ff557c,#ffd0d9)':'linear-gradient(90deg,#986dec,#e4d5ff)');hudStyle($('shield-bar'),'width',`${p.shield/p.maxShield*100}%`);hudText($('shield-num'),`${Math.ceil(p.shield)} / ${p.maxShield}`);hudClass($('shield-field'),'low',p.shield/p.maxShield<.28);hudText($('hp-num'),`${Math.ceil(p.hp)} / ${p.maxHp}`);hudText($('score'),pad(game.score));hudText($('combo'),game.multiplier>1?`×${game.multiplier} / ${game.combo} EM SEQUÊNCIA`:'');const level=game.mode==='endless'?5-Math.min(4,Math.floor(game.time/38)):5-game.stage;hudText($('defcon'),game.mode==='flight'?'VOO LIVRE':game.mode==='duel'?'DUELO':`DEFCON ${level}`);hudText($('sector-name'),game.mode==='flight'?'ESPAÇO ABERTO':game.mode==='duel'?'COMBATE OFFLINE':game.mode==='endless'?'ESPAÇO SEM FIM':game.sector.name);presentObjective(game.mode==='flight'?'':game.mode==='duel'?(game.duelRival?`Oponente: ${game.duelRival.pilot}`:'Oponente a caminho.'):game.campaignScreen?.ready===false?game.campaignScreen.title+' · '+(game.campaignScreen.guards.filter(e=>!e.dead&&e.hp>0).length||'a caminho'):game.contactMission?'':game.interceptMission?interceptStatus(game):game.siegeMission?siegeStatus(game):game.ruptureMission?ruptureStatus(game):game.coreMission?coreStatus(game):game.boss?'Torres travam a mira antes do laser. Desvie.':game.mode==='endless'?`${game.nearMisses} desvios por pouco`:`${game.stageKills} / ${game.sector.goal} alvos neutralizados`);hudText($('timer'),clock(game.time));hudText($('kills'),`${game.nearMisses} DESVIOS / ${game.cores} ◇ PLASMA`);hudText($('kill-total'),game.kills);hudText($('kill-record'),`RECORDE ${Math.max(game.kills,data.killRecords.total)}`);for(const tier of [1,2,3])hudText($('kill-tier-'+tier),`N${tier} · ${game.killsByTier[tier]}`);hudText($('speed'),p.dashTime>0?'IMPULSO ATIVO':game.braking?(p.vx*Math.cos(p.angle)+p.vy*Math.sin(p.angle)<0?'RECUO ATIVO':'RETROPROPULSORES ATIVOS'):Math.abs(p.trimLevel)>.50?'DERIVA':p.targetId?'ALVO À FRENTE':p.invul>0?'PROTEÇÃO ATIVA':'VOO CONTÍNUO');hudClass($('boss-hud'),'hidden',!game.boss);hudClass($('hud'),'boss-active',!!game.boss);if(game.boss){hudStyle($('boss-bar'),'width',`${game.boss.hp/game.boss.maxHp*100}%`);hudText($('boss-name'),game.boss.name);hudText($('boss-phase'),game.boss.phase);hudText($('boss-percent'),`${Math.ceil(game.boss.hp/game.boss.maxHp*100)}%`);}
   for(const [id,cd,max]of[['pulse',p.pulseCd,game.pulseMax],['dash',p.dashCd,game.dashMax]]){const button=$(id);hudProperty(button,'disabled',cd>0||game.state!=='playing');hudText(button.querySelector('small'),cd>0?`${cd.toFixed(1)}s`:'Pronto');hudStyle(button.querySelector('.cooldown'),'height',`${cd/max*100}%`);}
   hudDataset($('combat-strip'),'phase','field');
   hudText($('reserve-status'),!game.reserveEnabled?'SEM RESERVA':p.reserveUsed?'RESERVA CONSUMIDA':'RESERVA PRONTA');hudClass($('reserve-status'),'spent',!game.reserveEnabled||p.reserveUsed);
@@ -527,7 +481,7 @@ function processEvents(){
     if(e.type==='cable:attach'||e.type==='cable:launch')audio.effect(e.type==='cable:attach'?'pickup':'pulse');
     if(e.type==='rock:break')renderer.rockFragments.accept(e);
     if(e.type==='rockLaser:acquired')renderer.floating(game.player.x,game.player.y-30,'LASER ANTI-ASTEROIDE','#b8ffe1');
-    if(e.type==='powerUnlocked'){const power=powers[e.slot];notifyEvolution({level:e.slot+1,key:'power',name:power[1],copy:power[2]+' Use F ou toque no botão da habilidade.'});}
+    if(e.type==='powerUnlocked'){const power=powers[e.slot];notifyEvolution({level:e.slot+1,key:'power',name:power[1],copy:power[2]+(touchLayout()?' Toque na habilidade.':' Use F para ativar.')});}
     else if(e.type==='evolution'){audio.effect('sector');queueLesson(e.key==='pulse'&&e.level===2?'pulseAdvanced':e.key,{...e,key:e.key==='pulse'&&e.level===2?'pulseAdvanced':e.key});}
     else if(e.type==='enemyDiscovered'){queueLesson(e.enemyType);if(e.tier>1)queueLesson('superior');if(e.weapon)queueLesson(e.weapon+'Pattern',{priority:true});if(e.carrier)queueLesson('capacitor');}else if(e.type==='merit')notifyEvolution(e);else if(e.type==='escortLost')notifyEvolution({key:'assault',name:'Vórtex abatida',copy:'Reconstrução em 22 segundos. Confira o indicador.'});else if(e.type==='escortRestored')notifyEvolution({key:'assault',name:'Vórtex reconstruída',copy:'Sua escolta voltou ao combate.'});else if(e.type==='guardianReady'&&!e.charges)queueLesson('guardian');
     else if(e.type==='superReward'){audio.effect('sector');notifyEvolution({key:'superReward',name:e.name,copy:e.detail+' · '+e.seconds+'s'});}
@@ -631,7 +585,7 @@ for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('brake-cont
 $('space').addEventListener('pointerdown',e=>{
  if(!game||game.state!=='playing'||stick)return;
  audio.init();tapAssist=null;
- const mobile=touchLayout()&&(e.pointerType!=='mouse'||layoutChoice==='mobile'),control=mobile?data.controls:'sides';
+ const mobile=touchLayout(),control=mobile?data.controls:'sides';
  stick={id:e.pointerId,x:e.clientX,y:e.clientY,pilot:mobile?startTouchPilot(control,e.clientX,e.clientY,innerWidth,performance.now()):null};
  $('space').setPointerCapture?.(e.pointerId);
  const j=$('joystick');j.style.display=control==='joystick'&&stick.pilot.zone!==0?'block':'none';j.style.left=`${e.clientX-JOYSTICK_SIZE/2}px`;j.style.top=`${e.clientY-JOYSTICK_SIZE/2}px`;j.firstElementChild.style.transform='translate(0,0)';
