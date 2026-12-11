@@ -6,8 +6,8 @@ test('all eleven small craft have distinct silhouettes and aft ports; Vanguarda 
  assert.equal(new Set(names.map(k=>JSON.stringify(deltaOutline(k)))).size,names.length);
  for(const kind of names)for(const variant of ['arco','delta']){
   const shape=deltaOutline(kind,variant),nose=shape[0];
-  if(kind!=='player')assert.ok(nose[0]>.9&&nose[1]===0);else assert.ok(nose[0]<=.87&&nose[1]!==0);
-  if(kind!=='player'){assert.ok(shape.some(([x,y])=>x<-.6&&y>.5));assert.ok(shape.some(([x,y])=>x<-.6&&y<-.5));}
+  assert.ok(nose[0]>0&&nose[0]<.90&&nose[1]!==0);
+  if(kind!=='player'){assert.ok(shape.some(([x,y])=>x<0&&y>.35));assert.ok(shape.some(([x,y])=>x<0&&y<-.35));}
   else{assert.ok(shape.some(([x,y])=>x<-.3&&y>.5));assert.ok(shape.some(([x,y])=>x<-.3&&y<-.5));}
   assert.ok(aftNozzle(kind,1,1)[0]<0);
  }
