@@ -1,4 +1,4 @@
-const CACHE='defcon1-runtime-f5a2320fc7d8895d19b6102c';
+const CACHE='defcon1-runtime-dac88a11c0653cd719629be7';
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const manifest=await fetch('./offline-manifest.json',{cache:'no-store'});
  if(!manifest.ok)throw new Error('Offline manifest unavailable');
@@ -12,7 +12,7 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
  await self.clients.claim();
 })()));
 self.addEventListener('fetch',event=>{
- if(event.request.method!=='GET'||new URL(event.request.url).origin!==self.location.origin||new URL(event.request.url).pathname.endsWith('/revision.txt'))return;
+ if(event.request.method!=='GET'||new URL(event.request.url).origin!==self.location.origin||(new URL(event.request.url).pathname.endsWith('/revision.txt')||new URL(event.request.url).pathname.startsWith('/api/')))return;
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE),stored=await cache.match(event.request);
   // Serve the installed runtime as one generation, not individual network updates.
