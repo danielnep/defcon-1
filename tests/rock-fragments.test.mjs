@@ -40,3 +40,13 @@ test('casco em movimento transfere impulso para o estilhaço sem sobreposição'
  assert.ok(f.vx>600);
  assert.ok(f.x>moving.x+moving.r+f.r);
 });
+test('both depth bands preserve full adaptive effects and manual effects preference',async()=>{
+ const {Renderer}=await import('../dist/render.mjs');
+ const cloud=new RockFragments();cloud.accept({...event,r:40});const before=structuredClone(cloud.items),drawn=[];
+ const r={rockFragments:cloud,effects:true,budget:{quality:.65},particle:f=>drawn.push(f)};
+ Renderer.prototype.drawRockFragmentLayer.call(r,'far');assert.equal(drawn.length,6);assert.ok(drawn.every(f=>f.layer==='far'));
+ Renderer.prototype.drawRockFragmentLayer.call(r,'near');assert.equal(drawn.length,12);assert.deepEqual(cloud.items,before);
+ r.effects=false;drawn.length=0;
+ for(const layer of ['far','near'])Renderer.prototype.drawRockFragmentLayer.call(r,layer);
+ assert.equal(drawn.length,cloud.items.filter(f=>f.r>=2.5).length);
+});

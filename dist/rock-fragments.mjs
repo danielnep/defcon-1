@@ -15,7 +15,9 @@ function rebound(f,b,nx,ny,r){
  f.x=b.x+nx*(r+.35);f.y=b.y+ny*(r+.35);
 }
 function separateFromHull(f,b){
- const x=f.x-b.x,y=f.y-b.y,dist=Math.hypot(x,y),r=hullClearance(f,b);
+ const x=f.x-b.x,y=f.y-b.y,r=hullClearance(f,b);
+ if(Math.abs(x)>=r||Math.abs(y)>=r)return;
+ const dist=Math.hypot(x,y);
  if(dist<r)rebound(f,b,dist>1e-6?x/dist:1,dist>1e-6?y/dist:0,r);
 }
 function intersectHull(f,oldX,oldY,b,dt){

@@ -838,6 +838,9 @@ export class Renderer{
    c.beginPath();c.moveTo(a.x,a.y);c.lineTo(bend.x,bend.y);c.lineTo(b.x,b.y);c.stroke();c.restore();
   }
  }
+ drawRockFragmentLayer(layer){
+  for(const fx of this.rockFragments.items)if(fx.layer===layer&&(this.effects||fx.r>=2.5))this.particle(fx);
+ }
  draw(game,dt=1/60){
   dt=game?.state==='paused'?0:clamp(dt,0,.05);this.time+=dt;const c=this.c,oldX=this.camera.x,oldY=this.camera.y;c.setTransform(this.dpr,0,0,this.dpr,0,0);if(game){const reducedMotion=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
    // Reduced motion removes shake; it must not disable tactical zoom or hide targets.
@@ -857,6 +860,12 @@ export class Renderer{
    }
   }else{this.camera.x=Math.sin(this.time*.045)*160;this.camera.y=this.time*2;this.camera.zoom=1;}
   const moving=dt>0&&game?.state==='playing';this.background(!game,moving?(this.camera.x-oldX)/dt:0,moving?(this.camera.y-oldY)/dt:0,game?.mode==='flight'?game.player:null,game?.time??0);if(!game)return;c.save();c.translate(this.w*.5,this.h*.5);c.scale(this.camera.zoom,this.camera.zoom);c.translate(-this.w*.5,-this.h*.5);if(game.gravityField)this.gravityField(game.gravityField);if(game.playerAnomalies?.length)drawPlayerAnomalies(this,game);this.drawEarthChannel(game,typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches);this.drawOrbitalDock(game,!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches));for(const rock of game.asteroids){const a=this.pos(rock.x,rock.y);if(this.visible(a,rock.r*1.3)){this.rock(a.x,a.y,rock.r,rock.seed||0,1,true);this.drawRockCracks(a,rock);}}const p=game.player, reduced=!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches),impact=impactFrame(game.damageImpact,game.time,reduced);c.save();this.sceneShiftX=0;this.sceneShiftY=0;if(!reduced){if(impact){this.sceneShiftX=impact.x;this.sceneShiftY=impact.y;}else if(game.shake>.1&&!game.flash){this.sceneShiftX=Math.sin(this.time*85)*game.shake*.65;this.sceneShiftY=Math.cos(this.time*97)*game.shake*.45;}c.translate(this.sceneShiftX,this.sceneShiftY);}for(const bomb of game.bombs)this.bomb(bomb);
+  if(game.state!=='paused'&&this.rockFragments.items.length){
+   const hulls=[game.player,...game.enemies.filter(e=>!e.dead&&e.warning<=0),...game.escorts.filter(e=>e.hp>0)];
+   if(game.boss?.hp>0&&game.boss.warning<=0)hulls.push(game.boss);
+   this.rockFragments.step(dt,hulls);
+  }
+  this.drawRockFragmentLayer('far');
   for(const loot of game.pickups)this.pickup(loot);
   if(game.decoy){const s=this.pos(game.decoy.x,game.decoy.y);c.save();c.translate(s.x,s.y);c.rotate(p.angle);c.globalAlpha=.48;this.ship(c,17,'player',0);c.restore();}
   this.drawHostileCarrier(game,reduced,game.hostileCarrier);this.drawPropulsion(game);this.drawDefenseWings(game);for(const escort of game.escorts)this.escort(escort);for(const shot of game.bullets)this.laser(shot);for(const shot of game.hostile)this.laser(shot,true);for(const e of game.enemies)this.enemy(e);
@@ -888,11 +897,7 @@ export class Renderer{
   if(game.state==='dead'&&Number.isFinite(game.implosionAge))drawImplosion(this,game,game.implosionAge,reduced);
   this.shipDestruction.draw(this,game,dt,reduced);
   this.drawRockLaser(game);this.contactBursts.draw(this,game,reduced,this.visual.impacts/100);
-  if(game.state!=='paused'&&this.rockFragments.items.length){
-   const hulls=[game.player,...game.enemies.filter(e=>!e.dead&&e.warning<=0),...game.escorts.filter(e=>e.hp>0)];
-   if(game.boss?.hp>0&&game.boss.warning<=0)hulls.push(game.boss);
-   this.rockFragments.step(dt,hulls);
-  }for(const layer of ['far','near'])for(const fx of this.rockFragments.items)if(fx.layer===layer&&(this.effects||fx.r>=2.5))this.particle(fx);
+  this.drawRockFragmentLayer('near');
   const gate=siegeGate(game);
   if(gate){
    const q=this.pos(gate.x,gate.y);
