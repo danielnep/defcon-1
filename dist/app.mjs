@@ -4,7 +4,7 @@ import {MissionNotices,openingNotice,courierNotice} from './mission-notices.mjs'
 import {SpotlightGuide} from './spotlight-guide.mjs';
 import {trackAnomaly,ANOMALY_SIGNAL} from './anomaly-map.mjs';
 import {ARSENAL} from './hangar-arsenal.mjs';
-import {openRewardLedger,transactReward,DEPOSIT_IDS} from './reward-ledger.mjs';
+import {openRewardLedger,transactReward,replaceRewards,DEPOSIT_IDS} from './reward-ledger.mjs';
 import {ruptureStatus,ruptureTarget} from './rupture-mission.mjs';
 import {coreStatus} from './core-mission.mjs';
 import {siegeGate,siegeStatus} from './siege-mission.mjs';
@@ -28,9 +28,21 @@ import {Memoria} from './agents/memoria/index.mjs';
 import {migrateLegacySnapshot} from './progression.mjs';
 import {joystickVector,JOYSTICK_SIZE,startTouchPilot,moveTouchPilot,touchPilotInput,releaseTouchPilot,mobileBriefing} from './controls.mjs';
 import {watchWebRevision} from './web-revision.mjs';
-import {createCloudSave} from './cloud-save.mjs';
+import {createCloudSave,recoverInterruptedRestore,RESTORE_JOURNAL} from './cloud-save.mjs';
 import {FLIGHT_MODULES,moduleSpec} from './solo-variant.mjs';
 import {visualSettings,visualControls,visualCards} from './orbital-style.mjs';
+let recoveryPending=false;
+try{recoveryPending=!!localStorage.getItem(RESTORE_JOURNAL);}catch{/* Storage may be disabled for a fresh session. */}
+if(recoveryPending){
+ try{
+  const recoveryDB=await openRewardLedger();
+  try{await recoverInterruptedRestore({storage:localStorage,writeRewards:r=>replaceRewards(recoveryDB,r)});}finally{recoveryDB.close();}
+ }catch(error){
+  const menu=document.getElementById('menu');
+  if(menu){menu.classList.remove('hidden');menu.textContent='Sua cópia anterior está protegida. Feche outras abas do jogo e reabra para concluir a recuperação.';}
+  throw error; // Do not start gameplay or upload a partially restored profile.
+ }
+}
 const $=id=>document.getElementById(id), STORAGE='defcon1-edition2016', pad=n=>String(Math.floor(n)).padStart(6,'0'), clock=n=>`${String(Math.floor(n/60)).padStart(2,'0')}:${String(Math.floor(n%60)).padStart(2,'0')}`;
 const layoutChoice=new URLSearchParams(globalThis.location?.search||'').get('layout');
 const touchLayout=()=>layoutChoice==='mobile'||(layoutChoice!=='desktop'&&typeof matchMedia==='function'&&matchMedia('(pointer: coarse), (max-width: 700px)').matches);
@@ -681,7 +693,7 @@ function bindCloudSave(){
 if(globalThis.location?.hostname==='defcon-1.hzsys.tech'&&canStoreRewards())try{
  cloudSave=createCloudSave({storage:localStorage,
   async readReward(id){const db=await ledger();return new Promise((resolve,reject)=>{const req=db.transaction('profiles','readonly').objectStore('profiles').get(id);req.onsuccess=()=>resolve(req.result??null);req.onerror=()=>reject(req.error);});},
-  async writeRewards(rewards){const db=await ledger();return new Promise((resolve,reject)=>{const tx=db.transaction('profiles','readwrite');for(const [id,state] of Object.entries(rewards))tx.objectStore('profiles').put(state,id);tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);tx.onerror=()=>reject(tx.error);});},
+  async writeRewards(rewards){return replaceRewards(await ledger(),rewards);},
   notify(message){const el=$('cloud-status');if(el)el.textContent=message;}
  });
  setTimeout(()=>void cloudSave.sync(),1500);
