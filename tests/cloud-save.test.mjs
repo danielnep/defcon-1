@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {collectSave,unpackSave,createCloudSave,recoverInterruptedRestore,RESTORE_JOURNAL} from '../dist/cloud-save.mjs';
+import {collectSave,unpackSave,createCloudSave,recoverInterruptedRestore,RESTORE_JOURNAL,createSaveSession} from '../dist/cloud-save.mjs';
+import {Memoria} from '../dist/agents/memoria/index.mjs';
 const fixture=()=>{const map=new Map(Object.entries({
  'defcon1-edition2016':JSON.stringify({sound:false,cores:8,checkpoint:{sector:2}}),
  'defcon1-agents-v1':JSON.stringify({version:1,serial:2,active:'pilot-1',profiles:{
@@ -123,4 +124,19 @@ test('an incomplete recovery journal remains blocked and is never discarded',asy
  const storage=fixture();storage.setItem(RESTORE_JOURNAL,JSON.stringify({version:1,originals:[],rewards:{}}));
  await assert.rejects(recoverInterruptedRestore({storage,writeRewards:async()=>assert.fail('invalid journal')}),/inválido/);
  assert.ok(storage.getItem(RESTORE_JOURNAL));
+});
+
+test('a successful restore invalidates old tab profile writers, rewards and upload',async()=>{
+ const storage=fixture(),session=createSaveSession(storage),memory=new Memoria({storage:session});
+ const snapshot=await collectSave(storage,readReward);snapshot.profiles[0].name='Recovered pilot';
+ let uploads=0;
+ const stale=createCloudSave({storage,readReward,writeRewards:async()=>{},fetcher:async()=>{uploads++;throw Error('stale upload');}});
+ const restore=createCloudSave({storage,readReward,writeRewards:async()=>{},fetcher:async()=>({ok:true,json:async()=>({revision:2,snapshot})})});
+ await restore.restore('e'.repeat(64));const preserved=storage.getItem('defcon1-agents-v1');
+ memory.current.name='Old tab';memory.dirty=true;assert.equal(memory.flush(),false);
+ assert.throws(()=>session.setItem('defcon1-edition2016','old'),/outra aba/);
+ assert.throws(()=>session.assertCurrent(),/outra aba/,'reward gate rejects old sessions');
+ assert.equal(await stale.sync(),false);assert.equal(uploads,0);
+ assert.equal(storage.getItem('defcon1-agents-v1'),preserved);
+ assert.equal(createSaveSession(storage).current(),true,'newly opened tab accepts restored generation');
 });

@@ -6,7 +6,15 @@ const tokenPattern=/^[a-f0-9]{64}$/;
 const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const canonical=x=>JSON.stringify(x,(_,v)=>object(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
 export const RESTORE_JOURNAL='defcon1-restore-journal-v1';
-const locked=fn=>globalThis.navigator?.locks?.request?globalThis.navigator.locks.request('defcon1-cloud-save',fn):fn();
+export const RESTORE_GENERATION='defcon1-restore-generation';
+export const withSaveLock=fn=>globalThis.navigator?.locks?.request?globalThis.navigator.locks.request('defcon1-cloud-save',fn):fn();
+const locked=withSaveLock;
+export function createSaveSession(storage){
+ let generation;try{generation=storage.getItem(RESTORE_GENERATION);}catch{}
+ const current=()=>{try{return generation===storage.getItem(RESTORE_GENERATION)&&!storage.getItem(RESTORE_JOURNAL);}catch{return generation===undefined;}};
+ const assertCurrent=()=>{if(!current())throw Error('Backup recuperado em outra aba. Reabra o jogo para continuar.');};
+ return {current,assertCurrent,getItem:key=>storage.getItem(key),setItem(key,value){assertCurrent();storage.setItem(key,value);},removeItem(key){assertCurrent();storage.removeItem(key);}};
+}
 const setStored=(storage,key,value)=>value===null?storage.removeItem(key):storage.setItem(key,value);
 async function rollbackRestore(storage,writeRewards){
  const raw=storage.getItem(RESTORE_JOURNAL);if(!raw)return false;
@@ -16,7 +24,7 @@ async function rollbackRestore(storage,writeRewards){
   new Set(keys).size!==keys.length||![MEMORY,LOCAL,KEY,REV].every(key=>keys.includes(key))||
   Object.entries(journal.rewards).some(([id,state])=>!/^pilot-\d{1,6}$/.test(id)||state!==null&&!object(state))||
   journal.originals.some(entry=>!Array.isArray(entry)||entry.length!==2||
-   ![MEMORY,LOCAL,KEY,REV].includes(entry[0])&&!/^defcon1-(hull|survey|mobile-brief|blackbox-pending)-pilot-\d{1,6}$/.test(entry[0])||
+   ![MEMORY,LOCAL,KEY,REV,RESTORE_GENERATION].includes(entry[0])&&!/^defcon1-(hull|survey|mobile-brief|blackbox-pending)-pilot-\d{1,6}$/.test(entry[0])||
    entry[1]!==null&&typeof entry[1]!=='string'))throw Error('Registro de recuperação inválido.');
  let failure=null;
  try{await writeRewards(journal.rewards);}catch(error){failure=error;}
@@ -58,6 +66,7 @@ export function unpackSave(snapshot){
  return {memory:{version:1,active,serial,profiles},local:{...local,...profiles[active].inventory},rewards,aux};
 }
 export function createCloudSave({storage,readReward,writeRewards,notify=()=>{},fetcher=globalThis.fetch,crypto=globalThis.crypto}){
+ const session=createSaveSession(storage);
  let timer=null,busy=false,last='',status='Cópia local ativa; sincronização pendente.',enabled=true;
  const say=s=>{status=s;try{notify(s);}catch{ /* UI failure must not change a committed save. */ }};
  function token(){
@@ -71,6 +80,7 @@ export function createCloudSave({storage,readReward,writeRewards,notify=()=>{},f
  async function syncInner(){
   if(busy||!enabled)return false;busy=true;
   try{
+   if(!session.current()){say('Backup recuperado em outra aba. Reabra o jogo para continuar.');return false;}
    if(storage.getItem(RESTORE_JOURNAL)){say('Recuperação interrompida. Reabra o jogo para recuperar a cópia local.');return false;}
    const t=token(),snapshot=await collectSave(storage,readReward);if(!snapshot)return false;
    const body=JSON.stringify(snapshot);if(body===last)return true;
@@ -101,6 +111,7 @@ export function createCloudSave({storage,readReward,writeRewards,notify=()=>{},f
    if(busy)throw Error('Sincronização em andamento.');
    busy=true;enabled=false;
    try{
+    session.assertCurrent();
     if(storage.getItem(RESTORE_JOURNAL))throw Object.assign(Error('Reabra o jogo para concluir a recuperação anterior.'),{rollbackFailed:true});
     const response=await request(t,'GET');if(!response.ok)throw Error('Backup não encontrado.');
     const {snapshot,revision}=await response.json();
@@ -109,6 +120,7 @@ export function createCloudSave({storage,readReward,writeRewards,notify=()=>{},f
     const previous=await collectSave(storage,readReward);
     if(previous)storage.setItem('defcon1-recovery-local-backup',JSON.stringify(previous));
     const changes=new Map([[MEMORY,JSON.stringify(unpacked.memory)],[LOCAL,JSON.stringify(unpacked.local)],[KEY,t],[REV,String(revision)]]);
+    changes.set(RESTORE_GENERATION,crypto.randomUUID());
     for(const id of Object.keys(unpacked.memory.profiles))for(const key of auxKeys)changes.set('defcon1-'+key+'-'+id,null);
     for(const [key,value] of Object.entries(unpacked.aux))changes.set(key,value);
     const originals=new Map([...changes.keys()].map(key=>[key,storage.getItem(key)]));
