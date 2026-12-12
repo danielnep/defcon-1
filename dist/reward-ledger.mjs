@@ -95,3 +95,15 @@ export async function readRewards(db,profileId){
   req.onerror=()=>reject(req.error);
  });
 }
+
+// Restore every destination pilot in one transaction, including explicit empty
+// ledgers; never retain a wallet from a different installation with the same id.
+export function replaceRewards(db,rewards){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(STORE,'readwrite');
+  for(const [id,state] of Object.entries(rewards)){
+   if(state===null)tx.objectStore(STORE).delete(id);else tx.objectStore(STORE).put(state,id);
+  }
+  tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error??Error('Recompensas não recuperadas'));tx.onerror=()=>{};
+ });
+}

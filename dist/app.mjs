@@ -4,7 +4,7 @@ import {MissionNotices,openingNotice,courierNotice} from './mission-notices.mjs'
 import {SpotlightGuide} from './spotlight-guide.mjs';
 import {trackAnomaly,ANOMALY_SIGNAL} from './anomaly-map.mjs';
 import {ARSENAL} from './hangar-arsenal.mjs';
-import {openRewardLedger,transactReward,DEPOSIT_IDS} from './reward-ledger.mjs';
+import {openRewardLedger,transactReward,replaceRewards,DEPOSIT_IDS} from './reward-ledger.mjs';
 import {ruptureStatus,ruptureTarget} from './rupture-mission.mjs';
 import {coreStatus} from './core-mission.mjs';
 import {siegeGate,siegeStatus} from './siege-mission.mjs';
@@ -28,25 +28,38 @@ import {Memoria} from './agents/memoria/index.mjs';
 import {migrateLegacySnapshot} from './progression.mjs';
 import {joystickVector,JOYSTICK_SIZE,startTouchPilot,moveTouchPilot,touchPilotInput,releaseTouchPilot,mobileBriefing} from './controls.mjs';
 import {watchWebRevision} from './web-revision.mjs';
-import {createCloudSave} from './cloud-save.mjs';
+import {createCloudSave,recoverInterruptedRestore,RESTORE_JOURNAL,createSaveSession,withSaveLock} from './cloud-save.mjs';
 import {FLIGHT_MODULES,moduleSpec} from './solo-variant.mjs';
 import {visualSettings,visualControls,visualCards} from './orbital-style.mjs';
+let recoveryPending=false;
+try{recoveryPending=!!localStorage.getItem(RESTORE_JOURNAL);}catch{/* Storage may be disabled for a fresh session. */}
+if(recoveryPending){
+ try{
+  const recoveryDB=await openRewardLedger();
+  try{await recoverInterruptedRestore({storage:localStorage,writeRewards:r=>replaceRewards(recoveryDB,r)});}finally{recoveryDB.close();}
+ }catch(error){
+  const menu=document.getElementById('menu');
+  if(menu){menu.classList.remove('hidden');menu.textContent='Sua cópia anterior está protegida. Feche outras abas do jogo e reabra para concluir a recuperação.';}
+  throw error; // Do not start gameplay or upload a partially restored profile.
+ }
+}
+const profileStorage=createSaveSession({getItem:k=>globalThis.localStorage.getItem(k),setItem:(k,v)=>globalThis.localStorage.setItem(k,v),removeItem:k=>globalThis.localStorage.removeItem(k)});
 const $=id=>document.getElementById(id), STORAGE='defcon1-edition2016', pad=n=>String(Math.floor(n)).padStart(6,'0'), clock=n=>`${String(Math.floor(n/60)).padStart(2,'0')}:${String(Math.floor(n%60)).padStart(2,'0')}`;
 const layoutChoice=new URLSearchParams(globalThis.location?.search||'').get('layout');
 const touchLayout=()=>layoutChoice==='mobile'||(layoutChoice!=='desktop'&&typeof matchMedia==='function'&&matchMedia('(pointer: coarse), (max-width: 700px)').matches);
 function syncLayout(){if(document.documentElement?.dataset)document.documentElement.dataset.layout=touchLayout()?'mobile':'desktop';}
 syncLayout();
 const defaults={cores:0,upgrades:{hull:0,cannon:0,pulse:0,magnet:0},records:{},achievements:[],sound:true,musicVolume:80,fxVolume:90,effects:true,tutorial:false,controls:'joystick',controlsVersion:0,difficulty:'pilot',checkpoint:null,reserveEnabled:false,seenLessons:[],flightModule:'standard',anomaly:false,mapAnomalies:true};
-let data;try{data={...defaults,...JSON.parse(localStorage.getItem(STORAGE)||'{}')};}catch{data={...defaults};}
+let data;try{data={...defaults,...JSON.parse(profileStorage.getItem(STORAGE)||'{}')};}catch{data={...defaults};}
 data.upgrades={...defaults.upgrades,...data.upgrades};for(const key of Object.keys(defaults.upgrades))data.upgrades[key]=clamp(Number(data.upgrades[key])||0,0,3)|0;data.cores=clamp(Number(data.cores)||0,0,1000000)|0;if(!data.records||typeof data.records!=='object')data.records={};if(!Array.isArray(data.achievements))data.achievements=[];if(!['cadet','pilot','ace'].includes(data.difficulty))data.difficulty='pilot';
 if(!Array.isArray(data.seenLessons))data.seenLessons=[];
 if(!['joystick','sides'].includes(data.controls))data.controls='joystick';
 if(!Object.hasOwn(FLIGHT_MODULES,data.flightModule))data.flightModule='standard';
 data.musicVolume=Number.isFinite(data.musicVolume)?clamp(data.musicVolume,0,100):80;data.fxVolume=Number.isFinite(data.fxVolume)?clamp(data.fxVolume,0,100):90;
 data.anomaly=data.anomaly===true;data.reserveEnabled=data.reserveEnabled===true;
-const inventoryKeys=['cores','upgrades','fleet','selectedShip','killRecords','records','achievements','checkpoint','seenLessons'];const inventory=()=>Object.fromEntries(inventoryKeys.map(k=>[k,data[k]]));const memory=new Memoria({legacy:inventory()});Object.assign(data,memory.inventory());normalizeFleet(data);
+const inventoryKeys=['cores','upgrades','fleet','selectedShip','killRecords','records','achievements','checkpoint','seenLessons'];const inventory=()=>Object.fromEntries(inventoryKeys.map(k=>[k,data[k]]));const memory=new Memoria({storage:profileStorage,legacy:inventory()});Object.assign(data,memory.inventory());normalizeFleet(data);
 if(data.controlsVersion===3&&data.checkpoint?.progression)data.checkpoint.progression=migrateLegacySnapshot(data.checkpoint.progression);
-let cloudSave=null,storageOK=true;const save=()=>{try{localStorage.setItem(STORAGE,JSON.stringify(data));memory.inventory(inventory());storageOK=memory.flush();if(storageOK)cloudSave?.schedule();}catch{storageOK=false;}};
+let cloudSave=null,storageOK=true;const save=()=>{try{profileStorage.setItem(STORAGE,JSON.stringify(data));memory.inventory(inventory());storageOK=memory.flush();if(storageOK)cloudSave?.schedule();}catch{storageOK=false;}};
 const escapeText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const renderer=new Renderer($('space'),{skyCanvas:document.querySelector?.('#gpu-sky'),sky2dCanvas:document.querySelector?.('#sky-2d')});renderer.visual=data.visual=visualSettings(data.visual);
 renderer.effects=data.effects;let game=null,mode='campaign',modalKind='',last=performance.now(),accumulator=0,paidCores=0,hudTime=0,started=false,keys=new Set(),stick=null,bannerUntil=0,summaryDone=false,brakeTouch=false,guideDemo=null,lessonQueue=[],manualReturn='menu',nextLessonAt=0,evolutionUntil=0,evolutionQueue=[],hangarPreview=null,shieldAlertUntil=0,activeEvolution=null,walletSaveAt=0;
@@ -88,7 +101,7 @@ function updateMissionNotice(dt){
  }
 }
 function readHullShape(){
- try{return localStorage.getItem('defcon1-hull-'+memory.current.id)==='delta'?'delta':'arco';}
+ try{return profileStorage.getItem('defcon1-hull-'+memory.current.id)==='delta'?'delta':'arco';}
  catch{return 'arco';}
 }
 const MODE_BRIEF={
@@ -112,7 +125,8 @@ function useRewardState(profile,state){
  if(profile!==whichPilot())return;
  rewardState=state;data.cores=state.wallet.cores;data.fleet=state.wallet.fleet;data.upgrades={...data.fleet[data.selectedShip]};save();updateMenu();
 }
-async function rewardAction(profile,action,legacy=null){
+function rewardAction(profile,action,legacy=null){return withSaveLock(async()=>{profileStorage.assertCurrent();return rewardActionInner(profile,action,legacy);});}
+async function rewardActionInner(profile,action,legacy=null){
  const db=await ledger();
  if(legacy)await transactReward(db,profile,{type:'wallet:init',legacy});
  const result=await transactReward(db,profile,action);
@@ -139,10 +153,10 @@ function credit(){
 const outboxKey=profile=>'defcon1-blackbox-pending-'+profile;
 function captureBlackBox(profile,action){
  if(!canStoreRewards()||action?.mode!=='campaign'||!action.playerAlive||action.effectiveDamage<=0||pendingReward.has(profile))return Promise.resolve(false);
- try{localStorage.setItem(outboxKey(profile),JSON.stringify(action));}catch{}
+ try{profileStorage.setItem(outboxKey(profile),JSON.stringify(action));}catch{}
  pendingReward.set(profile,true);
  return rewardAction(profile,action,profile===whichPilot()?{cores:data.cores,fleet:data.fleet}:null)
-  .then(r=>{try{localStorage.removeItem(outboxKey(profile));}catch{}return r.changed;})
+  .then(r=>{try{profileStorage.removeItem(outboxKey(profile));}catch{}return r.changed;})
   .catch(()=>{if(profile===whichPilot())banner('CAIXA-PRETA AGUARDANDO GRAVAÇÃO · REABRA O HANGAR');return false;})
   .finally(()=>pendingReward.delete(profile));
 }
@@ -168,14 +182,14 @@ function achievement(id){if(data.achievements.includes(id))return;data.achieveme
 let surveyed=new Set();
 function loadSurvey(){
  let entries=[];
- try{entries=JSON.parse(localStorage.getItem('defcon1-survey-'+memory.current.id)||'[]');}catch{}
+ try{entries=JSON.parse(profileStorage.getItem('defcon1-survey-'+memory.current.id)||'[]');}catch{}
  surveyed=new Set(surveyNames.filter(name=>Array.isArray(entries)&&entries.includes(name)));
 }
 function updateSurvey(){
  const {sighting,next}=surveyRoute(game.player.x,game.player.y,surveyed,game.time);const mineral=updateDeposit();
  if(sighting&&!surveyed.has(sighting)){
   surveyed.add(sighting);
-  try{localStorage.setItem('defcon1-survey-'+memory.current.id,JSON.stringify([...surveyed]));}catch{}
+  try{profileStorage.setItem('defcon1-survey-'+memory.current.id,JSON.stringify([...surveyed]));}catch{}
   banner('PLANETA IDENTIFICADO / '+sighting);
  }
  hudText($('survey-status'),surveyed.size+'/'+surveyNames.length+' planetas · '+(next?next.arrow+' '+next.name:'Atlas completo')+(mineral?' · '+mineral:''));
@@ -186,14 +200,14 @@ function surveySummary(){
 }
 let deathPresentation=null,tapAssist=null;
 function controlBriefCount(){
- try{return Math.min(3,Math.max(0,Number(localStorage.getItem('defcon1-mobile-brief-'+memory.current.id))||0));}catch{return 0;}
+ try{return Math.min(3,Math.max(0,Number(profileStorage.getItem('defcon1-mobile-brief-'+memory.current.id))||0));}catch{return 0;}
 }
 function showControlBrief(){
  const hint=$('hint');
  hint.style.opacity='1';
  if(!touchLayout()){$('hud').classList.remove('control-brief-live');hint.classList.remove('control-brief');hint.textContent='↑: iniciar / retomar · A / D ou ← / →: curvar · ↓: freio · Espaço: impulso';game.controlBriefUntil=game.time+4;return;}
  const count=controlBriefCount(),cue=mobileBriefing(data.controls,count);
- try{localStorage.setItem('defcon1-mobile-brief-'+memory.current.id,String(Math.min(3,count+1)));}catch{}
+ try{profileStorage.setItem('defcon1-mobile-brief-'+memory.current.id,String(Math.min(3,count+1)));}catch{}
  game.controlBriefUntil=game.time+cue.seconds;$('hud').classList.add('control-brief-live');
  hint.classList.add('control-brief');hint.setAttribute('aria-label',cue.description);
  const turn=cue.mode==='joystick'?'<span><i>⟷</i> Joystick</span>':'<span><i>‹</i> Esquerda</span><span><i>›</i> Direita</span>';
@@ -206,8 +220,8 @@ function touchLesson(key){
  if(key==='dash')return {copy:'Deslize rápido para cima para impulsionar na direção da nave.',tip:'O botão IMPULSO também funciona. Arrasto curto do joystick só muda a direção.'};
  return null;
 }
-function startGame(cp=null){retainedFrame.reset();if(canStoreRewards())getRewardState().catch(()=>{});deathPresentation=null;missionNotices.reset();if(missionCard)missionCard.hidden=true;dismissSplash();if(mode==="flight")loadSurvey();lessonQueue=[];nextLessonAt=0;evolutionQueue=[];evolutionUntil=0;activeEvolution=null;hideModal();audio.init();clearInput();document.querySelector?.('#orbital-view')?.setAttribute('aria-pressed','false');game=new Game({mode,difficulty:cp?cp.difficulty:data.difficulty,ship:cp?.ship||data.selectedShip,upgrades:{...(cp?.upgrades||data.upgrades)},stage:cp?cp.stage:0,reserveUsed:cp?.reserveUsed,reserveEnabled:mode!=='flight'&&(cp?cp.reserveEnabled!==false:data.reserveEnabled),progression:cp?.progression,memory,runId:cp?.runId,flightModule:cp?(cp.flightModule||'standard'):data.flightModule,flightConfig:cp?.flightConfig??rewardState?.config??'original',arsenal:cp?.arsenal??rewardState?.arsenal??'none',anomaly:false,hazardMap:cp?.mapAnomalies??data.mapAnomalies,worldSeed:cp?.worldSeed,orbitalIntro:!cp||mode==='campaign'&&cp.stage===0,campaignObjectives:true,extendedCampaign:true,manualFlight:true,coreEscape:cp?.coreEscape===true,superReward:cp?.superReward});game.missionNoticeReady=(id,notice)=>missionNotices.before(id,notice);if(cp){game.score=Number(cp.score)||0;game.kills=Number(cp.kills)||0;game.nearMisses=Number(cp.nearMisses)||0;game.cores=Number(cp.cores)||0;game.time=Number(cp.time)||0;game.overloadsUsed=clamp(Number(cp.overloadsUsed)||0,0,100000)|0;game.maxChain=clamp(Number(cp.maxChain)||0,0,1000)|0;game.perks={...game.perks,...cp.perks};game.player.hp=clamp(Number(cp.hp)||game.player.maxHp,1,game.player.maxHp);game.player.shield=clamp(cp.shield===undefined?game.player.maxShield:Number(cp.shield)||0,0,game.player.maxShield);game.killsByTier={1:game.kills,2:0,3:0,...cp.killsByTier};if(cp.dock)game.restoreDockCheckpoint(cp.dock);}game.rewardPilot=whichPilot();game.rewardBaseline=cp?.rewardBaseline??game.cores;paidCores=game.cores;summaryDone=false;renderer.resetTransientEffects();renderer.camera={x:0,y:0,zoom:1};renderer.effects=data.effects;game.resize(innerWidth,innerHeight);$('menu').classList.add('hidden');$('hud').classList.remove('hidden');$('hud').dataset.mode=mode;showControlBrief();started=true;accumulator=0;last=performance.now();checkpoint();updateHUD();if(mode==='campaign'&&!cp&&!game.contactMission)contactRadio('Proteja o cargueiro');data.tutorial=true;data.controlsVersion=5;save();if(mode==='flight'){queueLesson('flight');queueLesson('dash');}else{queueLesson('shield',{priority:true});queueLesson('flight');queueLesson('aim');queueLesson('dash');queueLesson('pulse');queueLesson('overload');queueLesson('space');}}
-function launch(){if(canStoreRewards()&&!rewardState){getRewardState().finally(()=>launchReady()).catch(()=>{});return;}launchReady();}
+function startGame(cp=null){if(!profileStorage.current()){banner("Backup recuperado em outra aba. Reabra o jogo.");return;}retainedFrame.reset();if(canStoreRewards())getRewardState().catch(()=>{});deathPresentation=null;missionNotices.reset();if(missionCard)missionCard.hidden=true;dismissSplash();if(mode==="flight")loadSurvey();lessonQueue=[];nextLessonAt=0;evolutionQueue=[];evolutionUntil=0;activeEvolution=null;hideModal();audio.init();clearInput();document.querySelector?.('#orbital-view')?.setAttribute('aria-pressed','false');game=new Game({mode,difficulty:cp?cp.difficulty:data.difficulty,ship:cp?.ship||data.selectedShip,upgrades:{...(cp?.upgrades||data.upgrades)},stage:cp?cp.stage:0,reserveUsed:cp?.reserveUsed,reserveEnabled:mode!=='flight'&&(cp?cp.reserveEnabled!==false:data.reserveEnabled),progression:cp?.progression,memory,runId:cp?.runId,flightModule:cp?(cp.flightModule||'standard'):data.flightModule,flightConfig:cp?.flightConfig??rewardState?.config??'original',arsenal:cp?.arsenal??rewardState?.arsenal??'none',anomaly:false,hazardMap:cp?.mapAnomalies??data.mapAnomalies,worldSeed:cp?.worldSeed,orbitalIntro:!cp||mode==='campaign'&&cp.stage===0,campaignObjectives:true,extendedCampaign:true,manualFlight:true,coreEscape:cp?.coreEscape===true,superReward:cp?.superReward});game.missionNoticeReady=(id,notice)=>missionNotices.before(id,notice);if(cp){game.score=Number(cp.score)||0;game.kills=Number(cp.kills)||0;game.nearMisses=Number(cp.nearMisses)||0;game.cores=Number(cp.cores)||0;game.time=Number(cp.time)||0;game.overloadsUsed=clamp(Number(cp.overloadsUsed)||0,0,100000)|0;game.maxChain=clamp(Number(cp.maxChain)||0,0,1000)|0;game.perks={...game.perks,...cp.perks};game.player.hp=clamp(Number(cp.hp)||game.player.maxHp,1,game.player.maxHp);game.player.shield=clamp(cp.shield===undefined?game.player.maxShield:Number(cp.shield)||0,0,game.player.maxShield);game.killsByTier={1:game.kills,2:0,3:0,...cp.killsByTier};if(cp.dock)game.restoreDockCheckpoint(cp.dock);}game.rewardPilot=whichPilot();game.rewardBaseline=cp?.rewardBaseline??game.cores;paidCores=game.cores;summaryDone=false;renderer.resetTransientEffects();renderer.camera={x:0,y:0,zoom:1};renderer.effects=data.effects;game.resize(innerWidth,innerHeight);$('menu').classList.add('hidden');$('hud').classList.remove('hidden');$('hud').dataset.mode=mode;showControlBrief();started=true;accumulator=0;last=performance.now();checkpoint();updateHUD();if(mode==='campaign'&&!cp&&!game.contactMission)contactRadio('Proteja o cargueiro');data.tutorial=true;data.controlsVersion=5;save();if(mode==='flight'){queueLesson('flight');queueLesson('dash');}else{queueLesson('shield',{priority:true});queueLesson('flight');queueLesson('aim');queueLesson('dash');queueLesson('pulse');queueLesson('overload');queueLesson('space');}}
+function launch(){if(!profileStorage.current()){banner("Backup recuperado em outra aba. Reabra o jogo.");return;}if(canStoreRewards()&&!rewardState){getRewardState().finally(()=>launchReady()).catch(()=>{});return;}launchReady();}
 function launchReady(){audio.init();if(mode==='campaign'&&data.checkpoint&&(data.checkpoint.stage>0||data.checkpoint.stage===0&&data.checkpoint.dock)&&data.checkpoint.stage<=4){const cp=data.checkpoint;showModal('continue','SINAL RECUPERADO',`<h2 id="modal-title">Sua missão continua.</h2><p class="body-copy">Último ponto seguro: <span class="focus-detail">DEFCON ${5-cp.stage} / ${SECTORS[cp.stage].name}</span>.<br>Continue com ${shipSpec(cp.ship).name}, a dificuldade e as melhorias daquela missão.<br>Regra de sobrevivência: ${cp.reserveEnabled!==false?'Reserva de emergência':'Jogar normal'}.</p><button class="primary" id="resume-run"><span>RETOMAR MISSÃO</span><span>↗</span></button><button class="outline" id="new-run">COMEÇAR DO ZERO</button>`);$('resume-run').onclick=()=>startGame(cp);$('new-run').onclick=()=>startGame();}else startGame();}
 function lessonHTML(key,{name,copy,level=1,button='ENTENDIDO. CONTINUAR.',buttonId='lesson-go',kicker=''}={}){
  const o=LESSONS[key],mobile=touchLesson(key);if(mobile)copy=mobile.copy;return `<div class="lesson-heading"><span class="lesson-icon" data-type="${o.category}">${o.icon}</span><div><small>${kicker||o.category}</small><h2 id="modal-title">${name||o.name}</h2></div></div><canvas id="guide-demo" aria-label="Demonstração animada: ${o.name}"></canvas><p class="lesson-copy">${copy||o.copy}</p><p class="lesson-tip">${mobile?.tip||o.tip}</p>${game?'<div class="safe-reading"><i></i> COMBATE PAUSADO · VOCÊ ESTÁ SEGURO</div>':''}<button id="${buttonId}" class="primary"><span>${button}</span><span>↗</span></button>`;
@@ -255,7 +269,7 @@ function manualDetail(key){const level=manualLevel(key)||1;showModal('manual-det
 function closeManual(){if(manualReturn==='pause'){hideModal();if(game)game.resume();pause();}else if(game){resume();showNextLesson();}else hideModal();}
 
 function pause(){if(!game||!game.pause())return;audio.effect('sector');showModal('pause','TRANSMISSÃO SUSPENSA',`<h2 id="modal-title">Respira.<br>O espaço espera.</h2>${game.mode==="flight"?surveySummary():`<p class="body-copy">DEFCON ${5-Math.min(game.stage,4)} · ${game.sector.name}<br>${pad(game.score)} pontos / ${game.kills} abates</p>`}<button id="continue" class="primary"><span>CONTINUAR</span><span>↗</span></button><button id="pause-manual" class="outline">MANUAL VISUAL</button><button id="exit" class="outline">VOLTAR AO INÍCIO</button><p class="credits">A campanha guarda o início do último setor. Núcleos coletados são preservados.</p>`);$('continue').onclick=()=>{resume();showNextLesson();};$('pause-manual').onclick=()=>openManual('pause');$('exit').onclick=toMenu;}
-function resume(){hideModal();clearInput();if(game)game.resume();accumulator=0;last=performance.now();audio.init();}
+function resume(){if(!profileStorage.current()){banner("Backup recuperado em outra aba. Reabra o jogo.");return;}hideModal();clearInput();if(game)game.resume();accumulator=0;last=performance.now();audio.init();}
 function recordKills(){if(!game)return;data.killRecords.total=Math.max(data.killRecords.total,game.kills);for(const tier of [1,2,3])data.killRecords[tier]=Math.max(data.killRecords[tier],game.killsByTier[tier]);}
 function toMenu(){recordKills();lessonQueue=[];nextLessonAt=0;evolutionQueue=[];evolutionUntil=0;activeEvolution=null;guideDemo=null;if(game&&!game.maestro.finished)game.maestro.memoria.update(game,game.maestro.observador.update(game),game.maestro.inventor.snapshot(),game.maestro.estrategista.snapshot());$('evolution-toast').classList.add('hidden');$('shield-alert').classList.remove('show');credit();if(game){const key=`${game.mode}:${game.difficulty}`;data.records[key]=Math.max(Number(data.records[key])||0,game.score);save();}hideModal();clearInput();renderer.resetTransientEffects();game=null;$('hud').classList.add('hidden');$('menu').classList.remove('hidden');$('banner').classList.remove('show');updateMenu();$('start').focus({preventScroll:true});}
 function sectorReward(event){
@@ -281,7 +295,7 @@ function upgradeProgressHTML(){
   return `<div class="upgrade-progress"><span>PRÓXIMA MELHORIA / ${next.name}</span><div class="progress-copy"><strong>${ready?'PRONTA PARA INSTALAR':`FALTAM ${next.price-data.cores} CRISTAIS`}</strong><small>${data.cores} / ${next.price}</small></div><div class="upgrade-track"><i style="width:${progress}%"></i></div></div>`;
 }
 function hangar(feedback='',shipId=data.selectedShip,loaded=false){
-  if(!loaded&&canStoreRewards()){const profile=whichPilot();getRewardState().then(async()=>{let pending;try{pending=JSON.parse(localStorage.getItem(outboxKey(profile))||'null');}catch{}if(pending)await captureBlackBox(profile,pending);}).then(()=>{if(modalKind==='hangar'&&whichPilot()===profile&&hangarPreview?.id===shipId)hangar(feedback,shipId,true);}).catch(()=>{});}
+  if(!loaded&&canStoreRewards()){const profile=whichPilot();getRewardState().then(async()=>{let pending;try{pending=JSON.parse(profileStorage.getItem(outboxKey(profile))||'null');}catch{}if(pending)await captureBlackBox(profile,pending);}).then(()=>{if(modalKind==='hangar'&&whichPilot()===profile&&hangarPreview?.id===shipId)hangar(feedback,shipId,true);}).catch(()=>{});}
   const arsenal=canStoreRewards()?'<div class="engineering-label">ARSENAL / EQUIPAMENTO ESPECIAL</div>'+Object.entries(ARSENAL).map(([id,kit])=>{
    const owned=rewardState?.weapons?.includes(id),active=rewardState?.arsenal===id;
    return '<div class="upgrade"><div class="upgrade-info"><h3>'+kit.name+'</h3><p>'+kit.description+'</p></div><button class="buy" data-arsenal="'+id+'" '+(active||(!owned&&data.cores<kit.price)?'disabled':'')+'>'+(active?'EQUIPADO':owned?'EQUIPAR':kit.price+' ◇')+'</button></div>';
@@ -294,7 +308,7 @@ function hangar(feedback='',shipId=data.selectedShip,loaded=false){
   }).join('')}<p class="credits">Cada nave conserva suas próprias melhorias neste aparelho. As quatro começam no nível base 1. Evoluções durante o voo são conquistadas a cada missão.</p><button id="hangar-go" class="primary"><span>VOAR COM ${shipSpec(data.selectedShip).name.toUpperCase()}</span><span>↗</span></button>`);
   if(ship.kind==='player'){
    const selector=$('hull-shape');selector.value=renderer.hullShape;
-   selector.onchange=()=>{hangarBackdropDirty=true;renderer.hullShape=selector.value;try{localStorage.setItem('defcon1-hull-'+memory.current.id,selector.value);}catch{}};
+   selector.onchange=()=>{hangarBackdropDirty=true;renderer.hullShape=selector.value;try{profileStorage.setItem('defcon1-hull-'+memory.current.id,selector.value);}catch{}};
   }
   renderer.hangar($('hangar-preview'),ship,0,$('hangar-deck'));$('ship-prev').onclick=()=>{menuTone('uiBrowse');hangar('',FLEET[(index+3)%4].id);};$('ship-next').onclick=()=>{menuTone('uiBrowse');hangar('',FLEET[(index+1)%4].id);};for(const b of $('modal-content').querySelectorAll('[data-ship]'))b.onclick=()=>{if(b.dataset.ship!==ship.id)menuTone('uiBrowse');hangar('',b.dataset.ship);};
   $('use-ship').onclick=()=>{menuTone('uiConfirm');data.selectedShip=ship.id;data.upgrades={...data.fleet[ship.id]};save();updateMenu();hangar('NAVE SELECIONADA',ship.id);};
@@ -327,7 +341,7 @@ function bindVisualCards(){
   $('visual-status').textContent=storageOK?'Aplicado.':'Aplicado nesta sessão.';
  };
 }
-function settings(){showModal('settings','AJUSTES DE VOO',`<h2 id="modal-title">Seu cockpit.</h2>${visualCards(mode,data.visual)}${cockpitMix()}<div class="setting-row"><span>Piloto: ${escapeText(memory.current.name)}</span><button id="pilot-history" class="toggle">HISTÓRICO</button></div><label class="profile-label" for="new-pilot-name">NOVO PILOTO NESTE APARELHO</label><div class="profile-create"><input id="new-pilot-name" maxlength="24" placeholder="Nome do piloto"><button id="create-pilot" class="toggle" ${memory.profiles.length>=8?'disabled':''}>CRIAR</button></div><div class="setting-row"><span>Forma de pilotar</span><button id="toggle-control" class="toggle">${data.controls==='joystick'?'JOYSTICK':'LADOS DA TELA'}</button></div><p class="control-description body-copy">${mobileBriefing(data.controls,0).description}</p><div class="setting-row"><span>Som e trilha sintetizada</span><button id="toggle-sound" class="toggle">${data.sound?'LIGADO':'DESLIGADO'}</button></div><div class="setting-row"><span>Partículas e efeitos</span><button id="toggle-effects" class="toggle">${data.effects?'COMPLETOS':'LEVE'}</button></div><div class="setting-row"><span>Explicações iniciais</span><button id="reset-lessons" class="toggle">REVER</button></div><div class="setting-row"><label for="flight-kit">Módulo solo</label><select class="toggle" id="flight-kit">${Object.entries(FLIGHT_MODULES).map(([key,item])=>`<option value="${key}" ${key===data.flightModule?'selected':''}>${item.name}</option>`).join('')}</select></div><p class="body-copy">${moduleSpec(data.flightModule).detail} Vale na próxima missão nova.</p><div class="setting-row"><span>Anomalias no mapa</span><button id="solo-anomaly" class="toggle" aria-pressed="${data.mapAnomalies}">${data.mapAnomalies?'LIGADO':'DESLIGADO'}</button></div><p class="body-copy">Nos quatro modos: encontre distorções, lentes e buracos negros ao explorar. Use o impulso para escapar do núcleo. Vale na próxima partida.</p><div class="setting-row"><span>Diagnóstico de quadros (local)</span><button id="toggle-frame-probe" class="toggle" aria-pressed="${frameProbe.enabled}">${frameProbe.enabled?'LIGADO':'DESLIGADO'}</button></div><div class="setting-row"><span>Tela cheia</span><button id="fullscreen" class="toggle">ABRIR ↗</button></div><p class="body-copy">Cada modo e dificuldade tem seu próprio recorde. O progresso é salvo localmente e, quando disponível, no backup privado da VPS.</p>${cloudSave&&!game?`<div class="setting-row"><span>Backup do piloto</span><button id="cloud-sync" class="toggle">SINCRONIZAR</button></div><div class="setting-row"><button id="cloud-code" class="toggle">CÓDIGO DE RECUPERAÇÃO</button><button id="cloud-restore" class="toggle">RECUPERAR</button></div><p id="cloud-status" class="body-copy">${escapeText(cloudSave.status)}</p>`:''}<p class="credits">${storageOK?'Armazenamento local ativo.':'O navegador bloqueou o armazenamento: o progresso atual dura apenas esta sessão.'}<br>DEFCON-1 / Edição 2016 · Daniel Xavier<br>Voo contínuo / Canhões frontais</p>`);$('create-pilot').onclick=()=>{const name=$('new-pilot-name').value.trim();if(!name)return;save();if(memory.create(name)){Object.assign(data,memory.inventory());rewardState=null;normalizeFleet(data);save();updateMenu();settings();}};bindVisualCards();bindCockpitMix();bindCloudSave();$('toggle-frame-probe').onclick=toggleFrameProbe;$('pilot-history').onclick=pilotHistory;$('toggle-control').onclick=()=>{data.controls=data.controls==='joystick'?'sides':'joystick';save();settings();};$('toggle-sound').onclick=()=>{data.sound=!data.sound;audio.init();save();updateMenu();settings();};$('toggle-effects').onclick=()=>{data.effects=!data.effects;renderer.effects=data.effects;save();settings();};$('reset-lessons').onclick=()=>{data.seenLessons=[];try{localStorage.setItem('defcon1-mobile-brief-'+memory.current.id,'0');}catch{}data.tutorial=false;save();$('reset-lessons').textContent='REATIVADAS';};$('flight-kit').onchange=e=>{if(Object.hasOwn(FLIGHT_MODULES,e.target.value)){data.flightModule=e.target.value;save();settings();}};$('solo-anomaly').onclick=()=>{data.mapAnomalies=!data.mapAnomalies;save();settings();};$('fullscreen').onclick=()=>{if(document.fullscreenElement){document.exitFullscreen?.().catch(()=>{});}else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{banner('Tela cheia indisponível neste navegador');});else $('fullscreen').textContent='INDISPONÍVEL';};}
+function settings(){showModal('settings','AJUSTES DE VOO',`<h2 id="modal-title">Seu cockpit.</h2>${visualCards(mode,data.visual)}${cockpitMix()}<div class="setting-row"><span>Piloto: ${escapeText(memory.current.name)}</span><button id="pilot-history" class="toggle">HISTÓRICO</button></div><label class="profile-label" for="new-pilot-name">NOVO PILOTO NESTE APARELHO</label><div class="profile-create"><input id="new-pilot-name" maxlength="24" placeholder="Nome do piloto"><button id="create-pilot" class="toggle" ${memory.profiles.length>=8?'disabled':''}>CRIAR</button></div><div class="setting-row"><span>Forma de pilotar</span><button id="toggle-control" class="toggle">${data.controls==='joystick'?'JOYSTICK':'LADOS DA TELA'}</button></div><p class="control-description body-copy">${mobileBriefing(data.controls,0).description}</p><div class="setting-row"><span>Som e trilha sintetizada</span><button id="toggle-sound" class="toggle">${data.sound?'LIGADO':'DESLIGADO'}</button></div><div class="setting-row"><span>Partículas e efeitos</span><button id="toggle-effects" class="toggle">${data.effects?'COMPLETOS':'LEVE'}</button></div><div class="setting-row"><span>Explicações iniciais</span><button id="reset-lessons" class="toggle">REVER</button></div><div class="setting-row"><label for="flight-kit">Módulo solo</label><select class="toggle" id="flight-kit">${Object.entries(FLIGHT_MODULES).map(([key,item])=>`<option value="${key}" ${key===data.flightModule?'selected':''}>${item.name}</option>`).join('')}</select></div><p class="body-copy">${moduleSpec(data.flightModule).detail} Vale na próxima missão nova.</p><div class="setting-row"><span>Anomalias no mapa</span><button id="solo-anomaly" class="toggle" aria-pressed="${data.mapAnomalies}">${data.mapAnomalies?'LIGADO':'DESLIGADO'}</button></div><p class="body-copy">Nos quatro modos: encontre distorções, lentes e buracos negros ao explorar. Use o impulso para escapar do núcleo. Vale na próxima partida.</p><div class="setting-row"><span>Diagnóstico de quadros (local)</span><button id="toggle-frame-probe" class="toggle" aria-pressed="${frameProbe.enabled}">${frameProbe.enabled?'LIGADO':'DESLIGADO'}</button></div><div class="setting-row"><span>Tela cheia</span><button id="fullscreen" class="toggle">ABRIR ↗</button></div><p class="body-copy">Cada modo e dificuldade tem seu próprio recorde. O progresso é salvo localmente e, quando disponível, no backup privado da VPS.</p>${cloudSave&&!game?`<div class="setting-row"><span>Backup do piloto</span><button id="cloud-sync" class="toggle">SINCRONIZAR</button></div><div class="setting-row"><button id="cloud-code" class="toggle">CÓDIGO DE RECUPERAÇÃO</button><button id="cloud-restore" class="toggle">RECUPERAR</button></div><p id="cloud-status" class="body-copy">${escapeText(cloudSave.status)}</p>`:''}<p class="credits">${storageOK?'Armazenamento local ativo.':'O navegador bloqueou o armazenamento: o progresso atual dura apenas esta sessão.'}<br>DEFCON-1 / Edição 2016 · Daniel Xavier<br>Voo contínuo / Canhões frontais</p>`);$('create-pilot').onclick=()=>{const name=$('new-pilot-name').value.trim();if(!name)return;save();if(memory.create(name)){Object.assign(data,memory.inventory());rewardState=null;normalizeFleet(data);save();updateMenu();settings();}};bindVisualCards();bindCockpitMix();bindCloudSave();$('toggle-frame-probe').onclick=toggleFrameProbe;$('pilot-history').onclick=pilotHistory;$('toggle-control').onclick=()=>{data.controls=data.controls==='joystick'?'sides':'joystick';save();settings();};$('toggle-sound').onclick=()=>{data.sound=!data.sound;audio.init();save();updateMenu();settings();};$('toggle-effects').onclick=()=>{data.effects=!data.effects;renderer.effects=data.effects;save();settings();};$('reset-lessons').onclick=()=>{data.seenLessons=[];try{profileStorage.setItem('defcon1-mobile-brief-'+memory.current.id,'0');}catch{}data.tutorial=false;save();$('reset-lessons').textContent='REATIVADAS';};$('flight-kit').onchange=e=>{if(Object.hasOwn(FLIGHT_MODULES,e.target.value)){data.flightModule=e.target.value;save();settings();}};$('solo-anomaly').onclick=()=>{data.mapAnomalies=!data.mapAnomalies;save();settings();};$('fullscreen').onclick=()=>{if(document.fullscreenElement){document.exitFullscreen?.().catch(()=>{});}else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{banner('Tela cheia indisponível neste navegador');});else $('fullscreen').textContent='INDISPONÍVEL';};}
 function pilotHistory(){const p=memory.current;showModal('history','REGISTRO LOCAL',`<h2 id="modal-title">${escapeText(p.name)}</h2><p class="body-copy">${p.rewards.missions} partidas · ${p.rewards.coresEarned} cristais de plasma conquistados</p><div class="pilot-history">${p.history.slice(-8).reverse().map(h=>`<div><strong>${clock(h.time)} · ${h.kills} abates</strong><span>${h.result==='victory'?'VITÓRIA':h.result==='dead'?'NAVE ABATIDA':'MISSÃO ENCERRADA'} · ${pad(h.score)} pontos</span></div>`).join('')||'<p class="body-copy">Seu histórico começa após a primeira missão.</p>'}</div><button id="history-back" class="outline">VOLTAR AOS AJUSTES</button>`);$('history-back').onclick=settings;}
 let wingMapTick=-Infinity,wingMapGame=null;
 function updateWingConsole(g){
@@ -679,12 +693,14 @@ function bindCloudSave(){
  };
 }
 if(globalThis.location?.hostname==='defcon-1.hzsys.tech'&&canStoreRewards())try{
- cloudSave=createCloudSave({storage:localStorage,
+ cloudSave=createCloudSave({storage:globalThis.localStorage,
   async readReward(id){const db=await ledger();return new Promise((resolve,reject)=>{const req=db.transaction('profiles','readonly').objectStore('profiles').get(id);req.onsuccess=()=>resolve(req.result??null);req.onerror=()=>reject(req.error);});},
-  async writeRewards(rewards){const db=await ledger();return new Promise((resolve,reject)=>{const tx=db.transaction('profiles','readwrite');for(const [id,state] of Object.entries(rewards))tx.objectStore('profiles').put(state,id);tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);tx.onerror=()=>reject(tx.error);});},
+  async writeRewards(rewards){return replaceRewards(await ledger(),rewards);},
   notify(message){const el=$('cloud-status');if(el)el.textContent=message;}
  });
  setTimeout(()=>void cloudSave.sync(),1500);
  setInterval(()=>void cloudSave.sync(),20000);
  window.addEventListener('online',()=>void cloudSave.sync());
 }catch{/* blocked local storage must never stop the game */}
+
+window.addEventListener("storage",()=>{if(!profileStorage.current()){clearInput();if(game?.state==="playing")pause();banner("Backup recuperado em outra aba. Reabra o jogo para continuar.");}});
