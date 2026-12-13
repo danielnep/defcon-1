@@ -1,0 +1,31 @@
+--- reform-save.mjs
++++ reform-save.mjs
+@@ -5,8 +5,9 @@
+ const waveOf=s=>s.version===1?(s.phase==='mother'?max:DEFENSE_WAVES.findIndex(w=>w.rank===s.rank)):s.wave;
+ const quotaOf=s=>s.version===1?HOSTILE_RANKS[s.rank]?.quota:DEFENSE_WAVES[s.wave]?.quota;
+ const int=(x,low=0,high=1e9)=>Number.isSafeInteger(x)&&x>=low&&x<=high;
++const validDock=(d,wave)=>d===undefined || !!d && Number.isFinite(d.hull) && d.hull>0 && d.hull<=160 && int(d.spent,-1,wave);
+ function valid(s){
+- if(!s||!int(s.earthBreaches??0,0,2)||!int(s.earthPilot??0,0,10000)||!int(s.earthWing??0,0,10000)||![1,2].includes(s.version)||!int(s.rank,0,HOSTILE_RANKS.length-1)||!int(waveOf(s),0,max)||DEFENSE_WAVES[waveOf(s)].rank!==s.rank||!int(s.count,0,quotaOf(s)))return false;
++ if(!s||!validDock(s.dockRepair,waveOf(s))||!int(s.earthBreaches??0,0,2)||!int(s.earthPilot??0,0,10000)||!int(s.earthWing??0,0,10000)||![1,2].includes(s.version)||!int(s.rank,0,HOSTILE_RANKS.length-1)||!int(waveOf(s),0,max)||DEFENSE_WAVES[waveOf(s)].rank!==s.rank||!int(s.count,0,quotaOf(s)))return false;
+  if(!['cadet','pilot','ace'].includes(s.difficulty)||!FLEET.some(x=>x.id===s.ship)||typeof s.reserve!=='boolean'||typeof s.reserveUsed!=='boolean')return false;
+  if(!['wave','alert','mother'].includes(s.phase)||s.phase==='mother'&&(waveOf(s)!==max||s.count!==0)||s.phase==='alert'&&s.count!==quotaOf(s)||s.phase==='wave'&&s.count===quotaOf(s))return false;
+  return int(s.kills)&&int(s.score)&&int(s.hp,1,500)&&int(s.shield,0,500)&&Array.isArray(s.perRank)&&s.perRank.length===HOSTILE_RANKS.length&&s.perRank.every(x=>int(x))&&s.perRank[s.rank]>=s.count&&s.perRank.reduce((a,b)=>a+b,0)===s.kills;
+@@ -20,12 +21,17 @@
+  const snapshot={version:2,wave:e.wave,earthBreaches:g.earthPassage?.breaches??0,earthPilot:g.earthPassage?.pilotInterceptions??0,earthWing:g.earthPassage?.wingInterceptions??0,rank:e.rank,count:e.kills,phase:e.mother?'mother':e.nextAt!==null?'alert':'wave',
+   ship:g.ship.id,difficulty:g.difficulty,reserve:!!g.reserveEnabled,reserveUsed:!!g.player.reserveUsed,
+   kills:g.kills,score:Math.round(g.score),hp:Math.max(1,Math.ceil(g.player.hp)),shield:Math.ceil(g.player.shield),perRank:[...g.reformKills]};
++ if(g.orbitalDock?.hp>0){
++  const d=g.orbitalDock;
++  snapshot.dockRepair={hull:d.hp,spent:Math.max(d.interwaveSpent??-1,e.pendingOrder?e.wave:-1)};
++ }
+  try{if(!valid(snapshot))return false;storage.setItem(REFORM_CAMPAIGN_KEY,JSON.stringify(snapshot));return true;}catch{return false;}
+ }
+ export function clearReformCampaign(storage){try{storage.removeItem(REFORM_CAMPAIGN_KEY);return true;}catch{return false;}}
+ export function restoreReformCampaign(g,s){
+  if(!g?.escalation||!valid(s))return false;
+  const e=g.escalation;
++ if(g.orbitalDock&&s.dockRepair){g.orbitalDock.hp=Math.min(g.orbitalDock.maxHp,s.dockRepair.hull);g.orbitalDock.interwaveSpent=s.dockRepair.spent;}
+  e.wave=waveOf(s);e.rank=s.rank;e.kills=s.phase==='alert'?DEFENSE_WAVES[e.wave].quota:Math.min(s.count,DEFENSE_WAVES[e.wave].quota-1);e.mother=s.phase==='mother';
+  if(g.earthPassage){g.earthPassage.breaches=s.earthBreaches??0;g.earthPassage.pilotInterceptions=s.earthPilot??0;g.earthPassage.wingInterceptions=s.earthWing??0;g.earthPassage.intercepted=g.earthPassage.pilotInterceptions+g.earthPassage.wingInterceptions;}
+  g.kills=s.kills;g.score=s.score;g.reformKills=[...s.perRank];

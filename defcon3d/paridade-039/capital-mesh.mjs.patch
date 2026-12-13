@@ -1,0 +1,13 @@
+--- capital-mesh.mjs
++++ capital-mesh.mjs
+@@ -221,7 +221,9 @@
+   if(repair)c.globalAlpha=.35+.65*Math.min(1,site.remaining/Math.max(.01,site.initial));
+   scar(c,deck(site),time,reduced);c.restore();
+  }
+- if(active&&repair)for(const b of repair.robots)drawRepairBot(c,deck(b),time,reduced);
++ if(active){
++  for(const b of repair?.robots??options.interwaveBots??[])drawRepairBot(c,deck(b),time,reduced);
++ }
+ }
+ 
+ // Articulated crawler legs and a welding arm; no permanent glow or defensive weapon.

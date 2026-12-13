@@ -1,0 +1,16 @@
+--- render.mjs
++++ render.mjs
+@@ -1,3 +1,4 @@
++import {interwaveBots} from './interwave-repair.mjs';
+ import {stationThreat} from './station-threat.mjs';
+ import {capitalVisualBank} from './flight-view.mjs';
+ import {webglHullParts} from './hangar-blueprint.mjs';
+@@ -722,7 +723,7 @@
+   const alarm=openingAlarmFrame(game,reduced);
+   c.save();c.translate(q.x+(alarm?.dx||0),q.y+(alarm?.dy||0));c.scale(capitalDockScale(d),capitalDockScale(d));
+   const compass=this.flightView?.yaw||0;c.rotate(-compass);
+-  drawEarthDispenser(c,{active,hit:d.hit>0,integrity:d.hp/d.maxHp,time:game.time,damaged:d.hp<d.maxHp,reduced,repair:d.repair,stationView:stationPose(player,d,game.time,reduced,compass)});
++  drawEarthDispenser(c,{active,hit:d.hit>0,integrity:d.hp/d.maxHp,time:game.time,damaged:d.hp<d.maxHp,reduced,repair:d.repair,interwaveBots:interwaveBots(game),stationView:stationPose(player,d,game.time,reduced,compass)});
+   c.restore();
+   c.save();c.translate(q.x,q.y);drawDockField(c,d);c.restore();
+   c.save();c.translate(q.x,q.y);c.rotate(-compass);c.fillStyle='#0e203d';c.fillRect(-38,d.r+18,76,5);

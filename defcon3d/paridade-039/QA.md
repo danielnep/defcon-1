@@ -1,0 +1,6 @@
+# Prévia experimental: reparo entre ondas
+Dani autorizou testar, não aprovar o balanceamento nem promover ao oficial. Após limpar uma onda, um intervalo seguro repara no máximo sete pontos do casco, uma vez. Robôs usam os desenhos existentes sem ativar o antigo escudo de reconstrução. Nenhum dano, onda, IA, custo ou prêmio alterado. O checkpoint da campanha da prévia salva casco e marcador já consumido, aceitando saves sem novos campos. Salvar no meio da limpeza não cria oportunidade gratuita de reparo ao retomar.
+1. Aplicar sobre cópia de 037 com verificação de hashes; instalar em subpasta isolada só após a evidência do navegador.
+2. Testes Node com DEFCON_RUNTIME; comparar BASELINE e CANDIDATE com pareado-039.mjs. Quatro sementes, mesma política sintética; 0/4 chegadas à Nêmesis no controle, 4/4 no candidato (uma vitória), não inferir taxa humana.
+3. Verificar dano, ordem pendente, Base a zero, Nêmesis, teto, mesma onda e recarga. A partida real é separada do teste visual controlado. Visual-reparo injeta apenas laboratório local, jamais servido na prévia.
+Referência de contexto, não valores de ajuste: https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/108

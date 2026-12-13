@@ -1,0 +1,18 @@
+--- engine.mjs
++++ engine.mjs
+@@ -8,6 +8,7 @@
+ import {createContactMission,updateContactSorties,settleContactMission} from './contact-mission.mjs';
+ import {AnomalyMap,mapBendShot} from './anomaly-map.mjs';
+ import {updateHostileCarrier,hitHostileCarrier,hiveFleet,snapshotHostileCarrier,restoreHostileCarrier} from './hostile-carrier.mjs';
++import {repairBetweenWaves} from './interwave-repair.mjs';
+ import {createOrbitalDock,damageDock,updateDock,initializeDockRepair,snapshotDock,restoreDock,damageWing} from './orbital-defense.mjs';
+ import {dockLaunchPoint} from './capital-mesh.mjs';
+ import {RockLaser} from './rock-laser.mjs';
+@@ -452,6 +453,7 @@
+       }
+       for(let j=0;j<index;j++)contact(bomb,this.bombs[j]);
+       bomb.fuse-=dt;if(bomb.fuse<=0)detonateGrenade(this,bomb);}
++    repairBetweenWaves(this);
+     this.stepPickups(dt);
+     if(this.state==='playing')this.rewards.update(dt,this);
+     this.stepTransient(dt);
