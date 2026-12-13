@@ -66,3 +66,27 @@ edit('render.mjs',
  c.restore();}this.threat(b,p);"""))
 edit('app.mjs',("else if(e.type==='reformDuel')","else if(e.type==='bossGuardDown')banner('ESCUDO CAIU / ATAQUE O CASCO');\n    else if(e.type==='bossGuardRestored')banner('ESCUDO RESERVA / ATIVO');\n    else if(e.type==='reformDuel')"))
 
+edit('engine.mjs',
+ ("if(order)this.emit('reformAdvance',{...order,rank:this.escalation.rank});",
+ """if(order)this.escalation.pendingOrder=order;"""),
+ ("""  advanceReform(){
+    if(""","""  advanceReform(){
+    const s=this.escalation;
+    if(s?.pendingOrder){
+      if(this.enemies.some(e=>!e.dead&&e.hp>0))return false;
+      const order=s.pendingOrder;delete s.pendingOrder;
+      s.nextAt=this.time+4.2;this.emit('reformAdvance',{...order,rank:s.rank});
+    }
+    if("""))
+edit('live-notice.mjs',
+ ('export function activeNotice(g){',"import {DEFENSE_WAVES} from './reform-escalation.mjs';\nexport function activeNotice(g){"),
+ ("if(s?.nextAt!=null&&!s.mother)return {id:'next:'+s.rank,tone:'alert',title:s.rank>=5?'NAVE-MÃE EM APROXIMAÇÃO':'INIMIGO CHAMOU REFORÇOS',copy:s.rank>=5?'Prepare-se para a Nêmesis.':'Uma formação mais forte está a caminho.'};",
+ """if(s?.nextAt!=null&&!s.mother&&!s.pendingOrder){
+  const final=s.wave===DEFENSE_WAVES.length-1;
+  return {id:'next:'+s.wave,tone:'alert',title:final?'NAVE-MÃE EM APROXIMAÇÃO':'INIMIGO CHAMOU REFORÇOS',copy:final?'A frota confirmou a perda dos caças. Prepare-se para a Nêmesis.':'Uma formação mais forte está a caminho.'};
+ }"""))
+edit('app.mjs',
+ ("import {HOSTILE_RANKS","import {DEFENSE_WAVES,HOSTILE_RANKS"),
+ ("resume.count+'/'+HOSTILE_RANKS[resume.rank].quota","resume.count+'/'+(DEFENSE_WAVES[resume.wave]?.quota??HOSTILE_RANKS[resume.rank].quota)"),
+ ("kills:game?.kills??0,hostiles:","kills:game?.kills??0,boostCharge:game?.player?.boostCharge,escalation:game?.escalation?{wave:game.escalation.wave,rank:game.escalation.rank,mother:game.escalation.mother,nextAt:game.escalation.nextAt}:null,boss:game?.boss?{x:game.boss.x,y:game.boss.y,hp:game.boss.hp,guard:game.boss.guard,warning:game.boss.warning,bank:game.boss.bank}:null,hostiles:"))
+
