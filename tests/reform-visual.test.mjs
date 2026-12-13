@@ -1,0 +1,20 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {hullMesh,projectHullPoint,drawReformHull} from '../dist/reform-fleet-art.mjs';
+test('cada casco tem laterais profundas e a nave-mãe tem contorno próprio',()=>{
+ const meshes=Array.from({length:7},(_,i)=>hullMesh(i));
+ assert.equal(new Set(meshes.map(m=>JSON.stringify(m.outline))).size,7);
+ for(const mesh of meshes){assert.equal(mesh.base.length,mesh.deck.length);assert(mesh.base.every(p=>p[2]<0));}
+ const v=[.6,-.6,.24],a=projectHullPoint(v,.55,.5),b=projectHullPoint(v,.55,-.5);
+ assert.notEqual(a[1],b[1]);assert.notEqual(a[2],b[2]);assert(a.every(Number.isFinite));
+});
+test('sem efeitos, o relevo ainda é desenhado sem brilho; cor/traço regressam ao contexto original',()=>{
+ const commands=[];const ctx=new Proxy({},{
+  get:(o,k)=>o[k]??((...args)=>commands.push([k,...args])),
+  set:(o,k,v)=>{commands.push([k,v]);return true;}
+ });
+ drawReformHull(ctx,49,6,{roll:0,effects:false});
+ assert.equal(commands[0][0],'save');assert.equal(commands.at(-1)[0],'restore');
+ assert(commands.filter(e=>e[0]==='fill').length>20);
+ assert(!commands.some(x=>x[0]==='shadowBlur'));
+});
