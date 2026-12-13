@@ -1,0 +1,18 @@
+--- a/reform-save.mjs
++++ b/reform-save.mjs
+@@ -22,6 +22,7 @@
+  const snapshot={version:2,wave:e.wave,earthBreaches:g.earthPassage?.breaches??0,earthPilot:g.earthPassage?.pilotInterceptions??0,earthWing:g.earthPassage?.wingInterceptions??0,rank:e.rank,count:e.kills,phase:e.mother?'mother':e.nextAt!==null?'alert':'wave',
+   ship:g.ship.id,difficulty:g.difficulty,reserve:!!g.reserveEnabled,reserveUsed:!!g.player.reserveUsed,
+   kills:g.kills,score:Math.round(g.score),hp:Math.max(1,Math.ceil(g.player.hp)),shield:Math.ceil(g.player.shield),perRank:[...g.reformKills]};
++ if(int(g.reformPlasmaPaid,1,1000000))snapshot.plasmaPaid=g.reformPlasmaPaid;
+  if(g.orbitalDock?.hp>0){
+   const d=g.orbitalDock;
+   snapshot.dockRepair={hull:d.hp,spent:Math.max(d.interwaveSpent??-1,e.pendingOrder?e.wave:-1)};
+@@ -37,6 +38,7 @@
+  if(g.orbitalDock&&validWing(s.wingOrder)){g.orbitalDock.wingAttack=s.wingOrder.attack;g.orbitalDock.wingRecall=s.wingOrder.recall;}
+  e.wave=waveOf(s);e.rank=s.rank;e.kills=s.phase==='alert'?DEFENSE_WAVES[e.wave].quota:Math.min(s.count,DEFENSE_WAVES[e.wave].quota-1);e.mother=s.phase==='mother';
+  if(g.earthPassage){g.earthPassage.breaches=s.earthBreaches??0;g.earthPassage.pilotInterceptions=s.earthPilot??0;g.earthPassage.wingInterceptions=s.earthWing??0;g.earthPassage.intercepted=g.earthPassage.pilotInterceptions+g.earthPassage.wingInterceptions;}
++ g.reformPlasmaPaid=g.reformPlasmaPrior=int(s.plasmaPaid,0,1000000)?s.plasmaPaid:0;
+  g.kills=s.kills;g.score=s.score;g.reformKills=[...s.perRank];
+  g.player.hp=Math.min(g.player.maxHp,s.hp);g.player.shield=Math.min(g.player.maxShield,s.shield);
+  if(e.mother)g.spawnBoss();
