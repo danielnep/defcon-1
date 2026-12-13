@@ -13,6 +13,7 @@ test('a campanha reformulada decola da Base Orbital sem reativar o resgate clás
 });
 test('a base lança as alas de ataque e defesa por saídas distintas',()=>{
  const g=new Game({reform:true,mode:'campaign'});
+ g.player.y=-2100;
  for(const t of [5,16]){g.stageTime=t;g.time=t;updateDock(g,1/60);}
  const d=g.orbitalDock;assert.equal(d.wings.length,2);
  assert.deepEqual(d.wings.map(w=>w.assignment),['guard','strike']);
