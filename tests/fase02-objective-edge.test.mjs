@@ -67,3 +67,13 @@ test('F02-18 courier behind an instrument becomes a directional marker in free s
  r.drawObjectiveMarkers({state:'playing',player:{x:0,y:0},interceptMission:{courier:{x:-100,y:-150,r:12,hp:100}}});
  assert.ok(calls.some(a=>a[0]==='fillText'&&a[1].includes('180 u')));
 });
+test('uma descida ativa fora da tela ganha seta própria; alvo abatido deixa de ocupar o HUD',()=>{
+ const calls=[],c=new Proxy({}, {get(t,k){return (...a)=>calls.push([k,...a]);},set(){return true;}});
+ const r=Object.assign(Object.create(Renderer.prototype),{c,w:800,h:360,camera:{x:0,y:0,zoom:1},objectiveHudRects:[{left:650,top:0,right:800,bottom:100}]});
+ const raider={x:1800,y:200,r:10,hp:43,warning:0,earthDive:true,earthTransit:{}};
+ const g={state:'playing',player:{x:0,y:0},earthPassage:{},enemies:[raider]};
+ r.drawObjectiveMarkers(g);
+ assert.ok(calls.some(a=>a[0]==='fillText'&&a[1].includes('INTERCEPTE')));
+ raider.dead=true;calls.length=0;r.drawObjectiveMarkers(g);
+ assert.ok(!calls.some(a=>a[0]==='fillText'));
+});

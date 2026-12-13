@@ -1,4 +1,4 @@
-import {earthPassageGate,passageDepth} from './earth-passage.mjs';
+import {activeEarthRaider,earthPassageGate,passageDepth} from './earth-passage.mjs';
 import {stationPose,stationCameraZoom} from './orbital-station-3d.mjs';
 import {earthBackdropLayout,drawReformHull} from './reform-fleet-art.mjs';
 import {drawPremiumMark} from './premium-preview.mjs';
@@ -798,6 +798,8 @@ export class Renderer{
    c.font='bold 10px monospace';c.textAlign=inline?(x<this.w*.28?'left':x>this.w*.72?'right':'center'):'center';
    c.strokeStyle='#120c1b';c.lineWidth=3;c.strokeText(text,0,dy);c.fillText(text,0,dy);c.restore();
   };
+  const diver=activeEarthRaider(game);
+  arrow(diver,diver?.earthTransit?'INTERCEPTE · TERRA':'INTRUSO EM DESCIDA','#9df7e7',true);
   arrow(courier,'MENSAGEIRO','#ffe1a0',true);
   arrow(carrier,carrier?.relief?'2º VESPEIRO':carrier?.variant?.label||'NAVE-MÃE','#ffc5a4');
   arrow(boss,'NAVE-MÃE','#ffc5a4');

@@ -1,6 +1,6 @@
 // Fictional defended passage: world collision, not a screen click or an Earth target.
 export const EARTH_PROTECTION=3;
-export const createEarthPassage=()=>({nextDive:18,dischargeUntil:0,intercepted:0,breaches:0,impactUntil:0});
+export const createEarthPassage=()=>({nextDive:18,dischargeUntil:0,intercepted:0,pilotInterceptions:0,wingInterceptions:0,breaches:0,impactUntil:0});
 export function passageGeometry(dock){
  const scale=(dock?.r||96)/96;
  return {x:dock.x+142*scale,y:dock.y-36*scale,r:23*scale,approach:85*scale};
@@ -50,11 +50,14 @@ export function advanceEarthTransit(g,e){
  }
  return true;
 }
-export function recordEarthInterception(g,e){
+export const activeEarthRaider=g=>g?.earthPassage&&g.enemies?.find(e=>e.earthDive&&!e.dead&&e.hp>0&&e.warning<=0)||null;
+export function recordEarthInterception(g,e,source){
  if(!g.earthPassage||!e.earthDive)return;
  g.earthPassage.intercepted++;
+ if(source==='pilot')g.earthPassage.pilotInterceptions++;
+ if(source==='wing')g.earthPassage.wingInterceptions++;
  g.earthPassage.dischargeUntil=g.time+1;
- g.emit('earthIntercept',{x:e.x,y:e.y});
+ g.emit('earthIntercept',{x:e.x,y:e.y,source});
 }
 
 export function passageDepth(body,gate){

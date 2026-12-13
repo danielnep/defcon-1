@@ -44,3 +44,12 @@ test('invasor já em descida não some por estar fora do campo de visão do pilo
  for(let n=0;n<225&&g.earthPassage.breaches===0;n++)g.update(1/60);
  assert.equal(g.earthPassage.breaches,1);
 });
+
+test('resultado distingue quem interceptou a nave em descida',()=>{
+ const g=game(),gate=earthPassageGate(g);
+ const a=diver(g,gate),b=diver(g,gate);
+ g.damageEnemy(a,a.hp,false,0,'wing');g.damageEnemy(b,b.hp);
+ assert.equal(g.earthPassage.wingInterceptions,1);
+ assert.equal(g.earthPassage.pilotInterceptions,1);
+ assert.equal(g.earthPassage.breaches,0);
+});
