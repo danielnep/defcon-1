@@ -1,3 +1,4 @@
+import {RUPTURE_ALERT_GAP} from './rupture-entry.mjs';
 import {beforeMissionEvent} from './mission-notices.mjs';
 import {CableLauncher} from './hangar-arsenal.mjs';
 import {createSiege,stepSiege,decodeSiegeRoute} from './siege-mission.mjs';
@@ -188,7 +189,7 @@ export class Game{
     this.rewards.drop(this,p.x+Math.cos(p.angle)*44,p.y+Math.sin(p.angle)*44,s.loot,s.value);
     if(this.stage===4)this.spawnBoss();
   }
-  spawnEnemy(type,x,y){const spec=FOES[type]||FOES.scout,p=this.player;if(x===undefined){const a=this.random()*TAU;const position=this.hostileEntry(a);x=position.x;y=position.y;}const e={id:++this.id,type,...spec,x,y,vx:0,vy:0,angle:0,warning:.65,fire:.42+this.random()*.38,hp:spec.hp,maxHp:spec.hp,trail:[],age:0,dead:false,hit:0};evolveEnemy(this,e,this.maestro?.variant(type));e.warning=Math.max(1.2,e.warning);e.entryDuration=e.warning;e.angle=Math.atan2(p.y-y,p.x-x);this.enemies.push(e);this.emit('enemyDiscovered',{enemyType:e.type,id:e.id,weapon:e.weapon,carrier:e.carrier,tier:e.tier});return e;}
+  spawnEnemy(type,x,y){const spec=FOES[type]||FOES.scout,p=this.player;if(x===undefined){const a=this.random()*TAU;const position=this.hostileEntry(a);x=position.x;y=position.y;}const e={id:++this.id,type,...spec,x,y,vx:0,vy:0,angle:0,warning:.65,fire:.42+this.random()*.38,hp:spec.hp,maxHp:spec.hp,trail:[],age:0,dead:false,hit:0};evolveEnemy(this,e,this.maestro?.variant(type));e.warning=Math.max(1.2,e.warning);e.entryDuration=e.warning;e.angle=Math.atan2(p.y-y,p.x-x);this.enemies.push(e);if(this.time>=(this.ruptureAlertAt??-Infinity)){this.ruptureAlertAt=this.time+RUPTURE_ALERT_GAP;this.emit('ruptureEntry',{x:e.x,y:e.y});}this.emit('enemyDiscovered',{enemyType:e.type,id:e.id,weapon:e.weapon,carrier:e.carrier,tier:e.tier});return e;}
   spawnBoss(final=true){if(final){this.enemies=[];this.hostile=[];}this.beams=[];this.boss=createBoss(this,final);this.emit('boss',{name:this.boss.name,final});}
   fireHostile(x,y,a,speed=165,r=5,kind='bullet',damage=kind==='missile'?22:14){const shot={x,y,px:x,py:y,vx:Math.cos(a)*speed*this.rules.speed,vy:Math.sin(a)*speed*this.rules.speed,r,life:kind==='missile'?3.2:2.6,kind,angle:a,speed:speed*this.rules.speed,grazed:false,damage};this.hostile.push(shot);return shot;}
   damageEnemy(e,damage,chain=false,shotDistance=0){if(this.state!=='playing'||e.dead||e.warning>0)return;e.hp-=damage;e.hit=.1;if(e.hp<=0)this.killEnemy(e,chain,shotDistance);}

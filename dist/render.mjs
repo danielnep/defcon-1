@@ -1,3 +1,4 @@
+import {tunnelRings} from './rupture-entry.mjs';
 import {placeRewardBeacons} from './beacon-layout.mjs';
 import {sceneryShower} from './asteroid-showers.mjs';
 import {openingAlarmFrame,contactThreat} from './contact-mission.mjs';
@@ -462,18 +463,19 @@ export class Renderer{
   return img;
  }
  portal(p,r,elapsed,duration){
-  const c=this.c;c.save();c.translate(p.x,p.y);
-  const count=this.effects?3:1;
-  for(let wave=0;wave<count;wave++){
-   const t=(elapsed-wave*.16)/(duration-wave*.16);if(t<=0||t>=1)continue;
-   const radius=(r+26)*t,yr=radius*(.33+.25*t);
-   c.globalAlpha=Math.sin(Math.PI*t);
+  const c=this.c,t=clamp(elapsed/Math.max(.01,duration),0,1);
+  c.save();c.translate(p.x,p.y);
+  for(const ring of tunnelRings(t,r+31,elapsed*6,this.effects)){
    if(this.effects&&this.portalTexture){
-    c.drawImage(this.portalTexture,-radius*1.25,14-20*t-yr*1.25,radius*2.5,yr*2.5);
-   }else{
-    c.beginPath();c.ellipse(0,14-20*t,radius,yr,0,0,TAU);
-    c.strokeStyle='#d1adff';c.lineWidth=1.5;c.stroke();
+    let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+    for(const pt of ring.points){minX=Math.min(minX,pt.x);maxX=Math.max(maxX,pt.x);minY=Math.min(minY,pt.y);maxY=Math.max(maxY,pt.y);}
+    const w=maxX-minX,h=maxY-minY;
+    c.globalAlpha=ring.alpha*.74;c.drawImage(this.portalTexture,minX-w*.16,minY-h*.16,w*1.32,h*1.32);
    }
+   c.globalAlpha=ring.alpha;c.beginPath();
+   ring.points.forEach(({x,y},k)=>k?c.lineTo(x,y):c.moveTo(x,y));
+   if(this.effects){c.strokeStyle='#7b54db';c.lineWidth=5;c.stroke();}
+   c.strokeStyle='#e4d1ff';c.lineWidth=this.effects?1.5:2;c.stroke();
   }
   c.restore();
  }

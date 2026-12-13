@@ -111,3 +111,5 @@
  #hud[data-mode="campaign"]:not(.boss-active) .evolution-hud,
  #hud[data-mode="campaign"]:not(.boss-active) .capacitor-hud{top:calc(105px + var(--safe-top))}
 }
+
+#rupture-alert:not([hidden]){display:block;position:absolute;z-index:12;pointer-events:none;left:50%;top:42%;transform:translate(-50%,-50%);width:max-content;max-width:83%;padding:6px 10px;border-left:2px solid #cda8ff;background:#101327ee;color:#f3e4ff;font:700 clamp(10px,2.9vw,13px) monospace;line-height:1.25;text-align:center;letter-spacing:.04em;text-shadow:0 1px 2px #090818}
