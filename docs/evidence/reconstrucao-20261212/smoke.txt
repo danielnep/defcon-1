@@ -1,0 +1,4 @@
+Actual app frame dispatched exactly one rock:break to fragment presentation.
+Actual app frame dispatched a real shot.
+App smoke passed: explicit flight start, nonblocking explanatory unlocks, repeat evolution notifications, profile creation and isolation, manual navigation, checkpoint XP, touch, overload/shield HUD, pause, abilities, continuous sector transition, consumed reserve persistence, checkpoint resume, death, honest upgrade progress, purchase, settings, endless and retry.
+Game events routed to audio with scout, hunter, tank and orbital hull avaria.
