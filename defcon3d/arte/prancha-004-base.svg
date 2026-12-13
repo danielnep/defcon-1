@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 610">
+<defs><pattern id="g" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#223545" stroke-width=".65"/></pattern></defs>
+<rect width="1040" height="610" fill="#08151f"/><rect width="1040" height="610" fill="url(#g)"/>
+<g font-family="monospace" fill="#c5dfea"><text x="42" y="56" font-size="30">DEFCON-1 / CARGUEIRO ORBITAL</text><text x="44" y="82" fill="#79a5b9" font-size="16">004 · LINHA DE CARGA, BAIAS E PONTE</text><text x="46" y="145">PLANTA · CONVÉS E PORTAS</text><text x="552" y="145">PERFIL · DO CONVÉS À QUILHA</text></g>
+<g transform="translate(260 375)">
+<path d="M-45-168H45L90-105 139-41 148 53 109 132 59 166H42V145H-42V166H-59L-109 132-148 53-139-41-90-105Z" fill="#99b9c9" stroke="#cff7ff" stroke-width="2"/>
+<path d="M-17-162V69H17V-162M-131 9L-121 73-92 117M131 9L121 73 92 117" stroke="#42647b" stroke-width="8" fill="none"/>
+<g fill="#273d4c" stroke="#6da5bb" stroke-width="3"><path d="M-50-149H-10V-111H-56Z"/><path d="M50-149H10V-111H56Z"/><path d="M-46-48-110-37-115 13-46 13Z"/><path d="M46-48 110-37 115 13 46 13Z"/><path d="M-46 26-115 26-102 85-46 78Z"/><path d="M46 26 115 26 102 85 46 78Z"/></g>
+<path d="M-31 64H31L40 105 25 125H-25L-40 105Z" fill="#254557" stroke="#b7f4fb" stroke-width="2"/>
+<path d="M-25 69H25M-49-147H-12M12-147H49M-64 141H-40M40 141H64" stroke="#7ef3ee" stroke-width="4"/>
+<path d="M-92-25V5M-78-26V5M78-26V5M92-25V5M-91 37V66M-77 37V67M77 37V67M91 37V66" stroke="#9bbac7" stroke-width="2"/>
+</g>
+<g transform="translate(552 322)">
+<path d="M0 46L61 1 298 3 406 26 396 58 79 90 29 69Z" fill="#7e9caf" stroke="#bedee9" stroke-width="2"/><path d="M48 58L380 41 348 75 96 105Z" fill="#1a3142"/><path d="M29 44L112 37 105 55 39 60Z" fill="#1a3142" stroke="#62c8de" stroke-width="2"/>
+<path d="M99 0L119-16 205-17 221 2M233 1L249-15 286-15 305 4" fill="#334c63" stroke="#8cb4c7" stroke-width="1.5"/>
+<path d="M275 2L288-42H330L351 12" fill="#3c5970" stroke="#a3c6d8" stroke-width="2"/>
+<path d="M293-36H324M350 38L401 40" stroke="#81f3e9" stroke-width="3"/>
+</g>
+<g fill="#91b1bf" font-family="monospace" font-size="14"><text x="552" y="496">VOLUME FIXO · LATERAL REVELADA PELO VOO</text><text x="552" y="520">CARGA ESCURA / QUILHA ESCURA / CASCO CLARO</text><text x="552" y="544">LUZ SÓ ONDE HÁ ABERTURA OU SINAL DE PISTA</text></g>
+</svg>

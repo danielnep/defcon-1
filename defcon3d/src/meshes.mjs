@@ -58,24 +58,41 @@ export function cargueiro(){
  plate(g,'Blindagem longitudinal',outline,.55,'pearl',{y:-.16,bevel:.13});
  plate(g,'Pista da proa',[[-.48,-2.94],[.48,-2.94],[.55,-.84],[-.55,-.84]],.085,'dark',{y:.54,bevel:.03});
  plate(g,'Espinha de transferência',[[-.51,-.78],[.51,-.78],[.64,1.9],[-.64,1.9]],.085,'alloy',{y:.54,bevel:.03});
+ for(const sign of [-1,1]){
+  box(g,'Trilho embutido longitudinal',[sign*.74,.527,.28],[.113,.028,3.86],'dark');
+  box(g,'Longarina estrutural de convés',[sign*1.08,.540,.08],[.36,.12,4.19],'trim');
+  for(let i=0;i<3;i++){
+   box(g,'Painel de inspeção no convés',[sign*(2.56-(i===2?.38:0)),.517,-.34+i*.91],[.29,.033,.43],'trim');
+   box(g,'Circuito de força no convés',[sign*(2.40-(i===2?.38:0)),.541,-.36+i*.91],[.044,.023,.26],'guide');
+  }
+  for(let i=0;i<3;i++)box(g,'Luz de serviço de convés',[sign*.74,.555,-.48+i*.63],[.047,.022,.12],'guide');
+  for(let i=0;i<3;i++)box(g,'Volumetria lateral da quilha',[sign*(2.94-(i===2?.31:0)),-.34,-.80+i*.96],[.18,.24,.55],'alloy');
+ }
  for(let i=0;i<8;i++)box(g,'Marca da pista',[0,.644,-2.75+i*.225],[.014,.014,.107],i%3?'trim':'guide');
  for(const k of [-1,1]){
   for(let i=0;i<2;i++){
    const zz=-.52+i*1.12;
    const pack=plate(g,'Módulo de carga '+(k<0?'E':'D')+(i+1),mirror(k,[[1.33,zz-.43],[2.47,zz-.39],[2.65,zz+.17],[2.43,zz+.44],[1.32,zz+.43]]),.48,'alloy',{y:.56,bevel:.11});
-   for(let j=0;j<3;j++)box(g,'Nervura do módulo',[k*(1.55+j*.30),.595+pack.geometry.parameters.options.depth,zz],[.052,.038,.64],j%2?'pearl':'dark');
+   for(let j=0;j<3;j++)box(g,'Nervura do módulo',[k*(1.55+j*.30),.70+pack.geometry.parameters.options.depth,zz],[.064,.035,.64],j%2?'pearl':'dark');
    const vent=box(g,'Grade de ventilação',[k*2.59,.735,zz],[.08,.12,.54],'dark');vent.rotation.y=k*.13;
    for(let j=0;j<3;j++)box(g,'Aleta lateral',[k*2.505,.73+j*.050,zz],[.17,.012,.40],'trim');
   }
   for(const sign of [-1,1])box(g,'Batente da baia',[k*.66+sign*.29,.62,-2.88],[.14,.29,.89],'alloy');
   box(g,'Teto da baia',[k*.66,.80,-2.88],[.72,.16,.98],'pearl');
-  box(g,'Interior da baia',[k*.66,.459,-3.20],[.43,.21,.48],'dark');
+  box(g,'Interior da baia',[k*.66,.525,-3.42],[.47,.22,.42],'dark');
+  box(g,'Travessa superior da abertura',[k*.66,.723,-3.59],[.59,.074,.095],'alloy');
+  box(g,'Rampa de lançamento',[k*.66,.459,-3.555],[.46,.029,.35],'trim');
+  for(const side of [-1,1])box(g,'Baliza da boca da baia',[k*.66+side*.256,.70,-3.63],[.027,.13,.039],'guide');
   box(g,'Guia da baia',[k*.66,.54,-3.47],[.32,.039,.04],'guide');
+  box(g,'Anel do motor superior',[k*1.19,.515,2.71],[.79,.24,.69],'dark');
+  for(let j=0;j<3;j++)box(g,'Aleta de escape superior',[k*1.19-.20+j*.20,.662,2.70],[.064,.06,.46],j===1?'guide':'alloy');
   const motor=box(g,'Motor de popa',[k*1.19,-.13,2.96],[.56,.45,1.07],'alloy');
   box(g,'Bocal de popa',[k*1.19,-.13,motor.position.z+.545],[.37,.17,.09],'guide');
  }
  plate(g,'Ponte de comando',[[-.63,1.16],[.63,1.16],[.73,2.05],[.50,2.39],[-.50,2.39],[-.73,2.05]],.49,'alloy',{y:.53,bevel:.08});
- box(g,'Vidraça da ponte',[0,1.041,1.20],[1.01,.17,.23],'glass');
+ plate(g,'Segundo nível da ponte',[[-.42,1.22],[.42,1.22],[.55,1.74],[.35,2.04],[-.35,2.04],[-.55,1.74]],.26,'dark',{y:.98,bevel:.06});
+ box(g,'Vidraça da ponte',[0,1.227,1.22],[.86,.12,.15],'glass');
+ for(const s of [-1,1])box(g,'Janela de navegação lateral',[s*.485,1.13,1.676],[.05,.10,.35],'glass');
  for(const k of [-1,1]){
   box(g,'Antena curta',[k*.36,1.28,1.95],[.038,.38,.047],'trim');
   box(g,'Luz de navegação',[k*.36,1.48,1.95],[.039,.039,.047],'guide');

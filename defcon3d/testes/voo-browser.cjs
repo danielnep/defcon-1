@@ -2,7 +2,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
 (async()=>{const b=await chromium.launch({executablePath:process.env.QA_CHROMIUM,args:['--enable-unsafe-swiftshader']});try{
  const c=await b.newContext({viewport:{width:800,height:360},hasTouch:true,isMobile:true});
  const p=await c.newPage(),err=[];p.on('pageerror',e=>err.push(e.message));p.setDefaultTimeout(20000);
- await p.goto('http://127.0.0.1:'+process.env.QA_PORT+'/voo.html');await p.waitForFunction(()=>window.defconVoo?.read().camera);
+ await p.goto((process.env.QA_URL||'http://127.0.0.1:'+process.env.QA_PORT)+'/voo.html');await p.waitForFunction(()=>window.defconVoo?.read().camera);
  const d=await c.newCDPSession(p),read=()=>p.evaluate(()=>window.defconVoo.read());
  const dir=process.env.QA_DIR;fs.mkdirSync(dir,{recursive:true});
  const snap=async n=>await p.screenshot({path:path.join(dir,n+'.jpg'),type:'jpeg',quality:83});

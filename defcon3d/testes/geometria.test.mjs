@@ -19,7 +19,7 @@ test('três modelos autorais têm geometria tridimensional e escala coerente com
 test('o cargueiro tem portas escavadas em dois conjuntos, quatro módulos e dois motores na popa',()=>{
  const b=stats(catalog.cargueiro);
  const count=(q)=>b.names.filter(e=>e.startsWith(q)).length;
- assert.equal(count('Módulo de carga'),4);assert.equal(count('Teto da baia'),2);assert.equal(count('Interior da baia'),2);assert.equal(count('Motor de popa'),2);
+ assert.equal(count('Módulo de carga'),4);assert.equal(count('Teto da baia'),2);assert.equal(count('Interior da baia'),2);assert.equal(count('Motor de popa'),2);assert.equal(count('Baliza da boca da baia'),4);assert.equal(count('Segundo nível da ponte'),1);assert.equal(count('Volumetria lateral da quilha'),6);
  const bay=b.g.children.find(o=>o.name==='Interior da baia'),engine=b.g.children.find(o=>o.name==='Motor de popa');
  assert(bay.position.z<-3&&engine.position.z>2.5&&engine.position.z>bay.position.z);
 });
