@@ -1,0 +1,13 @@
+--- a/tactical-cockpit.css
++++ b/tactical-cockpit.css
+@@ -50,3 +50,10 @@
+ #hud #station-integrity-bar{display:block;height:100%;background:#89dce6;width:0}
+ #hud #station-integrity.critical .station-integrity-line strong{color:#ffbd94}
+ #hud #station-integrity.critical #station-integrity-bar{background:#ffa782}
++
++#hud #orbital-minimap #earth-integrity[hidden]{display:none!important}
++#hud #earth-integrity{margin:4px 1px 0;display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;pointer-events:none;color:#c8cffe;font:750 9px/1.2 monospace;white-space:nowrap}
++#hud #earth-integrity strong{font:inherit;color:#edeaff}
++#hud .earth-pips{display:flex;gap:2px;align-items:center}
++#hud .earth-pips b{display:block;box-sizing:border-box;width:6px;height:6px;border:1px solid #a7a3dd;border-radius:1px;background:#c1b8ff}
++#hud #earth-integrity[data-left="2"] b:nth-child(n+3),#hud #earth-integrity[data-left="1"] b:nth-child(n+2),#hud #earth-integrity[data-left="0"] b{background:transparent}

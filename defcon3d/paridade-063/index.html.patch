@@ -1,0 +1,11 @@
+--- a/index.html
++++ b/index.html
+@@ -52,7 +52,7 @@
+  <div class="wing-caption"><span class="radar-title">RADAR TÁTICO <span id="radar-anomaly" hidden></span></span><button id="minimap-expand" type="button" aria-pressed="false" aria-keyshortcuts="O" aria-label="Alternar vista orbital ampliada" title="Vista orbital ampliada · O"><span aria-hidden="true">↗</span><kbd>O</kbd></button></div>
+  <canvas id="wing-map" width="352" height="190" role="img" aria-label="Radar de 1500 unidades: Terra, sua nave, aliados, cargueiro hostil, mensageiro e objetivo atual"></canvas>
+  <div id="nav-meta"><span>RUMO <strong id="nav-heading">000</strong>°</span><span>1500 u</span></div>
+- <div id="station-integrity" hidden role="group" aria-label="Integridade da Base Orbital"><div class="station-integrity-line"><span>BASE</span><strong id="station-integrity-number"></strong></div><div class="station-integrity-track" aria-hidden="true"><i id="station-integrity-bar"></i></div></div><div class="scope-key"><span><i class="earth"></i>Terra</span><span><i class="ally"></i>Aliado</span><span><i class="hostile"></i>Hostil</span><span><i class="target"></i>Objetivo</span></div>
++ <div id="station-integrity" hidden role="group" aria-label="Integridade da Base Orbital"><div class="station-integrity-line"><span>BASE</span><strong id="station-integrity-number"></strong></div><div class="station-integrity-track" aria-hidden="true"><i id="station-integrity-bar"></i></div></div><div id="earth-integrity" hidden role="group" aria-label="Proteção da Terra"><span>TERRA</span><i class="earth-pips" aria-hidden="true"><b></b><b></b><b></b></i><strong id="earth-integrity-number"></strong></div><div class="scope-key"><span><i class="earth"></i>Terra</span><span><i class="ally"></i>Aliado</span><span><i class="hostile"></i>Hostil</span><span><i class="target"></i>Objetivo</span></div>
+  </aside>
+  <aside id="wing-console" hidden aria-label="Ajustador da ala">
+  <span class="wing-caption">AJUSTADOR DA ALA</span>

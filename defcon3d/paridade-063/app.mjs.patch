@@ -1,0 +1,17 @@
+--- a/app.mjs
++++ b/app.mjs
+@@ -408,6 +408,14 @@
+  if(!panel||!mini||!range||!recall||!count||!map)return;
+  hudProperty(mini,'hidden',false);hudProperty(panel,'hidden',g.mode!=='campaign'||!dock);
+  if(!mini.hidden)syncOrbitButton();
++ const earth=$('earth-integrity'),reserve=g.earthPassage;
++ const earthVisible=g.mode==='campaign'&&!!reserve;
++ hudProperty(earth,'hidden',!earthVisible);
++ if(earthVisible){
++  const left=Math.max(0,EARTH_PROTECTION-reserve.breaches);
++  hudDataset(earth,'left',String(left));
++  hudText($('earth-integrity-number'),left+' / '+EARTH_PROTECTION);
++ }
+  const meter=$('station-integrity');
+  const visible=g.mode==='campaign'&&!!g.escalation&&Number.isFinite(dock?.hp)&&dock.maxHp>0;
+  hudProperty(meter,'hidden',!visible);

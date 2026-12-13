@@ -1,0 +1,3 @@
+# Proteção da Terra no radar · 063
+Patches para runtime da prévia 057. TERRA N/3 e segmentos refletem o mesmo estado do debrief, sem trocar alerta, dano, física, armas ou assets. Mantém barra contínua da Base e esconde a leitura fora da Campanha.
+Prova anterior: duas descidas, resultado Terra 1/3 e Base 0, derrota pela Base; faltava contagem durante a partida. Depois: partidas limpas Brave em 800×360 e 390×720 registraram 3→2 com descida real e sem sobreposição. Em 568×320, conta presente na Campanha e ausente no Voo Livre. Prova do motor 3→0 separada, nenhuma alegação de campanha inteira. Capturas privadas.
