@@ -1,0 +1,21 @@
+--- a/app.mjs
++++ b/app.mjs
+@@ -0,0 +1 @@
++import {stationThreat,wingSplitLabel} from './station-threat.mjs';
+@@ -391 +392 @@
+- const readout=$('wing-split-readout'),splitText=`${100-dock.wingAttack} / ${dock.wingAttack}`;
++ const readout=$('wing-split-readout'),splitText=wingSplitLabel(dock.wingAttack);
+@@ -417,0 +419,4 @@
++  if(shape==='station-threat'){
++   for(const d of [-1,1]){c.moveTo(x+d*(r-3),y-r);c.lineTo(x+d*r,y-r);c.lineTo(x+d*r,y+r);c.lineTo(x+d*(r-3),y+r);}
++   c.stroke();c.beginPath();c.moveTo(x,y-r*.52);c.lineTo(x+r*.43,y);c.lineTo(x,y+r*.52);c.lineTo(x-r*.43,y);c.closePath();c.stroke();return;
++  }
+@@ -446,0 +452,2 @@
++ const priority=stationThreat(g);
++ if(priority)mark(priority,'station-threat',10,'#ffc897');
+@@ -448 +455 @@
+-  if(e.interceptCourier)continue;
++  if(e.interceptCourier||e===priority)continue;
+@@ -671 +678 @@
+-if(new URLSearchParams(location.search).get('qa')==='1')Object.defineProperty(window,'readCockpitQA',{value:()=>({playing:game?.state==='playing',waiting:game?.flightAwaiting,mode:game?.mode,time:game?.time,ship:game?.ship?.kind,controls:data.controls,view:renderer.flightView??null,braking:game?.braking,dash:game?.player?.dashTime??0,hull:game?.player?.hp,shield:game?.player?.shield,shotsObserved,rocksBlocked,rockHullHits,rocks:game?.asteroids?.filter(r=>r.collidable!==false).sort((a,b)=>Math.hypot(a.x-game.player.x,a.y-game.player.y)-Math.hypot(b.x-game.player.x,b.y-game.player.y)).slice(0,10).map(r=>({x:r.x,y:r.y,r:r.r,id:r.rockId??null,hp:r.hp??null}))??[],bullets:game?.bullets?.length??0,particles:game?.particles?.length??0,fragments:renderer.shipDestruction?.items?.reduce((n,e)=>n+e.chunks.length,0)??0,enemies:game?.enemies?.filter(e=>!e.dead&&e.hp>0).slice(0,6).map(e=>({x:e.x,y:e.y,warning:e.warning,hp:e.hp}))??[],kills:game?.kills??0,boostCharge:game?.player?.boostCharge,escalation:game?.escalation?{wave:game.escalation.wave,rank:game.escalation.rank,mother:game.escalation.mother,nextAt:game.escalation.nextAt}:null,boss:game?.boss?{x:game.boss.x,y:game.boss.y,hp:game.boss.hp,guard:game.boss.guard,warning:game.boss.warning,bank:game.boss.bank}:null,hostiles:game?.enemies?.filter(x=>!x.dead&&x.hp>0).length??0,angle:game?.player?.angle??0,px:game?.player?.x??0,py:game?.player?.y??0,dock:game?.orbitalDock?{hp:game.orbitalDock.hp,x:game.orbitalDock.x,y:game.orbitalDock.y,angle:game.orbitalDock.angle}:null,missionFailure:game?.missionFailure,sky:renderer.skyBackend,background:renderer.parallaxProof,alert:$('operational-alert').dataset.notice})});
++if(new URLSearchParams(location.search).get('qa')==='1')Object.defineProperty(window,'readCockpitQA',{value:()=>({playing:game?.state==='playing',waiting:game?.flightAwaiting,mode:game?.mode,time:game?.time,ship:game?.ship?.kind,controls:data.controls,view:renderer.flightView??null,braking:game?.braking,dash:game?.player?.dashTime??0,hull:game?.player?.hp,shield:game?.player?.shield,shotsObserved,rocksBlocked,rockHullHits,rocks:game?.asteroids?.filter(r=>r.collidable!==false).sort((a,b)=>Math.hypot(a.x-game.player.x,a.y-game.player.y)-Math.hypot(b.x-game.player.x,b.y-game.player.y)).slice(0,10).map(r=>({x:r.x,y:r.y,r:r.r,id:r.rockId??null,hp:r.hp??null}))??[],bullets:game?.bullets?.length??0,particles:game?.particles?.length??0,fragments:renderer.shipDestruction?.items?.reduce((n,e)=>n+e.chunks.length,0)??0,enemies:game?.enemies?.filter(e=>!e.dead&&e.hp>0).slice(0,6).map(e=>({x:e.x,y:e.y,warning:e.warning,hp:e.hp}))??[],kills:game?.kills??0,boostCharge:game?.player?.boostCharge,escalation:game?.escalation?{wave:game.escalation.wave,rank:game.escalation.rank,mother:game.escalation.mother,nextAt:game.escalation.nextAt}:null,boss:game?.boss?{x:game.boss.x,y:game.boss.y,hp:game.boss.hp,guard:game.boss.guard,warning:game.boss.warning,bank:game.boss.bank}:null,hostiles:game?.enemies?.filter(x=>!x.dead&&x.hp>0).length??0,angle:game?.player?.angle??0,px:game?.player?.x??0,py:game?.player?.y??0,dock:game?.orbitalDock?{hp:game.orbitalDock.hp,x:game.orbitalDock.x,y:game.orbitalDock.y,angle:game.orbitalDock.angle}:null,missionFailure:game?.missionFailure,stationThreatId:stationThreat(game)?.id??null,sky:renderer.skyBackend,background:renderer.parallaxProof,alert:$('operational-alert').dataset.notice})});

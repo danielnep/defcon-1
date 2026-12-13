@@ -1,0 +1,18 @@
+{
+  "app.mjs": [
+    "59e9213f3513a7f868286f5c1d6a178c634f659eacea034614a99e1ae4a4ba8f",
+    "97e90d265ee6e378272f7299a0ed1d35dcae4922f4423c85d667f7170be8209a"
+  ],
+  "index.html": [
+    "a1083d4075d8aac167e7c9e5538203c8444db64b9d344a25a685ba52b66a83f7",
+    "5edc804d6ea8232dab650a33dbd7fce044fdb339e6fad72152f1c7cd32e0a7c4"
+  ],
+  "render.mjs": [
+    "f1d5da89cc54aaa127da384d88ab1689a3d6324d010d1df284d1be49457ac08c",
+    "d1d9ab9fcb72e4d882462265800e84b4778f7eac20884aabe2e19efb1505e878"
+  ],
+  "cockpit.css": [
+    "16cb0d3afffac3b599e3eee22897d13ade42efa808ad36bc5a2dd2824a02cfe2",
+    "6f84cbbbdb532abea96a174654a3eae125e48529dce11aaeb3572ef381a589f1"
+  ]
+}

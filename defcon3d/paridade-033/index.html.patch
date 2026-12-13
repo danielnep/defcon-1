@@ -1,0 +1,5 @@
+--- a/index.html
++++ b/index.html
+@@ -55 +55 @@
+-  <div class="wing-caption-row"><span>Defesa</span><output id="wing-split-readout" aria-live="off">50 / 50</output><span>Ataque</span></div>
++  <div class="wing-caption-row"><span>Defesa</span><output id="wing-split-readout" aria-live="off">D 50 / A 50</output><span>Ataque</span></div>

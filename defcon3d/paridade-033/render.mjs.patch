@@ -1,0 +1,6 @@
+--- a/render.mjs
++++ b/render.mjs
+@@ -0,0 +1 @@
++import {stationThreat} from './station-threat.mjs';
+@@ -823,0 +825 @@
++  arrow(stationThreat(game),'ATACA A BASE','#ffc897',true);

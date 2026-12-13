@@ -1,0 +1,20 @@
+--- a/cockpit.css
++++ b/cockpit.css
+@@ -18 +18 @@
+-html #hud:has(#operational-alert:not([hidden])) :is(#mission-card,#rupture-alert){visibility:hidden!important}
++html #hud:has(#operational-alert:not([hidden]):not([data-notice^="contact:"])) :is(#mission-card,#rupture-alert){visibility:hidden!important}
+@@ -30,0 +31,14 @@
++
++/* Routine contacts belong to the instrument line, not a panel in the combat area. */
++html #hud #operational-alert[data-notice^="contact:"]:not([hidden]){
++ top:max(51px,calc(var(--safe-top,0px) + 36px))!important;
++ width:max-content!important;max-width:min(49vw,300px)!important;
++ padding:2px 4px!important;border:0!important;background:none!important;box-shadow:none!important;
++ text-shadow:0 1px 4px #040b16,0 0 5px #071929;
++}
++html #hud #operational-alert[data-notice^="contact:"] strong{font-size:clamp(9px,2vmin,12px);letter-spacing:.08em}
++html #hud #operational-alert[data-notice^="contact:"] small{display:none}
++html #hud #wing-split-readout{font-size:8px!important;letter-spacing:0!important;white-space:nowrap}
++@media(orientation:portrait){
++ html #hud #operational-alert[data-notice^="contact:"]:not([hidden]){top:max(68px,calc(var(--safe-top,0px) + 53px))!important}
++}
