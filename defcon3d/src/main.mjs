@@ -1,0 +1,55 @@
+import * as T from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {catalog} from './meshes.mjs';
+import {variants} from './jatinho-perfil.mjs';
+const host=document.getElementById('viewport'), status=document.getElementById('status');
+let renderer;
+try {renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});}
+catch(e){status.textContent='WebGL 2 indisponível neste navegador.';throw e;}
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.03;
+host.appendChild(renderer.domElement);
+const scene=new T.Scene();scene.background=new T.Color(0x07111c);
+const camera=new T.PerspectiveCamera(37,1,.1,250);
+const ctl=new OrbitControls(camera,renderer.domElement);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=2.1;ctl.maxDistance=65;
+scene.add(new T.HemisphereLight(0xaaccff,0x27374c,1.4));
+const key=new T.DirectionalLight(0xf1f6ff,2.55);key.position.set(-5,8,-5);scene.add(key);
+const rim=new T.DirectionalLight(0x859dff,2.5);rim.position.set(6,1,4);scene.add(rim);
+const fill=new T.DirectionalLight(0x68e1e1,.65);fill.position.set(0,-5,2);scene.add(fill);
+const grid=new T.GridHelper(46,46,0x284753,0x122736);grid.position.y=-1.12;scene.add(grid);
+const group=new T.Group();scene.add(group);
+let choice='vanguarda', view='orbita', radius=2.3, count=0, model;
+const axes={frente:new T.Vector3(.04,.33,-1),lado:new T.Vector3(1,.33,.015),popa:new T.Vector3(.04,.30,1),orbita:new T.Vector3(1,.66,-1)};
+function setView(v){
+ view=v;ctl.autoRotate=v==='orbita'&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
+ ctl.autoRotateSpeed=.85;
+ camera.position.copy(axes[v].clone().normalize().multiplyScalar(radius*3.1/Math.min(camera.aspect,1.0)));ctl.target.set(0,.18,0);ctl.update();
+ for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===v));
+}
+function setModel(k){
+ if(model){
+  model.traverse(o=>{if(o.isMesh)o.geometry.dispose();});group.remove(model);
+ }
+ choice=k;model=catalog[k]();count=0;
+ model.traverse(o=>{if(o.isMesh)count++;});group.add(model);
+ const b=new T.Box3().setFromObject(model);radius=Math.max(...b.getSize(new T.Vector3()).toArray())*.51;
+ for(const e of document.querySelectorAll('[data-ship]'))e.setAttribute('aria-pressed',String(e.dataset.ship===k));
+ setView(view);
+ status.textContent='WebGL 2 · '+count+' peças';
+ const f=variants.find(v=>v.id===k),meter=n=>n.toFixed(2).replace('.',',')+' u';
+ document.getElementById('ship-name').textContent=f?.nome??model.name.split(' / ')[0];
+ document.getElementById('ship-profile').textContent=f?.perfil??(k==='cargueiro'?'Duas baias na proa · ponte e dois motores na popa':'Nave de reconhecimento · lentes frontais e aletas laterais');
+ document.getElementById('family-size').hidden=!f;
+ if(f){document.getElementById('ship-span').textContent=meter(f.span);document.getElementById('ship-length').textContent=meter(f.length);}
+}
+function fit(){
+ const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h);
+ camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+const family=document.getElementById('family');
+family.innerHTML=variants.map(f=>'<button type="button" data-ship="'+f.id+'">'+f.nome+'</button>').join('');
+for(const n of [family,document.getElementById('encounter')])n.onclick=e=>{if(e.target.dataset.ship)setModel(e.target.dataset.ship);};
+document.querySelector('.view').onclick=e=>{if(e.target.dataset.view)setView(e.target.dataset.view);};
+addEventListener('resize',()=>{fit();setView(view);});
+fit();setModel(choice);
+Object.defineProperty(window,'defcon3d',{value:{read:()=>({choice,view,meshCount:count,triangles:renderer.info.render.triangles,frames:renderer.info.render.frame,camera:camera.position.toArray(),webgl:renderer.getContext().getParameter(renderer.getContext().VERSION)})}});
+renderer.setAnimationLoop(()=>{ctl.update();renderer.render(scene,camera);});

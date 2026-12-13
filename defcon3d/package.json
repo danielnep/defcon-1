@@ -1,0 +1,1 @@
+{"name":"defcon-1-reconstrucao-3d","version":"0.0.1","private":true,"type":"module","scripts":{"dev":"vite","build":"vite build","test":"node --test testes/*.test.mjs"},"dependencies":{"three":"0.187.0"},"devDependencies":{"vite":"8.4.2"}}

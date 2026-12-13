@@ -1,0 +1,83 @@
+import * as T from 'three';
+import {variants,template} from './jatinho-perfil.mjs';
+export const units=Object.freeze({VANGUARDA:1,BASE:3.2,SONDA:.89});
+const material=(name,color,metalness=.47,roughness=.44,emissive=0,intensity=0)=>
+ new T.MeshStandardMaterial({name,color,metalness,roughness,emissive,emissiveIntensity:intensity});
+export const palette={
+ pearl:material('Aço frio acetinado',0xb8d6e6,.43,.37), alloy:material('Liga azul escovada',0x587b9c),
+ trim:material('Painel mineral escovado',0x4e6779,.51,.48),
+ dark:material('Quilha de grafite',0x193247,.41,.54), glass:material('Vidro azul da cabine',0x358caa,.34,.24,0x133b52,.17),
+ guide:material('Guias turquesa',0x75e3e7,.15,.24,0x5df7ec,1.55),
+ ruby:material('Blindagem de vinho grafite',0x854b61,.42,.49), rust:material('Liga escura da Sonda',0x342634,.3,.52),
+ coral:material('Lente coral',0xffaf8f,.24,.28,0xff6752,1.24)
+};
+function shape(points){
+ const s=new T.Shape();points.forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z));s.closePath();return s;
+}
+function plate(group,name,outline,depth,mat,{y=0,bevel=.045}={}){
+ const geom=new T.ExtrudeGeometry(shape(outline),{depth,steps:1,bevelEnabled:bevel>0,bevelSize:bevel,bevelThickness:bevel,bevelSegments:2,curveSegments:1});
+ geom.rotateX(-Math.PI/2);const m=new T.Mesh(geom,palette[mat]);m.name=name;m.position.y=y;group.add(m);return m;
+}
+function box(group,name,[x,y,z],[w,h,d],mat){
+ const m=new T.Mesh(new T.BoxGeometry(w,h,d),palette[mat]);m.name=name;m.position.set(x,y,z);group.add(m);return m;
+}
+const mirror=(side,points)=>points.map(([x,z])=>[x*side,z]);
+export function jatinho(v=variants[0]){
+ const g=new T.Group(),t=template(v);g.name=v.nome+' / folha 002';g.userData={sheet:'002',nose:[0,0,-1],modelScale:units.VANGUARDA,collisionRadius:1.24,envergadura:v.span,comprimento:v.length,perfil:v.perfil};
+ plate(g,'Quilha compacta',t.body,.16,'dark',{y:-.055,bevel:.027});
+ plate(g,'Fuselagem de jatinho',t.body,.23,v.tone,{y:.06,bevel:.054});
+ for(const [k,wing] of [[-1,t.wingL],[1,t.wingR]]){
+  plate(g,k<0?'Asa esquerda':'Asa direita',wing,.095,'alloy',{y:.04,bevel:.032});
+  const tip=k*(t.w-.105),z=-.15+v.sweep+v.tip*.55;
+  box(g,'Faixa de navegação',[tip,.16,z],[.035,.025,.15],v.accent);
+  const end=t.tail-.10;
+  box(g,'Motor de manobra',[k*.19,.09,end],[.123,.145,.234],'dark');
+  box(g,'Emissor orbital',[k*.19,.105,t.tail+.031],[.080,.067,.030],v.accent);
+ }
+ plate(g,'Rebaixo da cabine',t.glass.map(([x,z])=>[x*1.075,z*1.055]),.041,'dark',{y:.280,bevel:.018});
+ plate(g,'Cabine de ônibus espacial',t.glass,.102,'glass',{y:.310,bevel:.051});
+ for(const k of [-1,1]){
+  const lining=box(g,'Linha externa da empenagem',[k*(v.span*.30),.147,.37+v.sweep*.23],[.32,.015,.027],'trim');lining.rotation.y=k*.11;
+  for(let i=0;i<3;i++)box(g,'Borda ventilada',[k*.24,.300,.54+i*.092],[.072,.014,.039],'trim');
+ }
+ const band=box(g,'Divisor da cabine',[0,.424,.049],[.29,.009,.022],'dark');band.rotation.y=Math.PI*.02;
+ // Short shuttle fin at the rear, extruded sideways; a recognizable profile, not a thick cube.
+ const fin=new T.Shape();[[-.86,.11],[-.32,.15],[-.55,.48],[-.74,.51]].forEach(([x,y],i)=>i?fin.lineTo(x,y):fin.moveTo(x,y));fin.closePath();
+ const fg=new T.ExtrudeGeometry(fin,{depth:.05,bevelEnabled:true,bevelSize:.019,bevelThickness:.024,bevelSegments:2});
+ fg.rotateY(Math.PI/2);const fm=new T.Mesh(fg,palette[v.tone]);fm.name='Estabilizador de cauda';fm.position.x=-.024;g.add(fm);
+ return g;
+}
+export const vanguarda=()=>jatinho(variants[0]);
+export function cargueiro(){
+ const g=new T.Group();g.name='Cargueiro Orbital / folha B';g.userData={sheet:'B',nose:[0,0,-1],modelScale:units.BASE,collisionRadius:3.8};
+ const outline=[[-1.02,-3.54],[1.02,-3.54],[1.87,-2.31],[3.01,-.96],[3.20,.75],[2.42,2.65],[1.35,3.22],[.82,2.95],[-.82,2.95],[-1.35,3.22],[-2.42,2.65],[-3.20,.75],[-3.01,-.96],[-1.87,-2.31]];
+ const inner=outline.map(([x,z])=>[x*.79,z*.90]);
+ plate(g,'Quilha de carga',inner,.72,'dark',{y:-.73,bevel:.13});
+ plate(g,'Blindagem longitudinal',outline,.55,'pearl',{y:-.16,bevel:.13});
+ plate(g,'Pista central',[[-.51,-2.84],[.51,-2.84],[.64,1.9],[-.64,1.9]],.085,'alloy',{y:.54,bevel:.03});
+ for(const k of [-1,1]){
+  for(let i=0;i<2;i++){
+   const zz=-.52+i*1.12;
+   const pack=plate(g,'Módulo de carga '+(k<0?'E':'D')+(i+1),mirror(k,[[1.33,zz-.43],[2.47,zz-.39],[2.65,zz+.17],[2.43,zz+.44],[1.32,zz+.43]]),.48,'alloy',{y:.56,bevel:.11});
+   for(let j=0;j<3;j++)box(g,'Nervura do módulo',[k*(1.55+j*.30),.59+pack.geometry.parameters.options.depth,zz],[.08,.05,.64],'dark');
+  }
+  for(const sign of [-1,1])box(g,'Batente da baia',[k*.66+sign*.29,.62,-2.88],[.14,.29,.89],'alloy');
+  box(g,'Teto da baia',[k*.66,.80,-2.88],[.72,.16,.98],'pearl');
+  box(g,'Interior da baia',[k*.66,.459,-3.20],[.43,.21,.48],'dark');
+  box(g,'Guia da baia',[k*.66,.54,-3.47],[.32,.039,.04],'guide');
+  const motor=box(g,'Motor de popa',[k*1.19,-.13,2.96],[.56,.45,1.07],'alloy');
+  box(g,'Bocal de popa',[k*1.19,-.13,motor.position.z+.545],[.37,.17,.09],'guide');
+ }
+ plate(g,'Ponte de comando',[[-.63,1.16],[.63,1.16],[.73,2.05],[.50,2.39],[-.50,2.39],[-.73,2.05]],.49,'alloy',{y:.53,bevel:.08});
+ box(g,'Vidraça da ponte',[0,1.041,1.20],[1.01,.17,.23],'glass');
+ return g;
+}
+export function sonda(){
+ const g=new T.Group();g.name='Sonda Hostil / folha C';g.userData={sheet:'C',nose:[0,0,-1],modelScale:units.SONDA,collisionRadius:.81};
+ plate(g,'Quilha da Sonda',[[-.28,-.61],[.28,-.61],[.43,.25],[.24,.72],[-.24,.72],[-.43,.25]],.14,'rust',{y:-.07});
+ plate(g,'Armadura da Sonda',[[0,-.89],[.26,-.59],[.49,-.10],[.41,.55],[.20,.68],[-.20,.68],[-.41,.55],[-.49,-.10],[-.26,-.59]],.23,'ruby',{y:.06,bevel:.05});
+ for(const k of [-1,1])plate(g,'Aleta de sensor',mirror(k,[[.30,-.27],[.81,-.10],[.72,.43],[.36,.55]]),.095,'rust',{y:.08});
+ plate(g,'Lente de varredura',[[0,-.56],[.135,-.33],[.10,-.10],[-.10,-.10],[-.135,-.33]],.07,'coral',{y:.32,bevel:.04});
+ return g;
+}
+export const catalog=Object.freeze({...Object.fromEntries(variants.map(v=>[v.id,()=>jatinho(v)])),cargueiro,sonda});

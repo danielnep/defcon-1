@@ -1,0 +1,4 @@
+# Ateliê 002 — desenhos 1:1, modelos e detalhes
+- A [prancha 002](../../arte/prancha-002-jatinhos.svg) foi versionada **antes** da modelagem. São dez variantes de jatinho, casco alongado e asa aérea em moldura aproximadamente quadrada. A folha 001 de Vanguarda foi substituída; as referências de Sonda e cargueiro permanecem.
+- [Three.js WebGLRenderer](https://threejs.org/docs/pages/WebGLRenderer), nesta linha, rende geometria com profundidade, materiais e luz. O pacote está fixado; nenhuma parte do motor do publicado foi importada. A exportação glTF para revisão em Blender é próxima entrega, não alegada como pronta.
+- QA separado em Chromium com toque emulado 800×360: dez seleções, nenhum detalhe atrás de expansão, seis vistas capturadas e nenhum erro de página. A primeira inspeção reprovou a sobreposição modelo/seletor; a área dos modelos foi separada dos controles e retestada. Não é o hangar final nem uma partida jogável. Não houve deploy.

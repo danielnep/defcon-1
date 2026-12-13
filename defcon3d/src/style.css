@@ -1,0 +1,15 @@
+:root{font:500 15px system-ui,sans-serif;color:#daf3ff;background:#081320;color-scheme:dark}*{box-sizing:border-box}body{margin:0;overflow:hidden}#viewport{position:fixed;inset:0;touch-action:none}canvas{display:block;width:100%;height:100%}header{position:fixed;top:max(16px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));pointer-events:none}header span{font:700 10px monospace;letter-spacing:.21em;color:#9ab1c0}header strong{display:block;font-size:clamp(20px,5vw,40px);letter-spacing:.1em}nav,.view{display:flex;gap:5px;flex-wrap:wrap;position:fixed}nav{left:max(14px,env(safe-area-inset-left));bottom:calc(max(10px,env(safe-area-inset-bottom)) + 49px)}.view{left:max(14px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom))}button{color:#b7d6e7;background:#102234dc;border:1px solid #486981;min-height:44px;padding:6px 12px;font:650 12px system-ui;cursor:pointer;border-radius:4px}button[aria-pressed=true]{border-color:#b7f0f7;color:#e8ffff;background:#245069}#status{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(9px,env(safe-area-inset-top));max-width:45%;color:#b9d2e0;text-align:right;font:650 11px monospace}
+#family{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:min(62vw,560px);bottom:calc(max(10px,env(safe-area-inset-bottom)) + 46px);gap:4px}
+#family button{min-width:0;padding-inline:4px;font-size:clamp(10px,1.65vw,13px)}#encounter{bottom:max(10px,env(safe-area-inset-bottom));left:max(14px,env(safe-area-inset-left))}
+.view{left:auto;right:max(14px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom))}
+.view button{padding-inline:8px}
+#specs{position:fixed;right:max(15px,env(safe-area-inset-right));top:47px;width:min(30vw,225px);text-shadow:0 1px 3px #111;background:linear-gradient(270deg,#0b1727db,#0b172705);padding:6px 2px 11px 14px;pointer-events:none}
+#specs h2{margin:0 0 6px;font-size:clamp(17px,2.65vw,24px);letter-spacing:.035em}
+#specs p{margin:0 0 11px;font-size:12px;color:#bddeeb}
+#specs dl{margin:0;color:#96afc1;font:11px monospace}#specs dl div{display:flex;gap:8px;justify-content:space-between;margin:4px 0}#specs dd{margin:0;color:#e2f9ff}
+@media(max-width:550px) and (orientation:portrait){#family{width:calc(100vw - 28px);bottom:104px}#specs{width:47%;top:86px}#encounter{bottom:58px}.view{right:14px}}
+/* The inspection stage and the controls occupy different regions: no ship behind the selector. */
+body{background:radial-gradient(ellipse at 37% 39%,#132b42,#081320 62%,#07101a)}
+#viewport{inset:68px min(27vw,225px) 111px 0;min-height:140px}
+@media(orientation:portrait){#viewport{inset:155px 0 206px;min-height:200px}}
+@media(orientation:landscape) and (max-height:420px){#viewport{inset:49px min(27vw,225px) 111px 0}}
