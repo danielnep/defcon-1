@@ -37,6 +37,8 @@ const srv=http.createServer((req,res)=>{
     assert(await hangar.locator('#hangar-workshop-title').isVisible());assert(await hangar.locator('.hangar-engineering [data-buy]').first().isVisible());
     const presentation=await hangar.evaluate(e=>({scroll:e.querySelector('.panel').scrollTop,card:getComputedStyle(e.querySelector('.premium-preview')).borderRadius}));
     assert.equal(presentation.scroll,0);assert.equal(presentation.card,'0px');audit.presentation=presentation;
+    const fit=await hangar.evaluate(e=>{const a=e.querySelector('.ship-stats').getBoundingClientRect(),b=e.querySelector('.hangar-launchbar').getBoundingClientRect();return {statsBeforeFly:a.bottom<=b.top,buttonBeforeWorkshop:b.bottom<=e.querySelector('.hangar-engineering').getBoundingClientRect().top}});assert(fit.statsBeforeFly&&fit.buttonBeforeWorkshop);audit.fit=fit;
+
     await p.screenshot({path:path.join(process.env.QA_DIR,'hangar-depois-'+v.width+'.png')});
     await hangar.locator('#hangar-go').tap();
     if(await p.locator('#flight-engage').isVisible())await p.locator('#flight-engage').tap();

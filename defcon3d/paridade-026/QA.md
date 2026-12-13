@@ -6,3 +6,5 @@ O corte de paridade ainda tinha setas redundantes no palco, atributos invisívei
 - Validar início de voo no endereço final antes de compartilhar. Preserve o oficial. Nenhuma aprovação é inferida de um teste que apenas abriu o HTML.
 
 A inspeção gráfica reprovou a primeira versão: Oficina ainda continha a moldura da vitrine, e a confirmação rolava a nave para fora da vista. No reteste, a vitrine é uma seção com linhas, sem contorno de card, e a seleção retorna à inspeção.
+
+O segundo reteste gráfico reprovou a posição fixa de Voar sobre os atributos. Agora a ação fica entre a inspeção e a Oficina, sem sobreposição. A nave continua volumétrica, mas sem giro automático no palco de inspeção; não altera o voo.

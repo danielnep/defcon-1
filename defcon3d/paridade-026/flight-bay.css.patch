@@ -21,7 +21,7 @@
   #modal[data-kind=hangar] .hangar-inspection .ship-heading h3{font-size:1.12rem}
   #modal[data-kind=hangar] .hangar-launchbar{padding:2px 0}
   #modal[data-kind=hangar] .hangar-launchbar .primary{min-height:43px}
-@@ -109,3 +110,10 @@
+@@ -109,3 +110,15 @@
   html[data-layout=mobile] #hud[data-reform=yes] #mobile-wave-indicator strong{font-size:11px}
  }
  /* End cockpit HUD. */
@@ -32,3 +32,8 @@
 +}
 +html #modal[data-kind=hangar] .premium-preview{padding:8px 0!important;border-top:1px solid #587386!important}
 +html #modal[data-kind=hangar] .premium-preview article{border-top:1px solid #405775!important}
++
++html #modal[data-kind=hangar] .hangar-launchbar{position:static;inset:auto;margin:7px 0 14px}
++@media(max-height:440px) and (orientation:landscape){
++ html #modal[data-kind=hangar] .hangar-inspection .ship-stats{grid-column:1}
++}

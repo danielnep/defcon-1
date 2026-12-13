@@ -1,0 +1,11 @@
+--- a/render.mjs
++++ b/render.mjs
+@@ -630,7 +630,7 @@
+   }
+   const halo=this.hangarHalos.get(color),y=136+Math.sin(t*1.5)*4;
+   if(halo)c.drawImage(halo,184,y-136);else this.paintHangarHalo(c,color,320,y);
+-  c.save();c.translate(320,y);c.rotate(-.23+t*.18);if(this.reformArt)drawReformHull(c,105,0,{pilot:true,kind:ship.kind,shape:this.hullShape,tilt:.55,roll:this.effects?Math.sin(t*.85)*.58:0,effects:this.effects});else this.ship(c,82,ship.kind);drawPremiumMark(c,82,this.premiumVisual);c.restore();
++  c.save();c.translate(320,y);c.rotate(this.reformArt?-.23:-.23+t*.18);if(this.reformArt)drawReformHull(c,105,0,{pilot:true,kind:ship.kind,shape:this.hullShape,tilt:.55,roll:0,effects:this.effects});else this.ship(c,82,ship.kind);drawPremiumMark(c,82,this.premiumVisual);c.restore();
+  }
+  escort(e,game){
+   const c=this.c,s=this.pos(e.x,e.y),color=e.role==='interceptor'?'#cfb2ff':e.role==='guardian'?'#81ffd8':'#80e8ff';
