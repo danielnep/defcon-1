@@ -1,3 +1,6 @@
+import {makeEarth} from './terra.mjs';
+import {axis,mountControls} from './comandos.mjs';
+import './comandos.css';
 import * as T from 'three';
 import {vanguarda,cargueiro,enemyCraft,catalog,bakeVessel,paintFighter} from './meshes.mjs';
 import {combatState,stepCombat,RUPTURE,CORRIDOR} from './combate.mjs';
@@ -27,7 +30,10 @@ const scene=new T.Scene();scene.background=nebulaTexture();
 const camera=new T.PerspectiveCamera(42,1,.10,2200);
 const profile=loadProfile(localStorage),audio=directorAudio();
 const pilot=bakeVessel(paintFighter((catalog[profile.ship]??vanguarda)(),profile.livery)),station=bakeVessel(cargueiro());station.rotation.y=Math.PI*.072;pilot.rotation.order='YXZ';
-scene.add(pilot,station);
+pilot.scale.setScalar(1.26);scene.add(pilot,station);
+const pilotMark=new T.Mesh(new T.TorusGeometry(1.61,.027,5,28,2.23),new T.MeshBasicMaterial({color:0x8dfff1,transparent:true,opacity:.73,depthWrite:false}));
+pilotMark.rotation.set(-Math.PI/2,0,-Math.PI*.32);
+const pilotLight=new T.Group();pilotLight.add(pilotMark);scene.add(pilotLight);
 const feedback=makeCombatFeedback(scene);
 function portal(color,r,x,z){
  const g=new T.Group();g.position.set(x,.22,z);
@@ -46,38 +52,15 @@ const hostiles=Object.fromEntries(['sonda','agulha','manta','ferrao','forja','ce
 const escort=bakeVessel(vanguarda());escort.scale.setScalar(.71);escort.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.multiply(new T.Color(0x709d98));}});escort.visible=false;scene.add(escort);
 const laserMaterial=new T.MeshBasicMaterial({color:0x8fcfff});
 const lasers=Array.from({length:18},()=>{const m=new T.Mesh(new T.BoxGeometry(.045,.045,.48),laserMaterial);m.visible=false;scene.add(m);return m;});
-function blueMarble(){
- const map=document.createElement('canvas');map.width=512;map.height=256;
- const ctx=map.getContext('2d'),gradient=ctx.createLinearGradient(0,0,0,map.height);
- gradient.addColorStop(0,'#658cb0');gradient.addColorStop(.28,'#104b94');gradient.addColorStop(.58,'#154983');gradient.addColorStop(1,'#586d91');
- ctx.fillStyle=gradient;ctx.fillRect(0,0,512,256);
- const land=[
-  [[36,55],[55,41],[98,47],[120,69],[128,94],[104,110],[99,129],[72,111],[66,97],[43,96],[29,79]],
-  [[99,111],[118,115],[142,128],[150,151],[132,177],[127,201],[115,213],[107,192],[112,172],[91,145]],
-  [[153,53],[166,40],[183,39],[177,65],[168,78],[156,73]],
-  [[223,90],[230,68],[260,53],[288,55],[317,45],[346,49],[375,59],[412,71],[446,65],[455,84],[420,101],[398,113],[382,139],[359,143],[344,129],[322,108],[298,113],[293,99],[265,112],[243,92]],
-  [[233,110],[271,106],[293,128],[286,159],[271,189],[258,190],[243,171],[235,150],[218,125]],
-  [[350,148],[361,146],[373,160],[393,154],[419,179],[415,195],[382,208],[361,187],[341,181]],
-  [[0,238],[36,231],[83,239],[129,230],[170,238],[210,232],[259,238],[298,230],[345,235],[388,227],[432,237],[469,230],[512,234],[512,256],[0,256]]
- ];
- for(const [i,ps] of land.entries()){
-  ctx.fillStyle=i===6?'#bccbd8':i===4?'#8e9b64':'#709478';ctx.beginPath();
-  ps.forEach(([x,y],j)=>j?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill();
- }
- ctx.globalAlpha=.15;ctx.strokeStyle='#c0d4e2';ctx.lineWidth=4;
- for(let i=0;i<11;i++){const y=37+i*17;ctx.beginPath();ctx.moveTo((i*61)%512,y);ctx.bezierCurveTo((i*45)%512,y-21,(i*83)%512,y+16,(i*121)%512,y+4);ctx.stroke();}
- const t=new T.CanvasTexture(map);t.colorSpace=T.SRGBColorSpace;return t;
-}
 const shapeColors={único:0xf6ac87,duplo:0xffd295,leque:0xafb3ff,pulso:0xf5d287,pesada:0xf4aafc,cruzada:0xf19ba6,capital:0xffceb1};
 const hostileM=new T.MeshBasicMaterial({color:0xffa779});
 const materials=Object.fromEntries(Object.entries(shapeColors).map(([style,h])=>[style,new T.MeshBasicMaterial({color:h})]));
 const forecast=new T.Mesh(new T.TorusGeometry(.9,.028,8,44),new T.MeshBasicMaterial({color:0xffc5a3,transparent:true,opacity:.66}));
 forecast.rotation.x=-Math.PI/2;forecast.visible=false;scene.add(forecast);
 const hostileLasers=Array.from({length:36},()=>{const m=new T.Mesh(new T.BoxGeometry(.065,.065,.40),hostileM);m.visible=false;scene.add(m);return m;});
-const globe=new T.Mesh(new T.SphereGeometry(3.8,48,30),new T.MeshStandardMaterial({map:blueMarble(),roughness:.78,emissive:0x091831,emissiveIntensity:.25}));
-globe.scale.setScalar(1.84);globe.material.color.setRGB(.72,.86,.96);globe.visible=mission;scene.add(globe);
-scene.add(new T.HemisphereLight(0xabe4ff,0x3a4c68,1.65));
-for(const [h,i,pos] of [[0xe2f2ff,2.8,[-7,11,-6]],[0x8bb6fb,2.5,[9,5,8]],[0x75d1d6,.9,[-2,-8,5]]]){
+const globe=makeEarth();globe.visible=mission;scene.add(globe);
+scene.add(new T.HemisphereLight(0xadd9ff,0x22334d,1.04));
+for(const [h,i,pos] of [[0xf3f9ff,3.4,[-9,13,-5]],[0x879cf8,1.28,[11,4,5]],[0x67c9cd,.63,[-2,-8,5]]]){
  const l=new T.DirectionalLight(h,i);l.position.set(...pos);scene.add(l);
 }
 const positions=[],cols=[];
@@ -95,39 +78,55 @@ const data=flightState(),follow=cameraState(data),keys=new Set(),input={turn:0,t
 let started=false,drag=null,brakeSteer=null,previous=null,elapsed=0,combat=combatState(session),shownOutcome=null;
 const clamp=(x,m=1)=>Math.min(m,Math.max(-m,x));
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const buttons={brake:false,boost:false,fire:false,defense:false};
+const buttons={brake:false,boost:false,fire:false,defense:false,left:false,right:false};
+let mode='joystick', stickState=null;
+const stick=document.querySelector('#stick'), lateral=document.querySelector('#lateral');
+const pauseSettings=document.querySelector('#pause-settings');
+function resetStick(){stickState=null;stick.style.setProperty('--stick-x','0px');stick.style.setProperty('--stick-y','0px');}
+function clearInput(){keys.clear();drag=null;brakeSteer=null;resetStick();for(const n of Object.keys(buttons))buttons[n]=false;}
+function syncInputLabel(){
+ document.querySelector('#briefing-input').textContent=matchMedia('(pointer:coarse)').matches
+  ? (mode==='lateral'?'Segure ◀ ou ▶ para virar. Use Freio e Impulso para controlar a velocidade.':'Arraste o joystick para virar; empurre para cima para acelerar.')
+  : 'Setas para pilotar · Espaço para disparar · F para Defesa';
+}
+const controlSettings=mountControls([document.querySelector('#briefing-settings'),pauseSettings],next=>{
+ mode=next;clearInput();stick.hidden=next!=='joystick';lateral.hidden=next!=='lateral';syncInputLabel();
+});
+stick.addEventListener('pointerdown',e=>{if(stickState)return;stickState={id:e.pointerId,x:e.clientX,y:e.clientY,turn:0,throttle:0};stick.setPointerCapture(e.pointerId);});
+stick.addEventListener('pointermove',e=>{if(stickState?.id!==e.pointerId)return;const x=e.clientX-stickState.x,y=e.clientY-stickState.y,r=Math.max(28,Math.hypot(x,y));stickState.turn=axis(x/r);stickState.throttle=Math.max(0,axis(-y/r));stick.style.setProperty('--stick-x',x/r*16+'px');stick.style.setProperty('--stick-y',y/r*16+'px');});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(ev,e=>{if(stickState?.id===e.pointerId)resetStick();});
 const brief=briefing[session];
 document.title='DEFCON-1 | '+brief.title;
 document.getElementById('mode-label').textContent=names[session]??'VOO LIVRE';
 document.getElementById('briefing-title').textContent=brief.title;
 document.getElementById('briefing-goal').textContent=brief.line;
 document.getElementById('briefing-rule').textContent=brief.rule;
-document.getElementById('briefing-input').textContent=matchMedia('(pointer:coarse)').matches
- ? (mission?'Deslize no espaço para pilotar. Para virar sem avançar, segure Freio e deslize.':'Deslize no espaço para virar e toque em Impulso para acelerar.')
- : (mission?'Setas para pilotar · Espaço para disparar · F para Defesa':'← → para virar · ↑ para acelerar · ↓ para frear');
+syncInputLabel();
 if(mission){
  ['fire','defense'].forEach(n=>document.querySelector('[data-control="'+n+'"]').hidden=false);
- pause.hidden=false;hud.hidden=false;
+ hud.hidden=false;
 }
+pause.hidden=false;
 function flipPause(){
- if(!started||combat.outcome||!mission)return;
- combat.paused=!combat.paused;pause.textContent=combat.paused?'Continuar':'Pausar';alarm.hidden=!combat.paused;
+ if(!started||combat.outcome)return;
+ clearInput();
+ combat.paused=!combat.paused;pause.textContent=combat.paused?'Continuar':'Pausar';alarm.hidden=!combat.paused;pauseSettings.hidden=!combat.paused;
  if(combat.paused){audio.stop();alarm.textContent='Voo pausado';alarm.dataset.kind='info';}
 }
 pause.onclick=flipPause;const mute=document.querySelector('#mute');
 let muted=false;mute.onclick=()=>{muted=!muted;audio.mute(muted);if(!muted)audio.prime();
  mute.setAttribute('aria-pressed',String(muted));mute.setAttribute('aria-label',muted?'Ativar som':'Silenciar som');};
 
-addEventListener('keydown',e=>{if(e.code==='Escape'&&!e.repeat)flipPause();
+addEventListener('keydown',e=>{if(controlSettings.dialog.open)return;if(e.code==='Escape'&&!e.repeat)flipPause();
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyF'].includes(e.code)){keys.add(e.code);e.preventDefault();}});
-addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();drag=null;brakeSteer=null;for(const n of Object.keys(buttons))buttons[n]=false;});
-host.addEventListener('pointerdown',e=>{if(!started||drag)return;drag={id:e.pointerId,x:e.clientX,turn:0};host.setPointerCapture(e.pointerId);});
+addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',clearInput);
+host.addEventListener('pointerdown',e=>{if(!started||drag||mode!=='joystick'||combat.paused)return;drag={id:e.pointerId,x:e.clientX,turn:0};host.setPointerCapture(e.pointerId);});
 host.addEventListener('pointermove',e=>{if(drag?.id===e.pointerId)drag.turn=clamp((e.clientX-drag.x)/60);});
 for(const type of ['pointerup','pointercancel','lostpointercapture'])host.addEventListener(type,e=>{if(drag?.id===e.pointerId)drag=null;});
 for(const b of document.querySelectorAll('[data-control]')){
  const n=b.dataset.control;
  b.onpointerdown=e=>{buttons[n]=true;
-  if(n==='brake'&&e.pointerType==='touch')brakeSteer={id:e.pointerId,x:e.clientX,turn:0};
+  if(n==='brake'&&mode==='joystick'&&e.pointerType==='touch')brakeSteer={id:e.pointerId,x:e.clientX,turn:0};
   b.setPointerCapture(e.pointerId);
  };
  if(n==='brake')b.onpointermove=e=>{if(brakeSteer?.id===e.pointerId){
@@ -143,7 +142,7 @@ document.getElementById('start').onclick=()=>{
 };
 document.getElementById('restart').onclick=()=>{
  audio.prime();combat=combatState(session);Object.assign(data,flightState());Object.assign(follow,cameraState(data));keys.clear();drag=null;brakeSteer=null;for(const n of Object.keys(buttons))buttons[n]=false;shownOutcome=null;result.hidden=true;alarm.hidden=true;
- document.getElementById('controls').hidden=false;pause.textContent='Pausar';
+ document.getElementById('controls').hidden=false;pause.textContent='Pausar';pauseSettings.hidden=true;clearInput();
 };
 function paintMission(time){
  const e=combat.enemy,a=combat.ally;
@@ -211,24 +210,24 @@ fit();addEventListener('resize',fit);
 let cam=null;
 renderer.setAnimationLoop((time)=>{
  const dt=previous===null?0:Math.min((time-previous)*.001,.045);previous=time;
- if(started&&(!mission||(!combat.paused&&!combat.outcome))){
-   input.turn=drag?.turn??((brakeSteer?.turn)||(Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'))));
+ if(started&&!combat.paused&&!combat.outcome){
+   input.turn=(stickState?.turn??drag?.turn??brakeSteer?.turn??0)||(Number(keys.has('ArrowRight')||buttons.right)-Number(keys.has('ArrowLeft')||buttons.left));
    input.brake=buttons.brake||keys.has('ArrowDown');
-   input.throttle=buttons.boost||keys.has('ArrowUp')||(!mission&&keys.has('Space'))?1:drag?.turn!==undefined?.75:(mission?0:.28);
+   input.throttle=buttons.boost||keys.has('ArrowUp')||(!mission&&keys.has('Space'))?1:stickState?stickState.throttle:drag?.turn!==undefined?.75:(mission?0:.28);
    stepFlight(data,input,dt,{reduced:reduced.matches,idleThrottle:mission?0:.28});
    if(mission){stepCombat(combat,data,{fire:buttons.fire||keys.has('Space'),defense:buttons.defense||keys.has('KeyF')},dt);saveCampaign(localStorage,combat);audio.play(combat.events,true);feedback.emit(combat,data,combat.events,reduced.matches);}
    else audio.play([],true);
    elapsed+=dt;if(elapsed>.18){status.textContent='IMPULSO '+Math.round(Math.hypot(data.vx,data.vz))+' U/S';elapsed=0;}
  }
- pilot.position.set(data.x,.34,data.z);pilot.rotation.set(0,data.yaw,data.roll,'YXZ');
+ pilot.position.set(data.x,.34,data.z);pilot.rotation.set(0,data.yaw,data.roll,'YXZ');pilotLight.position.set(data.x,.06,data.z);pilotLight.rotation.y=data.yaw;
  cam=followCamera(follow,data,dt);camera.position.set(...cam.eye);camera.up.set(...cam.up);camera.lookAt(...cam.target);
  stars.position.set(data.x*.24,0,data.z*.24);
  if(mission){
   if(!combat.paused)feedback.advance(dt,reduced.matches);
-  const aimed=new T.Vector3(...cam.target),behind=aimed.clone().sub(camera.position).normalize().multiplyScalar(31);
-  globe.position.copy(aimed.add(behind));globe.rotation.y=-1.43;
+  const aimed=new T.Vector3(...cam.target),behind=aimed.clone().sub(camera.position).normalize().multiplyScalar(40);
+  globe.position.copy(aimed.add(behind));globe.position.z-=6.2;globe.rotation.set(1.08,-.69+(reduced.matches?0:time*.000012),.13);
   paintMission(time);
  }
  renderer.render(scene,camera);
 });
-Object.defineProperty(window,'defconVoo',{value:{read:()=>({started,player:{...data},stationYaw:station.rotation.y,camera:cam,fov:camera.fov,mission,session,ship:profile.ship,livery:profile.livery,paint:pilot.children.some(x=>x.material?.name.startsWith('Pintura ')),combat:{hull:combat.hull,progress:{...combat.progress},age:combat.age,outcome:combat.outcome,kills:{...combat.kills},protections:combat.protections,serial:combat.serial,phase:combat.enemy?.phase,enemy:combat.enemy?{...combat.enemy}:null,paused:combat.paused},triangles:renderer.info.render.triangles,drawCalls:renderer.info.render.calls,webgl:renderer.getContext().getParameter(renderer.getContext().VERSION)})}});
+Object.defineProperty(window,'defconVoo',{value:{read:()=>({started,controlMode:mode,player:{...data},stationYaw:station.rotation.y,camera:cam,fov:camera.fov,mission,session,ship:profile.ship,livery:profile.livery,paint:pilot.children.some(x=>x.material?.name.startsWith('Pintura ')),combat:{hull:combat.hull,progress:{...combat.progress},age:combat.age,outcome:combat.outcome,kills:{...combat.kills},protections:combat.protections,serial:combat.serial,phase:combat.enemy?.phase,enemy:combat.enemy?{...combat.enemy}:null,paused:combat.paused},triangles:renderer.info.render.triangles,drawCalls:renderer.info.render.calls,webgl:renderer.getContext().getParameter(renderer.getContext().VERSION)})}});

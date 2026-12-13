@@ -36,3 +36,11 @@
 #ready #briefing-goal{font-size:13px;color:#e6f7ff}
 #ready #start{margin-top:4px}
 @media(orientation:landscape) and (max-height:380px){#ready{bottom:max(4%,env(safe-area-inset-bottom));width:min(86vw,440px)}#ready p{margin:5px 0}}
+#controls #stick{width:61px;height:61px;min-height:61px;border-radius:50%;position:relative;background:radial-gradient(circle,#172b3c,#081423 68%);touch-action:none;align-self:end}
+#controls #stick::before{content:"";position:absolute;inset:11px;border:1px dashed #70aeb7;border-radius:50%}
+#stick i{position:absolute;width:24px;height:24px;border-radius:50%;left:calc(50% - 12px);top:calc(50% - 12px);background:radial-gradient(circle at 30% 22%,#c9ffff,#6fadc0 52%,#20465b);border:1px solid #95d7e3;transform:translate(var(--stick-x,0px),var(--stick-y,0px));pointer-events:none}
+#controls #lateral{display:flex;gap:5px}#controls #lateral[hidden],#controls #pause-settings[hidden]{display:none}
+#controls #pause-settings{position:fixed;top:max(49px,calc(env(safe-area-inset-top) + 42px));right:max(15px,env(safe-area-inset-right));width:auto;height:45px;padding:0 11px;border-radius:0;z-index:4}
+#controls #pause-settings::before{content:none}#briefing-settings{background:transparent;border:0;border-bottom:1px solid #89cede}
+@media(max-width:475px) and (orientation:portrait){#controls .pilot-actions,#controls .combat-actions{gap:4px}#controls .pilot-actions{left:8px}#controls .combat-actions{right:8px}#controls button:not(#pause):not(#pause-settings){width:44px;min-width:44px}}
+@media(max-width:349px) and (orientation:portrait){#controls .pilot-actions:has(#lateral:not([hidden])){display:grid;grid-template-columns:repeat(2,44px);gap:3px}#lateral{grid-column:span 2}}

@@ -7,9 +7,9 @@ export const units=Object.freeze({VANGUARDA:1,BASE:3.2,SONDA:.89});
 const material=(name,color,metalness=.47,roughness=.44,emissive=0,intensity=0)=>
  new T.MeshStandardMaterial({name,color,metalness,roughness,emissive,emissiveIntensity:intensity});
 export const palette={
- pearl:material('Aço frio acetinado',0xa7bece,.34,.56), alloy:material('Liga azul escovada',0x486784,.42,.51),
+ pearl:material('Aço frio acetinado',0xb7cad9,.27,.40), alloy:material('Liga azul escovada',0x426486,.36,.39),
  trim:material('Painel mineral escovado',0x4e6779,.51,.48),
- dark:material('Quilha de grafite',0x193247,.41,.54), glass:material('Vidro azul da cabine',0x358caa,.34,.24,0x133b52,.17),
+ dark:material('Quilha de grafite',0x193247,.41,.54), glass:material('Vidro azul da cabine',0x3b98bb,.27,.17,0x0d3045,.23),
  guide:material('Guias turquesa',0x75e3e7,.15,.24,0x5df7ec,1.55),
  ruby:material('Blindagem de vinho grafite',0x854b61,.42,.49), rust:material('Liga escura da Sonda',0x342634,.3,.52),
  coral:material('Lente coral',0xffaf8f,.24,.28,0xff6752,1.24)
@@ -29,24 +29,27 @@ export function jatinho(v=variants[0]){
  const g=new T.Group(),t=template(v);g.name=v.nome+' / folha 002';g.userData={sheet:'002',nose:[0,0,-1],modelScale:units.VANGUARDA,collisionRadius:1.24,envergadura:v.span,comprimento:v.length,perfil:v.perfil};
  plate(g,'Quilha compacta',t.body,.16,'dark',{y:-.055,bevel:.027});
  plate(g,'Fuselagem de jatinho',t.body,.23,v.tone,{y:.06,bevel:.054});
+ plate(g,'Lombada de blindagem',t.body.map(([x,z])=>[x*.69,z*.77-.07]),.105,v.tone,{y:.276,bevel:.045});
+ plate(g,'Capô de navegação',[[0,-.84],[.105,-.57],[.08,-.36],[-.08,-.36],[-.105,-.57]],.034,'trim',{y:.365,bevel:.022});
  for(const [k,wing] of [[-1,t.wingL],[1,t.wingR]]){
   plate(g,k<0?'Asa esquerda':'Asa direita',wing,.095,'alloy',{y:.04,bevel:.032});
   const tip=k*(t.w-.105),z=-.15+v.sweep+v.tip*.55;
-  box(g,'Faixa de navegação',[tip,.16,z],[.035,.025,.15],v.accent);
+  box(g,'Faixa de navegação',[tip,.164,z],[.045,.029,.18],v.accent);
+  plate(g,'Nervura de asa',mirror(k,[[.27,-.15],[.41,-.13],[t.w*.71,.15+v.sweep*.3],[t.w*.68,.25+v.sweep*.3],[.29,.075]]),.033,'trim',{y:.13,bevel:.012});
   const end=t.tail-.10;
   box(g,'Motor de manobra',[k*.19,.09,end],[.123,.145,.234],'dark');
   box(g,'Emissor orbital',[k*.19,.105,t.tail+.031],[.080,.067,.030],v.accent);
  }
- plate(g,'Rebaixo da cabine',t.glass.map(([x,z])=>[x*1.075,z*1.055]),.041,'dark',{y:.280,bevel:.018});
- plate(g,'Cabine de ônibus espacial',t.glass,.102,'glass',{y:.310,bevel:.051});
+ plate(g,'Rebaixo da cabine',t.glass.map(([x,z])=>[x*1.075,z*1.055]),.041,'dark',{y:.365,bevel:.018});
+ plate(g,'Cabine de ônibus espacial',t.glass,.137,'glass',{y:.399,bevel:.063});
  for(const k of [-1,1]){
   const lining=box(g,'Linha externa da empenagem',[k*(v.span*.30),.147,.37+v.sweep*.23],[.32,.015,.027],'trim');lining.rotation.y=k*.11;
   for(let i=0;i<3;i++)box(g,'Borda ventilada',[k*.24,.300,.54+i*.092],[.072,.014,.039],'trim');
  }
- const band=box(g,'Divisor da cabine',[0,.424,.049],[.29,.009,.022],'dark');band.rotation.y=Math.PI*.02;
+ const band=box(g,'Divisor da cabine',[0,.590,.049],[.29,.009,.022],'dark');band.rotation.y=Math.PI*.02;
  // Short shuttle fin at the rear, extruded sideways; a recognizable profile, not a thick cube.
  const fin=new T.Shape();[[-.86,.11],[-.32,.15],[-.55,.48],[-.74,.51]].forEach(([x,y],i)=>i?fin.lineTo(x,y):fin.moveTo(x,y));fin.closePath();
- const fg=new T.ExtrudeGeometry(fin,{depth:.05,bevelEnabled:true,bevelSize:.019,bevelThickness:.024,bevelSegments:2});
+ const fg=new T.ExtrudeGeometry(fin,{depth:.07,bevelEnabled:true,bevelSize:.019,bevelThickness:.024,bevelSegments:2});
  fg.rotateY(Math.PI/2);const fm=new T.Mesh(fg,palette[v.tone]);fm.name='Estabilizador de cauda';fm.position.x=-.024;g.add(fm);
  return g;
 }
@@ -142,6 +145,7 @@ export function enemyCraft(id){
    const f=1-(n-1)*.22;
    plate(g,'Convés elevado '+n,def.body.map(([x,z])=>[x*f,z*f]),.121,def.bodyTone,{y:.22+(n-2)*.135,bevel:.052});
  }
+ for(const k of [-1,1])plate(g,'Aresta elevada '+def.label,mirror(k,[[.24,-.33],[.33,-.28],[.5,.18],[.41,.28],[.32,.08]]),.035,def.bodyTone,{y:.195+(def.layers-2)*.045,bevel:.013});
  plate(g,'Sensor da '+def.label,[[0,-.72],[.14,-.32],[.09,-.045],[-.09,-.045],[-.14,-.32]],.045,def.eye,{y:.27+(def.layers-2)*.12,bevel:.018});
  return g;
 }

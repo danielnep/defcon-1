@@ -1,0 +1,39 @@
+
+> defcon-1-reconstrucao-3d@0.0.1 test
+> node --test testes/*.test.mjs
+
+✔ salva e valida o esquema, com fallback se armazenamento falhar (0.761384ms)
+✔ manche tem zona neutra e saturação nos extremos (0.19973ms)
+✔ ruptura e corredor são eventos distintos; a Sonda entra viva e alcança a Terra se ninguém interceptar (9.329206ms)
+✔ disparar por input de jogo ganha o crédito da interceptação do piloto (1.677288ms)
+✔ a ala pode interceptar uma Sonda já em descida e recebe o crédito separado (1.465397ms)
+✔ pausa congela a ameaça e o tempo da decisão (1.810019ms)
+✔ rajada cruza o casco mesmo quando nenhum dos extremos cai dentro do alvo (0.251721ms)
+✔ Nêmesis tem descida mais lenta; o jogador tem tempo de interceptar e a defesa não finaliza a nave-mãe (1.695479ms)
+✔ defesa da campanha tem recarga entre alvos; não abate todas as ondas por manter o botão pressionado (2.275382ms)
+✔ reparo parcial de fim de onda é prêmio, limitado ao máximo e registrado para o HUD (0.201781ms)
+✔ as seis ameaças têm estilos e variações cinéticas próprias, não apenas HP (0.377892ms)
+✔ três modelos autorais têm geometria tridimensional e escala coerente com as folhas A–C (36.547169ms)
+✔ o cargueiro tem portas escavadas em dois conjuntos, quatro módulos e dois motores na popa (10.518592ms)
+✔ prancha de dez jatinhos 1:1 vira dez malhas válidas, não dez nomes para a mesma forma (32.304277ms)
+✔ lote por material reduz chamadas sem alterar o tamanho das naves nem perder triângulos (30.745708ms)
+✔ pintura muda só material de caça, não o volume nem a Base (14.994334ms)
+✔ seleção nova persiste e a versão anterior permanece intacta (1.496967ms)
+✔ prêmios e pontuação creditam uma vez por partida encerrada (0.278572ms)
+✔ checkpoint de campanha recupera a onda, casco e créditos sem tocar na versão anterior (0.345432ms)
+✔ pintura bloqueada não é equipada, prêmio aparece na conclusão e persiste sem gastos (0.200891ms)
+✔ campanha libera 6 famílias por abates, anuncia a nave-mãe e só acaba ao vencer a nave-mãe (1.137836ms)
+✔ infinito recicla, duelo termina sem nave-mãe e a prova exige uma interceptação (0.24244ms)
+✔ o casco neutro não gira sozinho; vira e inclina só pelo comando, sem giro residual (1.566967ms)
+✔ a câmera translada e mantém base de direção e horizonte ao mudar rumo da nave (1.012364ms)
+✔ o corte de combate não afasta a nave do corredor quando o jogador está lendo o alerta (0.855214ms)
+✔ enquadramento inicial contém proa, popa e ruptura sem recorte nem zoom dramático (1.639419ms)
+✔ a câmera de combate observa o plano de cima, com inclinação leve e perspectiva real (0.471532ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 644.596515
