@@ -1,0 +1,4 @@
+360×640 clássico: 4 silhuetas, equipamento e Oficina, centro livre, radar/casco, painel voluntário, zero erro JS.
+360×640 reforma: 4 silhuetas, equipamento e Oficina, centro livre, radar/casco, painel voluntário, zero erro JS.
+800×360 clássico: 4 silhuetas, equipamento e Oficina, centro livre, radar/casco, painel voluntário, zero erro JS.
+800×360 reforma: 4 silhuetas, equipamento e Oficina, centro livre, radar/casco, painel voluntário, zero erro JS.
