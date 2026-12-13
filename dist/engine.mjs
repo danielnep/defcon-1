@@ -1,4 +1,4 @@
-import {createEarthPassage,earthPassageGate,selectPassageRaid,advancePassageRaider,interceptPassage} from './earth-passage.mjs';
+import {createEarthPassage,earthPassageGate,selectPassageRaid,advancePassageRaider,enterEarthPassage,advanceEarthTransit,recordEarthInterception} from './earth-passage.mjs';
 import {HOSTILE_RANKS,rankForKills,createEscalation,countRankKill,advanceRank} from './reform-escalation.mjs';
 import {RUPTURE_ALERT_GAP} from './rupture-entry.mjs';
 import {beforeMissionEvent} from './mission-notices.mjs';
@@ -208,14 +208,14 @@ export class Game{
   spawnBoss(final=true){if(final){this.enemies=[];this.hostile=[];}this.beams=[];this.boss=createBoss(this,final);this.emit('boss',{name:this.boss.name,final});}
   fireHostile(x,y,a,speed=165,r=5,kind='bullet',damage=kind==='missile'?22:14){const shot={x,y,px:x,py:y,vx:Math.cos(a)*speed*this.rules.speed,vy:Math.sin(a)*speed*this.rules.speed,r,life:kind==='missile'?3.2:2.6,kind,angle:a,speed:speed*this.rules.speed,grazed:false,damage};this.hostile.push(shot);return shot;}
   damageEnemy(e,damage,chain=false,shotDistance=0){if(this.state!=='playing'||e.dead||e.warning>0)return;e.hp-=damage;e.hit=.1;if(e.hp<=0)this.killEnemy(e,chain,shotDistance);}
-  killEnemy(e,chain=false,shotDistance=0,source='pilot'){
-    if(e.dead)return;e.dead=true;this.kills++;this.killsByTier[e.tier||1]++;this.stageKills++;
+  killEnemy(e,chain=false,shotDistance=0){
+    if(e.dead)return;e.dead=true;recordEarthInterception(this,e);this.kills++;this.killsByTier[e.tier||1]++;this.stageKills++;
     if(this.reform&&Number.isInteger(e.reformRank))this.reformKills[e.reformRank]++;
     const order=this.escalation?countRankKill(this.escalation,e.reformRank,this.time):null;
     if(order)this.emit('reformAdvance',{...order,rank:this.escalation.rank});
     this.combo++;this.comboTimer=4;this.multiplier=1+Math.min(4,Math.floor(this.combo/5));
-    const basePoints=source==='orbital-defense'?0:Math.round(e.value*this.multiplier*this.rules.score),distanceBonus=longShotBonus(basePoints,shotDistance),points=basePoints+distanceBonus;this.score+=points;this.explode(e.x,e.y,e.type==='tank'?34:20,this.player.overloadTime>0?'#ffd087':'#ff6757',e,'ship');
-    if(source!=='orbital-defense')this.progression.earn(e.type==='tank'?6:4,this);this.emit('kill',{enemyType:e.type,tier:e.tier||1,points,x:e.x,y:e.y,chain,distanceBonus,blast:{r:e.r,angle:e.angle,vx:e.vx,vy:e.vy}});this.director.noteKill();if(source!=='orbital-defense')this.rewards.onKill(this,e);
+    const basePoints=Math.round(e.value*this.multiplier*this.rules.score),distanceBonus=longShotBonus(basePoints,shotDistance),points=basePoints+distanceBonus;this.score+=points;this.explode(e.x,e.y,e.type==='tank'?34:20,this.player.overloadTime>0?'#ffd087':'#ff6757',e,'ship');
+    this.progression.earn(e.type==='tank'?6:4,this);this.emit('kill',{enemyType:e.type,tier:e.tier||1,points,x:e.x,y:e.y,chain,distanceBonus,blast:{r:e.r,angle:e.angle,vx:e.vx,vy:e.vy}});this.director.noteKill();this.rewards.onKill(this,e);
     if(this.mode==='duel'&&e===this.duelRival){
       if(this.reform&&this.duelRank<HOSTILE_RANKS.length-1){
         this.duelRankAt=this.time+4.2;this.emit('reformDuel',{rank:this.duelRank+1,name:HOSTILE_RANKS[this.duelRank+1].name});
@@ -404,7 +404,8 @@ export class Game{
     if((!this.escalation||this.escalation.nextAt===null&&!this.escalation.mother)&&this.mode!=='duel'&&this.spawnTimer<=0&&this.campaignScreen?.ready!==false&&this.ruptureMission?.clearAt==null&&!this.siegeMission&&(!this.interceptMission||!this.extendedCampaign&&this.stageTime>=6&&this.interceptMission.clearAt===null)&&!this.contactMission&&!(this.mode==='campaign'&&this.stage===4)){const stage=this.mode==='endless'?Math.min(3,Math.floor(this.time/38)):this.stage;this.encounters.update(this,stage);this.spawnTimer=.18;if(this.mode==='endless'&&stage!==Math.min(this.stage,3)){this.stage=stage;this.emit('sector',{stage});}}
     this.advanceCampaignScreen();updateHostileCarrier(this,dt);updateContactSorties(this);updateIntercept(this);
     const earthGate=earthPassageGate(this);selectPassageRaid(this,earthGate);
-    for(const e of this.enemies){if(e.dead)continue;e.age+=dt;e.hit=Math.max(0,e.hit-dt);e.warning-=dt;if(e.warning>0)continue;if(e.interceptCourier){moveCourier(this,e,dt);continue;}if(e.courierRelay&&moveCourierRelay(this,e,dt))continue;e.slow=Math.max(0,(e.slow||0)-dt);e.fire-=dt;const x0=e.x,y0=e.y;if(e.earthDive&&earthGate)advancePassageRaider(e,earthGate,dt);else moveEnemy(this,e,dt);if(interceptPassage(this,e,earthGate,x0,y0))continue;if(!e.dead&&!e.earthDive)attackEnemy(this,e);}
+    for(const e of this.enemies){if(e.dead)continue;e.age+=dt;e.hit=Math.max(0,e.hit-dt);e.warning-=dt;if(e.warning>0)continue;if(e.interceptCourier){moveCourier(this,e,dt);continue;}if(e.courierRelay&&moveCourierRelay(this,e,dt))continue;e.slow=Math.max(0,(e.slow||0)-dt);e.fire-=dt;const x0=e.x,y0=e.y;if(e.earthTransit){advanceEarthTransit(this,e);if(this.state==='dead')break;continue;}if(e.earthDive&&earthGate)advancePassageRaider(e,earthGate,dt);else moveEnemy(this,e,dt);if(enterEarthPassage(this,e,earthGate,x0,y0))continue;if(!e.dead&&!e.earthDive)attackEnemy(this,e);}
+    if(this.state==='dead'&&this.missionFailure==='earth')return;
     this.rockLaser.updateEnemies(this);
     if(!this.escalation&&this.mode!=='duel'&&!this.ruptureMission&&!this.boss&&!this.extendedCampaign&&this.time>=this.nextBossAt&&!(this.mode==='campaign'&&this.stage===4))this.spawnBoss(false);
     const b=this.boss;if(b&&b.hp>0)updateBoss(this,b,dt);updateBeams(this,dt);

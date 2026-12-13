@@ -1,5 +1,6 @@
 // Fictional defended passage: world collision, not a screen click or an Earth target.
-export const createEarthPassage=()=>({nextDive:18,dischargeUntil:0,intercepted:0});
+export const EARTH_PROTECTION=3;
+export const createEarthPassage=()=>({nextDive:18,dischargeUntil:0,intercepted:0,breaches:0,impactUntil:0});
 export function passageGeometry(dock){
  const scale=(dock?.r||96)/96;
  return {x:dock.x+142*scale,y:dock.y-36*scale,r:23*scale,approach:85*scale};
@@ -27,13 +28,33 @@ export function advancePassageRaider(e,gate,dt){
  e.vx=(e.vx||0)+(dx/n*speed-(e.vx||0))*k;e.vy=(e.vy||0)+(dy/n*speed-(e.vy||0))*k;
  e.x+=e.vx*dt;e.y+=e.vy*dt;e.angle=Math.atan2(e.vy,e.vx);
 }
-export function interceptPassage(g,e,gate,x0,y0){
- if(!gate||e.dead||e.warning>0||!crossedThroat(gate,x0,y0,e.x,e.y))return false;
+export function enterEarthPassage(g,e,gate,x0,y0){
+ if(!gate||!e.earthDive||e.earthTransit||e.dead||e.warning>0||!crossedThroat(gate,x0,y0,e.x,e.y))return false;
+ e.earthTransit={fromX:e.x,fromY:e.y,toX:gate.x+206,toY:gate.y+184,started:g.time,duration:3.6};
+ g.emit('earthTransit',{x:e.x,y:e.y,id:e.id});
+ return true;
+}
+export function advanceEarthTransit(g,e){
+ const a=e.earthTransit;if(!a||e.dead)return false;
+ const t=Math.min(1,Math.max(0,(g.time-a.started)/a.duration)),bend=Math.sin(t*Math.PI)*32;
+ const x=a.fromX+(a.toX-a.fromX)*t+bend,y=a.fromY+(a.toY-a.fromY)*t;
+ e.angle=Math.atan2(y-e.y,x-e.x);e.x=x;e.y=y;e.depth=t;
+ if(t<1)return true;
+ e.dead=true;
+ const passage=g.earthPassage;
+ passage.breaches++;
+ passage.impactUntil=g.time+1.65;
+ g.emit('earthImpact',{x,y,remaining:Math.max(0,EARTH_PROTECTION-passage.breaches)});
+ if(passage.breaches>=EARTH_PROTECTION){
+  g.state='dead';g.missionFailure='earth';g.emit('earthDefeat');
+ }
+ return true;
+}
+export function recordEarthInterception(g,e){
+ if(!g.earthPassage||!e.earthDive)return;
  g.earthPassage.intercepted++;
  g.earthPassage.dischargeUntil=g.time+1;
- g.killEnemy(e,false,0,'orbital-defense');
- g.emit('earthIntercept',{x:gate.x,y:gate.y});
- return true;
+ g.emit('earthIntercept',{x:e.x,y:e.y});
 }
 
 export function passageDepth(body,gate){

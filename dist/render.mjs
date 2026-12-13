@@ -308,6 +308,17 @@ export class Renderer{
    if(this.planet){const key=Math.floor(this.time*(this.effects?6:2));if(this.earthTick!==key){this.earthTick=key;this.earthDisc=earthDisc(this.surface,this.planet,this.time,this.earthDisc,null,false);}drawEarthAndMoon(c,this.planet,px,py,r,this.time,this.earthDisc,null,false);}
   }
   c.restore();
+  const shield=this.earthSafety;
+  if(shield){
+   const impact=shield.impactUntil>orbitalSeconds;
+   c.save();c.lineWidth=1.7;
+   for(let i=0;i<3;i++){
+    c.beginPath();c.arc(px,py,r+4,-2.83+i*.55,-2.43+i*.55);
+    c.strokeStyle=i>=3-shield.breaches?'#b5676395':'#b7f9f2d2';c.stroke();
+   }
+   if(impact){const fade=Math.min(1,(shield.impactUntil-orbitalSeconds)/1.65);c.globalAlpha=fade*.78;c.strokeStyle='#ffd098';c.lineWidth=2.6;c.beginPath();c.ellipse(px,py,r+8+(1-fade)*15,r+5+(1-fade)*11,0,0,Math.PI*2);c.stroke();}
+   c.restore();
+  }
   for(const rock of this.decorativeRocks){const factor=ROCK_PLANES[rock.layer],x=wrap(rock.x*(w+150)-this.camera.x*factor,w+150)-75,y=wrap(rock.y*(h+150)-this.camera.y*factor,h+150)-75;if(x>-rock.r*1.2&&y>-rock.r*1.2&&x<w+rock.r*1.2&&y<h+rock.r*1.2)this.rock(x,y,rock.r,rock.sprite,1,false,[.15,.26,.38][rock.layer]);}
   // Analytic, bounded decorative showers in the gap between stars and the hull plane.
   // Their lifetime is implicit in the timeline; no gameplay bodies are allocated.
@@ -484,7 +495,7 @@ export class Renderer{
    const prev=routePoint(orbital,Math.max(0,1-e.warning/(e.entryDuration||1.3)-.15)),tail=this.pos(prev.x,prev.y);
    c.save();c.strokeStyle='#d5adff9b';c.lineWidth=Math.max(1,scale*1.9);c.beginPath();c.moveTo(tail.x,tail.y);c.lineTo(p.x,p.y);c.stroke();c.restore();
   }
-  this.glow(p.x,p.y,e.r*2*scale,'enemy',.11*scale);c.save();c.translate(p.x,p.y);c.scale(scale,scale);c.rotate(e.angle);if(e.earthDive&&this.earthGateView){const depth=passageDepth(e,this.earthGateView);c.scale(1-depth*.42,1-depth*.42);}if(e.reformRank!=null)drawReformHull(c,e.r*.9,e.reformRank,{roll:Math.sin(e.age*1.4)*.25,hit:e.hit});else drawEnemyCraft(c,e.r*(e.tier===3?.95:e.tier===2?.88:.8),e.type,e.hit,e.geometry);c.rotate((e.aimAngle??e.angle)-e.angle);
+  this.glow(p.x,p.y,e.r*2*scale,'enemy',.11*scale);c.save();c.translate(p.x,p.y);c.scale(scale,scale);c.rotate(e.angle);if(e.earthDive&&this.earthGateView){const depth=Math.max(passageDepth(e,this.earthGateView),e.depth||0);c.scale(1-depth*.42,1-depth*.42);}if(e.reformRank!=null)drawReformHull(c,e.r*.9,e.reformRank,{roll:Math.sin(e.age*1.4)*.25,hit:e.hit});else drawEnemyCraft(c,e.r*(e.tier===3?.95:e.tier===2?.88:.8),e.type,e.hit,e.geometry);c.rotate((e.aimAngle??e.angle)-e.angle);
   if(e.fire<.78 && e.warning<=0){
    const charge=clamp(1-e.fire/.78,0,1);
    circle(c,e.r,0,2+charge*2.3,'#ffd79b');
@@ -883,6 +894,7 @@ export class Renderer{
     this.camera.zoom+=(zoom-this.camera.zoom)*(1-Math.exp(-Math.max(0,dt)*rate));
    }
   }else{this.camera.x=Math.sin(this.time*.045)*160;this.camera.y=this.time*2;this.camera.zoom=1;}
+  this.earthSafety=game?.earthPassage??null;
   const moving=dt>0&&game?.state==='playing';this.background(!game,moving?(this.camera.x-oldX)/dt:0,moving?(this.camera.y-oldY)/dt:0,game?.mode==='flight'&&!game?.reform?game.player:null,game?.time??0,game?.reform?game.mode:null);if(!game)return;c.save();c.translate(this.w*.5,this.h*.5);c.scale(this.camera.zoom,this.camera.zoom);c.translate(-this.w*.5,-this.h*.5);if(game.gravityField)this.gravityField(game.gravityField);if(game.playerAnomalies?.length)drawPlayerAnomalies(this,game);this.drawEarthChannel(game,typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches);this.drawEarthPassage(game,!this.effects);this.drawOrbitalDock(game,!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches));for(const rock of game.asteroids){const a=this.pos(rock.x,rock.y);if(this.visible(a,rock.r*1.3)){this.rock(a.x,a.y,rock.r,rock.seed||0,1,true);this.drawRockCracks(a,rock);}}const p=game.player, reduced=!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches),impact=impactFrame(game.damageImpact,game.time,reduced);c.save();this.sceneShiftX=0;this.sceneShiftY=0;if(!reduced){if(impact){this.sceneShiftX=impact.x;this.sceneShiftY=impact.y;}else if(game.shake>.1&&!game.flash){this.sceneShiftX=Math.sin(this.time*85)*game.shake*.65;this.sceneShiftY=Math.cos(this.time*97)*game.shake*.45;}c.translate(this.sceneShiftX,this.sceneShiftY);}for(const bomb of game.bombs)this.bomb(bomb);
   if(game.state!=='paused'&&this.rockFragments.items.length){
    const hulls=[game.player,...game.enemies.filter(e=>!e.dead&&e.warning<=0),...game.escorts.filter(e=>e.hp>0)];

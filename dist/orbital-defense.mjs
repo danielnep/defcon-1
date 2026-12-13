@@ -205,6 +205,7 @@ export function updateDock(game,dt){
   let tx=regroup?d.x+side*(74+lane*43):anchor.x+side*((strike?88:120)+lane*43);
   let ty=(regroup?d.y-54:strike?p.y-Math.cos(p.angle||0)*45:d.y-140)-lane*28,best=regroup?0:330,target=null;
   if(d.combat&&d.hp>0&&!regroup)for(const e of game.enemies){const gap=Math.hypot(e.x-w.x,e.y-w.y);if(e.dead||e.warning>0||e.hp<=0||Math.hypot(e.x-anchor.x,e.y-anchor.y)>450||gap>=best)continue;best=gap;target=e;}
+  if(game.earthPassage&&!strike&&!regroup){const raider=game.enemies.find(e=>e.earthDive&&!e.dead&&e.warning<=0&&Math.hypot(e.x-w.x,e.y-w.y)<475);if(raider){target=raider;w.mission='Defesa da Terra';}}
   if(pursuit&&Math.hypot(courier.x-p.x,courier.y-p.y)<780&&Math.hypot(courier.x-w.x,courier.y-w.y)<640)target=courier;
   const matrix=game.hostileCarrier,assault=strike&&game.interceptMission?.command?.phase==='capital'&&matrix&&!matrix.dead;
   if(assault&&!target){target=matrix;w.mission='Assalto à matriz';}

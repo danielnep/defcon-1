@@ -1,33 +1,37 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Game} from '../dist/engine.mjs';
-import {earthPassageGate,crossedThroat,advancePassageRaider,interceptPassage,selectPassageRaid,passageDepth} from '../dist/earth-passage.mjs';
-test('a garganta detecta cruzamento rápido, mas não uma passagem paralela fora dela',()=>{
- const p={x:0,y:0,r:23};
- assert(crossedThroat(p,-100,4,100,4));
- assert(!crossedThroat(p,-100,25,100,25));
+import {earthPassageGate,crossedThroat,advancePassageRaider,enterEarthPassage,advanceEarthTransit,selectPassageRaid,passageDepth} from '../dist/earth-passage.mjs';
+import {readReformCampaign,storeReformCampaign,restoreReformCampaign} from '../dist/reform-save.mjs';
+const game=()=>new Game({reform:true,mode:'campaign'});
+function diver(g,gate){
+ const e=g.spawnEnemy('scout',gate.x+2,gate.y);e.warning=0;e.earthDive=true;
+ assert(enterEarthPassage(g,e,gate,gate.x-80,gate.y));
+ return e;
+}
+test('a passagem detecta cruzamento rápido sem capturar trajeto fora dela',()=>{
+ const p={x:0,y:0,r:23};assert(crossedThroat(p,-100,4,100,4));assert(!crossedThroat(p,-100,25,100,25));
 });
-test('redemoinho defende a Terra imediatamente, sem prêmio do piloto nem dano colateral',()=>{
- const g=new Game({reform:true,mode:'campaign'}),gate=earthPassageGate(g);
- const e=g.spawnEnemy('scout',gate.x+80,gate.y);e.warning=0;
- assert(interceptPassage(g,e,gate,gate.x-80,gate.y));
- assert(e.dead);assert.equal(g.kills,1);assert.equal(g.escalation.kills,1);assert.equal(g.score,0);assert.equal(g.cores,0);assert.equal(g.player.hp,g.player.maxHp);
- assert(!interceptPassage(g,e,gate,gate.x-80,gate.y));assert.equal(g.earthPassage.intercepted,1);
+test('redemoinho não mata; jogador ou ala ainda podem interceptar antes da Terra',()=>{
+ const g=game(),gate=earthPassageGate(g),e=diver(g,gate);
+ assert(!e.dead);assert.equal(g.kills,0);assert.equal(g.earthPassage.breaches,0);
+ g.time+=2;advanceEarthTransit(g,e);assert(!e.dead);
+ g.damageEnemy(e,e.hp);assert(e.dead);assert.equal(g.earthPassage.intercepted,1);
+ g.time+=4;assert(!advanceEarthTransit(g,e));assert.equal(g.earthPassage.breaches,0);
  assert.equal(earthPassageGate(new Game({mode:'campaign'})),null);
 });
-test('um invasor por vez pode mergulhar; só explode quando entra na garganta',()=>{
- const g=new Game({reform:true,mode:'campaign'}),gate=earthPassageGate(g);
- const a=g.spawnEnemy('scout',gate.x-180,gate.y+40),b=g.spawnEnemy('scout',gate.x-235,gate.y+40);
- a.warning=b.warning=0;g.time=18;assert.equal(selectPassageRaid(g,gate),a);assert(!b.earthDive);assert(!a.dead);
- assert(!selectPassageRaid(g,gate));
- for(let i=0;i<220&&!a.dead;i++){const x=a.x,y=a.y;advancePassageRaider(a,gate,1/60);interceptPassage(g,a,gate,x,y);}
- assert(a.dead);assert(!b.dead);
+test('três ataques sem interceptação encerram a missão mesmo com casco vivo, sem dar abates',()=>{
+ const g=game(),gate=earthPassageGate(g);g.score=47;
+ for(let i=1;i<=3;i++){const e=diver(g,gate);g.time+=4;advanceEarthTransit(g,e);assert(e.dead);assert(!advanceEarthTransit(g,e));assert.equal(g.earthPassage.breaches,i);}
+ assert.equal(g.state,'dead');assert.equal(g.missionFailure,'earth');assert.equal(g.player.hp,g.player.maxHp);assert.equal(g.kills,0);assert.equal(g.score,47);
 });
-
-test('a aproximação representa descida contínua, sem trocar o mapa nem teleportar a nave',()=>{
- const p={x:0,y:0,r:23,approach:85};
- const near={x:0,y:10},far={x:0,y:60};
- assert.equal(passageDepth({x:90,y:0},p),0);
- assert(passageDepth(near,p)>passageDepth(far,p));
- assert.deepEqual(near,{x:0,y:10});
+test('aproximação permite descida paralela e preserva proteção no save da reforma',()=>{
+ const g=game(),gate=earthPassageGate(g),a=g.spawnEnemy('scout',gate.x-180,gate.y+40),b=g.spawnEnemy('scout',gate.x-235,gate.y+40);
+ a.warning=b.warning=0;g.time=18;assert.equal(selectPassageRaid(g,gate),a);assert(!b.earthDive);
+ advancePassageRaider(a,gate,1/60);assert(!a.dead);
+ assert(passageDepth(gate,gate)>passageDepth({x:gate.x+60,y:gate.y},gate));
+ g.earthPassage.breaches=2;
+ let raw;const storage={setItem:(_,v)=>raw=v,getItem:()=>raw};
+ assert(storeReformCampaign(storage,g));const next=game();assert(restoreReformCampaign(next,readReformCampaign(storage)));
+ assert.equal(next.earthPassage.breaches,2);
 });

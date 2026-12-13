@@ -19,15 +19,29 @@ const intersects=(a,b)=>!!a&&!!b&&Math.min(a.x+a.width,b.x+b.width)>Math.max(a.x
  await p.locator('#flight-engage').tap();
  await p.waitForFunction(()=>document.querySelector('#mission-card-title')?.textContent==='Intruso confirmado');
  assert.match(await p.locator('#mission-card-copy').innerText(),/origem é desconhecida/i);
- const initial=await p.evaluate(async()=>{
+ const launchIntruder=()=>p.evaluate(async()=>{
   const g=window.qaBase,{earthPassageGate}=await import('/earth-passage.mjs');
-  const gate=earthPassageGate(g),e=g.spawnEnemy('scout',gate.x+100,gate.y);
-  e.warning=0;e.earthDive=true;e.vx=-80;e.vy=0;window.qaDiver=e;
-  return {gate,score:g.score,hp:g.player.hp,previous:g.earthPassage.intercepted};
+  const gate=earthPassageGate(g),e=g.spawnEnemy('scout',gate.x+88,gate.y);
+  e.warning=0;e.earthDive=true;e.vx=-70;e.vy=0;window.qaDiver=e;
+  return {gate,score:g.score,hp:g.player.hp,previous:g.earthPassage.breaches};
  });
+ const initial=await launchIntruder();
  await p.screenshot({path:path.join(out,'corredor-800.png')});
- await p.waitForFunction(v=>window.qaBase?.earthPassage?.intercepted===v+1&&window.qaDiver?.dead,initial.previous);
- const after=await p.evaluate(()=>({score:window.qaBase.score,hp:window.qaBase.player.hp,hits:window.qaBase.earthPassage.intercepted}));
- assert.equal(after.score,initial.score);assert.equal(after.hp,initial.hp);assert.deepEqual(errors,[]);
- console.log(JSON.stringify({initial,after,viewport:'800×360 toque emulado; inimigo posicionado como fixture e interceptado pelo motor sem dano injetado',errors}));
+ await p.waitForFunction(()=>!!window.qaDiver?.earthTransit&&!window.qaDiver.dead);
+ assert.equal(await p.evaluate(()=>window.qaBase.earthPassage.breaches),initial.previous);
+ await p.waitForFunction(v=>window.qaBase?.earthPassage?.breaches===v+1&&window.qaDiver?.dead,initial.previous);
+ const after=await p.evaluate(()=>({score:window.qaBase.score,hp:window.qaBase.player.hp,hits:window.qaBase.earthPassage.breaches}));
+ assert(after.score>=initial.score);assert.deepEqual(errors,[]);
+ await p.screenshot({path:path.join(out,'impacto-terra-800.png')});
+ console.log(JSON.stringify({initial,after,viewport:'800×360 toque emulado; fixture posiciona o invasor vivo, que atravessa o corredor e chega à Terra em tempo real',errors}));
+ for(const expected of [2,3]){
+  await launchIntruder();
+  await p.waitForFunction(n=>window.qaBase?.earthPassage?.breaches===n,expected);
+  if(expected===2)assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('defcon1-reform-campaign-v1'))?.earthBreaches),2);
+ }
+ await p.waitForFunction(()=>document.querySelector('#modal-title')?.textContent.includes('Terra atingida'));
+ assert.equal(await p.evaluate(()=>localStorage.getItem('defcon1-reform-campaign-v1')),null);
+ assert.deepEqual(errors,[]);
+ console.log('Três brechas exibiram derrota por Terra atingida e encerraram o save; ausência de punição em pontos validada isoladamente no teste unitário.');
+
 }finally{await b.close();server.close();}})().catch(e=>{console.error(e);server.close();process.exitCode=1});
