@@ -32,3 +32,14 @@ test('Nêmesis tem descida mais lenta; o jogador tem tempo de interceptar e a de
  march(g,3.4);assert(g.enemy&&g.protections===3);
  march(g,3);assert.equal(g.protections,2);
 });
+test('defesa da campanha tem recarga entre alvos; não abate todas as ondas por manter o botão pressionado',()=>{
+ const g=combatState('campaign');march(g,6,{defense:true});
+ assert.equal(g.kills.defense,1);assert(g.enemy);assert(g.defenseReadyAt>g.age);
+ march(g,1,{defense:true});assert.equal(g.kills.defense,1);
+});
+test('reparo parcial de fim de onda é prêmio, limitado ao máximo e registrado para o HUD',()=>{
+ const g=combatState('campaign');
+ g.hull=91;g.progress.kills=1;g.enemy={x:0,z:-7,type:'sonda',name:'Sonda',phase:'incoming',phaseAt:0,hp:1,nextAttack:100,flank:1};
+ g.ally={x:0,z:-7,yaw:0};stepCombat(g,p,{},1/120);
+ assert.equal(g.hull,100);assert.equal(g.reward.hull,9);assert(g.reward.until>g.age);assert(g.events.includes('repair'));
+});

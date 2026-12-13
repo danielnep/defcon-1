@@ -5,7 +5,7 @@ export const units=Object.freeze({VANGUARDA:1,BASE:3.2,SONDA:.89});
 const material=(name,color,metalness=.47,roughness=.44,emissive=0,intensity=0)=>
  new T.MeshStandardMaterial({name,color,metalness,roughness,emissive,emissiveIntensity:intensity});
 export const palette={
- pearl:material('Aço frio acetinado',0xb8d6e6,.43,.37), alloy:material('Liga azul escovada',0x587b9c),
+ pearl:material('Aço frio acetinado',0xa7bece,.34,.56), alloy:material('Liga azul escovada',0x486784,.42,.51),
  trim:material('Painel mineral escovado',0x4e6779,.51,.48),
  dark:material('Quilha de grafite',0x193247,.41,.54), glass:material('Vidro azul da cabine',0x358caa,.34,.24,0x133b52,.17),
  guide:material('Guias turquesa',0x75e3e7,.15,.24,0x5df7ec,1.55),
@@ -55,12 +55,16 @@ export function cargueiro(){
  const inner=outline.map(([x,z])=>[x*.79,z*.90]);
  plate(g,'Quilha de carga',inner,.72,'dark',{y:-.73,bevel:.13});
  plate(g,'Blindagem longitudinal',outline,.55,'pearl',{y:-.16,bevel:.13});
- plate(g,'Pista central',[[-.51,-2.84],[.51,-2.84],[.64,1.9],[-.64,1.9]],.085,'alloy',{y:.54,bevel:.03});
+ plate(g,'Pista da proa',[[-.48,-2.94],[.48,-2.94],[.55,-.84],[-.55,-.84]],.085,'dark',{y:.54,bevel:.03});
+ plate(g,'Espinha de transferência',[[-.51,-.78],[.51,-.78],[.64,1.9],[-.64,1.9]],.085,'alloy',{y:.54,bevel:.03});
+ for(let i=0;i<8;i++)box(g,'Marca da pista',[0,.644,-2.75+i*.225],[.014,.014,.107],i%3?'trim':'guide');
  for(const k of [-1,1]){
   for(let i=0;i<2;i++){
    const zz=-.52+i*1.12;
    const pack=plate(g,'Módulo de carga '+(k<0?'E':'D')+(i+1),mirror(k,[[1.33,zz-.43],[2.47,zz-.39],[2.65,zz+.17],[2.43,zz+.44],[1.32,zz+.43]]),.48,'alloy',{y:.56,bevel:.11});
-   for(let j=0;j<3;j++)box(g,'Nervura do módulo',[k*(1.55+j*.30),.59+pack.geometry.parameters.options.depth,zz],[.08,.05,.64],'dark');
+   for(let j=0;j<3;j++)box(g,'Nervura do módulo',[k*(1.55+j*.30),.595+pack.geometry.parameters.options.depth,zz],[.052,.038,.64],j%2?'pearl':'dark');
+   const vent=box(g,'Grade de ventilação',[k*2.59,.735,zz],[.08,.12,.54],'dark');vent.rotation.y=k*.13;
+   for(let j=0;j<3;j++)box(g,'Aleta lateral',[k*2.505,.73+j*.050,zz],[.17,.012,.40],'trim');
   }
   for(const sign of [-1,1])box(g,'Batente da baia',[k*.66+sign*.29,.62,-2.88],[.14,.29,.89],'alloy');
   box(g,'Teto da baia',[k*.66,.80,-2.88],[.72,.16,.98],'pearl');
@@ -71,6 +75,11 @@ export function cargueiro(){
  }
  plate(g,'Ponte de comando',[[-.63,1.16],[.63,1.16],[.73,2.05],[.50,2.39],[-.50,2.39],[-.73,2.05]],.49,'alloy',{y:.53,bevel:.08});
  box(g,'Vidraça da ponte',[0,1.041,1.20],[1.01,.17,.23],'glass');
+ for(const k of [-1,1]){
+  box(g,'Antena curta',[k*.36,1.28,1.95],[.038,.38,.047],'trim');
+  box(g,'Luz de navegação',[k*.36,1.48,1.95],[.039,.039,.047],'guide');
+  for(let i=0;i<4;i++)box(g,'Dissipador traseiro',[k*(.88+i*.135),.24,2.93],[.038,.14,.48],'trim');
+ }
  return g;
 }
 export function sonda(){

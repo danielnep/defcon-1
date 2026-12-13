@@ -10,7 +10,7 @@ export function sweptCircle(x,z,nx,nz,c,radius){
 }
 export function combatState(mode="proof"){
  return {age:0,protections:3,outcome:null,points:0,kills:{pilot:0,defense:0},enemy:null,ally:null,shots:[],nextSpawn:2,serial:0,
-  fireAt:0,readyDefense:true,notice:null,events:[],paused:false,mode,progress:createProgress(mode),hull:100,hostileShots:[]};
+  fireAt:0,defenseReadyAt:0,readyDefense:true,notice:null,events:[],paused:false,reward:null,mode,progress:createProgress(mode),hull:100,hostileShots:[]};
 }
 const message=(g,kind,text,seconds=2.3)=>{g.notice={kind,text,until:g.age+seconds};g.events.push(kind);};
 function pursue(w,target,speed,dt){
@@ -28,6 +28,10 @@ function finishInterception(g,source){
   g.outcome='protected';message(g,'intercept',source==='pilot'?name+' interceptada por você.':'A defesa interceptou '+name+'.',4);
  }else if(transition){
   g.nextSpawn=g.age+3.3;
+  if(g.mode==='campaign'){
+   const gain=Math.min(14,100-g.hull);
+   if(gain>0){g.hull+=gain;g.reward={hull:gain,until:g.age+2.2};g.events.push('repair');}
+  }
   message(g,transition.kind,transition.kind==='mother'?'A nave-mãe Nêmesis está chegando':('O inimigo enviará '+transition.threat.nome+' · '+transition.threat.comportamento),3.15);
  }else{g.nextSpawn=g.age+1.8;message(g,'intercept',name+' interceptada · +100 pontos');}
 
@@ -47,8 +51,9 @@ export function stepCombat(g,p,actions={},dt=1/60){
   g.shots.push({x:p.x+sx*.81,z:p.z+sz*.81,vx:sx*35+.45*p.vx,vz:sz*35+.45*p.vz,ttl:1.25});
   g.events.push('fire');
  }
- if(e&&actions.defense&&g.readyDefense){
-  g.readyDefense=false;g.ally={x:-1.9,z:-3.9,yaw:0};
+ if(e&&actions.defense&&g.readyDefense&&g.age>=g.defenseReadyAt){
+  g.readyDefense=false;if(g.mode!=='proof')g.defenseReadyAt=g.age+7.6;
+  g.ally={x:-1.9,z:-3.9,yaw:0};
   message(g,'defense','Ala de defesa a caminho',1.55);
  }
  if(e&&g.mode==='duel'){

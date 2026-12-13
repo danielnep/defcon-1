@@ -7,3 +7,19 @@
 #wave-status{position:fixed;left:max(16px,env(safe-area-inset-left));top:76px;color:#94c6d5;font:650 11px monospace;pointer-events:none}
 #mute{position:fixed;right:max(64px,calc(env(safe-area-inset-right) + 53px));top:max(8px,env(safe-area-inset-top));min-height:40px;padding:0 11px;font-size:15px}#mute[aria-pressed=true]{opacity:.52}#result-prizes{color:#a0eee3;font-weight:680}
 #capital-readout{position:fixed;pointer-events:none;top:max(6px,env(safe-area-inset-top));left:50%;width:min(31vw,210px);transform:translateX(-50%);font:700 10px monospace;text-align:center;color:#fed3c3}#capital-readout meter{display:block;width:100%;height:7px;accent-color:#f59385}#threat-edge{position:fixed;z-index:2;transform:translate(-50%,-50%);font:800 10px monospace;color:#f9c7a9;text-shadow:0 1px 3px #010308;pointer-events:none;white-space:nowrap}
+/* Pilotaje and fire use opposing thumbs; narrative alerts keep a reserved zone. */
+#controls{display:block;left:0;right:0;bottom:0;pointer-events:none}
+#controls[hidden]{display:none}
+#controls .pilot-actions,#controls .combat-actions{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));display:flex;gap:8px}
+#controls .pilot-actions{left:max(14px,env(safe-area-inset-left))}
+#controls .combat-actions{right:max(14px,env(safe-area-inset-right))}
+#controls button{pointer-events:auto}
+#controls button:not(#pause){width:clamp(47px,7.7vw,64px);height:53px;min-height:47px;display:grid;align-content:center;justify-items:center;gap:0;padding:1px 2px;border-radius:46% 46% 38% 38%;color:#d8f3fb;border:1px solid #739ebf9c;background:radial-gradient(ellipse at 50% 25%,#26475eeb,#091827f2);font:700 10px system-ui}
+#controls button:not(#pause)::before{content:attr(data-glyph);font:800 19px system-ui;color:#9aeef0;line-height:.9}
+#controls button:not(#pause)[hidden]{display:none}
+#controls #pause{position:fixed;right:max(109px,calc(env(safe-area-inset-right) + 100px));top:max(8px,env(safe-area-inset-top));min-height:40px;font:680 11px system-ui;padding:0 10px}
+#status{left:max(16px,env(safe-area-inset-left));right:auto;top:max(103px,calc(env(safe-area-inset-top) + 92px))}
+#alarm{top:19%}
+@media(max-width:480px) and (orientation:portrait){#capital-readout{top:100px;width:34vw}#status{top:125px}#alarm{top:26%}}
+@media(pointer:fine){#controls button:not(#pause){min-width:52px}}
+#repair-prize{position:fixed;right:max(14px,env(safe-area-inset-right));top:65px;font:750 11px monospace;letter-spacing:.06em;color:#a9f7d1;pointer-events:none;text-shadow:0 1px 3px #05151a}

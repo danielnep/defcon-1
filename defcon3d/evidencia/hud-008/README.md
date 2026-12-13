@@ -1,0 +1,2 @@
+# HUD de pilotagem
+Teste em Chromium WebGL com toque emulado: 800×360 e 390×720, colisão entre botões, menus e alerta; área de toque de 47–62 px de largura e 53 px de altura. Separação de polegares e alarme nelas: Freio/Impulso à esquerda, Disparar/Defesa à direita, pausa/som no alto. Na horizontal, indicador periférico de Sonda fica abaixo da faixa de aviso. Testes geométricos não substituem visibilidade no aparelho.

@@ -19,3 +19,12 @@ test('o corte de combate não afasta a nave do corredor quando o jogador está l
  const s=flightState();for(let i=0;i<480;i++)stepFlight(s,{},1/60,{idleThrottle:0});
  assert.equal(s.z,-5.5);assert.equal(s.x,0);
 });
+import * as T from 'three';
+test('enquadramento inicial contém proa, popa e ruptura sem recorte nem zoom dramático',()=>{
+ const v=flightState(),out=followCamera(cameraState(v),v,1/60);
+ const c=new T.PerspectiveCamera(cameraLens(800/360),800/360,.1,2200);
+ c.position.set(...out.eye);c.lookAt(...out.target);c.updateMatrixWorld();
+ for(const q of [[0,.22,-20.8],[0,.2,3.6],[3.3,.45,0],[-3.3,.45,0], [0,.3,-5.5]]){
+  const p=new T.Vector3(...q).project(c);assert(Math.abs(p.x)<.94&&Math.abs(p.y)<.93, q+' fora da área segura: '+p.toArray());
+ }
+});

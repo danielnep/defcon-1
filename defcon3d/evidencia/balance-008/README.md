@@ -1,0 +1,4 @@
+# Reteste de progressão e início de prévia
+- Recarga de defesa de 7,6 s evita 21 abates da IA. Primeiro ensaio com recarga perdeu todo o casco no nível 6. A correção dá até 14 de casco por concluir onda, sem compra e sem recuperar a Terra; recompensa aparece e soa ao funcionar.
+- No browser 800×360, novo percurso: 24 abates (17 piloto, 7 defesa), Nêmesis finalizada pelo piloto, 3 proteções terrestres, casco 44, 101,72 s simulados, sem erros de página. A cobrança de habilidade segue hipótese até alguém jogar em aparelho; o roteiro aplicou comandos normais de teclado, com auxiliares.
+- HUD novo testado à parte: 800×360 e 390×720, botões de 47 px ou mais, menos sobreposição inicial, e a câmera enxerga proa/popa/ruptura na saída. Melhorias artísticas contínuas; compras e anúncios reais não fazem parte da prova. Build separado do oficial.

@@ -66,7 +66,7 @@ function blueMarble(){
 const hostileM=new T.MeshBasicMaterial({color:0xffa779});
 const hostileLasers=Array.from({length:36},()=>{const m=new T.Mesh(new T.BoxGeometry(.065,.065,.40),hostileM);m.visible=false;scene.add(m);return m;});
 const globe=new T.Mesh(new T.SphereGeometry(3.8,48,30),new T.MeshStandardMaterial({map:blueMarble(),roughness:.78,emissive:0x091831,emissiveIntensity:.25}));
-globe.scale.setScalar(2.12);globe.visible=mission;scene.add(globe);
+globe.scale.setScalar(1.84);globe.material.color.setRGB(.72,.86,.96);globe.visible=mission;scene.add(globe);
 scene.add(new T.HemisphereLight(0xabe4ff,0x3a4c68,1.65));
 for(const [h,i,pos] of [[0xe2f2ff,2.8,[-7,11,-6]],[0x8bb6fb,2.5,[9,5,8]],[0x75d1d6,.9,[-2,-8,5]]]){
  const l=new T.DirectionalLight(h,i);l.position.set(...pos);scene.add(l);
@@ -126,7 +126,7 @@ function paintMission(time){
  if(e){
   const n=new T.Vector3(e.x,.36-(e.depth||0)*2.75,e.z).project(camera);
   if(n.z>0&&n.z<1&&(Math.abs(n.x)>.90||Math.abs(n.y)>.72)){
-   const x=Math.max(.09,Math.min(.91,(n.x+1)*.5)),y=Math.max(.20,Math.min(.77,(1-n.y)*.5));
+   const x=Math.max(.09,Math.min(.91,(n.x+1)*.5)),y=Math.max(.31,Math.min(.72,(1-n.y)*.5));
    arrow.hidden=false;arrow.style.left=x*100+'%';arrow.style.top=y*100+'%';
    const axis=Math.abs(n.x)>Math.abs(n.y)?(n.x>0?'→':'←'):(n.y>0?'↑':'↓');arrow.textContent=axis+' '+e.name.toUpperCase();
   }
@@ -141,6 +141,9 @@ function paintMission(time){
  if(!combat.paused&&!combat.outcome){rift.rotation.y=time*.0007;corridor.rotation.y=-time*.00052;}
  for(let i=0;i<lasers.length;i++){const shot=combat.shots[i],l=lasers[i];l.visible=!!shot;if(shot){l.position.set(shot.x,.36,shot.z);l.rotation.y=Math.atan2(shot.vx,shot.vz);}}
  for(let i=0;i<hostileLasers.length;i++){const shot=combat.hostileShots[i],l=hostileLasers[i];l.visible=!!shot;if(shot){l.position.set(shot.x,.38,shot.z);l.rotation.y=Math.atan2(shot.vx,shot.vz);}}
+ const reward=document.querySelector('#repair-prize'),perk=combat.reward;
+ reward.hidden=!perk||combat.age>=perk.until;
+ if(!reward.hidden)reward.textContent='REPARO DA BASE +'+perk.hull+' CASCO';
  const state=(session==='duel'?'DUELO':('TERRA '+combat.protections+'/3'))+' · CASCO '+combat.hull+' · ABATES '+combat.progress.total;
  const sub=document.querySelector('#wave-status');sub.hidden=session==='proof';
  if(!sub.hidden){
@@ -148,7 +151,9 @@ function paintMission(time){
   if(sub.textContent!==state)sub.textContent=state;
  }
  if(hud.textContent!==state)hud.textContent=state;
- document.querySelector('[data-control="defense"]').disabled=!combat.readyDefense||!e;
+ const defButton=document.querySelector('[data-control="defense"]'),recharge=Math.max(0,Math.ceil(combat.defenseReadyAt-combat.age));
+ defButton.disabled=!combat.readyDefense||recharge>0||!e;
+ defButton.textContent=recharge?'Defesa '+recharge+'s':'Defesa';
  if(!combat.paused){
    const note=combat.notice;
    alarm.hidden=!note||(combat.age>note.until&&!combat.outcome);

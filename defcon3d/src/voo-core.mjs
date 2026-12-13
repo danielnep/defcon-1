@@ -24,5 +24,5 @@ export const cameraState=(s)=>({x:s.x,z:s.z});
 export function followCamera(c,s,dt){
  const alpha=1-Math.exp(-Math.max(0,dt)*6.8);
  c.x+=(s.x-c.x)*alpha; c.z+=(s.z-c.z)*alpha;
- return {eye:[c.x,11.4,c.z+8.8],target:[c.x,.22,c.z-1.6],up:[0,1,0]};
+ return {eye:[c.x,12.2,c.z+18],target:[c.x,.22,c.z+1.5],up:[0,1,0]};
 }

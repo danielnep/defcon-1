@@ -1,0 +1,22 @@
+stage {"stage":1,"age":0.5184000000000001,"kills":{"pilot":0,"defense":0},"hull":100,"protections":3,"outcome":null}
+stage {"stage":2,"age":4.791599999999997,"kills":{"pilot":2,"defense":0},"hull":100,"protections":3,"outcome":null}
+stage {"stage":3,"age":18.189199999999982,"kills":{"pilot":4,"defense":1},"hull":84,"protections":3,"outcome":null}
+stage {"stage":4,"age":32.95190000000003,"kills":{"pilot":7,"defense":2},"hull":66,"protections":3,"outcome":null}
+stage {"stage":5,"age":49.68110000000053,"kills":{"pilot":10,"defense":3},"hull":43,"protections":3,"outcome":null}
+stage {"stage":6,"age":71.37830000000099,"kills":{"pilot":13,"defense":5},"hull":43,"protections":3,"outcome":null}
+stage {"stage":6,"age":89.48780000000136,"kills":{"pilot":14,"defense":7},"hull":0,"protections":3,"outcome":"lost"}
+{"type":"partida completa por comandos reais de teclado, sem injetar estado","viewport":"800x360","ticks":1018,"last":{"started":true,"player":{"x":0,"z":-5.5,"vx":0,"vz":0,"yaw":-0.5232499999999871,"roll":0.03133007508180577,"bankRate":0,"age":89.48780000000136},"stationYaw":0.22619467105846508,"camera":{"eye":[0,11.4,3.3000000000000007],"target":[0,0.22,-7.1],"up":[0,1,0]},"fov":42,"mission":true,"session":"campaign","ship":"vanguarda","combat":{"hull":0,"progress":{"mode":"campaign","rank":5,"kills":3,"total":21,"complete":false,"capitalPending":false},"age":89.48780000000136,"outcome":"lost","kills":{"pilot":14,"defense":7},"protections":3,"serial":22,"phase":"descending","enemy":{"x":2.283397175882224,"z":-8.92251791959894,"id":22,"type":"cerbero","name":"Cérbero","yaw":-2.6590712289001277,"phase":"descending","phaseAt":88.6928000000014,"depth":0.2484374999999872,"hp":4,"maxHp":10,"nextAttack":90.08780000000138,"flank":-1},"paused":false},"triangles":7692,"webgl":"WebGL 2.0 (OpenGL ES 3.0 Chromium)"},"errors":[]}
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'lost'
+- 'protected'
+
+    at /tmp/defcon-reconstrucao3d.14hfPF/defcon3d/testes/campanha-browser.cjs:33:9 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'lost',
+  expected: 'protected',
+  operator: 'strictEqual',
+  diff: 'simple'
+}

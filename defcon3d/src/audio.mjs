@@ -36,6 +36,7 @@ export function directorAudio(){
    if(e==='corridor'){voice(342,.15,.10,'sine',t);voice(495,.23,.13,'sine',t+.12);}
    if(e==='intercept'){voice(395,.28,.14,'triangle',t);voice(592,.44,.12,'triangle',t+.12);}
    if(e==='impactEarth'||e==='playerHit')voice(76,.3,.13,'sine',t,49);
+   if(e==='repair')voice(560,.34,.09,'sine',t,840);
    if(e==='wave'||e==='mother')voice(102,.59,.14,'triangle',t,148);
   }
  },
