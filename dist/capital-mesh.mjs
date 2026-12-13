@@ -162,6 +162,20 @@ function drawEarthHull(c,{active,hit}){
    c.fillStyle='#b39eff';c.fillRect(x+side*11-1,-44,2,5);
   }
  }
+ // Conversion to orbital command: two named launch bays, solar wings and highlighted station spine.
+ c.save();
+ for(const side of [-1,1]){
+  const x=side*72;
+  c.fillStyle='#1f3549';c.fillRect(x-9,-18,18,51);
+  const solar=c.createLinearGradient(x-9,-18,x+9,30);
+  solar.addColorStop(0,'#a3d9ec');solar.addColorStop(.30,'#41689a');solar.addColorStop(1,'#24345b');
+  c.fillStyle=solar;c.fillRect(x-7,-16,14,46);
+  c.strokeStyle='#83adca';c.lineWidth=.7;c.strokeRect(x-7,-16,14,46);
+  for(let row=0;row<5;row++){c.fillStyle='#091c31';c.fillRect(x-7,-9+row*8,14,1);}
+  c.textAlign='center';c.font='bold 8px monospace';c.fillStyle='#cfeeff';c.fillText(side<0?'DEF':'ATQ',side*31,-48);
+ }
+ c.fillStyle='#9bceda';c.fillRect(-2,-76,4,22);
+ c.restore();
  // Raised second-floor bridge: a separate volume, with side windows and a shadowed corridor.
  raisedPlate(c,[[-29,-1],[29,-1],[39,11],[39,40],[25,55],[-25,55],[-39,40],[-39,11]],12,'#354f7e','#172b4b','#b7caff');
  for(const side of [-1,1]){

@@ -672,7 +672,7 @@ export class Renderer{
    if(Math.hypot(d.x-player.x,d.y-player.y)<1020){
     const x=clamp(q.x,75,this.w-75),y=clamp(q.y,100,this.h-98);
     c.save();c.fillStyle=active?'#b8eafe':'#ffd394';c.font='bold 9px monospace';c.textAlign='center';
-    c.fillText(active?'CARGUEIRO ORBITAL':'CARGUEIRO AVARIADO',x,y);c.restore();
+    c.fillText(active?'BASE ORBITAL':'BASE AVARIADA',x,y);c.restore();
    }
    return;
   }
@@ -684,7 +684,7 @@ export class Renderer{
   c.save();c.translate(q.x,q.y);drawDockField(c,d);c.restore();
   c.save();c.fillStyle='#0e203d';c.fillRect(q.x-38,q.y+d.r+18,76,5);
   c.fillStyle=d.hp/d.maxHp<.45?'#ff9276':'#a1dcff';c.fillRect(q.x-38,q.y+d.r+18,76*d.hp/d.maxHp,4);
-  c.fillStyle='#e8f3ff';c.font='bold 9px monospace';c.textAlign='center';c.fillText(active?'CARGUEIRO ORBITAL':'LANÇAMENTO INTERROMPIDO',q.x,q.y+d.r+14);c.restore();
+  c.fillStyle='#e8f3ff';c.font='bold 9px monospace';c.textAlign='center';c.fillText(active?'BASE ORBITAL':'LANÇAMENTO INTERROMPIDO',q.x,q.y+d.r+14);c.restore();
  }
  drawDefenseWings(game){
   for(const e of game.orbitalDock?.wings||[]){

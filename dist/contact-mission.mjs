@@ -67,12 +67,12 @@ export function settleContactMission(g){
 }
 export function contactStatus(g){
  const m=g.contactMission,d=g.orbitalDock;
- const hull=`Cargueiro ${Math.ceil(100*d.hp/d.maxHp)}%`;
+ const hull=`Base orbital ${Math.ceil(100*d.hp/d.maxHp)}%`;
  if(m.withdrawAt!==null)return `${hull} · Vespeiro recuando`;
  const pressure=m.raiders.filter(e=>!e.dead&&e.hp>0).length;
  if(Math.hypot(g.player.x-d.x,g.player.y-d.y)>=1250)return `${hull} · Volte ao cargueiro`;
  if(d.repair&&!d.repair.complete&&m.sent>=m.sorties.length)return `${hull} · Reconstrução em curso`;
- if(m.lastClearAt!==null)return `Cargueiro protegido · Reforços chegando`;
+ if(m.lastClearAt!==null)return `Base orbital protegida · Reforços chegando`;
  if(pressure)return `${hull} · Intercepte ${pressure} ${pressure===1?'invasor':'invasores'}`;
  return `${hull} · Caças lançados ${d.launches}/${g.extendedCampaign?1:2}`;
 }
@@ -90,9 +90,9 @@ export function contactThreat(g){
 }
 export function contactFocus(g){
  const m=g.contactMission,d=g.orbitalDock;if(!m||!d)return null;
- const wave=m.sent+'/'+m.sorties.length,hull='Cargueiro '+Math.ceil(100*d.hp/d.maxHp)+'%';
+ const wave=m.sent+'/'+m.sorties.length,hull='Base orbital '+Math.ceil(100*d.hp/d.maxHp)+'%';
  const view=(key,title,context='')=>({key,title,detail:context?hull+' · '+context:hull,wave});
- if(m.withdrawAt!==null)return view('withdraw','Cargueiro seguro','Vespeiro em retirada');
+ if(m.withdrawAt!==null)return view('withdraw','Base orbital segura','Vespeiro em retirada');
  if(g.stageTime<1.08)return view('launch','Saia da baia','A plataforma está avariada');
  if(Math.hypot(g.player.x-d.x,g.player.y-d.y)>=1250)return view('return','Volte ao cargueiro','Mantenha a defesa ao alcance');
  const alive=liveRaiders(g).length;
