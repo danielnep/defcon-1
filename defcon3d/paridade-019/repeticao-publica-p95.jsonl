@@ -1,0 +1,6 @@
+{"viewport":{"width":390,"height":720},"label":"before","metric":{"p50":16.699999999999818,"p95":16.799999999999727,"max":16.800000000000182},"angleChanged":true,"errors":[]}
+{"viewport":{"width":390,"height":720},"label":"candidate","sceneAnimated":true,"earthDelta":6.963378449985226,"moonDelta":9.801022685270377,"metric":{"p50":16.699999999999818,"p95":16.700000000000728,"max":16.800000000000182},"angleChanged":true,"errors":[]}
+{"viewport":{"width":390,"height":720},"label":"candidate","sceneAnimated":true,"earthDelta":6.9961748579773175,"moonDelta":9.747710367307203,"metric":{"p50":16.699999999999818,"p95":16.700000000000728,"max":16.800000000000182},"angleChanged":true,"errors":[]}
+{"viewport":{"width":390,"height":720},"label":"before","metric":{"p50":16.699999999999818,"p95":16.700000000000728,"max":16.800000000000182},"angleChanged":true,"errors":[]}
+{"viewport":{"width":390,"height":720},"label":"before","metric":{"p50":16.699999999999818,"p95":16.800000000000182,"max":33.29999999999973},"angleChanged":true,"errors":[]}
+{"viewport":{"width":390,"height":720},"label":"candidate","sceneAnimated":true,"earthDelta":7.018154441954895,"moonDelta":9.723858138918912,"metric":{"p50":16.699999999999818,"p95":16.799999999999727,"max":16.800000000000182},"angleChanged":true,"errors":[]}

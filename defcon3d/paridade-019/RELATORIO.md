@@ -8,3 +8,5 @@
 - **Publicação:** prévia isolada; versão original e prévia anterior permanecem sem alterações no endereço de cada uma. Capturas comparativas do depois não foram encaminhadas nem publicadas.
 ## Prova e limites
 [Quadros no mesmo cenário](comparativo-quadros.jsonl), [arraste, radar e interseções](qa-tatico.jsonl), [primeiro combate e regressões](qa-combate.jsonl). Amostra curta em Chromium gráfico na VPS, com toque simulado: sem diferença relevante vista no p95 da amostra antes/depois. Não é aprovação criativa, campanha inteira, nem teste em aparelho real.
+
+**Publicação confirmada:** [jogar a prévia com fundo em camadas e radar tático](https://defcon-3d.hzsys.tech/reconstrucao-3d/camadas/). O [QA no link público](qa-tatico-publicado.jsonl) repetiu os três tamanhos. Em retrato uma medição pública inicial teve p95 de 33,3 ms; três pares repetidos com o mesmo cenário e semente ficaram na faixa de 16,7–16,8 ms em ambas as versões. Ver [repetição](repeticao-publica-p95.jsonl). Amostra curta, não promessa de desempenho em telefone.
