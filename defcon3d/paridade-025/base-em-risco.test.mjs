@@ -30,6 +30,11 @@ test('Base em risco não esconde anúncio ou presença da Nêmesis',async()=>{
  g.escalation={nextAt:1,wave:DEFENSE_WAVES.length-1};
  assert.match(activeNotice(g).title,/NAVE-MÃE EM APROXIMAÇÃO/);
  g.escalation={mother:true};g.boss={hp:100};
- assert.equal(activeNotice(g).id,'boss');
+ assert.equal(activeNotice(g).id,'boss:base');assert.match(activeNotice(g).copy,/Base em risco/);
  g.boss.hp=0;assert.equal(activeNotice(g).id,'dock-critical');
+});
+test('simultaneidade mantém aviso de escalada e orientação da Base',()=>{
+ const g=camp(80);g.escalation={wave:2,nextAt:4};
+ const both=activeNotice(g);assert.equal(both.id,'next:2:base');assert.match(both.title,/REFORÇOS/);assert.match(both.copy,/Base em risco/);
+ g.orbitalDock.hp=81;assert.equal(activeNotice(g).id,'next:2');
 });

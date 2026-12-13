@@ -1,6 +1,6 @@
 # Corte 025 · aviso de defesa da Base
 - A partida 024 começou sem salvar progresso, retomou após sete colisões, marcou 32 abates e terminou por perda da Base na quarta onda. O piloto ainda tinha 68 de casco. Não prova que a curva esteja errada: uma única estratégia de teste não representa jogadores.
 - Critério: em campanha, quando a Base ainda existir e chegar à metade da integridade, o aviso deve ser persistente, dizer o que defender e indicar o radar. Saída ao recuperar a integridade, acabar a partida ou quando um alerta da Terra, de pilotagem ou da Nêmesis exigir prioridade.
-- Não alteramos movimento, ondas, tiro, vida, escudos, dano, recompensas nem a compatibilidade da gravação de prévia. Sem autorização para promoção do jogo oficial.
-- Reprodução de unidade: indique DEFCON_RUNTIME e rode node --test base-em-risco.test.mjs. Verifique dano da Base antes/depois sem forçar o limiar na campanha gráfica. Antes da correção 2 casos reprovados; depois 7 casos verdes incluindo regressões de pilotagem.
+- Na concorrência, o mesmo aviso informa reforços ou Nêmesis no título e a urgência da Base no texto. Não alteramos movimento, ondas, tiro, vida, escudos, dano, recompensas nem a compatibilidade da gravação de prévia. Sem autorização para promoção do jogo oficial.
+- Reprodução de unidade: indique DEFCON_RUNTIME e rode node --test base-em-risco.test.mjs. Verifique dano da Base antes/depois sem forçar o limiar na campanha gráfica. Antes da correção 2 casos reprovados; depois 8 casos verdes incluindo regressões de pilotagem.
 - Validação gráfica pendente: iniciar campanha limpa no Brave gráfico, horizontal e vertical, percorrer ondas por controles normais e conferir aviso legível. Não é validação em aparelho físico nem aprovação de campanha completa.
