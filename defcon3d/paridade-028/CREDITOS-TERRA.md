@@ -1,0 +1,2 @@
+# Terra Orbital
+Mapa global derivado de Blue Marble: Next Generation (setembro), Reto Stöckli / NASA Earth Observatory. [Origem e arquivos](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/). Conversão local em WebP, aplicada à esfera; iluminação, nuvens e atmosfera próprias do jogo. Não implica vínculo ou endosso. [Diretrizes NASA](https://www.nasa.gov/nasa-brand-center/images-and-media/).
