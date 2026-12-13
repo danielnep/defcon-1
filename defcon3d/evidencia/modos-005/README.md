@@ -1,0 +1,2 @@
+# Primeiro QA dos quatro modos
+Campanha por toque emulado: duas Sondas abatidas com disparos, aviso de escalada e chegada de Agulha (4 HP). Duelo mostrou sua Sonda em órbita própria sem descida; Infinito abriu com ameaça; Voo Livre permaneceu sem inimigos. Navegador 800×360 WebGL, zero erros. Os testes numéricos percorrem as seis transições e a nave-mãe, mas terminar a campanha por partida real ainda está pendente; isso não é anúncio de lançamento.

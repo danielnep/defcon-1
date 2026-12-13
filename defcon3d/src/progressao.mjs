@@ -9,7 +9,7 @@ export function creditThreat(p){
  if(p.capitalPending){p.complete=true;return {kind:'victory'};}
  p.kills++;
  const current=threats[p.rank];
- if(p.kills<current.abates)return null;
+ if(p.kills<(p.mode==='duel'?1:current.abates))return null;
  p.kills=0;
  if(p.rank+1<threats.length){p.rank++;return {kind:'wave',threat:threats[p.rank]};}
  if(p.mode==='infinite'){p.rank=0;return {kind:'cycle',threat:threats[0]};}

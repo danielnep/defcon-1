@@ -1,9 +1,13 @@
 import * as T from 'three';
-import {vanguarda,cargueiro,sonda} from './meshes.mjs';
+import {vanguarda,cargueiro,enemyCraft} from './meshes.mjs';
 import {combatState,stepCombat,RUPTURE,CORRIDOR} from './combate.mjs';
 import {flightState,stepFlight,cameraState,followCamera,cameraLens} from './voo-core.mjs';
 const host=document.querySelector('#space'),status=document.querySelector('#status');
-const mission=new URLSearchParams(location.search).get('missao')==='terra';
+const params=new URLSearchParams(location.search);
+const mission=params.get('missao')==='terra'||['campaign','infinite','duel'].includes(params.get('modo'));
+const session=mission?(params.get('modo')||'proof'):'free';
+const names={campaign:'CAMPANHA',infinite:'INFINITO',duel:'DUELO',proof:'DEFESA DA TERRA · PROVA DE COMBATE'};
+
 const ready=document.querySelector('#ready'),hud=document.querySelector('#combat-state'),alarm=document.querySelector('#alarm'),result=document.querySelector('#result'),pause=document.querySelector('#pause');
 let renderer;
 try{renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}
@@ -26,7 +30,9 @@ function portal(color,r,x,z){
 }
 const rift=portal(0xd796fe,1.02,RUPTURE.x,RUPTURE.z),corridor=portal(0x74e4e8,1.24,CORRIDOR.x,CORRIDOR.z);
 rift.visible=false;corridor.visible=mission;
-const hostile=sonda();hostile.visible=false;scene.add(hostile);
+const hostiles=Object.fromEntries(['sonda','agulha','manta','ferrao','forja','cerbero','nemesis'].map(n=>{
+ const m=enemyCraft(n);m.visible=false;scene.add(m);return [n,m];
+}));
 const escort=vanguarda();escort.scale.setScalar(.71);escort.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.multiply(new T.Color(0x709d98));}});escort.visible=false;scene.add(escort);
 const laserMaterial=new T.MeshBasicMaterial({color:0x8fcfff});
 const lasers=Array.from({length:18},()=>{const m=new T.Mesh(new T.BoxGeometry(.045,.045,.48),laserMaterial);m.visible=false;scene.add(m);return m;});
@@ -52,6 +58,8 @@ function blueMarble(){
  for(let i=0;i<11;i++){const y=37+i*17;ctx.beginPath();ctx.moveTo((i*61)%512,y);ctx.bezierCurveTo((i*45)%512,y-21,(i*83)%512,y+16,(i*121)%512,y+4);ctx.stroke();}
  const t=new T.CanvasTexture(map);t.colorSpace=T.SRGBColorSpace;return t;
 }
+const hostileM=new T.MeshBasicMaterial({color:0xffa779});
+const hostileLasers=Array.from({length:36},()=>{const m=new T.Mesh(new T.BoxGeometry(.065,.065,.40),hostileM);m.visible=false;scene.add(m);return m;});
 const globe=new T.Mesh(new T.SphereGeometry(3.8,48,30),new T.MeshStandardMaterial({map:blueMarble(),roughness:.78,emissive:0x091831,emissiveIntensity:.25}));
 globe.scale.setScalar(2.12);globe.visible=mission;scene.add(globe);
 scene.add(new T.HemisphereLight(0xabe4ff,0x3a4c68,1.65));
@@ -70,12 +78,12 @@ const geom=new T.BufferGeometry();
 geom.setAttribute('position',new T.Float32BufferAttribute(positions,3));geom.setAttribute('color',new T.Float32BufferAttribute(cols,3));
 const stars=new T.Points(geom,new T.PointsMaterial({size:.34,vertexColors:true,transparent:true,opacity:.88}));scene.add(stars);
 const data=flightState(),follow=cameraState(data),keys=new Set(),input={turn:0,throttle:0,brake:false};
-let started=false,drag=null,previous=null,elapsed=0,combat=combatState(),shownOutcome=null;
+let started=false,drag=null,previous=null,elapsed=0,combat=combatState(session),shownOutcome=null;
 const clamp=(x,m=1)=>Math.min(m,Math.max(-m,x));
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const buttons={brake:false,boost:false,fire:false,defense:false};
 if(mission){
- document.getElementById('mode-label').textContent='DEFESA DA TERRA · PROVA DE COMBATE';
+ document.getElementById('mode-label').textContent=names[session];
  ready.querySelector('p').textContent='Intercepte a Sonda antes da Terra. Setas ou toque para pilotar; Disparar ou Espaço para atacar.';
  ['fire','defense'].forEach(n=>document.querySelector('[data-control="'+n+'"]').hidden=false);
  pause.hidden=false;hud.hidden=false;
@@ -99,19 +107,27 @@ for(const b of document.querySelectorAll('[data-control]')){
 }
 document.getElementById('start').onclick=()=>{started=true;ready.hidden=true;document.getElementById('controls').hidden=false;};
 document.getElementById('restart').onclick=()=>{
- combat=combatState();Object.assign(data,flightState());Object.assign(follow,cameraState(data));keys.clear();drag=null;shownOutcome=null;result.hidden=true;alarm.hidden=true;
+ combat=combatState(session);Object.assign(data,flightState());Object.assign(follow,cameraState(data));keys.clear();drag=null;shownOutcome=null;result.hidden=true;alarm.hidden=true;
  document.getElementById('controls').hidden=false;pause.textContent='Pausar';
 };
 function paintMission(time){
  const e=combat.enemy,a=combat.ally;
- hostile.visible=!!e;escort.visible=!!a;
+ const selected=e?.type||'sonda';
+ for(const [key,ship] of Object.entries(hostiles))ship.visible=!!e&&key===selected;
+ const hostile=hostiles[selected];escort.visible=!!a;
  if(e){hostile.position.set(e.x,.36-(e.depth||0)*2.75,e.z);hostile.rotation.y=e.yaw;}
  if(a){escort.position.set(a.x,.41,a.z);escort.rotation.y=a.yaw;}
  rift.visible=!!e&&combat.age-e.phaseAt<1.9&&e.phase==='incoming';
- corridor.visible=true;
+ corridor.visible=session!=='duel';
  if(!combat.paused&&!combat.outcome){rift.rotation.y=time*.0007;corridor.rotation.y=-time*.00052;}
  for(let i=0;i<lasers.length;i++){const shot=combat.shots[i],l=lasers[i];l.visible=!!shot;if(shot){l.position.set(shot.x,.36,shot.z);l.rotation.y=Math.atan2(shot.vx,shot.vz);}}
- const state='TERRA  '+combat.protections+'/3  ·  INTERCEPTAÇÕES  '+(combat.kills.pilot+combat.kills.defense);
+ for(let i=0;i<hostileLasers.length;i++){const shot=combat.hostileShots[i],l=hostileLasers[i];l.visible=!!shot;if(shot){l.position.set(shot.x,.38,shot.z);l.rotation.y=Math.atan2(shot.vx,shot.vz);}}
+ const state=(session==='duel'?'DUELO':('TERRA '+combat.protections+'/3'))+' · CASCO '+combat.hull+' · ABATES '+combat.progress.total;
+ const sub=document.querySelector('#wave-status');sub.hidden=session==='proof';
+ if(!sub.hidden){
+  const p=combat.progress, state=p.capitalPending?'NAVE-MÃE · NÊMESIS':'NÍVEL '+(p.rank+1)+'/6 · '+(e?.name||'aguardando contato');
+  if(sub.textContent!==state)sub.textContent=state;
+ }
  if(hud.textContent!==state)hud.textContent=state;
  document.querySelector('[data-control="defense"]').disabled=!combat.readyDefense||!e;
  if(!combat.paused){
@@ -121,7 +137,7 @@ function paintMission(time){
  }
  if(combat.outcome&&shownOutcome!==combat.outcome){
   shownOutcome=combat.outcome;result.hidden=false;document.getElementById('controls').hidden=true;
-  document.getElementById('result-title').textContent=combat.outcome==='protected'?'Terra protegida':'Terra atingida';
+  document.getElementById('result-title').textContent=combat.outcome==='protected'?(session==='duel'?'Duelo vencido':'Terra protegida'):combat.outcome==='lost'?'Nave perdida':'Terra atingida';
   document.getElementById('result-detail').textContent='Piloto '+combat.kills.pilot+' · Defesa '+combat.kills.defense+' · Pontos '+combat.points;
  }
 }
@@ -150,4 +166,4 @@ renderer.setAnimationLoop((time)=>{
  }
  renderer.render(scene,camera);
 });
-Object.defineProperty(window,'defconVoo',{value:{read:()=>({started,player:{...data},stationYaw:station.rotation.y,camera:cam,fov:camera.fov,mission,combat:{age:combat.age,outcome:combat.outcome,kills:{...combat.kills},protections:combat.protections,serial:combat.serial,phase:combat.enemy?.phase,enemy:combat.enemy?{...combat.enemy}:null,paused:combat.paused},triangles:renderer.info.render.triangles,webgl:renderer.getContext().getParameter(renderer.getContext().VERSION)})}});
+Object.defineProperty(window,'defconVoo',{value:{read:()=>({started,player:{...data},stationYaw:station.rotation.y,camera:cam,fov:camera.fov,mission,session,combat:{hull:combat.hull,progress:{...combat.progress},age:combat.age,outcome:combat.outcome,kills:{...combat.kills},protections:combat.protections,serial:combat.serial,phase:combat.enemy?.phase,enemy:combat.enemy?{...combat.enemy}:null,paused:combat.paused},triangles:renderer.info.render.triangles,webgl:renderer.getContext().getParameter(renderer.getContext().VERSION)})}});

@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {variants,template} from './jatinho-perfil.mjs';
+import {attacks} from '../arte/ameaças-layout.mjs';
 export const units=Object.freeze({VANGUARDA:1,BASE:3.2,SONDA:.89});
 const material=(name,color,metalness=.47,roughness=.44,emissive=0,intensity=0)=>
  new T.MeshStandardMaterial({name,color,metalness,roughness,emissive,emissiveIntensity:intensity});
@@ -78,6 +79,25 @@ export function sonda(){
  plate(g,'Armadura da Sonda',[[0,-.89],[.26,-.59],[.49,-.10],[.41,.55],[.20,.68],[-.20,.68],[-.41,.55],[-.49,-.10],[-.26,-.59]],.23,'ruby',{y:.06,bevel:.05});
  for(const k of [-1,1])plate(g,'Aleta de sensor',mirror(k,[[.30,-.27],[.81,-.10],[.72,.43],[.36,.55]]),.095,'rust',{y:.08});
  plate(g,'Lente de varredura',[[0,-.56],[.135,-.33],[.10,-.10],[-.10,-.10],[-.135,-.33]],.07,'coral',{y:.32,bevel:.04});
+ return g;
+}
+export function enemyCraft(id){
+ if(id==='sonda')return sonda();
+ const def=attacks.find(x=>x.id===id)??attacks[0],g=new T.Group();
+ g.name=def.label;g.userData={sheet:'003',nose:[0,0,-1],threat:def.id};
+ const bulky=def.layers>=4?1.35:1;
+ plate(g,'Quilha da '+def.label,def.body.map(([x,z])=>[x*.84,z*.92]),.17*bulky,'rust',{y:-.115,bevel:.039});
+ plate(g,'Carenagem da '+def.label,def.body,.20*bulky,def.bodyTone,{y:.039,bevel:.045});
+ for(const k of [-1,1]){
+  plate(g,'Asa da '+def.label,mirror(k,def.wing),.105+(def.layers-2)*.045,'rust',{y:.06,bevel:.034});
+  const x=Math.abs(def.wing[2][0])*.77;
+  box(g,'Canal de propulsão',[k*x,.168,.155],[.07,.025,.32],def.eye);
+ }
+ for(let n=2;n<def.layers;n++){
+   const f=1-(n-1)*.22;
+   plate(g,'Convés elevado '+n,def.body.map(([x,z])=>[x*f,z*f]),.121,def.bodyTone,{y:.22+(n-2)*.135,bevel:.052});
+ }
+ plate(g,'Sensor da '+def.label,[[0,-.72],[.14,-.32],[.09,-.045],[-.09,-.045],[-.14,-.32]],.045,def.eye,{y:.27+(def.layers-2)*.12,bevel:.018});
  return g;
 }
 export const catalog=Object.freeze({...Object.fromEntries(variants.map(v=>[v.id,()=>jatinho(v)])),cargueiro,sonda});
