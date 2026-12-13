@@ -562,6 +562,8 @@ function processEvents(){
     if(e.type==='rockLaser:acquired')renderer.floating(game.player.x,game.player.y-30,'LASER ANTI-ASTEROIDE','#b8ffe1');
     if(e.type==='powerUnlocked'){const power=powers[e.slot];notifyEvolution({level:e.slot+1,key:'power',name:power[1],copy:power[2]+' Use F ou toque no botão da habilidade.'});}
     else if(e.type==='evolution'){audio.effect('sector');queueLesson(e.key==='pulse'&&e.level===2?'pulseAdvanced':e.key,{...e,key:e.key==='pulse'&&e.level===2?'pulseAdvanced':e.key});}
+    else if(e.type==='earthDive')renderer.floating(e.x,e.y-18,'INTRUSO EM DESCIDA','#a9edf2');
+    else if(e.type==='earthIntercept'){renderer.floating(e.x,e.y-18,'INTERCEPTADO','#c8ffff');audio.effect('shieldBlock');}
     else if(e.type==='reformAdvance')missionNotices.enqueue({id:'reform:'+e.rank,source:'COMANDO ORBITAL',title:e.mother?'Nave-mãe a caminho':'Eles perceberam nossa defesa',copy:e.mother?'Assinatura Nêmesis confirmada. Prepare-se.':e.next+' está a caminho.',tone:'alert'});
     else if(e.type==='reformDuel')banner('PRÓXIMO DUELO / '+e.name.toUpperCase(),2.4);
     else if(e.type==='reformRank')banner('NÍVEL '+(e.rank+1)+' / '+e.name.toUpperCase());

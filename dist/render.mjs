@@ -1,3 +1,4 @@
+import {earthPassageGate} from './earth-passage.mjs';
 import {earthBackdropLayout,drawReformHull} from './reform-fleet-art.mjs';
 import {drawPremiumMark} from './premium-preview.mjs';
 import {tunnelRings} from './rupture-entry.mjs';
@@ -665,6 +666,39 @@ export class Renderer{
   }
   c.restore();
  }
+ drawEarthPassage(game,reduced){
+  const gate=earthPassageGate(game);
+  if(!gate)return;
+  const c=this.c,p=this.pos(gate.x,gate.y),earth=this.earthChannelSource;
+  if(!earth||!this.visible(p,70))return;
+  const dest=fleetUnprojectPoint(earth.x,earth.y,this.w,this.h,this.camera.zoom);
+  const length=Math.hypot(dest.x-p.x,dest.y-p.y);
+  const a=Math.atan2(dest.y-p.y,dest.x-p.x),t=game.time,flash=game.earthPassage.dischargeUntil>t,flow=reduced?.25:t;
+  c.save();c.lineCap='round';
+  if(length>65){
+   const grad=c.createLinearGradient(p.x,p.y,dest.x,dest.y);
+   grad.addColorStop(0,flash?'#cffdfb94':'#6fdff173');grad.addColorStop(.54,'#5dabb93b');grad.addColorStop(1,'#87c9ed12');
+   for(const side of [-1,1]){
+    c.strokeStyle=grad;c.lineWidth=side===1?2.2:1.5;c.beginPath();c.moveTo(p.x,p.y);
+    for(let i=1;i<=24;i++){
+     const u=i/24,amp=(reduced?7:13)*Math.sin(u*Math.PI),wave=Math.sin(u*8.5-flow*2+side*1.5)*amp;
+     c.lineTo(p.x+(dest.x-p.x)*u+Math.sin(a)*wave,p.y+(dest.y-p.y)*u-Math.cos(a)*wave);
+    }
+    c.stroke();
+   }
+  }
+  c.translate(p.x,p.y);c.rotate(a);
+  const iris=c.createRadialGradient(0,0,2,0,0,gate.r*1.75);
+  iris.addColorStop(0,'#071b26da');iris.addColorStop(.47,'#12375ba8');iris.addColorStop(.72,flash?'#e6fcfe83':'#5be1f040');iris.addColorStop(1,'#3a9aca00');
+  c.fillStyle=iris;c.beginPath();c.ellipse(0,0,gate.r*1.65,gate.r*1.07,0,0,Math.PI*2);c.fill();
+  for(let ring=0;ring<5;ring++){
+   const f=((ring/5)+flow*.38)%1,r=gate.r*(.37+f*.82);
+   c.lineWidth=.9+(1-f)*1.4;c.strokeStyle=flash?'#d5ffff':'#7eeaee';
+   c.globalAlpha=(1-f)*.60+.18;
+   c.beginPath();c.ellipse((1-f)*gate.r*.35,0,r,r*.65,Math.sin(f*Math.PI)*.17,flow+ring*.55,flow+ring*.55+Math.PI*1.52);c.stroke();
+  }
+  c.globalAlpha=1;c.restore();
+ }
  drawOrbitalDock(game,reduced){
   const d=game.orbitalDock;if(!d)return;
   const c=this.c,q=this.pos(d.x,d.y),active=d.hp>0,player=game.player;
@@ -847,7 +881,7 @@ export class Renderer{
     this.camera.zoom+=(target.zoom-this.camera.zoom)*(1-Math.exp(-Math.max(0,dt)*rate));
    }
   }else{this.camera.x=Math.sin(this.time*.045)*160;this.camera.y=this.time*2;this.camera.zoom=1;}
-  const moving=dt>0&&game?.state==='playing';this.background(!game,moving?(this.camera.x-oldX)/dt:0,moving?(this.camera.y-oldY)/dt:0,game?.mode==='flight'&&!game?.reform?game.player:null,game?.time??0,game?.reform?game.mode:null);if(!game)return;c.save();c.translate(this.w*.5,this.h*.5);c.scale(this.camera.zoom,this.camera.zoom);c.translate(-this.w*.5,-this.h*.5);if(game.gravityField)this.gravityField(game.gravityField);if(game.playerAnomalies?.length)drawPlayerAnomalies(this,game);this.drawEarthChannel(game,typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches);this.drawOrbitalDock(game,!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches));for(const rock of game.asteroids){const a=this.pos(rock.x,rock.y);if(this.visible(a,rock.r*1.3)){this.rock(a.x,a.y,rock.r,rock.seed||0,1,true);this.drawRockCracks(a,rock);}}const p=game.player, reduced=!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches),impact=impactFrame(game.damageImpact,game.time,reduced);c.save();this.sceneShiftX=0;this.sceneShiftY=0;if(!reduced){if(impact){this.sceneShiftX=impact.x;this.sceneShiftY=impact.y;}else if(game.shake>.1&&!game.flash){this.sceneShiftX=Math.sin(this.time*85)*game.shake*.65;this.sceneShiftY=Math.cos(this.time*97)*game.shake*.45;}c.translate(this.sceneShiftX,this.sceneShiftY);}for(const bomb of game.bombs)this.bomb(bomb);
+  const moving=dt>0&&game?.state==='playing';this.background(!game,moving?(this.camera.x-oldX)/dt:0,moving?(this.camera.y-oldY)/dt:0,game?.mode==='flight'&&!game?.reform?game.player:null,game?.time??0,game?.reform?game.mode:null);if(!game)return;c.save();c.translate(this.w*.5,this.h*.5);c.scale(this.camera.zoom,this.camera.zoom);c.translate(-this.w*.5,-this.h*.5);if(game.gravityField)this.gravityField(game.gravityField);if(game.playerAnomalies?.length)drawPlayerAnomalies(this,game);this.drawEarthChannel(game,typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches);this.drawEarthPassage(game,!this.effects);this.drawOrbitalDock(game,!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches));for(const rock of game.asteroids){const a=this.pos(rock.x,rock.y);if(this.visible(a,rock.r*1.3)){this.rock(a.x,a.y,rock.r,rock.seed||0,1,true);this.drawRockCracks(a,rock);}}const p=game.player, reduced=!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches),impact=impactFrame(game.damageImpact,game.time,reduced);c.save();this.sceneShiftX=0;this.sceneShiftY=0;if(!reduced){if(impact){this.sceneShiftX=impact.x;this.sceneShiftY=impact.y;}else if(game.shake>.1&&!game.flash){this.sceneShiftX=Math.sin(this.time*85)*game.shake*.65;this.sceneShiftY=Math.cos(this.time*97)*game.shake*.45;}c.translate(this.sceneShiftX,this.sceneShiftY);}for(const bomb of game.bombs)this.bomb(bomb);
   if(game.state!=='paused'&&this.rockFragments.items.length){
    const hulls=[game.player,...game.enemies.filter(e=>!e.dead&&e.warning<=0),...game.escorts.filter(e=>e.hp>0)];
    if(game.boss?.hp>0&&game.boss.warning<=0)hulls.push(game.boss);
