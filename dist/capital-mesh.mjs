@@ -1,3 +1,4 @@
+import {drawOrbitalStation,projectStationPoint} from './orbital-station-3d.mjs';
 // Low-poly volumes in the game's 2D renderer. Only capital ships use this mesh.
 const rect=(x,y,w,h,bevel=0)=>[[x+bevel,y],[x+w-bevel,y],[x+w,y+bevel],[x+w,y+h-bevel],[x+w-bevel,y+h],[x+bevel,y+h],[x,y+h-bevel],[x,y+bevel]];
 const box=(x,y,w,h,z,l,id,b=0)=>({poly:rect(x,y,w,h,b),z,l,id});
@@ -204,18 +205,23 @@ function cachedHull(key,paint){
 }
 export function drawEarthDispenser(c,options){
  const {active,hit,integrity,time,reduced}=options;
- const tile=cachedHull('earth:'+Boolean(active)+':'+Boolean(hit),ctx=>drawEarthHull(ctx,options));
- if(tile&&typeof c.drawImage==='function')c.drawImage(tile,-HALF,-HALF,TILE,TILE);
- else drawEarthHull(c,options);
+ const view=options.stationView;
+ if(view)drawOrbitalStation(c,view,active,hit);
+ else {
+  const tile=cachedHull('earth:'+Boolean(active)+':'+Boolean(hit),ctx=>drawEarthHull(ctx,options));
+  if(tile&&typeof c.drawImage==='function')c.drawImage(tile,-HALF,-HALF,TILE,TILE);
+  else drawEarthHull(c,options);
+ }
+ const deck=(o)=>{if(!view)return o;const [x,y]=projectStationPoint([o.x,o.y,22],view);return {...o,x,y};};
  // Damage is driven by physical hull integrity; mission transitions cannot erase it.
  const repair=options.repair;
  const sites=repair?repair.regions.filter(r=>r.remaining>1e-5):capitalDamageSites(integrity);
  for(const site of sites){
   c.save();
   if(repair)c.globalAlpha=.35+.65*Math.min(1,site.remaining/Math.max(.01,site.initial));
-  scar(c,site,time,reduced);c.restore();
+  scar(c,deck(site),time,reduced);c.restore();
  }
- if(active&&repair)for(const b of repair.robots)drawRepairBot(c,b,time,reduced);
+ if(active&&repair)for(const b of repair.robots)drawRepairBot(c,deck(b),time,reduced);
 }
 
 // Articulated crawler legs and a welding arm; no permanent glow or defensive weapon.

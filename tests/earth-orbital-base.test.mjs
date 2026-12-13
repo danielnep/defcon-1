@@ -13,10 +13,30 @@ test('a campanha reformulada decola da Base Orbital sem reativar o resgate clás
 });
 test('a base lança as alas de ataque e defesa por saídas distintas',()=>{
  const g=new Game({reform:true,mode:'campaign'});
+ g.player.y=-2100;
  for(const t of [5,16]){g.stageTime=t;g.time=t;updateDock(g,1/60);}
  const d=g.orbitalDock;assert.equal(d.wings.length,2);
  assert.deepEqual(d.wings.map(w=>w.assignment),['guard','strike']);
  d.wings.forEach((w,i)=>{const p=dockLaunchPoint(d,i);assert.equal(w.launchX,p.x);assert.equal(w.launchY,p.y);});
  assert.match(openingNotice.title,/Base Orbital/);
  assert.match(openingNotice.copy,/primeiro intruso atacou.*Origem desconhecida/);
+});
+
+import {stationPose,stationFaces,projectStationPoint,stationCameraZoom} from '../dist/orbital-station-3d.mjs';
+test('ao orbitar a mesma malha, vê a parede da frente, lado e traseira',()=>{
+ const dock={x:0,y:0};
+ const a=stationPose({x:0,y:-300},dock),b=stationPose({x:300,y:0},dock),c=stationPose({x:0,y:300},dock);
+ const wall=(pose,name)=>stationFaces(pose).find(f=>f.part==='armor'&&f.name===name);
+ const front=wall(a,'front'),right=wall(b,'right'),back=wall(c,'rear');
+ assert(front&&right&&back);
+ assert(!wall(a,'rear'));assert(!wall(c,'front'));
+ assert.notDeepEqual(front.points,right.points);assert.notDeepEqual(front.points,back.points);
+ assert.notEqual(projectStationPoint([30,-70,20],a)[1],projectStationPoint([30,-70,0],a)[1]);
+});
+
+test('o enquadramento abre perto da base sem alterar o ponto de referência do piloto',()=>{
+ const d={x:0,y:0,r:96,hp:160};
+ const z=stationCameraZoom({x:0,y:190},d,800,360,1);
+ assert(z<1);assert(190*z+96*z<180);
+ assert.equal(stationCameraZoom({x:0,y:900},d,800,360,1),1);
 });

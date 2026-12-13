@@ -185,7 +185,7 @@ export function updateDock(game,dt){
  // Only the extended campaign expands to four ships; other modes retain two.
  const maxWings=game.extendedCampaign?4:2;
  const clocks=game.contactMission?[4,13,24,38]:game.extendedCampaign?[3.5,12,22,36]:[5,16];
- const canLaunch=activeDistance<1250||game.extendedCampaign&&game.stage>=1;
+ const canLaunch=activeDistance<1250||!!game.escalation||game.extendedCampaign&&game.stage>=1;
  if(d.hp>0&&canLaunch&&total<maxWings&&game.stageTime>=clocks[total]){
   d.launches++;const {x,y}=dockLaunchPoint(d,total%2);
   d.wings.push({slot:total,x,y,vx:0,vy:-125,r:10,angle:-Math.PI/2,launchAt:game.time,launchX:x,launchY:y,fire:1.12,...(d.repair?{hp:60,maxHp:60,dead:false,hit:0}:{})});
