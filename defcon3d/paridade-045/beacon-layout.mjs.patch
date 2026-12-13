@@ -1,0 +1,12 @@
+--- beacon-layout.mjs
++++ beacon-layout.mjs
+@@ -1,6 +1,9 @@
+ // Screen-space placement only; target direction and pickup priority remain authoritative.
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const OFFSETS=[0,-1,1,-2,2,-3,3];
++const REWARD_LABEL={guard:'ESCUDO',core:'PLASMA',tech:'TECNOLOGIA',ore:'MINÉRIO',repair:'REPARO',capacitor:'CAPACITOR',coolant:'RECARGA',energy:'ENERGIA',boost:'IMPULSO'};
++const REWARD_MARK={guard:'⬡',core:'◇',tech:'▣',ore:'◆',repair:'+',capacitor:'ϟ',coolant:'✳',energy:'◇',boost:'ϟ'};
++export function rewardBeaconSignal(type){return {label:REWARD_LABEL[type]??'ITEM',mark:REWARD_MARK[type]??'◇'};}
+ export function placeRewardBeacons(items,w,h){
+  const placed=[],used=[],top=Math.min(245,Math.max(32,h-95)),bottom=Math.max(top,h-95);
+  for(const item of items){

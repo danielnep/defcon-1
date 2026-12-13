@@ -1,0 +1,3 @@
+# Suprimentos legíveis antes de voar
+Na prévia 043 o raio verde aparecia como ITEM fora da tela. Manual informava que núcleo azul recarrega impulso, mas o motor apenas encerra a espera do botão e adianta o pulso. A carga verde, distinta, repõe a barra. Não havia lição da carga verde. O manual também não explicava que bater numa pedra tira casco e que pedras bloqueiam tiros.
+A etapa corrige as palavras, símbolos e o desenho da lição. Mantém seleção e efeitos do motor, relógio, saldo, recompensas e chaves de persistência. A prova usa entrada real em Campanha e uma fixture local temporária só para posicionar visualmente itens fora da câmera. Não serve a fixture em produção. Aplicar com hashes sobre a cópia de Impactos-043.
