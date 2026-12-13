@@ -1,0 +1,12 @@
+--- command-deck.css
++++ command-deck.css
+@@ -87,3 +87,9 @@
+ html[data-layout="mobile"] #menu.command-deck #start{
+  position:relative;inset:auto;transform:none;width:100%;min-height:49px
+ }
++
++#modal[data-kind="settings"] .pilot-controls{margin:4px 0 12px;border-bottom:1px solid #82bdde68;padding-bottom:6px}
++#modal[data-kind="settings"] .pilot-controls .setting-row{padding:2px 0 3px}
++#modal[data-kind="settings"] #toggle-control{min-height:44px;padding-inline:11px}
++#modal[data-kind="settings"] #toggle-control:focus-visible{outline:2px solid #a1ffff;outline-offset:2px}
++#modal[data-kind="settings"] #pilot-controls-guide{margin:2px 0 4px;font:500 .8rem/1.35 system-ui;color:#d9e9f7}
