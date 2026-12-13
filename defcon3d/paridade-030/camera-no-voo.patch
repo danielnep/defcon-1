@@ -1,0 +1,29 @@
+--- a/voo.mjs
++++ b/voo.mjs
+@@ -7,6 +7,8 @@
+ import {attacks} from './ameaca.mjs';
+ import {briefing} from './briefing.mjs';
+ import {flightState,stepFlight,cameraState,followCamera,cameraLens} from './voo-core.mjs';
++import {newTopCamera,stepTopCamera} from './camera-topdown-lab.mjs';
++const rumoCameraLab=new URLSearchParams(location.search).get('camera')==='rumo';
+ import {loadProfile,keepProfile,finishSortie} from './perfil.mjs';
+ import {directorAudio} from './audio.mjs';
+ import {readCampaign,saveCampaign,clearCampaign,applyCheckpoint} from './checkpoint.mjs';
+@@ -74,7 +76,7 @@
+ const geom=new T.BufferGeometry();
+ geom.setAttribute('position',new T.Float32BufferAttribute(positions,3));geom.setAttribute('color',new T.Float32BufferAttribute(cols,3));
+ const stars=new T.Points(geom,new T.PointsMaterial({size:.34,vertexColors:true,transparent:true,opacity:.88}));scene.add(stars);
+-const data=flightState(),follow=cameraState(data),keys=new Set(),input={turn:0,throttle:0,brake:false};
++const data=flightState(),follow=rumoCameraLab?newTopCamera(data):cameraState(data),keys=new Set(),input={turn:0,throttle:0,brake:false};
+ let started=false,drag=null,brakeSteer=null,previous=null,elapsed=0,combat=combatState(session),shownOutcome=null;
+ const clamp=(x,m=1)=>Math.min(m,Math.max(-m,x));
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+@@ -220,7 +222,7 @@
+    elapsed+=dt;if(elapsed>.18){status.textContent='IMPULSO '+Math.round(Math.hypot(data.vx,data.vz))+' U/S';elapsed=0;}
+  }
+  pilot.position.set(data.x,.34,data.z);pilot.rotation.set(0,data.yaw,data.roll,'YXZ');pilotLight.position.set(data.x,.06,data.z);pilotLight.rotation.y=data.yaw;
+- cam=followCamera(follow,data,dt);camera.position.set(...cam.eye);camera.up.set(...cam.up);camera.lookAt(...cam.target);
++ cam=rumoCameraLab?stepTopCamera(follow,data,dt):followCamera(follow,data,dt);camera.position.set(...cam.eye);camera.up.set(...cam.up);camera.lookAt(...cam.target);
+  stars.position.set(data.x*.24,0,data.z*.24);
+  if(mission){
+   if(!combat.paused)feedback.advance(dt,reduced.matches);
