@@ -1,0 +1,9 @@
+stage {"stage":1,"age":1.2084000000000001,"kills":{"pilot":0,"defense":0},"hull":100,"protections":3,"outcome":null}
+stage {"stage":2,"age":4.735199999999995,"kills":{"pilot":2,"defense":0},"hull":100,"protections":3,"outcome":null}
+stage {"stage":3,"age":19.186900000000104,"kills":{"pilot":3,"defense":2},"hull":82,"protections":3,"outcome":null}
+stage {"stage":4,"age":35.5504000000007,"kills":{"pilot":5,"defense":4},"hull":73,"protections":3,"outcome":null}
+stage {"stage":5,"age":53.091700000001154,"kills":{"pilot":7,"defense":6},"hull":69,"protections":3,"outcome":null}
+stage {"stage":6,"age":75.26610000000146,"kills":{"pilot":10,"defense":8},"hull":77,"protections":3,"outcome":null}
+stage {"stage":"Nêmesis","age":98.81990000000157,"kills":{"pilot":12,"defense":11},"hull":27,"protections":3,"outcome":null}
+stage {"stage":"Nêmesis","age":108.6957000000016,"kills":{"pilot":13,"defense":11},"hull":1,"protections":3,"outcome":"protected"}
+{"type":"campanha dirigida por dois contatos emulados no Chromium, sem alterar estado","url":"http://127.0.0.1:41850/voo.html?modo=campaign","viewport":"800x360","ticks":1138,"last":{"started":true,"player":{"x":0,"z":-5.5,"vx":0,"vz":0,"yaw":-1.0099249999998505,"roll":0.005724352164527383,"bankRate":0,"age":108.6957000000016},"stationYaw":0.22619467105846508,"camera":{"eye":[0,12.2,12.5],"target":[0,0.22,-4],"up":[0,1,0]},"fov":42,"mission":true,"session":"campaign","ship":"vanguarda","combat":{"hull":1,"progress":{"mode":"campaign","rank":5,"kills":0,"total":24,"complete":true,"capitalPending":true},"age":108.6957000000016,"outcome":"protected","kills":{"pilot":13,"defense":11},"protections":3,"serial":24,"enemy":null,"paused":false},"triangles":8578,"drawCalls":22,"webgl":"WebGL 2.0 (OpenGL ES 3.0 Chromium)"},"errors":[]}

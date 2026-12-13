@@ -7,7 +7,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  const read=()=>p.evaluate(()=>window.defconVoo.read());
  const point=async (name,id)=>{const r=await p.getByRole('button',{name,exact:true}).boundingBox();return{x:r.x+r.width/2,y:r.y+r.height/2,id};};
  const all=[await point('Freio',1),await point('Disparar',2)];
- const anchor=all[0].x;
+ const anchor=all[0].x+24;all[0].x=anchor;
  const send=(type,touchPoints)=>d.send('Input.dispatchTouchEvent',{type,touchPoints});
  await send('touchStart',all);
  let old,prev=0,ticks=0,lastDefense=-99;const start=Date.now(),limit=Number(process.env.QA_SECONDS||320)*1000,dir=process.env.QA_DIR;
@@ -26,7 +26,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    await send('touchStart',all);
   }
   let delta=0;
-  if(g.enemy){const pl=t.player,yaw=Math.atan2(pl.x-g.enemy.x,pl.z-g.enemy.z),angle=Math.atan2(Math.sin(yaw-pl.yaw),Math.cos(yaw-pl.yaw));if(Math.abs(angle)>.13)delta=-Math.sign(angle)*36;}
+  if(g.enemy){const pl=t.player,yaw=Math.atan2(pl.x-g.enemy.x,pl.z-g.enemy.z),angle=Math.atan2(Math.sin(yaw-pl.yaw),Math.cos(yaw-pl.yaw));if(Math.abs(angle)>.13)delta=-Math.sign(angle)*54;}
   if(delta!==prev){all[0].x=anchor+delta;await send('touchMove',all);prev=delta;}
   ticks++;await p.waitForTimeout(64);
  }

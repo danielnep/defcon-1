@@ -4,3 +4,5 @@
 - Reteste do alerta e alvos de toque: 800 × 360, 568 × 320 e 390 × 720. Aulas do campo de voo atualizadas no manual. Emulação, não aparelho físico.
 
 - Contraprova: atirar e virar sem acionar a Defesa chegou à sexta onda, mas o casco acabou; esse caminho não foi aceito como prova de campanha completa. O roteiro novo alterna o dedo de disparo para a Defesa quando recarregada, sem injetar estado.
+
+- Prova final a 800 × 360, dois contatos emulados, sem editar estado: 24 abates (13 piloto, 11 Defesa), três proteções da Terra e vitória com 1 ponto de casco. Sem erros. A margem estreita comprova funcionamento, não balanceamento com jogadores.
