@@ -2,6 +2,7 @@ import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {catalog} from './meshes.mjs';
 import {variants} from './jatinho-perfil.mjs';
+import {loadProfile,pickShip,keepProfile} from './perfil.mjs';
 const host=document.getElementById('viewport'), status=document.getElementById('status');
 let renderer;
 try {renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});}
@@ -17,7 +18,8 @@ const rim=new T.DirectionalLight(0x859dff,2.5);rim.position.set(6,1,4);scene.add
 const fill=new T.DirectionalLight(0x68e1e1,.65);fill.position.set(0,-5,2);scene.add(fill);
 const grid=new T.GridHelper(46,46,0x284753,0x122736);grid.position.y=-1.12;scene.add(grid);
 const group=new T.Group();scene.add(group);
-let choice='vanguarda', view='orbita', radius=2.3, count=0, model;
+const profile=loadProfile(localStorage);
+let choice=profile.ship, view='orbita', radius=2.3, count=0, model;
 const axes={frente:new T.Vector3(.04,.33,-1),lado:new T.Vector3(1,.33,.015),popa:new T.Vector3(.04,.30,1),orbita:new T.Vector3(1,.66,-1)};
 function setView(v){
  view=v;ctl.autoRotate=false;
@@ -29,7 +31,7 @@ function setModel(k){
  if(model){
   model.traverse(o=>{if(o.isMesh)o.geometry.dispose();});group.remove(model);
  }
- choice=k;model=catalog[k]();count=0;
+ choice=k;if(pickShip(profile,k))keepProfile(localStorage,profile);model=catalog[k]();count=0;
  model.traverse(o=>{if(o.isMesh)count++;});group.add(model);
  const b=new T.Box3().setFromObject(model);radius=Math.max(...b.getSize(new T.Vector3()).toArray())*.51;
  for(const e of document.querySelectorAll('[data-ship]'))e.setAttribute('aria-pressed',String(e.dataset.ship===k));

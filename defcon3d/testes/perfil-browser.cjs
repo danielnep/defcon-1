@@ -1,0 +1,22 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+(async()=>{const b=await chromium.launch({executablePath:process.env.QA_CHROMIUM,args:['--enable-unsafe-swiftshader']});try{
+ const c=await b.newContext({viewport:{width:800,height:360},hasTouch:true,isMobile:true}),p=await c.newPage(),errors=[];
+ p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(30000);
+ const root='http://127.0.0.1:'+process.env.QA_PORT,dir=process.env.QA_DIR;fs.mkdirSync(dir,{recursive:true});
+ const shot=n=>p.screenshot({path:path.join(dir,n+'.jpg'),type:'jpeg',quality:82});
+ await p.goto(root+'/jogo.html');assert.equal(await p.getByRole('link',{name:'Campanha',exact:true}).count(),1);await shot('01-menu');
+ await p.getByRole('link',{name:'Hangar',exact:true}).tap();
+ await p.getByRole('button',{name:'Vetor',exact:true}).tap();assert.equal(await p.locator('#ship-name').textContent(),'Vetor');
+ assert(await p.locator('#ship-profile').isVisible());await shot('02-hangar');
+ await p.goto(root+'/voo.html?missao=terra');
+ await p.waitForFunction(()=>window.defconVoo?.read().camera);assert.equal(await p.evaluate(()=>window.defconVoo.read().ship),'vetor');
+ await p.getByRole('button',{name:'Decolar'}).tap();await p.getByRole('button',{name:'Silenciar som'}).tap();
+ assert(await p.getByRole('button',{name:'Ativar som'}).isVisible());
+ await p.keyboard.down('Space');await p.getByRole('heading',{name:'Terra protegida'}).waitFor();await p.keyboard.up('Space');
+ assert.match(await p.locator('#result-prizes').textContent(),/Primeira interceptação/);await shot('03-primeiro-premio');
+ await p.getByRole('link',{name:'Menu',exact:true}).tap();assert.match(await p.locator('#recorde').textContent(),/RECORDE 100 · INTERCEPTAÇÕES 1/);
+ await p.goto(root+'/voo.html?missao=terra');await p.getByRole('button',{name:'Decolar'}).tap();
+ await p.keyboard.down('Space');await p.getByRole('heading',{name:'Terra protegida'}).waitFor();await p.keyboard.up('Space');
+ assert.equal(await p.locator('#result-prizes').textContent(),'Melhor partida: 100');assert.deepEqual(errors,[]);
+ console.log(JSON.stringify({viewport:'800x360',checks:['menu separado','Vetor escolhido no hangar e confirmado em voo','mudo acionável','prêmio único após recarregar','recorde após partida'],errors}));
+}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

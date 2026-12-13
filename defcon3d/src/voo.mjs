@@ -1,7 +1,9 @@
 import * as T from 'three';
-import {vanguarda,cargueiro,enemyCraft} from './meshes.mjs';
+import {vanguarda,cargueiro,enemyCraft,catalog} from './meshes.mjs';
 import {combatState,stepCombat,RUPTURE,CORRIDOR} from './combate.mjs';
 import {flightState,stepFlight,cameraState,followCamera,cameraLens} from './voo-core.mjs';
+import {loadProfile,keepProfile,finishSortie} from './perfil.mjs';
+import {directorAudio} from './audio.mjs';
 const host=document.querySelector('#space'),status=document.querySelector('#status');
 const params=new URLSearchParams(location.search);
 const mission=params.get('missao')==='terra'||['campaign','infinite','duel'].includes(params.get('modo'));
@@ -17,7 +19,8 @@ renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.01;
 host.append(renderer.domElement);
 const scene=new T.Scene();scene.background=new T.Color(0x050d18);
 const camera=new T.PerspectiveCamera(42,1,.10,2200);
-const pilot=vanguarda(),station=cargueiro();station.rotation.y=Math.PI*.072;pilot.rotation.order='YXZ';
+const profile=loadProfile(localStorage),audio=directorAudio();
+const pilot=(catalog[profile.ship]??vanguarda)(),station=cargueiro();station.rotation.y=Math.PI*.072;pilot.rotation.order='YXZ';
 scene.add(pilot,station);
 function portal(color,r,x,z){
  const g=new T.Group();g.position.set(x,.22,z);
@@ -91,9 +94,12 @@ if(mission){
 function flipPause(){
  if(!started||combat.outcome||!mission)return;
  combat.paused=!combat.paused;pause.textContent=combat.paused?'Continuar':'Pausar';alarm.hidden=!combat.paused;
- if(combat.paused){alarm.textContent='Voo pausado';alarm.dataset.kind='info';}
+ if(combat.paused){audio.stop();alarm.textContent='Voo pausado';alarm.dataset.kind='info';}
 }
-pause.onclick=flipPause;
+pause.onclick=flipPause;const mute=document.querySelector('#mute');
+let muted=false;mute.onclick=()=>{muted=!muted;audio.mute(muted);if(!muted)audio.prime();
+ mute.setAttribute('aria-pressed',String(muted));mute.setAttribute('aria-label',muted?'Ativar som':'Silenciar som');};
+
 addEventListener('keydown',e=>{if(e.code==='Escape'&&!e.repeat)flipPause();
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyF'].includes(e.code)){keys.add(e.code);e.preventDefault();}});
 addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();drag=null;for(const n of Object.keys(buttons))buttons[n]=false;});
@@ -105,9 +111,9 @@ for(const b of document.querySelectorAll('[data-control]')){
  b.onpointerdown=e=>{buttons[n]=true;b.setPointerCapture(e.pointerId);};
  b.onlostpointercapture=b.onpointercancel=b.onpointerup=()=>buttons[n]=false;
 }
-document.getElementById('start').onclick=()=>{started=true;ready.hidden=true;document.getElementById('controls').hidden=false;};
+document.getElementById('start').onclick=()=>{audio.prime();started=true;ready.hidden=true;document.getElementById('controls').hidden=false;};
 document.getElementById('restart').onclick=()=>{
- combat=combatState(session);Object.assign(data,flightState());Object.assign(follow,cameraState(data));keys.clear();drag=null;shownOutcome=null;result.hidden=true;alarm.hidden=true;
+ audio.prime();combat=combatState(session);Object.assign(data,flightState());Object.assign(follow,cameraState(data));keys.clear();drag=null;shownOutcome=null;result.hidden=true;alarm.hidden=true;
  document.getElementById('controls').hidden=false;pause.textContent='Pausar';
 };
 function paintMission(time){
@@ -136,7 +142,11 @@ function paintMission(time){
    if(!alarm.hidden&&alarm.textContent!==note.text){alarm.textContent=note.text;alarm.dataset.kind=note.kind;}
  }
  if(combat.outcome&&shownOutcome!==combat.outcome){
-  shownOutcome=combat.outcome;result.hidden=false;document.getElementById('controls').hidden=true;
+  shownOutcome=combat.outcome;audio.stop();result.hidden=false;
+  const loot=finishSortie(profile,combat);if(loot)keepProfile(localStorage,profile);
+  const score=document.querySelector('#result-prizes');
+  score.textContent=loot?.added?.length?'Conquista: '+loot.added.join(' · '):'Melhor partida: '+profile.best;
+document.getElementById('controls').hidden=true;
   document.getElementById('result-title').textContent=combat.outcome==='protected'?(session==='duel'?'Duelo vencido':'Terra protegida'):combat.outcome==='lost'?'Nave perdida':'Terra atingida';
   document.getElementById('result-detail').textContent='Piloto '+combat.kills.pilot+' · Defesa '+combat.kills.defense+' · Pontos '+combat.points;
  }
@@ -153,7 +163,8 @@ renderer.setAnimationLoop((time)=>{
    input.brake=buttons.brake||keys.has('ArrowDown');
    input.throttle=buttons.boost||keys.has('ArrowUp')||(!mission&&keys.has('Space'))?1:drag?.turn!==undefined?.75:(mission?0:.28);
    stepFlight(data,input,dt,{reduced:reduced.matches,idleThrottle:mission?0:.28});
-   if(mission)stepCombat(combat,data,{fire:buttons.fire||keys.has('Space'),defense:buttons.defense||keys.has('KeyF')},dt);
+   if(mission){stepCombat(combat,data,{fire:buttons.fire||keys.has('Space'),defense:buttons.defense||keys.has('KeyF')},dt);audio.play(combat.events,true);}
+   else audio.play([],true);
    elapsed+=dt;if(elapsed>.18){status.textContent='IMPULSO '+Math.round(Math.hypot(data.vx,data.vz))+' U/S';elapsed=0;}
  }
  pilot.position.set(data.x,.34,data.z);pilot.rotation.set(0,data.yaw,data.roll,'YXZ');
@@ -166,4 +177,4 @@ renderer.setAnimationLoop((time)=>{
  }
  renderer.render(scene,camera);
 });
-Object.defineProperty(window,'defconVoo',{value:{read:()=>({started,player:{...data},stationYaw:station.rotation.y,camera:cam,fov:camera.fov,mission,session,combat:{hull:combat.hull,progress:{...combat.progress},age:combat.age,outcome:combat.outcome,kills:{...combat.kills},protections:combat.protections,serial:combat.serial,phase:combat.enemy?.phase,enemy:combat.enemy?{...combat.enemy}:null,paused:combat.paused},triangles:renderer.info.render.triangles,webgl:renderer.getContext().getParameter(renderer.getContext().VERSION)})}});
+Object.defineProperty(window,'defconVoo',{value:{read:()=>({started,player:{...data},stationYaw:station.rotation.y,camera:cam,fov:camera.fov,mission,session,ship:profile.ship,combat:{hull:combat.hull,progress:{...combat.progress},age:combat.age,outcome:combat.outcome,kills:{...combat.kills},protections:combat.protections,serial:combat.serial,phase:combat.enemy?.phase,enemy:combat.enemy?{...combat.enemy}:null,paused:combat.paused},triangles:renderer.info.render.triangles,webgl:renderer.getContext().getParameter(renderer.getContext().VERSION)})}});

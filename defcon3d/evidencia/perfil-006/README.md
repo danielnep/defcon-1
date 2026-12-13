@@ -1,0 +1,2 @@
+# Fluxo da oficina para a partida
+Menu principal separado, hangar sem detalhes recolhidos, escolha de Vetor transportada para partida real. Teste no navegador 800×360 usou toque e tecla Espaço para interceptar Sonda. Reabrir mostrou recorde e alcance sem repetir medalha de primeira vitória. Sons sintetizados ligados a eventos, mudo verificável pela interface; a mixagem ainda precisa de escuta comparativa, não é QA de trilha final. Perfil experimental é local e isolado da versão servida.
