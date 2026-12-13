@@ -1,0 +1,22 @@
+--- a/live-notice.mjs
++++ b/live-notice.mjs
+@@ -11,11 +11,16 @@
+  if(e)return e.earthTransit?{id:'descent:'+e.id,tone:'alert',title:'INTRUSO NO CORREDOR',copy:'Intercepte antes que alcance a Terra.'}:{id:'approach:'+e.id,tone:'alert',title:'INTRUSO A CAMINHO DO CORREDOR',copy:'Intercepte antes da descida.'};
+  if(g.flightAwaiting==='resume')return {id:'resume',tone:'info',title:'VOO EM ESPERA',copy:'Dê o comando para retomar.'};
+  const s=g.escalation;
++ if(s?.nextAt!=null&&!s.mother&&!s.pendingOrder&&s.wave===DEFENSE_WAVES.length-1)
++  return {id:'next:'+s.wave,tone:'alert',title:'NAVE-MÃE EM APROXIMAÇÃO',copy:'A frota confirmou a perda dos caças. Prepare-se para a Nêmesis.'};
++ if(s?.mother&&g.boss?.hp>0)return {id:'boss',tone:'alert',title:'NÊMESIS NA ÁREA',copy:'A nave-mãe ainda está em combate.'};
++ const dock=g.orbitalDock;
++ if(g.mode==='campaign'&&dock?.hp>0&&dock.maxHp>0&&dock.hp<=dock.maxHp/2)
++  return {id:'dock-critical',tone:'alert',title:'BASE ORBITAL EM RISCO',copy:'Defenda a Base. Siga o marcador aliado no radar.'};
++
+  if(s?.nextAt!=null&&!s.mother&&!s.pendingOrder){
+-  const final=s.wave===DEFENSE_WAVES.length-1;
+-  return {id:'next:'+s.wave,tone:'alert',title:final?'NAVE-MÃE EM APROXIMAÇÃO':'INIMIGO CHAMOU REFORÇOS',copy:final?'A frota confirmou a perda dos caças. Prepare-se para a Nêmesis.':'Uma formação mais forte está a caminho.'};
++  return {id:'next:'+s.wave,tone:'alert',title:'INIMIGO CHAMOU REFORÇOS',copy:'Uma formação mais forte está a caminho.'};
+  }
+- if(s?.mother&&g.boss?.hp>0)return {id:'boss',tone:'alert',title:'NÊMESIS NA ÁREA',copy:'A nave-mãe ainda está em combate.'};
+  const arriving=g.enemies?.find(x=>!x.dead&&x.hp>0&&x.warning>0&&(x.orbitalRaider||x.openingRaider||Number.isInteger(x.reformRank)));
+  if(arriving)return {id:'rift:'+arriving.id,tone:'info',title:'RUPTURA DETECTADA',copy:'Um inimigo está entrando na órbita.'};
+  const active=g.enemies?.find(x=>!x.dead&&x.hp>0&&x.warning<=0&&(x.openingRaider||x.orbitalRaider||Number.isInteger(x.reformRank)));
