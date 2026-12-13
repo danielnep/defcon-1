@@ -1,0 +1,5 @@
+# Regressão: tela branca no Android
+O endereço novo compartilhava origem com a prévia da versão antiga. O service worker antigo interceptava qualquer navegação sob a raiz e devolvia seu HTML do cache. Os caminhos relativos de CSS e JS resolviam para dentro da reconstrução, onde tais arquivos não existiam. A reprodução em Chromium com o worker antigo mostrou a mesma frase e identificação do print.
+- A faixa /reconstrucao-3d/ foi excluída da captura do worker antigo no host de prévia. Um host dedicado HTTPS, defcon-3d.hzsys.tech, serve a mesma reconstrução sem o worker anterior. A origem defcon-1.hzsys.tech fica no SHA fdacb8d.
+- Reteste em Chromium WebGL, 360×800, DPR 2 e toque emulado: campanha abriu, aplicou CSS, criou Canvas e iniciou ao tocar Decolar. A origem de prévia antiga com seu worker também entregou a versão correta após o patch.
+- O host separado guarda perfil e retomada próprios; não copia dados do navegador antigo. Incluir teste de origem com worker antigo e origem nova em todo checklist de publicação.
