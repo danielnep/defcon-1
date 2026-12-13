@@ -16,6 +16,7 @@ for(const [w,h,mobile] of [[360,640,true],[1280,720,false]]){
  await p.locator('#hangar').click();await p.screenshot({path:screen('reforma-hangar-'+w+'.png'),timeout:9000});
  await p.locator('[data-ship="lancer"]').click();await p.locator('#use-ship').click();
  assert.match(await p.locator('#use-ship').innerText(),/NAVE SELECIONADA/);
+ await p.locator('.hangar-engineering summary').click();
  await p.locator('[data-premium="boreal"]').click();assert.equal(await p.locator('[data-premium="boreal"]').getAttribute('aria-pressed'),'true');
  assert.match(await p.locator('.premium-simulation').innerText(),/14,24/);
  assert.match(await p.locator('.premium-simulation').innerText(),/3,56/);

@@ -48,8 +48,7 @@
 /* Reforma: rádio, nave e radar têm zonas separadas. O HUD clássico continua intacto. */
 #hud[data-reform=yes] #flight-mission,
 #hud[data-reform=yes] #evolution-hud,
-#hud[data-reform=yes] #battle-readout,
-#hud[data-reform=yes] #flight-telemetry{display:none!important}
+#hud[data-reform=yes] #battle-readout{display:none!important}
 #hud[data-reform=yes] #reform-rank:not([hidden]){
  top:calc(max(7px,var(--safe-top)) + 40px);left:12px;transform:none;
  max-width:calc(54vw - 12px);white-space:normal;
