@@ -61,7 +61,7 @@ function shotHitDistance(shot,target,stepLength){
 }
 export class Game{
   constructor({mode='campaign',difficulty='pilot',upgrades={},stage=0,random=Math.random,reserveUsed=false,reserveEnabled=false,progression=null,memory=null,runId=null,ship='vanguard',flightModule='standard',flightConfig='original',arsenal='none',anomaly=false,playerAnomalies=anomaly,hazardMap=false,worldSeed=null,orbitalIntro=false,campaignObjectives=false,extendedCampaign=false,coreEscape=false,manualFlight=false,superReward=null,reform=false}={}){
-    this.reform=reform===true;this.duelRank=0;this.duelRankAt=null;this.escalation=this.reform&&mode==='campaign'?createEscalation():null;
+    this.reform=reform===true;this.reformKills=new Array(HOSTILE_RANKS.length).fill(0);this.duelRank=0;this.duelRankAt=null;this.escalation=this.reform&&mode==='campaign'?createEscalation():null;
     if(this.escalation){stage=0;campaignObjectives=false;extendedCampaign=false;orbitalIntro=false;}
     this.anomalyMap=hazardMap===true?new AnomalyMap(worldSeed??runId??('defcon:'+mode+':'+Math.floor(random()*2**32).toString(36))):null;
     this.playerAnomalies=this.anomalyMap?.near(0,0)??(playerAnomalies===true&&mode!=='flight'?createPlayerAnomalies():[]);
@@ -209,6 +209,7 @@ export class Game{
   damageEnemy(e,damage,chain=false,shotDistance=0){if(this.state!=='playing'||e.dead||e.warning>0)return;e.hp-=damage;e.hit=.1;if(e.hp<=0)this.killEnemy(e,chain,shotDistance);}
   killEnemy(e,chain=false,shotDistance=0){
     if(e.dead)return;e.dead=true;this.kills++;this.killsByTier[e.tier||1]++;this.stageKills++;
+    if(this.reform&&Number.isInteger(e.reformRank))this.reformKills[e.reformRank]++;
     const order=this.escalation?countRankKill(this.escalation,e.reformRank,this.time):null;
     if(order)this.emit('reformAdvance',{...order,rank:this.escalation.rank});
     this.combo++;this.comboTimer=4;this.multiplier=1+Math.min(4,Math.floor(this.combo/5));
@@ -258,7 +259,7 @@ export class Game{
     const b=this.boss;if(this.state!=='playing'||!b||b.warning>0||b.hp<=0||!Number.isFinite(damage)||damage<=0)return;
     // The allied fleet can expose the final command hull, but the pilot must
     // supply the last significant damage; no scripted allied auto-victory.
-    const allyFloor=b.final&&this.extendedCampaign&&this.coreMission&&driver==='ally'?Math.ceil(b.maxHp*.12):0;
+    const allyFloor=b.final&&(this.escalation?.mother||this.extendedCampaign&&this.coreMission)&&driver==='ally'?Math.ceil(b.maxHp*.12):0;
     const before=b.hp;b.hp=Math.min(before,Math.max(allyFloor,b.hp-damage));b.hit=.12;
     if(driver!=='ally')b.pilotDamage=(b.pilotDamage||0)+(before-b.hp);
     if(b.hp<=0){b.hp=0;this.explode(b.x,b.y,90,'#ffba78',null,'ship');this.rings.push({x:b.x,y:b.y,r:10,max:480,life:1.4,total:1.4,color:'#ff5545',presentation:'ship'});this.shake=12;
@@ -403,7 +404,7 @@ export class Game{
     this.advanceCampaignScreen();updateHostileCarrier(this,dt);updateContactSorties(this);updateIntercept(this);
     for(const e of this.enemies){if(e.dead)continue;e.age+=dt;e.hit=Math.max(0,e.hit-dt);e.warning-=dt;if(e.warning>0)continue;if(e.interceptCourier){moveCourier(this,e,dt);continue;}if(e.courierRelay&&moveCourierRelay(this,e,dt))continue;e.slow=Math.max(0,(e.slow||0)-dt);e.fire-=dt;moveEnemy(this,e,dt);if(!e.dead)attackEnemy(this,e);}
     this.rockLaser.updateEnemies(this);
-    if(this.mode!=='duel'&&!this.ruptureMission&&!this.boss&&!this.extendedCampaign&&this.time>=this.nextBossAt&&!(this.mode==='campaign'&&this.stage===4))this.spawnBoss(false);
+    if(!this.escalation&&this.mode!=='duel'&&!this.ruptureMission&&!this.boss&&!this.extendedCampaign&&this.time>=this.nextBossAt&&!(this.mode==='campaign'&&this.stage===4))this.spawnBoss(false);
     const b=this.boss;if(b&&b.hp>0)updateBoss(this,b,dt);updateBeams(this,dt);
     for(const shot of this.bullets){if(shot.life<=0)continue;bendProjectile(shot,this.gravityField,dt);if(this.anomalyMap)mapBendShot(shot,this.playerAnomalies,dt);shot.px=shot.x;shot.py=shot.y;shot.x+=shot.vx*dt;shot.y+=shot.vy*dt;shot.life-=dt;const stepLength=Math.hypot(shot.x-shot.px,shot.y-shot.py),rock=this.asteroids.find(r=>r.collidable!==false&&!isBrokenRock(this,r)&&segmentDistance(r.x,r.y,shot.px,shot.py,shot.x,shot.y)<r.r+shot.r);
     if(rock){const point=projectileContact(rock,shot);const broken=damageRock(this,rock,shot.damage||1,{contactX:point.x,contactY:point.y,nx:point.nx,ny:point.ny,source:'shot',owner:shot.escort?'ally':'player'});if(broken)this.asteroids=this.asteroids.filter(r=>r!==rock);if(this.powerMode==='ricochete'&&!shot.bounced){const a=Math.atan2(shot.py-rock.y,shot.px-rock.x),nx=Math.cos(a),ny=Math.sin(a),dot=shot.vx*nx+shot.vy*ny;shot.vx-=2*dot*nx;shot.vy-=2*dot*ny;if(Number.isFinite(shot.travel))shot.travel=shotHitDistance(shot,rock,stepLength);shot.x=rock.x+nx*(rock.r+shot.r+1);shot.y=rock.y+ny*(rock.r+shot.r+1);shot.bounced=true;}else shot.life=0;continue;}for(const e of this.enemies){if(e.dead||e.warning>0||shot.hitIds?.includes(e.id))continue;if(segmentDistance(e.x,e.y,shot.px,shot.py,shot.x,shot.y)<e.r+shot.r){this.emit('visualContact',{material:'metal',...projectileContact(e,shot)});this.damageEnemy(e,shot.damage,false,shotHitDistance(shot,e,stepLength));if(this.powerMode==='cadeia'){const other=this.enemies.find(o=>o!==e&&!o.dead&&o.warning<=0&&dist(e,o)<220);if(other){this.damageEnemy(other,shot.damage*.6);this.chainLinks.push({x:e.x,y:e.y,tx:other.x,ty:other.y,life:.2,total:.2});}}if(!shot.escort)this.emit('attackHit');shot.hitIds?.push(e.id);if(shot.pierces>0)shot.pierces--;else{shot.life=0;break;}}}const hive=shot.life>0&&(!shot.escort||this.interceptMission?.command?.phase==='capital')?hiveFleet(this).find(h=>!h.dead&&segmentDistance(h.x,h.y,shot.px,shot.py,shot.x,shot.y)<h.r+shot.r):null;if(hive){hitHostileCarrier(this,shot.damage,shot.escort?'ally':'pilot',hive);this.emit('visualContact',{material:'metal',...projectileContact(hive,shot)});if(!shot.escort)this.emit('attackHit');shot.life=0;}if(shot.life>0&&b&&b.warning<=0&&b.hp>0&&segmentDistance(b.x,b.y,shot.px,shot.py,shot.x,shot.y)<b.r+shot.r){this.emit('visualContact',{material:'metal',...projectileContact(b,shot)});this.damageBoss(shot.damage,shotHitDistance(shot,b,stepLength),shot.escort?'ally':'pilot');if(!shot.escort)this.emit('attackHit');shot.life=0;}if(Number.isFinite(shot.travel))shot.travel+=stepLength;}

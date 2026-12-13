@@ -18,7 +18,7 @@ for(const [w,h,mobile] of [[360,640,true],[1280,720,false]]){
  assert.match(await p.locator('.premium-simulation').innerText(),/14,24/);
  assert.match(await p.locator('.premium-simulation').innerText(),/3,56/);
  assert.equal(await p.locator('.premium-preview').getByRole('button',{name:'Comprar',exact:true}).count(),0);
- await p.locator('#modal-close').click();await p.evaluate(async()=>{const {Game}=await import('/engine.mjs');const update=Game.prototype.update;Game.prototype.update=function(...a){window.qaGame=this;return update.apply(this,a);};});
+ await p.locator('#modal-close').click();await p.evaluate(async()=>{const {Game}=await import('/engine.mjs');const update=Game.prototype.update;Game.prototype.update=function(...a){window.qaGame=this;const value=update.apply(this,a);const action=window.qaNextTick;if(action){window.qaNextTick=null;action(this);}return value;};});
  await p.locator('#start').click();await p.waitForFunction(()=>window.qaGame?.flightAwaiting==='launch');if(mobile)await p.locator('#flight-engage').tap();else await p.keyboard.press('ArrowUp');
  await p.waitForFunction(()=>window.qaGame?.flightAwaiting===null);
  assert.match(await p.locator('#reform-rank').innerText(),/SONDA/);
@@ -37,8 +37,9 @@ for(const [w,h,mobile] of [[360,640,true],[1280,720,false]]){
     assert.equal(await p.evaluate(()=>window.qaGame.boss),null);
     await p.waitForFunction(()=>window.qaGame.escalation.mother&&window.qaGame.boss?.final,{},{timeout:20000});
     await p.screenshot({path:screen('reforma-nemesis-'+w+'.png'),timeout:9000});
-    await p.evaluate(()=>{const g=window.qaGame;g.boss.warning=0;g.damageBoss(g.boss.hp);});
+    await p.evaluate(()=>{window.qaNextTick=g=>{g.boss.warning=0;g.damageBoss(g.boss.hp);};});
     await p.waitForFunction(()=>document.querySelector('#modal-title')?.textContent.includes('Nêmesis abatida'));
+    assert.match(await p.locator('#modal-content').innerText(),/Bastião de Ruptura/);
    }else await p.waitForFunction(k=>window.qaGame.escalation.rank===k,rank+1,{timeout:22000});
   }
   console.log('360×640: seis escalões, aviso antes da Nêmesis, vitória só após derrotar a nave-mãe; abates e dano antecipados por fixture.');

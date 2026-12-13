@@ -71,3 +71,18 @@ test('HUD da reforma mostra o nível e a cota reais, sem reaproveitar a fase da 
  assert.equal(battleReadout(g).wave,'NÊMESIS');
  assert.equal(battleReadout(g).capital,75);
 });
+
+test('a campanha não lança o chefe antigo por tempo nem deixa aliado finalizar a nave-mãe',()=>{
+ const g=new Game({mode:'campaign',reform:true,random:()=>.41});
+ g.time=200;g.nextBossAt=1;g.update(1/60);
+ assert.equal(g.boss,null);
+ const enemy=g.spawnEnemy('scout',0,-300);
+ g.killEnemy(enemy);g.killEnemy(enemy);
+ assert.deepEqual(g.reformKills,[1,0,0,0,0,0]);
+ g.escalation.mother=true;g.spawnBoss();g.boss.warning=0;
+ g.damageBoss(g.boss.hp,0,'ally');
+ assert.ok(g.boss.hp>0);
+ assert.equal(g.state,'playing');
+ g.damageBoss(g.boss.hp);
+ assert.equal(g.state,'victory');
+});
