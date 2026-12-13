@@ -1,0 +1,39 @@
+checkpoint {"active":"playing","kills":0,"t":0.08333333333333333,"hp":78,"shield":110,"bossHp":null,"hazard":false,"rank":0,"mother":false,"dodge":null,"range":null,"dash":true,"pulse":true,"aim":null}
+checkpoint {"active":"playing","kills":3,"t":26.399999999999782,"hp":78,"shield":107,"bossHp":null,"hazard":false,"rank":0,"mother":false,"dodge":null,"range":65.26315190456683,"dash":true,"pulse":true,"aim":1.5037792324066388}
+checkpoint {"active":"playing","kills":8,"t":33.61666666666604,"hp":78,"shield":104,"bossHp":null,"hazard":false,"rank":1,"mother":false,"dodge":null,"range":213.3673494801663,"dash":true,"pulse":true,"aim":0.24251567459495713}
+checkpoint {"active":"playing","kills":24,"t":53.56666666666491,"hp":78,"shield":103,"bossHp":null,"hazard":false,"rank":1,"mother":false,"dodge":null,"range":316.7438785066777,"dash":true,"pulse":true,"aim":0.7887360378054691}
+checkpoint {"active":"playing","kills":26,"t":57.2666666666647,"hp":78,"shield":110,"bossHp":null,"hazard":false,"rank":2,"mother":false,"dodge":null,"range":532.5862990246327,"dash":true,"pulse":true,"aim":0.464379202569102}
+checkpoint {"active":"playing","kills":32,"t":79.26666666666345,"hp":78,"shield":110,"bossHp":null,"hazard":false,"rank":2,"mother":false,"dodge":null,"range":495.2953357308604,"dash":true,"pulse":true,"aim":1.5377297058549717}
+checkpoint {"active":"playing","kills":38,"t":99.14999999999566,"hp":78,"shield":110,"bossHp":null,"hazard":false,"rank":3,"mother":false,"dodge":null,"range":null,"dash":true,"pulse":true,"aim":null}
+checkpoint {"active":"playing","kills":38,"t":103.13333333332876,"hp":78,"shield":110,"bossHp":null,"hazard":false,"rank":3,"mother":false,"dodge":null,"range":421.2927837688721,"dash":true,"pulse":true,"aim":0.4340464117665047}
+checkpoint {"active":"playing","kills":43,"t":126.29999999999411,"hp":78,"shield":110,"bossHp":null,"hazard":false,"rank":3,"mother":false,"dodge":null,"range":null,"dash":true,"pulse":true,"aim":null}
+checkpoint {"active":"playing","kills":48,"t":149.36666666667767,"hp":78,"shield":110,"bossHp":null,"hazard":false,"rank":3,"mother":false,"dodge":null,"range":null,"dash":true,"pulse":true,"aim":null}
+checkpoint {"active":"playing","kills":50,"t":161.8000000000209,"hp":78,"shield":110,"bossHp":null,"hazard":false,"rank":4,"mother":false,"dodge":null,"range":null,"dash":true,"pulse":true,"aim":null}
+checkpoint {"active":"playing","kills":52,"t":172.7666666666963,"hp":78,"shield":110,"bossHp":null,"hazard":false,"rank":4,"mother":false,"dodge":null,"range":567.1195455317142,"dash":true,"pulse":true,"aim":0.46247763890079246}
+checkpoint {"active":"playing","kills":59,"t":198.71666666671695,"hp":78,"shield":110,"bossHp":null,"hazard":false,"rank":4,"mother":false,"dodge":null,"range":470.4292032246116,"dash":true,"pulse":true,"aim":1.0672694130747977}
+checkpoint {"active":"playing","kills":65,"t":219.86666666673378,"hp":78,"shield":110,"bossHp":null,"hazard":false,"rank":5,"mother":false,"dodge":null,"range":null,"dash":true,"pulse":true,"aim":null}
+checkpoint {"active":"playing","kills":66,"t":223.68333333340348,"hp":78,"shield":110,"bossHp":null,"hazard":false,"rank":5,"mother":false,"dodge":null,"range":null,"dash":true,"pulse":true,"aim":null}
+checkpoint {"active":"playing","kills":74,"t":249.5666666667574,"hp":78,"shield":110,"bossHp":null,"hazard":false,"rank":5,"mother":false,"dodge":null,"range":null,"dash":true,"pulse":true,"aim":null}
+checkpoint {"active":"playing","kills":80,"t":274.9166666667453,"hp":78,"shield":110,"bossHp":null,"hazard":false,"rank":5,"mother":false,"dodge":null,"range":447.03678240026903,"dash":true,"pulse":true,"aim":0.2955492004078621}
+checkpoint {"active":"playing","kills":82,"t":281.43333333340604,"hp":78,"shield":110,"bossHp":5492.50000000024,"hazard":false,"rank":5,"mother":true,"dodge":null,"range":null,"dash":true,"pulse":true,"aim":null}
+esquiva {"t":288.8333333333993,"bossHp":5096.50000000024,"shield":110}
+esquiva {"t":295.066666666727,"bossHp":4600.50000000024,"shield":110}
+checkpoint {"active":"playing","kills":82,"t":299.61666666672284,"hp":78,"shield":90,"bossHp":4401.50000000024,"hazard":false,"rank":5,"mother":true,"dodge":null,"range":296.07319961030646,"dash":true,"pulse":true,"aim":0.006019994428234724}
+esquiva {"t":303.9333333333856,"bossHp":3803.50000000024,"shield":110}
+esquiva {"t":310.1500000000466,"bossHp":3555.50000000024,"shield":110}
+esquiva {"t":316.66666666670733,"bossHp":3192.50000000024,"shield":110}
+checkpoint {"active":"playing","kills":84,"t":321.9333333333692,"hp":78,"shield":110,"bossHp":2910.50000000024,"hazard":false,"rank":5,"mother":true,"dodge":null,"range":295.9509644870906,"dash":true,"pulse":true,"aim":0.4067443331127738}
+esquiva {"t":325.4666666666993,"bossHp":2696.50000000024,"shield":110}
+esquiva {"t":331.81666666669355,"bossHp":2232.50000000024,"shield":110}
+esquiva {"t":338.06666666668787,"bossHp":1519.50000000024,"shield":110}
+checkpoint {"active":"playing","kills":86,"t":343.95000000001585,"hp":78,"shield":110,"bossHp":1091.50000000024,"hazard":false,"rank":5,"mother":true,"dodge":null,"range":292.27186893726065,"dash":true,"pulse":true,"aim":0.4046103454543476}
+esquiva {"t":345.01666666668154,"bossHp":898.5000000002401,"shield":110}
+esquiva {"t":349.83333333334383,"bossHp":407.5000000002401,"shield":110}
+esquiva {"t":354.6166666666728,"bossHp":8.500000000240107,"shield":110}
+locator.tap: Timeout 30000ms exceeded.
+[2m      - element is not enabled[22m
+[2m      - element is not enabled[22m
+[2m       - element is not enabled[22m
+    '      - element is not enabled',
+    '      - element is not enabled',
+    '       - element is not enabled',
