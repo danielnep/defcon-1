@@ -1,0 +1,30 @@
+/* One-line game commands and fullscreen instrument screens, not an app-card layout. */
+html #menu.command-deck .command-modes{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:4px 9px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+html #menu.command-deck .command-modes button{display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;gap:5px!important;min-height:44px!important;max-width:none!important;width:auto!important;flex:0 0 auto!important;padding:4px 5px!important;border:0!important;border-bottom:1px solid #78adc279!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#dbeefe!important;font:740 clamp(11px,2.1vmin,14px)/1.05 system-ui!important}
+html #menu.command-deck .command-modes button::before,html #menu.command-deck .command-modes button::after{content:none!important}
+html #menu.command-deck .command-modes .mode-glyph{color:#8fe4f2;font:750 15px/1 system-ui}
+html #menu.command-deck .command-modes button[aria-pressed=true]{border-bottom:2px solid #a5ffff!important;color:white!important}
+html #menu.command-deck :is(.command-launch,.command-prep,.command-brief){background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html #menu.command-deck .command-play{position:relative;clip-path:polygon(0 0,100% 0,100% 62%,calc(100% - 17px) 100%,0 100%);border:none!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(110deg,#a1ffff,#3192b7)!important;color:#051825!important;text-shadow:none}
+html #menu.command-deck .command-secondary button{border:0!important;border-bottom:1px solid #80c1cf!important;background:none!important;border-radius:0!important;box-shadow:none!important}
+html #modal:not(.hidden){background:#07101df7!important;backdrop-filter:none!important;border-radius:0!important}
+html #modal:not(.hidden)>.panel{width:min(100%,1000px)!important;max-width:1000px!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html #modal .panel-head{background:none!important;box-shadow:none!important;border:0!important;border-bottom:1px solid #6c99ad!important;border-radius:0!important}
+html #modal :is(.setting-row,.engineering-label,.hangar-engineering,.hangar-inspection,.hangar-launchbar,.fleet-view,.ship-stats,.balance,.mix-bank,.upgrade,.manual-row,.orbital-control-line){border-radius:0!important;border:0!important;border-bottom:1px solid #698c9f63!important;background:none!important;box-shadow:none!important}
+html #modal :is(.fleet-tabs button,.toggle,.outline,.manual-row){border-radius:0!important;border:0!important;border-bottom:1px solid #82abc1!important;background:transparent!important;box-shadow:none!important;min-height:44px}
+html #modal .fleet-tabs button[aria-pressed=true]{border-bottom:2px solid #a1f5f0!important;color:#efffff!important}
+html #modal .manual-list{display:flex;flex-direction:column}
+html #modal .manual-row{display:flex;text-align:left;min-width:0;align-items:center;gap:10px;padding:5px}
+html #modal .orbital-control-list{display:grid;gap:3px}
+html #modal .orbital-control-line{display:grid;grid-template-columns:minmax(90px,1fr) 1.35fr auto;align-items:center;gap:8px;padding:6px 0;color:#d3e8f2}
+html #modal .orbital-control-line>span{grid-row:2;grid-column:1/-1;font:500 11px system-ui;color:#a9c6d7}
+html #modal .orbital-control-line input{min-width:0}
+html #hud :is(.ability,#tactical-toggle){border-radius:50%!important;background:radial-gradient(circle at 50% 30%,#213953e0,#0a1526e3)!important;box-shadow:none!important}
+html #hud :is(#score-tile,#evolution-hud,#battle-readout,#flight-mission,.kill-readout,.overload-hud){border-radius:0!important;box-shadow:none!important}
+html #hud :is(#score-tile,#evolution-hud,#battle-readout){background:none!important}
+html #hud :is(#mission-card,#operational-alert):not([hidden]){border-radius:0!important}
+@media(orientation:landscape) and (max-height:470px){
+ html #menu.command-deck .command-launch{padding-block:5px!important}
+ html #menu.command-deck .command-modes button{min-height:38px!important}
+}
+

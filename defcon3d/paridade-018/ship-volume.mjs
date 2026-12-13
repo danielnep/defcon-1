@@ -45,17 +45,18 @@ function ready(){
  }catch{stage=null;}
  return stage;
 }
-export function drawFighterVolume(ctx,size,kind,bank=0,{ally=false,hit=0,shape='arco'}={}){
+export function drawFighterVolume(ctx,size,kind,bank=0,{ally=false,hit=0,shape='arco',pitch=0}={}){
  if(!Object.hasOwn(HULLS,kind))return false;
  const q=ready();if(!q||q.r.getContext().isContextLost())return false;
- const bankSlot=bank<-.21?-1:bank>.21?1:0,dim=size>60?320:120,baseKey=[kind,ally?1:0,shape].join(':'),k=[baseKey,bankSlot,dim].join(':');
+ const bucket=(v,step,cap)=>Math.abs(v)<step*.5?0:Math.max(-cap,Math.min(cap,Math.round(v/step)));
+ const bankSlot=bucket(bank,.087,4),pitchSlot=bucket(pitch,.09,2),dim=size>60?320:120,baseKey=[kind,ally?1:0,shape].join(':'),k=[baseKey,bankSlot,pitchSlot,dim].join(':');
  let tile=baked.get(k);
  if(!tile){
   try{if(q.r.domElement.width!==dim)q.r.setSize(dim,dim,false);
    let shape3=slots.get(baseKey);if(!shape3){shape3=actor(kind,ally,shape);slots.set(baseKey,shape3);}
-   shape3.rotation.x=bankSlot*.23;q.s.add(shape3);q.r.render(q.s,q.c);q.s.remove(shape3);
+   shape3.rotation.set(bankSlot*.087,0,pitchSlot*.09,'ZXY');q.s.add(shape3);q.r.render(q.s,q.c);q.s.remove(shape3);
    tile=document.createElement('canvas');tile.width=tile.height=dim;tile.getContext('2d').drawImage(q.r.domElement,0,0);
-   if(baked.size>=36)baked.delete(baked.keys().next().value);baked.set(k,tile);
+   if(baked.size>=56)baked.delete(baked.keys().next().value);baked.set(k,tile);
   }catch{return false;}
  }
  const w=size*2.77;ctx.save();ctx.drawImage(tile,-w/2,-w/2,w,w);
