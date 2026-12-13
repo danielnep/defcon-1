@@ -23,3 +23,11 @@
 @media(max-width:480px) and (orientation:portrait){#capital-readout{top:100px;width:34vw}#status{top:125px}#alarm{top:26%}}
 @media(pointer:fine){#controls button:not(#pause){min-width:52px}}
 #repair-prize{position:fixed;right:max(14px,env(safe-area-inset-right));top:65px;font:750 11px monospace;letter-spacing:.06em;color:#a9f7d1;pointer-events:none;text-shadow:0 1px 3px #05151a}
+/* Alert lane: leave the left instruments readable even in a mobile landscape. */
+@media (orientation:landscape){
+ #alarm{top:max(53px,calc(env(safe-area-inset-top) + 45px));left:max(271px,calc(env(safe-area-inset-left) + 255px),calc(50% - 153px));width:min(306px,calc(100vw - max(271px,calc(env(safe-area-inset-left) + 255px),calc(50% - 153px)) - max(14px,env(safe-area-inset-right))));transform:none;font-size:clamp(10px,1.5vw,12px)}
+}
+@media (orientation:landscape) and (max-width:600px){
+ #alarm{left:max(211px,calc(env(safe-area-inset-left) + 195px));width:calc(100vw - max(211px,calc(env(safe-area-inset-left) + 195px)) - max(12px,env(safe-area-inset-right)))}
+ #combat-state,#wave-status{font-size:9px;letter-spacing:0}
+}

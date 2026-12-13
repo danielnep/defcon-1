@@ -90,7 +90,7 @@ const geom=new T.BufferGeometry();
 geom.setAttribute('position',new T.Float32BufferAttribute(positions,3));geom.setAttribute('color',new T.Float32BufferAttribute(cols,3));
 const stars=new T.Points(geom,new T.PointsMaterial({size:.34,vertexColors:true,transparent:true,opacity:.88}));scene.add(stars);
 const data=flightState(),follow=cameraState(data),keys=new Set(),input={turn:0,throttle:0,brake:false};
-let started=false,drag=null,previous=null,elapsed=0,combat=combatState(session),shownOutcome=null;
+let started=false,drag=null,brakeSteer=null,previous=null,elapsed=0,combat=combatState(session),shownOutcome=null;
 const clamp=(x,m=1)=>Math.min(m,Math.max(-m,x));
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const buttons={brake:false,boost:false,fire:false,defense:false};
@@ -111,14 +111,20 @@ let muted=false;mute.onclick=()=>{muted=!muted;audio.mute(muted);if(!muted)audio
 
 addEventListener('keydown',e=>{if(e.code==='Escape'&&!e.repeat)flipPause();
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyF'].includes(e.code)){keys.add(e.code);e.preventDefault();}});
-addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();drag=null;for(const n of Object.keys(buttons))buttons[n]=false;});
+addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();drag=null;brakeSteer=null;for(const n of Object.keys(buttons))buttons[n]=false;});
 host.addEventListener('pointerdown',e=>{if(!started||drag)return;drag={id:e.pointerId,x:e.clientX,turn:0};host.setPointerCapture(e.pointerId);});
 host.addEventListener('pointermove',e=>{if(drag?.id===e.pointerId)drag.turn=clamp((e.clientX-drag.x)/60);});
 for(const type of ['pointerup','pointercancel','lostpointercapture'])host.addEventListener(type,e=>{if(drag?.id===e.pointerId)drag=null;});
 for(const b of document.querySelectorAll('[data-control]')){
  const n=b.dataset.control;
- b.onpointerdown=e=>{buttons[n]=true;b.setPointerCapture(e.pointerId);};
- b.onlostpointercapture=b.onpointercancel=b.onpointerup=()=>buttons[n]=false;
+ b.onpointerdown=e=>{buttons[n]=true;
+  if(n==='brake'&&e.pointerType==='touch')brakeSteer={id:e.pointerId,x:e.clientX,turn:0};
+  b.setPointerCapture(e.pointerId);
+ };
+ if(n==='brake')b.onpointermove=e=>{if(brakeSteer?.id===e.pointerId){
+   const dx=e.clientX-brakeSteer.x;brakeSteer.turn=Math.abs(dx)<=8?0:clamp((dx-Math.sign(dx)*8)/46);
+ }};
+ b.onlostpointercapture=b.onpointercancel=b.onpointerup=e=>{buttons[n]=false;if(brakeSteer?.id===e.pointerId)brakeSteer=null;};
 }
 document.getElementById('start').onclick=()=>{
  if(session==='campaign'){
@@ -127,7 +133,7 @@ document.getElementById('start').onclick=()=>{
  audio.prime();started=true;ready.hidden=true;document.getElementById('controls').hidden=false;
 };
 document.getElementById('restart').onclick=()=>{
- audio.prime();combat=combatState(session);Object.assign(data,flightState());Object.assign(follow,cameraState(data));keys.clear();drag=null;shownOutcome=null;result.hidden=true;alarm.hidden=true;
+ audio.prime();combat=combatState(session);Object.assign(data,flightState());Object.assign(follow,cameraState(data));keys.clear();drag=null;brakeSteer=null;for(const n of Object.keys(buttons))buttons[n]=false;shownOutcome=null;result.hidden=true;alarm.hidden=true;
  document.getElementById('controls').hidden=false;pause.textContent='Pausar';
 };
 function paintMission(time){
@@ -196,7 +202,7 @@ let cam=null;
 renderer.setAnimationLoop((time)=>{
  const dt=previous===null?0:Math.min((time-previous)*.001,.045);previous=time;
  if(started&&(!mission||(!combat.paused&&!combat.outcome))){
-   input.turn=drag?.turn??(Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft')));
+   input.turn=drag?.turn??((brakeSteer?.turn)||(Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'))));
    input.brake=buttons.brake||keys.has('ArrowDown');
    input.throttle=buttons.boost||keys.has('ArrowUp')||(!mission&&keys.has('Space'))?1:drag?.turn!==undefined?.75:(mission?0:.28);
    stepFlight(data,input,dt,{reduced:reduced.matches,idleThrottle:mission?0:.28});
