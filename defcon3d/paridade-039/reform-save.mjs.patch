@@ -1,6 +1,11 @@
 --- reform-save.mjs
 +++ reform-save.mjs
-@@ -5,8 +5,9 @@
+@@ -1,12 +1,13 @@
+ import {HOSTILE_RANKS,DEFENSE_WAVES,ESCALATION_SECONDS} from './reform-escalation.mjs';
+ import {FLEET} from './fleet.mjs';
+-export const REFORM_CAMPAIGN_KEY='defcon1-reform-campaign-v1';
++export const REFORM_CAMPAIGN_KEY='defcon1-reform-campaign-repair-preview-v1';
+ const max=DEFENSE_WAVES.length-1;
  const waveOf=s=>s.version===1?(s.phase==='mother'?max:DEFENSE_WAVES.findIndex(w=>w.rank===s.rank)):s.wave;
  const quotaOf=s=>s.version===1?HOSTILE_RANKS[s.rank]?.quota:DEFENSE_WAVES[s.wave]?.quota;
  const int=(x,low=0,high=1e9)=>Number.isSafeInteger(x)&&x>=low&&x<=high;

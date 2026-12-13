@@ -41,3 +41,10 @@ test('retomar snapshot sem os inimigos pendentes não dá bônus indevido',()=>{
  const g=new Game({mode:'campaign',reform:true});g.orbitalDock.hp=95;g.escalation.pendingOrder={};
  assert(storeReformCampaign(storage,g));const s=readReformCampaign(storage);assert.equal(s.dockRepair.spent,0);
 });
+test('snapshot de campanha da prévia não sobrescreve nem apaga salva anterior',()=>{
+ const legacy='defcon1-reform-campaign-v1',saved=JSON.stringify({marker:'checkpoint de outra revisão'}),map=new Map([[legacy,saved]]);
+ const storage={getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
+ const g=new Game({mode:'campaign',reform:true});assert(storeReformCampaign(storage,g));
+ assert.notEqual(REFORM_CAMPAIGN_KEY,legacy);
+ assert.equal(map.get(legacy),saved);assert(readReformCampaign(storage));
+});
