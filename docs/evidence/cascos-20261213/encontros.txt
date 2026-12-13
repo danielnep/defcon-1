@@ -1,0 +1,19 @@
+✔ seis cascos têm armas, movimentos e limiares próprios (7.785454ms)
+✔ campanha avisa uma vez após abates do nível atual e só depois envia a nave-mãe (65.098219ms)
+✔ progresso fora da campanha não muda um casco que já está na tela (15.94031ms)
+✔ Duelo de reforma mantém um rival por vez e avança até o sexto (70.509113ms)
+✔ seis inimigos têm silhueta distinta e executam o ataque correspondente (35.734249ms)
+✔ HUD da reforma mostra o nível e a cota reais, sem reaproveitar a fase da campanha clássica (3.569246ms)
+✔ a campanha não lança o chefe antigo por tempo nem deixa aliado finalizar a nave-mãe (35.838159ms)
+✔ o diretor de encontros não sobrescreve arma ou movimento dos reforços da reforma (10.984958ms)
+✔ cada casco tem laterais profundas e a nave-mãe tem contorno próprio (3.826747ms)
+✔ sem efeitos, o relevo ainda é desenhado sem brilho; cor/traço regressam ao contexto original (7.138032ms)
+✔ Vanguarda conserva arco com dois braços e alternativa Delta (2.829323ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1429.36442
