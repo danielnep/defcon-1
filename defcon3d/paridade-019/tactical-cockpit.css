@@ -1,0 +1,36 @@
+/* Tactical navigation: grid, heading, and shapes; not a sonar disc. */
+html #hud #orbital-minimap:not([hidden]){background:none!important;padding:2px 0!important}
+html #hud #orbital-minimap .wing-caption{display:flex!important;justify-content:space-between!important;gap:4px;color:#b3e9fa;font:750 clamp(8px,1.5vmin,11px)/1.2 monospace!important;align-items:center;white-space:nowrap}
+html #hud #minimap-expand{padding:0 3px!important;min-height:23px!important;min-width:28px!important;color:#b5f1fb;background:none;border:0;border-bottom:1px solid #85dbe493;border-radius:0;box-shadow:none}
+#nav-meta{display:flex;justify-content:space-between;gap:2px;color:#9edce9;font:650 clamp(8px,1.5vmin,10px)/1.2 monospace;letter-spacing:.03em;padding:3px 2px 0;white-space:nowrap}
+#nav-meta strong{color:#e5ffff}
+html[data-layout] #hud[data-reform] #wing-console:not([hidden]){display:flex!important;flex-direction:column;align-items:center;gap:2px;position:absolute!important;z-index:8!important;left:max(6px,env(safe-area-inset-left))!important;right:auto!important;top:34vh!important;bottom:auto!important;width:63px!important;max-width:63px!important;padding:4px 3px!important;transform:none!important;border:0;border-left:1px solid #769cbb80;border-radius:0;background:linear-gradient(90deg,#0b182baa,#0a192a04);box-shadow:none;color:#ccf4ff;line-height:1.05}
+#hud #wing-console > .wing-caption{display:none!important}
+#hud #wing-console .wing-order{display:grid!important;grid-template-columns:1fr!important;gap:2px!important;min-width:0;width:100%}
+#hud #wing-console .wing-caption-row{display:grid!important;grid-template-columns:1fr!important;text-align:left;gap:2px}
+#hud #wing-console .wing-caption-row>span:first-child{display:none}
+#hud #wing-console .wing-caption-row>span:last-child{grid-row:1;color:#ffd0a1;font:750 9px monospace;text-transform:uppercase}
+#hud #wing-console .wing-caption-row>output{grid-row:2;font:700 9px monospace;color:#deeff6}
+#hud #wing-console .wing-line{display:grid!important;grid-template-columns:28px 26px!important;grid-template-rows:1fr 1fr!important;align-items:center;gap:2px!important;min-height:0!important}
+#hud #wing-console input#wing-balance{grid-row:1/3;grid-column:1;writing-mode:vertical-lr!important;direction:rtl!important;width:28px!important;min-width:28px!important;max-width:28px!important;height:clamp(85px,29vh,216px)!important;min-height:0!important;margin:0;padding:0;touch-action:none;appearance:none;background:none;color:#b6f5ff}
+#hud #wing-balance::-webkit-slider-runnable-track{width:6px;border-radius:0;box-shadow:0 0 0 1px #8bbad8;background:linear-gradient(to bottom,#fbb176 0 var(--split,50%),#4ab8dd var(--split,50%) 100%)}
+#hud #wing-balance::-webkit-slider-thumb{appearance:none;width:18px;height:12px;position:relative;left:-6px;background:#e6ffff;border:1px solid #4c8ead;border-radius:2px;box-shadow:0 0 7px #7ce2e9b4}
+#hud #wing-balance::-moz-range-track{width:6px;border-radius:0;background:linear-gradient(to bottom,#fbb176 0 var(--split,50%),#4ab8dd var(--split,50%) 100%)}
+#hud #wing-balance::-moz-range-thumb{width:17px;height:11px;background:#e6ffff;border:1px solid #4c8ead;border-radius:2px}
+#hud #wing-console :is(#wing-guard,#wing-strike){width:26px;min-width:25px;min-height:31px;padding:0;border:none;border-bottom:1px solid #7898b887;border-radius:0;background:none;box-shadow:none;font-size:14px}
+#hud #wing-console #wing-guard{grid-column:2;grid-row:2;color:#9ceaff}
+#hud #wing-console #wing-strike{grid-column:2;grid-row:1;color:#ffc391}
+#hud #wing-console .wing-foot{display:grid!important;gap:2px;text-align:left;padding:0!important;font-size:8px!important}
+#hud #wing-console .wing-foot:before{content:"DEFESA";font:750 9px monospace;color:#89ddf6}
+#hud #wing-console .wing-keys{display:none}
+#hud #wing-console #wing-recall{min-height:29px;max-width:58px;width:100%;padding:2px;border:0;border-bottom:1px solid #7499b188;border-radius:0;background:none;box-shadow:none;font-size:9px;letter-spacing:0;white-space:nowrap}
+#hud #wing-console #wing-recall kbd{display:none}
+@media(orientation:portrait){html[data-layout] #hud[data-reform] #wing-console:not([hidden]){top:28vh!important}#hud #wing-console input#wing-balance{height:clamp(130px,34vh,252px)!important}}
+
+html[data-layout=mobile] #hud:not(.tactical-open) .capacitor-hud{left:max(81px,calc(env(safe-area-inset-left) + 70px));bottom:calc(11px + var(--safe-bottom,0px))}
+@media(orientation:portrait){
+ html #hud :is(#mission-card,#operational-alert):not([hidden]){left:calc(50% + 24px)!important;width:min(calc(100vw - 104px),350px)!important}
+}
+html #hud #minimap-expand{min-height:28px!important}
+/* Intro/evolution captions stay in a separate lane from the permanent wing rail. */
+html #hud:has(#wing-console:not([hidden])) #evolution-toast:not(.hidden){left:max(81px,calc(env(safe-area-inset-left) + 70px))!important;right:auto!important;transform:none!important;width:min(45vw,230px)!important;max-width:none!important}
