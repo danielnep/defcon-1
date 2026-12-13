@@ -1,3 +1,4 @@
+import {stationPose} from './orbital-station-3d.mjs';
 import {earthBackdropLayout,drawReformHull} from './reform-fleet-art.mjs';
 import {drawPremiumMark} from './premium-preview.mjs';
 import {tunnelRings} from './rupture-entry.mjs';
@@ -679,7 +680,7 @@ export class Renderer{
   this.glow(q.x,q.y,137*capitalDockScale(d),'player',active?.2:.04);
   const alarm=openingAlarmFrame(game,reduced);
   c.save();c.translate(q.x+(alarm?.dx||0),q.y+(alarm?.dy||0));c.rotate(alarm?.roll||0);c.scale(capitalDockScale(d),capitalDockScale(d));
-  drawEarthDispenser(c,{active,hit:d.hit>0,integrity:d.hp/d.maxHp,time:game.time,damaged:d.hp<d.maxHp,reduced,repair:d.repair});
+  drawEarthDispenser(c,{active,hit:d.hit>0,integrity:d.hp/d.maxHp,time:game.time,damaged:d.hp<d.maxHp,reduced,repair:d.repair,stationView:stationPose(player,d)});
   c.restore();
   c.save();c.translate(q.x,q.y);drawDockField(c,d);c.restore();
   c.save();c.fillStyle='#0e203d';c.fillRect(q.x-38,q.y+d.r+18,76,5);

@@ -19,7 +19,28 @@ const intersects=(a,b)=>!!a&&!!b&&Math.min(a.x+a.width,b.x+b.width)>Math.max(a.x
  await p.locator('#flight-engage').tap();
  await p.waitForFunction(()=>document.querySelector('#mission-card-title')?.textContent==='Intruso confirmado');
  assert.match(await p.locator('#mission-card-copy').innerText(),/origem é desconhecida/i);
- await p.waitForFunction(()=>window.qaBase?.orbitalDock?.wings.length===2,{},{timeout:29000});
+ const dev=await c.newCDPSession(p),shots=new Set(),began=Date.now();
+ for(let i=0;i<135;i++){
+  const view=await p.evaluate(()=>{const g=window.qaBase,d=g.orbitalDock,p=g.player,x=p.x-d.x,y=p.y-d.y,r=Math.hypot(x,y)||1;
+   const yaw=Math.atan2(x,-y),toward=yaw+.70,tx=d.x+205*Math.sin(toward),ty=d.y-205*Math.cos(toward);
+   return {yaw,r,t:g.time,ends:g.state!=='playing',heading:Math.atan2(ty-p.y-p.vy*.19,tx-p.x-p.vx*.19),wings:d.wings.length};
+  });
+  const angle=[['frente',Math.abs(view.yaw)<.45],['lado',Math.abs(Math.abs(view.yaw)-Math.PI/2)<.42],['traseira',Math.abs(view.yaw)>2.65]].find(x=>x[1])?.[0];
+  if(angle&&view.r<380&&!shots.has(angle)){
+   await p.screenshot({path:path.join(out,'base-orbital-'+angle+'.png')});
+   shots.add(angle);console.log('ângulo',JSON.stringify({angle,...view}));
+  }
+  if((shots.size===3&&view.wings===2)||view.ends||Date.now()-began>55000)break;
+  if(await p.locator('#lesson-go').isVisible())await p.locator('#lesson-go').tap({timeout:1400}).catch(()=>{});
+  const X=260,Y=225;
+  await dev.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:X,y:Y,id:1}]});
+  await p.waitForTimeout(145);
+  await dev.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:X+Math.cos(view.heading)*39,y:Y+Math.sin(view.heading)*39,id:1}]});
+  await p.waitForTimeout(205);
+  await dev.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ }
+ assert.deepEqual([...shots].sort(),['frente','lado','traseira']);
+ await p.waitForFunction(()=>window.qaBase?.orbitalDock?.wings.length===2,{},{timeout:22000});
  const alas=await p.evaluate(()=>window.qaBase.orbitalDock.wings.map(w=>({assignment:w.assignment,x:w.launchX,y:w.launchY})));
  assert.deepEqual(alas.map(w=>w.assignment),['guard','strike']);assert.notEqual(alas[0].x,alas[1].x);assert.deepEqual(errors,[]);
  console.log(JSON.stringify({origin,alas,viewport:'800×360 toque emulado',errors}));

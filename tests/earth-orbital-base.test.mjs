@@ -21,3 +21,15 @@ test('a base lança as alas de ataque e defesa por saídas distintas',()=>{
  assert.match(openingNotice.title,/Base Orbital/);
  assert.match(openingNotice.copy,/primeiro intruso atacou.*Origem desconhecida/);
 });
+
+import {stationPose,stationFaces,projectStationPoint} from '../dist/orbital-station-3d.mjs';
+test('ao orbitar a mesma malha, vê a parede da frente, lado e traseira',()=>{
+ const dock={x:0,y:0};
+ const a=stationPose({x:0,y:-300},dock),b=stationPose({x:300,y:0},dock),c=stationPose({x:0,y:300},dock);
+ const wall=(pose,name)=>stationFaces(pose).find(f=>f.part==='armor'&&f.name===name);
+ const front=wall(a,'front'),right=wall(b,'right'),back=wall(c,'rear');
+ assert(front&&right&&back);
+ assert(!wall(a,'rear'));assert(!wall(c,'front'));
+ assert.notDeepEqual(front.points,right.points);assert.notDeepEqual(front.points,back.points);
+ assert.notEqual(projectStationPoint([30,-70,20],a)[1],projectStationPoint([30,-70,0],a)[1]);
+});
