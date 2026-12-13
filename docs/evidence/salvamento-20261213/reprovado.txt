@@ -1,0 +1,11 @@
+✖ briefing is contextual and the campaign signal is not a new overlay (8.047275ms)
+ℹ tests 476
+ℹ suites 0
+ℹ pass 475
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36386.358586
+✖ failing tests:
+✖ briefing is contextual and the campaign signal is not a new overlay (8.047275ms)
