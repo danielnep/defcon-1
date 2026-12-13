@@ -65,3 +65,47 @@ html #hud #shield-alert.show{max-width:50%;pointer-events:none}
  #modal[data-kind=hangar] .hangar-launchbar .primary{min-height:43px}
 }
 html[data-layout=desktop] #hud[data-reform=no]:not(.tactical-open) #flight-mission{display:grid!important}
+
+/* Cockpit HUD: keep live picks and the actual battlefield away from instrument chrome. */
+@media (orientation:landscape) and (max-height:520px){
+ html[data-layout=mobile] #hud[data-reform=yes] .hud-top{z-index:9}
+ html[data-layout=mobile] #hud[data-reform=yes] #flight-telemetry{
+  display:grid;gap:5px;width:clamp(104px,17vw,143px);text-shadow:0 1px 4px #000;background:none;box-shadow:none;
+ }
+ html[data-layout=mobile] #hud[data-reform=yes] #flight-telemetry :is(.label,#hp-num,#shield-num){font-size:10px;letter-spacing:.07em}
+ html[data-layout=mobile] #hud[data-reform=yes] #orbital-minimap{
+  right:max(12px,env(safe-area-inset-right));left:auto;top:calc(56px + var(--safe-top));bottom:auto;width:96px;max-width:96px;
+  padding:0 3px 3px;background:#071322a0;border:0;box-shadow:none;border-radius:0;
+ }
+ html[data-layout=mobile] #hud[data-reform=yes] #orbital-minimap .wing-caption{letter-spacing:.1em;font-size:9px}
+ html[data-layout=mobile] #hud[data-reform=yes] #orbital-minimap #wing-map{height:37px;max-height:37px}
+ html[data-layout=mobile] #hud[data-reform=yes] #wing-console{
+  position:absolute;left:auto;right:max(12px,env(safe-area-inset-right));top:auto;bottom:calc(68px + var(--safe-bottom));
+  width:min(168px,25vw);max-width:178px;padding:5px 7px;background:#091524e8;border-color:#7294b96b;border-radius:3px;box-shadow:none;
+ }
+ html[data-layout=mobile] #hud[data-reform=yes] #wing-console .wing-caption{display:none}
+ html[data-layout=mobile] #hud[data-reform=yes] #wing-console #wing-balance{height:33px;min-height:33px}
+ html[data-layout=mobile] #hud[data-reform=yes] #wing-console .wing-line{min-height:34px}
+ html[data-layout=mobile] #hud[data-reform=yes] #wing-console #wing-recall{min-height:38px;font-size:9px}
+ html[data-layout=mobile] #hud[data-reform=yes] .abilities{
+  left:auto;right:max(70px,calc(env(safe-area-inset-right) + 61px));bottom:calc(9px + var(--safe-bottom));
+  display:flex;flex-direction:row;align-items:center;gap:6px;max-width:calc(100vw - 90px);
+ }
+ html[data-layout=mobile] #hud[data-reform=yes] .abilities .ability{
+  display:grid;place-content:center;justify-items:center;gap:1px;width:57px;height:49px;min-width:57px;min-height:49px;
+  padding:1px;border-radius:8px;border:1px solid #7197b47d;background:linear-gradient(170deg,#142d43df,#091623e8);box-shadow:none;
+ }
+ html[data-layout=mobile] #hud[data-reform=yes] .abilities .ability i{font-size:17px;line-height:.9}
+ html[data-layout=mobile] #hud[data-reform=yes] .abilities .ability strong{font-size:8px;letter-spacing:.08em}
+ html[data-layout=mobile] #hud[data-reform=yes] .abilities .ability small{font-size:8px}
+ html[data-layout=mobile] #hud[data-reform=yes] .abilities #power-box[hidden]{display:none!important}
+ html[data-layout=mobile] #hud[data-reform=yes] .abilities #power-box button{min-height:45px;border-radius:5px;background:#0b1b2ee3}
+ html[data-layout=mobile] #hud[data-reform=yes] #tactical-toggle{display:grid;width:48px;height:48px;bottom:calc(9px + var(--safe-bottom));border-radius:6px}
+ html[data-layout=mobile] #hud[data-reform=yes] #tactical-toggle[aria-pressed=true]{color:#e2edff;background:#234c69;box-shadow:inset 0 0 0 1px #88d9e0}
+ html[data-layout=mobile] #hud[data-reform=yes] #mobile-wave-indicator:not([hidden]){
+  left:50%;right:auto;top:calc(9px + var(--safe-top));bottom:auto;transform:translateX(-50%);
+  max-width:34vw;background:none;box-shadow:none;text-shadow:0 1px 4px #03070f;font-size:10px;
+ }
+ html[data-layout=mobile] #hud[data-reform=yes] #mobile-wave-indicator strong{font-size:11px}
+}
+/* End cockpit HUD. */

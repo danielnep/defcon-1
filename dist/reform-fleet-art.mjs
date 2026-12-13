@@ -10,7 +10,7 @@ const ART=Object.freeze([
 const palettes=[['#3c3148','#8f7792','#ffb98f'],['#432849','#aa709f','#ed9eff'],['#2d3250','#727ca8','#ffd3a1'],['#384158','#919bc1','#f9ac79'],['#412957','#9d78c6','#e7b5ff'],['#3b2a53','#a885bf','#ffe398']];
 const family={player:0,lancer:1,cyclone:2,bastion:5};
 const capitalOutline=[[1.34,.04],[.93,.31],[.58,.57],[-.13,.57],[-.30,.92],[-1.10,.79],[-1.25,.36],[-.93,0],[-1.25,-.36],[-1.10,-.79],[-.30,-.92],[-.13,-.57],[.58,-.57],[.93,-.31],[1.34,-.04]];
-const colors={ally:['#27354f','#617da5','#9ac2e0'],pilot:['#233458','#99a7ea','#b3dfff'],capital:['#241a35','#cb6e99','#ffd6aa']};
+const colors={ally:['#27354f','#617da5','#9ac2e0'],pilot:['#1d3951','#a9c8dc','#f1fbff'],capital:['#241a35','#cb6e99','#ffd6aa']};
 const build=(outline,height)=>({
  outline,
  deck:outline.map(([x,y])=>[x,y,.025]),
@@ -45,7 +45,15 @@ export function drawReformHull(c,size,rank=0,{ally=false,pilot=false,kind='playe
  };
  const panel=(from,to,entries)=>{const grad=c.createLinearGradient(...from,...to);for(const [at,col] of entries)grad.addColorStop(at,col);return grad;};
  c.save();c.lineJoin='round';c.lineWidth=Math.max(.65,size*.022);
- hullPath(b);c.fillStyle=panel([0,-size*.53],[0,size*.57],[[0,rim],[.52,shadow],[1,'#090e19']]);c.fill();c.strokeStyle=rim+'81';c.stroke();
+ hullPath(b);
+ // Join base and deck rims with side walls in a single canvas fill; no triangle seams.
+ for(let i=0;i<d.length;i++){
+   const j=(i+1)%d.length, face=[d[i],d[j],b[j],b[i]];
+   const area=face.reduce((sum,v,k)=>{const n=face[(k+1)%4];return sum+v[0]*n[1]-v[1]*n[0];},0);
+   if(area<0)continue;
+   c.moveTo(face[0][0],face[0][1]);for(let k=1;k<4;k++)c.lineTo(face[k][0],face[k][1]);c.closePath();
+ }
+ c.fillStyle=panel([0,-size*.53],[0,size*.57],[[0,rim],[.52,shadow],[1,'#090e19']]);c.fill();
  hullPath(d);c.fillStyle=panel([-size*.17,-size*.71],[size*.21,size*.63],[[0,light],[.23,rim],[.49,shadow],[.66,rim],[.86,shadow],[1,'#151c2b']]);c.fill();c.strokeStyle=rim;c.stroke();
  const canopy=[[-.32,0,.15],[-.10,-.17,.18],[.39,-.13,.18],[.58,0,.22],[.39,.13,.18],[-.10,.17,.18]].map(map);
  hullPath(canopy);c.fillStyle=panel([-size*.25,-size*.15],[size*.34,size*.17],[[0,'#3a5d73'],[.44,'#101e2a'],[.68,'#2f5368'],[1,'#111825']]);c.fill();

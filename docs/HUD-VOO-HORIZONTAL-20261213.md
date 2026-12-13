@@ -1,0 +1,11 @@
+# Saída de voo 360°: HUD e leitura de casco (13/12)
+
+**Maestro:** manter a campanha, Terra ao centro no fundo, modo clássico, saves, suporte em retrato, física e controle. Tratar separadamente os comandos e a legibilidade do desenho. Não confundir as aprovações anteriores de campanha com aceite desse acabamento.
+
+**Íris:** fontes primárias de loja: [Subdivision Infinity](https://play.google.com/store/apps/details?hl=pt&id=com.crescentmoongames.subdivision), [Space Commander](https://play.google.com/store/apps/details?hl=en_US&id=com.HomeNetGames.SpaceCommander), [Space Marshals 2](https://play.google.com/store/apps/details/?hl=en-US&id=com.pixelbite.sm2). Os dois primeiros são referências de visual espacial; a terceira referência é de combate por toque, não candidata de física. [Google Play Games](https://developer.android.com/games/guidelines) e [guia de telas e HUD](https://developer.android.com/games/develop/multiplatform/letterboxing): adotar áreas seguras, evitar obstrução por UI e preservar campo de visão. As referências de vitrine não demonstram retenção nem que o controle do concorrente foi testado na mão.
+
+**Designer/UI:** o teste público mostrou que a barra de poderes disputa espaço com o polegar de pilotagem. Colocar Pulso, Impulso e poderes no polegar direito, manter radar dentro da margem superior direita, e deixar a área central para combate. A asa tática continua disponível sob Missão, sem se espalhar pela cena. Comandos de pausa e HUD clássico preservados.
+
+**Renderização:** a nave não deve desaparecer contra a Terra. Casco do piloto recebe borda fria, volume lateral, cabine e inclinação visível na curva. Corpo desenhado continua compacto; aliados têm acabamento menos brilhante. As paredes do casco são preenchidas no mesmo passe da base, sem uma textura de triângulos ou mudar hitboxes. É projeção de casco no renderizador existente, não migração do jogo para uma engine 3D nova.
+
+**QA:** jogar a versão no navegador horizontal (toque emulado), atravessar a primeira onda, abrir e fechar Missão em voo; tirar capturas de voo e do painel e conferir botões e limites. Comparar com o publicado na mesma orientação. A evidência não substitui teste no aparelho físico ou aprovação de toda a direção de arte.
