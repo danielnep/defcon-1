@@ -10,3 +10,6 @@
 - 24 unitários no lote 015. Partida completa por teclado no lote 011 e por dois contatos em Chromium no lote 012. Prints comparativos e reteste de voo no lote 014. Lote 015 testa: conquistar → equipar → recarregar → entrar em voo pintado e impedir duplicação de prêmio.
 - Desempenho medido no Chromium da VPS com rasterização por software não equivale a aparelho Android. Ainda sem teste em celular físico/Play Store. Banco/cartão real, anúncios, preços, pacotes premium e monetização comercial não estão ativos. Não trocar o link oficial pelo 3D antes do aceite de Daniel.
 - Usabilidade e arte podem ser avaliadas sem mexer nos saves antigos. Não chamar números de compra, conversão ou retenção de dados medidos.
+
+## Reteste final no domínio publicado
+Campanha b4d3c6d concluída por dois toques emulados: 24 abates (13 piloto/11 defesa), três proteções e casco 4. Perfil e pinturas também retestados no mesmo endereço. Evidência em evidencia/pinturas-015.
