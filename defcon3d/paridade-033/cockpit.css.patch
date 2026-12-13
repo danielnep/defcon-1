@@ -3,7 +3,7 @@
 @@ -18 +18 @@
 -html #hud:has(#operational-alert:not([hidden])) :is(#mission-card,#rupture-alert){visibility:hidden!important}
 +html #hud:has(#operational-alert:not([hidden]):not([data-notice^="contact:"])) :is(#mission-card,#rupture-alert){visibility:hidden!important}
-@@ -30,0 +31,14 @@
+@@ -30,0 +31,16 @@
 +
 +/* Routine contacts belong to the instrument line, not a panel in the combat area. */
 +html #hud #operational-alert[data-notice^="contact:"]:not([hidden]){
@@ -18,3 +18,5 @@
 +@media(orientation:portrait){
 + html #hud #operational-alert[data-notice^="contact:"]:not([hidden]){top:max(68px,calc(var(--safe-top,0px) + 53px))!important}
 +}
++
++html #hud:has(#mission-card:not([hidden])) #rupture-alert:not([hidden]){visibility:hidden!important}

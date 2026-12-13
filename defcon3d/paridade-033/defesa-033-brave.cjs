@@ -33,6 +33,9 @@ const s=http.createServer((req,res)=>{const u=new URL(req.url,'http://localhost'
     const id=await p.evaluate(()=>qaThreatCase('attack'));
     await p.waitForFunction(id=>readCockpitQA().stationThreatId===id,id);
     await p.waitForFunction(()=>textFromCanvas.length>0);
+    const sameTime=await p.evaluate(()=>{const m=document.querySelector('#mission-card'),r=document.querySelector('#rupture-alert');return [m,r].filter(e=>!e.hidden&&getComputedStyle(e).visibility!=='hidden').length;});
+    assert(sameTime<=1,'briefing e ruptura não devem se sobrepor');
+
     await p.screenshot({path:path.join(process.env.QA_DIR,'defesa-033-alvo-'+v.width+'.png')});
     await p.evaluate(()=>qaThreatCase('descent'));
     await p.waitForFunction(()=>readCockpitQA().stationThreatId===null&&/^(approach|descent):/.test(readCockpitQA().alert));
