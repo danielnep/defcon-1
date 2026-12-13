@@ -1,0 +1,9 @@
+stage {"stage":1,"age":0.16170000000000007,"kills":{"pilot":0,"defense":0},"hull":100,"protections":3,"outcome":null}
+stage {"stage":2,"age":4.746199999999996,"kills":{"pilot":2,"defense":0},"hull":100,"protections":3,"outcome":null}
+stage {"stage":3,"age":14.921899999999981,"kills":{"pilot":4,"defense":1},"hull":100,"protections":3,"outcome":null}
+stage {"stage":4,"age":30.655300000000345,"kills":{"pilot":8,"defense":1},"hull":99,"protections":3,"outcome":null}
+stage {"stage":5,"age":47.083000000000716,"kills":{"pilot":10,"defense":3},"hull":90,"protections":3,"outcome":null}
+stage {"stage":6,"age":66.75440000000107,"kills":{"pilot":12,"defense":6},"hull":100,"protections":3,"outcome":null}
+stage {"stage":"Nêmesis","age":89.47920000000084,"kills":{"pilot":15,"defense":8},"hull":26,"protections":3,"outcome":null}
+stage {"stage":"Nêmesis","age":97.51580000000094,"kills":{"pilot":16,"defense":8},"hull":18,"protections":3,"outcome":"protected"}
+{"window":true,"actions":"teclado por interface, impulso sob comando entre ondas e alvo por leitura, sem alterar estado","viewport":"800x360","evades":8,"combat":{"hull":18,"progress":{"mode":"campaign","rank":5,"kills":0,"total":24,"complete":true,"capitalPending":true},"age":97.51580000000094,"outcome":"protected","kills":{"pilot":16,"defense":8},"protections":3,"serial":24,"enemy":null,"paused":false},"errors":[]}

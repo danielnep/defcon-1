@@ -1,0 +1,22 @@
+stage {"stage":1,"age":0.21150000000000016,"kills":{"pilot":0,"defense":0},"hull":100,"protections":3,"outcome":null}
+stage {"stage":2,"age":4.611299999999999,"kills":{"pilot":2,"defense":0},"hull":100,"protections":3,"outcome":null}
+stage {"stage":3,"age":19.172300000000057,"kills":{"pilot":3,"defense":2},"hull":90,"protections":3,"outcome":null}
+stage {"stage":4,"age":36.34390000000046,"kills":{"pilot":5,"defense":4},"hull":81,"protections":3,"outcome":null}
+stage {"stage":5,"age":54.738600000000844,"kills":{"pilot":7,"defense":6},"hull":60,"protections":3,"outcome":null}
+stage {"stage":6,"age":77.55660000000093,"kills":{"pilot":10,"defense":8},"hull":68,"protections":3,"outcome":null}
+stage {"stage":6,"age":100.3465000000014,"kills":{"pilot":11,"defense":10},"hull":0,"protections":2,"outcome":"lost"}
+{"type":"campanha dirigida por dois contatos emulados no Chromium, sem alterar estado","url":"https://defcon-3d.hzsys.tech/reconstrucao-3d/voo.html?modo=campaign","viewport":"800x360","ticks":1756,"last":{"started":true,"controlMode":"joystick","player":{"x":0,"z":-5.5,"vx":0,"vz":0,"yaw":-0.5011999999999134,"roll":-0.0003860179704112445,"bankRate":0,"age":100.3465000000014},"stationYaw":0.22619467105846508,"camera":{"eye":[0,35,-1.0999999999999996],"target":[0,0.22,-7.9],"up":[0,1,0]},"fov":42,"mission":true,"session":"campaign","ship":"vanguarda","livery":"padrao","paint":false,"combat":{"hull":0,"progress":{"mode":"campaign","rank":5,"kills":3,"total":21,"complete":false,"capitalPending":false},"age":100.3465000000014,"outcome":"lost","kills":{"pilot":11,"defense":10},"protections":2,"serial":22,"enemy":null,"paused":false},"triangles":10070,"drawCalls":26,"webgl":"WebGL 2.0 (OpenGL ES 3.0 Chromium)"},"errors":[]}
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'lost'
+- 'protected'
+
+    at /tmp/defcon3d-017-camp-graph.cjs:35:37 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'lost',
+  expected: 'protected',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
