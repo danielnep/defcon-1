@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {vanguarda,cargueiro,enemyCraft,catalog,bakeVessel} from './meshes.mjs';
+import {vanguarda,cargueiro,enemyCraft,catalog,bakeVessel,paintFighter} from './meshes.mjs';
 import {combatState,stepCombat,RUPTURE,CORRIDOR} from './combate.mjs';
 import {attacks} from './ameaca.mjs';
 import {briefing} from './briefing.mjs';
@@ -26,7 +26,7 @@ host.append(renderer.domElement);
 const scene=new T.Scene();scene.background=nebulaTexture();
 const camera=new T.PerspectiveCamera(42,1,.10,2200);
 const profile=loadProfile(localStorage),audio=directorAudio();
-const pilot=bakeVessel((catalog[profile.ship]??vanguarda)()),station=bakeVessel(cargueiro());station.rotation.y=Math.PI*.072;pilot.rotation.order='YXZ';
+const pilot=bakeVessel(paintFighter((catalog[profile.ship]??vanguarda)(),profile.livery)),station=bakeVessel(cargueiro());station.rotation.y=Math.PI*.072;pilot.rotation.order='YXZ';
 scene.add(pilot,station);
 const feedback=makeCombatFeedback(scene);
 function portal(color,r,x,z){
@@ -195,9 +195,10 @@ function paintMission(time){
  }
  if(combat.outcome&&shownOutcome!==combat.outcome){
   shownOutcome=combat.outcome;if(session==='campaign')clearCampaign(localStorage);audio.stop();audio.play([combat.outcome==='protected'?'intercept':'impactEarth'],false);result.hidden=false;
-  const loot=finishSortie(profile,combat);if(loot)keepProfile(localStorage,profile);
+  const before=new Set(profile.medals);const loot=finishSortie(profile,combat);if(loot)keepProfile(localStorage,profile);
   const score=document.querySelector('#result-prizes');
-  score.textContent=loot?.added?.length?'Conquista: '+loot.added.join(' · '):'Melhor partida: '+profile.best;
+  const unlocks=[['first','Vigília'],['campaign','Aurora'],['duel','Eclipse']].filter(([k])=>!before.has(k)&&profile.medals.includes(k)).map(([,n])=>n);
+ score.textContent=(loot?.added?.length?'Conquista: '+loot.added.join(' · '):'Melhor partida: '+profile.best)+(unlocks.length?' · Pintura liberada no Hangar: '+unlocks.join(', '):'');
 document.getElementById('controls').hidden=true;
   document.getElementById('result-title').textContent=combat.outcome==='protected'?(session==='duel'?'Duelo vencido':'Terra protegida'):combat.outcome==='lost'?'Nave perdida':'Terra atingida';
   document.getElementById('result-detail').textContent='Piloto '+combat.kills.pilot+' · Defesa '+combat.kills.defense+' · Pontos '+combat.points;
@@ -230,4 +231,4 @@ renderer.setAnimationLoop((time)=>{
  }
  renderer.render(scene,camera);
 });
-Object.defineProperty(window,'defconVoo',{value:{read:()=>({started,player:{...data},stationYaw:station.rotation.y,camera:cam,fov:camera.fov,mission,session,ship:profile.ship,combat:{hull:combat.hull,progress:{...combat.progress},age:combat.age,outcome:combat.outcome,kills:{...combat.kills},protections:combat.protections,serial:combat.serial,phase:combat.enemy?.phase,enemy:combat.enemy?{...combat.enemy}:null,paused:combat.paused},triangles:renderer.info.render.triangles,drawCalls:renderer.info.render.calls,webgl:renderer.getContext().getParameter(renderer.getContext().VERSION)})}});
+Object.defineProperty(window,'defconVoo',{value:{read:()=>({started,player:{...data},stationYaw:station.rotation.y,camera:cam,fov:camera.fov,mission,session,ship:profile.ship,livery:profile.livery,paint:pilot.children.some(x=>x.material?.name.startsWith('Pintura ')),combat:{hull:combat.hull,progress:{...combat.progress},age:combat.age,outcome:combat.outcome,kills:{...combat.kills},protections:combat.protections,serial:combat.serial,phase:combat.enemy?.phase,enemy:combat.enemy?{...combat.enemy}:null,paused:combat.paused},triangles:renderer.info.render.triangles,drawCalls:renderer.info.render.calls,webgl:renderer.getContext().getParameter(renderer.getContext().VERSION)})}});

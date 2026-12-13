@@ -20,3 +20,23 @@ body{background:radial-gradient(ellipse at 37% 39%,#132b42,#081320 62%,#07101a)}
 #family button svg{width:23px;height:23px;flex:0 0 23px;display:block;filter:drop-shadow(0 0 1px #000)}
 #family .wing{fill:#64889d;stroke:#98bcce;stroke-width:.025}#family .body{fill:#c0d6e0}#family .glass{fill:#2a718e}
 @media(max-width:620px){#family button svg{width:15px;height:15px;flex-basis:15px}#family button{gap:3px}}
+#livery{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(66px,calc(env(safe-area-inset-bottom) + 55px));width:min(26vw,215px)}
+#livery[hidden]{display:none}#livery h2{margin:0 0 4px;font:750 11px monospace;letter-spacing:.13em;color:#95d8e3}
+#livery-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 5px}
+#livery-options button{border:0;border-bottom:1px solid #436175;border-radius:0;background:#0814219c;min-width:0;padding:0 2px;font-size:10px;color:#cee9f5;white-space:nowrap}
+#livery-options button[aria-pressed=true]{border-bottom:2px solid #9ff8ef;color:#e3fffb}
+#livery-options button[data-locked=true]{color:#9eb1be}
+#livery-note{margin:4px 0 0;min-height:26px;color:#a6c6d3;font:550 10px/1.25 system-ui}
+@media(orientation:landscape) and (max-height:340px){#specs{padding-top:3px}#specs p{margin-bottom:1px}#specs dl div{margin:1px 0}}
+@media(orientation:portrait){#livery{left:14px;right:auto;top:80px;bottom:auto;width:44vw}#viewport{inset-block-start:212px;min-height:140px}}
+@media (orientation:landscape) and (max-width:700px){
+ #viewport{right:max(36vw,180px)}
+ #livery{width:min(37vw,217px);bottom:max(58px,calc(env(safe-area-inset-bottom) + 52px))}
+ #livery-options{grid-template-columns:repeat(4,minmax(44px,1fr));gap:2px}
+ #livery-options button{font-size:9px;line-height:1.1}
+ #livery-options button span{display:block;font-size:15px;margin-bottom:1px}
+}
+@media (orientation:landscape) and (max-width:700px){
+ #family{width:calc(63vw - 36px)}
+ #family button{flex-direction:column;gap:1px;font-size:clamp(8px,1.55vw,10px);line-height:1;padding-inline:0}
+}

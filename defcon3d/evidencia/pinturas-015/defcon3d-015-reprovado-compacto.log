@@ -1,0 +1,10 @@
+AssertionError [ERR_ASSERTION]: Pinturas não devem cobrir dados em 568x320
+    at layout (/tmp/defcon-reconstrucao3d.14hfPF/defcon3d/testes/perfil-browser.cjs:26:3)
+    at async /tmp/defcon-reconstrucao3d.14hfPF/defcon3d/testes/perfil-browser.cjs:28:2 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}

@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {liveries} from './insignias.mjs';
 import {variants,template} from './jatinho-perfil.mjs';
 import {attacks} from '../arte/ameaças-layout.mjs';
 export const units=Object.freeze({VANGUARDA:1,BASE:3.2,SONDA:.89});
@@ -50,6 +51,23 @@ export function jatinho(v=variants[0]){
  return g;
 }
 export const vanguarda=()=>jatinho(variants[0]);
+const paintedMaterials=new Map();
+export function paintFighter(g,id){
+ const design=Object.hasOwn(liveries,id)?liveries[id]:null;
+ if(!design?.armor||g.userData.sheet!=='002')return g;
+ if(!paintedMaterials.has(id)) paintedMaterials.set(id,{
+  armor:material('Pintura '+design.label,design.armor,.35,.50),
+  wing:material('Asas '+design.label,design.wing,.43,.51),
+  stripe:material('Balizas '+design.label,design.stripe,.21,.35,design.stripe,.48)
+ });
+ const next=paintedMaterials.get(id);
+ for(const mesh of g.children){
+  if(/^(Fuselagem|Estabilizador)/.test(mesh.name))mesh.material=next.armor;
+  else if(mesh.name.startsWith('Asa '))mesh.material=next.wing;
+  else if(/^(Faixa de navegação|Emissor orbital)/.test(mesh.name))mesh.material=next.stripe;
+ }
+ return g;
+}
 export function cargueiro(){
  const g=new T.Group();g.name='Cargueiro Orbital / folha B';g.userData={sheet:'B',nose:[0,0,-1],modelScale:units.BASE,collisionRadius:3.8};
  const outline=[[-1.02,-3.54],[1.02,-3.54],[1.87,-2.31],[3.01,-.96],[3.20,.75],[2.42,2.65],[1.35,3.22],[.82,2.95],[-.82,2.95],[-1.35,3.22],[-2.42,2.65],[-3.20,.75],[-3.01,-.96],[-1.87,-2.31]];

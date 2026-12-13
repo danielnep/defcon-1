@@ -2,21 +2,32 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
 (async()=>{const b=await chromium.launch({executablePath:process.env.QA_CHROMIUM,args:['--enable-unsafe-swiftshader']});try{
  const c=await b.newContext({viewport:{width:800,height:360},hasTouch:true,isMobile:true}),p=await c.newPage(),errors=[];
  p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(30000);
- const root='http://127.0.0.1:'+process.env.QA_PORT,dir=process.env.QA_DIR;fs.mkdirSync(dir,{recursive:true});
+ const root=process.env.QA_URL||'http://127.0.0.1:'+process.env.QA_PORT,dir=process.env.QA_DIR;fs.mkdirSync(dir,{recursive:true});
  const shot=n=>p.screenshot({path:path.join(dir,n+'.jpg'),type:'jpeg',quality:82});
  await p.goto(root+'/jogo.html');assert.equal(await p.getByRole('link',{name:'Campanha',exact:true}).count(),1);await shot('01-menu');
  await p.getByRole('link',{name:'Hangar',exact:true}).tap();
  await p.getByRole('button',{name:'Vetor',exact:true}).tap();assert.equal(await p.locator('#ship-name').textContent(),'Vetor');
- assert(await p.locator('#ship-profile').isVisible());await shot('02-hangar');
+ assert(await p.locator('#ship-profile').isVisible());
+ const paint=()=>p.evaluate(()=>window.defcon3d.read());
+ await p.getByRole('button',{name:'Vigília',exact:true}).tap();
+ assert.match(await p.locator('#livery-note').textContent(),/Intercepte uma nave/);assert.equal((await paint()).livery,'padrao');await shot('02-hangar');
  await p.goto(root+'/voo.html?missao=terra');
  await p.waitForFunction(()=>window.defconVoo?.read().camera);assert.equal(await p.evaluate(()=>window.defconVoo.read().ship),'vetor');
  await p.getByRole('button',{name:'Decolar'}).tap();await p.getByRole('button',{name:'Silenciar som'}).tap();
  assert(await p.getByRole('button',{name:'Ativar som'}).isVisible());
  await p.keyboard.down('Space');await p.getByRole('heading',{name:'Terra protegida'}).waitFor();await p.keyboard.up('Space');
- assert.match(await p.locator('#result-prizes').textContent(),/Primeira interceptação/);await shot('03-primeiro-premio');
- await p.getByRole('link',{name:'Menu',exact:true}).tap();assert.match(await p.locator('#recorde').textContent(),/RECORDE 100 · INTERCEPTAÇÕES 1/);
- await p.goto(root+'/voo.html?missao=terra');await p.getByRole('button',{name:'Decolar'}).tap();
+ assert.match(await p.locator('#result-prizes').textContent(),/Primeira interceptação.*Pintura liberada no Hangar: Vigília/);await shot('03-primeiro-premio');
+ await p.getByRole('link',{name:'Menu',exact:true}).tap();await p.waitForFunction(()=>document.getElementById('recorde')?.textContent?.includes('INTERCEPTAÇÕES 1'));assert.match(await p.locator('#recorde').textContent(),/RECORDE 100 · INTERCEPTAÇÕES 1/);
+ await p.getByRole('link',{name:'Hangar',exact:true}).tap();await p.getByRole('button',{name:'Vigília',exact:true}).tap();
+ assert((await paint()).paint);await p.reload();await p.waitForFunction(()=>window.defcon3d?.read().paint===true);
+ const layout=async (width,height)=>{
+  await p.setViewportSize({width,height});
+  const [a,...others]=await Promise.all(['#livery','#specs','#family'].map(s=>p.locator(s).boundingBox()));
+  for(const [i,b] of others.entries())assert(a.x+a.width<=b.x||b.x+b.width<=a.x||a.y+a.height<=b.y||b.y+b.height<=a.y,'Pinturas não devem cobrir '+['dados','naves'][i]+' em '+width+'x'+height);
+ };
+ await layout(568,320);await shot('04-hangar-compacto');await layout(390,720);await shot('05-hangar-retrato');
+ await p.goto(root+'/voo.html?missao=terra');await p.waitForFunction(()=>window.defconVoo?.read().paint===true);await p.getByRole('button',{name:'Decolar'}).tap();
  await p.keyboard.down('Space');await p.getByRole('heading',{name:'Terra protegida'}).waitFor();await p.keyboard.up('Space');
  assert.equal(await p.locator('#result-prizes').textContent(),'Melhor partida: 100');assert.deepEqual(errors,[]);
- console.log(JSON.stringify({viewport:'800x360',checks:['menu separado','Vetor escolhido no hangar e confirmado em voo','mudo acionável','prêmio único após recarregar','recorde após partida'],errors}));
+ console.log(JSON.stringify({viewport:'800x360',checks:['menu separado','Vetor escolhido no hangar e confirmado em voo','mudo acionável','prêmio único após recarregar','recorde após partida','pintura conquista → hangar → recarga → voo'],errors}));
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

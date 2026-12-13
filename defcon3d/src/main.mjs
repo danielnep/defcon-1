@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {catalog,bakeVessel} from './meshes.mjs';
+import {chooseLivery,hasLivery,liveries} from './insignias.mjs';
+import {catalog,bakeVessel,paintFighter} from './meshes.mjs';
 import {stageHangar} from './palco.mjs';
 import {variants,template} from './jatinho-perfil.mjs';
 import {loadProfile,pickShip,keepProfile} from './perfil.mjs';
@@ -32,7 +33,7 @@ function setModel(k){
  if(model){
   model.traverse(o=>{if(o.isMesh)o.geometry.dispose();});group.remove(model);
  }
- choice=k;if(pickShip(profile,k))keepProfile(localStorage,profile);model=bakeVessel(catalog[k]());count=0;
+ choice=k;if(pickShip(profile,k))keepProfile(localStorage,profile);model=bakeVessel(paintFighter(catalog[k](),profile.livery));count=0;
  model.traverse(o=>{if(o.isMesh)count++;});group.add(model);
  const b=new T.Box3().setFromObject(model);radius=Math.max(...b.getSize(new T.Vector3()).toArray())*.51;
  for(const e of document.querySelectorAll('[data-ship]'))e.setAttribute('aria-pressed',String(e.dataset.ship===k));
@@ -41,7 +42,7 @@ function setModel(k){
  const f=variants.find(v=>v.id===k),meter=n=>n.toFixed(2).replace('.',',')+' u';
  document.getElementById('ship-name').textContent=f?.nome??model.name.split(' / ')[0];
  document.getElementById('ship-profile').textContent=f?.perfil??(k==='cargueiro'?'Duas baias na proa · ponte e dois motores na popa':'Nave de reconhecimento · lentes frontais e aletas laterais');
- document.getElementById('family-size').hidden=!f;
+ document.getElementById('family-size').hidden=!f;document.getElementById('livery').hidden=!f;updateLivery();
  if(f){document.getElementById('ship-span').textContent=meter(f.span);document.getElementById('ship-length').textContent=meter(f.length);}
 }
 function fit(){
@@ -60,6 +61,18 @@ for(const n of [family,document.getElementById('encounter')])n.onclick=e=>{
 };
 document.querySelector('.view').onclick=e=>{if(e.target.dataset.view)setView(e.target.dataset.view);};
 addEventListener('resize',()=>{fit();setView(view);});
+const liveryButtons=document.getElementById('livery-options'),note=document.getElementById('livery-note');
+liveryButtons.innerHTML=Object.entries(liveries).map(([id,d])=>'<button type="button" data-livery="'+id+'" aria-label="'+d.label+'"><span aria-hidden="true">'+d.glyph+'</span> '+d.label+'</button>').join('');
+function updateLivery(){
+ for(const b of liveryButtons.children){b.setAttribute('aria-pressed',String(b.dataset.livery===profile.livery));b.dataset.locked=String(!hasLivery(profile,b.dataset.livery));}
+ note.textContent='Selecionada: '+liveries[profile.livery].label+'. Só muda a aparência.';
+}
+liveryButtons.onclick=e=>{
+ const b=e.target.closest('button[data-livery]');if(!b||!liveryButtons.contains(b))return;
+ const def=liveries[b.dataset.livery];
+ if(!chooseLivery(profile,b.dataset.livery)){note.textContent='Para liberar '+def.label+': '+def.condition;return;}
+ keepProfile(localStorage,profile);setModel(choice);
+};
 fit();setModel(choice);
-Object.defineProperty(window,'defcon3d',{value:{read:()=>({choice,view,meshCount:count,triangles:renderer.info.render.triangles,drawCalls:renderer.info.render.calls,frames:renderer.info.render.frame,camera:camera.position.toArray(),webgl:renderer.getContext().getParameter(renderer.getContext().VERSION)})}});
+Object.defineProperty(window,'defcon3d',{value:{read:()=>({choice,view,livery:profile.livery,paint:model.children.some(x=>x.material?.name==='Pintura '+liveries[profile.livery].label),meshCount:count,triangles:renderer.info.render.triangles,drawCalls:renderer.info.render.calls,frames:renderer.info.render.frame,camera:camera.position.toArray(),webgl:renderer.getContext().getParameter(renderer.getContext().VERSION)})}});
 renderer.setAnimationLoop(()=>{ctl.update();renderer.render(scene,camera);});

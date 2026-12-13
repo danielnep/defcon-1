@@ -44,3 +44,11 @@ test('lote por material reduz chamadas sem alterar o tamanho das naves nem perde
  assert(count(raw)===count(merged));
  size(raw).forEach((v,i)=>assert(Math.abs(v-size(merged)[i])<.001));
 });
+import {paintFighter} from '../src/meshes.mjs';
+test('pintura muda só material de caça, não o volume nem a Base',()=>{
+ const ship=catalog.vanguarda(),bounds=new T.Box3().setFromObject(ship).getSize(new T.Vector3()).toArray();
+ paintFighter(ship,'vigilia');
+ assert(ship.children.some(x=>x.material.name==='Pintura Vigília'));
+ assert.deepEqual(new T.Box3().setFromObject(ship).getSize(new T.Vector3()).toArray(),bounds);
+ const base=catalog.cargueiro();paintFighter(base,'vigilia');assert(!base.children.some(x=>x.material.name==='Pintura Vigília'));
+});

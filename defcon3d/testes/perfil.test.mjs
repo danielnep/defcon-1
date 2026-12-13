@@ -22,3 +22,11 @@ test('checkpoint de campanha recupera a onda, casco e créditos sem tocar na ver
  assert.equal(s.getItem('defcon1-reform-campaign-v1'),'inalterado');
  s.setItem(checkpointKey,JSON.stringify({v:1,rank:99}));assert.equal(readCampaign(s),null);
 });
+import {chooseLivery} from '../src/insignias.mjs';
+test('pintura bloqueada não é equipada, prêmio aparece na conclusão e persiste sem gastos',()=>{
+ const storage=memory(),p=makeProfile();assert.equal(p.livery,'padrao');assert(!chooseLivery(p,'vigilia'));
+ finishSortie(p,{mode:'proof',outcome:'protected',kills:{pilot:1},points:100});
+ assert(chooseLivery(p,'vigilia'));assert(!chooseLivery(p,'aurora'));assert.equal(p.points,100);
+ keepProfile(storage,p);assert.equal(loadProfile(storage).livery,'vigilia');
+ storage.setItem(profileKey,JSON.stringify({...p,livery:'aurora'}));assert.equal(loadProfile(storage).livery,'padrao');
+});
