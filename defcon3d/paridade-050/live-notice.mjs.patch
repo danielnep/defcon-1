@@ -1,0 +1,16 @@
+--- a/live-notice.mjs
++++ b/live-notice.mjs
+@@ -1,3 +1,4 @@
++import {stationThreat} from './station-threat.mjs';
+ import {DEFENSE_WAVES} from './reform-escalation.mjs';
+ export function activeNotice(g){
+  if(g?.state!=='playing'||g.flightAwaiting==='launch')return null;
+@@ -20,6 +21,8 @@
+  }
+  if(s?.mother&&g.boss?.hp>0)return {id:defend?'boss:base':'boss',tone:'alert',title:'NÊMESIS NA ÁREA',
+    copy:defend?'Base em risco. Defenda o marcador aliado no radar.':'A nave-mãe ainda está em combate.'};
++ const defender=stationThreat(g);
++ if(defender)return {id:'dock-attacker',tone:'alert',title:'INIMIGO MIRA A BASE',copy:'Intercepte o hostil destacado no radar.'};
+  if(defend)return {id:'dock-critical',tone:'alert',title:'BASE ORBITAL EM RISCO',copy:'Defenda a Base. Siga o marcador aliado no radar.'};
+  const arriving=g.enemies?.find(x=>!x.dead&&x.hp>0&&x.warning>0&&(x.orbitalRaider||x.openingRaider||Number.isInteger(x.reformRank)));
+  if(arriving)return {id:'rift:'+arriving.id,tone:'info',title:'RUPTURA DETECTADA',copy:'Um inimigo está entrando na órbita.'};

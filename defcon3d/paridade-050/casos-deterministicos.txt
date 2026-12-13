@@ -1,0 +1,10 @@
+Base inteira {"id":"dock-attacker","tone":"alert","title":"INIMIGO MIRA A BASE","copy":"Intercepte o hostil destacado no radar."}
+Antes de meia vida {"id":"dock-attacker","tone":"alert","title":"INIMIGO MIRA A BASE","copy":"Intercepte o hostil destacado no radar."}
+Base crítica com alvo {"id":"dock-attacker","tone":"alert","title":"INIMIGO MIRA A BASE","copy":"Intercepte o hostil destacado no radar."}
+Crítica depois de abater {"id":"dock-critical","tone":"alert","title":"BASE ORBITAL EM RISCO","copy":"Defenda a Base. Siga o marcador aliado no radar."}
+Terra em primeiro lugar {"id":"descent:22","tone":"alert","title":"INTRUSO NO CORREDOR","copy":"Intercepte antes que alcance a Terra."}
+Retomada urgente {"id":"impact-descent:22","tone":"alert","title":"INTRUSO EM DESCIDA · RETOME O VOO","copy":"Use Retomar voo (ou ↑) para interceptar antes da Terra."}
+Anúncio de Nêmesis {"id":"next:7:base","tone":"alert","title":"NAVE-MÃE EM APROXIMAÇÃO","copy":"Base em risco. Defenda o marcador aliado no radar."}
+Nêmesis ativa {"id":"boss:base","tone":"alert","title":"NÊMESIS NA ÁREA","copy":"Base em risco. Defenda o marcador aliado no radar."}
+Fora da campanha {"id":"contact:22","tone":"info","title":"SONDA EM ÓRBITA","copy":"Acompanhe o alvo no radar."}
+Pausa null

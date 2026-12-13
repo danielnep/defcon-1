@@ -1,0 +1,2 @@
+9810644356bbd5389e89ac26f392fc3c4b1f42ce4a2e11d75a8c39e7f940e36d  antes/live-notice.mjs
+15ff38f06cbfa31244499ddf976c1007c5b295bb5f17a863fae57024140c5e0e  depois/live-notice.mjs
