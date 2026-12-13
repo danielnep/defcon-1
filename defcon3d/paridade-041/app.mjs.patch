@@ -1,0 +1,18 @@
+--- app.mjs
++++ app.mjs
+@@ -382,6 +382,15 @@
+  if(!panel||!mini||!range||!recall||!count||!map)return;
+  hudProperty(mini,'hidden',false);hudProperty(panel,'hidden',g.mode!=='campaign'||!dock);
+  if(!mini.hidden)syncOrbitButton();
++ const meter=$('station-integrity');
++ const visible=g.mode==='campaign'&&!!g.escalation&&Number.isFinite(dock?.hp)&&dock.maxHp>0;
++ hudProperty(meter,'hidden',!visible);
++ if(visible){
++  const n=Math.max(0,Math.min(dock.maxHp,dock.hp)), ratio=n/dock.maxHp;
++  hudText($('station-integrity-number'),Math.ceil(n)+' / '+dock.maxHp);
++  hudStyle($('station-integrity-bar'),'width',Math.round(ratio*100)+'%');
++  hudClass(meter,'critical',ratio<=.5);
++ }
+  if(dock){
+  const state=wingAllocation(dock.wings.filter(w=>!w.dead).length,dock.wingAttack,dock.wingRecall);
+  const status=dock.hp<=0?'BAIA INATIVA':dock.wingRecall?'REAGRUPANDO':`${state.guard} D · ${state.strike} A`;

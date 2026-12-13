@@ -1,0 +1,31 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
+const root=process.env.DEFCON_RUNTIME,mime={'.html':'text/html','.mjs':'text/javascript','.css':'text/css','.png':'image/png','.svg':'image/svg+xml','.webp':'image/webp'};
+const srv=http.createServer((req,res)=>{
+ const u=new URL(req.url,'http://localhost').pathname,f=path.resolve(root,'.'+(u==='/'?'/index.html':u));
+ if(!f.startsWith(root+'/')||!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end();
+ res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream','Cache-Control':'no-store'});
+ if(u==='/app.mjs')return res.end(fs.readFileSync(f,'utf8')+`\nwindow.fixtureBaseHull=(hp)=>{game.orbitalDock.hp=hp;updateHUD();return game.orbitalDock.hp;};`);
+ fs.createReadStream(f).pipe(res);
+});
+(async()=>{await new Promise(r=>srv.listen(0,'127.0.0.1',r));const b=await chromium.launch({headless:false,executablePath:process.env.QA_CHROMIUM,args:['--enable-unsafe-swiftshader']});
+try{for(const viewport of [{width:800,height:360},{width:568,height:320},{width:390,height:720}]){
+ const c=await b.newContext({viewport,isMobile:true,hasTouch:true,serviceWorkers:'block'}),p=await c.newPage(),errors=[];
+ p.on('pageerror',x=>errors.push(x.message));const url='http://127.0.0.1:'+srv.address().port+'/?qa=1&layout=mobile';
+ await p.goto(url);await p.locator('#start').tap();await p.locator('#flight-engage').tap();await p.waitForFunction(()=>readCockpitQA().time>.45);
+ const get=()=>p.evaluate(()=>{const ids=['station-integrity','nav-meta','wing-map','orbital-minimap','operational-alert','pause','pulse','dash'];return Object.fromEntries(ids.map(id=>{const x=document.getElementById(id),r=x.getBoundingClientRect();return [id,[r.x,r.y,r.width,r.height]];}));});
+ const normal=await p.locator('#station-integrity-number').innerText();assert.equal(normal,'160 / 160');
+ const boxes=await get(), inScreen=([x,y,w,h])=>x>=0&&y>=0&&x+w<=viewport.width+1&&y+h<=viewport.height+1&&w>0&&h>0;
+ for(const k of ['station-integrity','nav-meta','wing-map'])assert(inScreen(boxes[k]),k+' fora do quadro '+JSON.stringify(boxes));
+ const inter=(a,b)=>a[2]>0&&a[3]>0&&b[2]>0&&b[3]>0&&Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0])>.5&&Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1])>.5;
+ for(const k of ['operational-alert','pause','pulse','dash','nav-meta','wing-map'])assert(!inter(boxes['station-integrity'],boxes[k]),'sobreposição '+k);
+ await p.evaluate(()=>fixtureBaseHull(27));assert.equal(await p.locator('#station-integrity-number').innerText(),'27 / 160');
+ assert.match(await p.locator('#station-integrity').getAttribute('class'),/critical/);
+ await p.screenshot({path:path.join(process.env.QA_DIR,'radar-critico-'+viewport.width+'.png')});
+ await p.evaluate(()=>fixtureBaseHull(34));assert.equal(await p.locator('#station-integrity-number').innerText(),'34 / 160');
+ const repair=await get();
+ for(const k of ['operational-alert','pause','pulse','dash'])assert(!inter(repair['station-integrity'],repair[k]),'critico sobrepõe '+k);
+ await p.keyboard.down('ArrowRight');await p.waitForFunction(()=>readCockpitQA().view.bank<-.16);await p.keyboard.up('ArrowRight');
+ await p.reload();await p.locator('#splash').waitFor({state:'hidden'});await p.locator('#flight-mode').tap();await p.locator('#start').tap();if(await p.locator('#flight-engage').isVisible())await p.locator('#flight-engage').tap();
+ await p.locator('#hud').waitFor();await p.locator('#station-integrity').waitFor({state:'hidden'});
+ assert.deepEqual(errors,[]);console.log(JSON.stringify({viewport,normal,hurt:'27 / 160',restored:'34 / 160',boxes,freeFlightHidden:true,fixtureOnlyValues:true,errors}));await c.close();
+}}finally{await b.close();srv.close();}})().catch(e=>{console.error(e);process.exitCode=1;srv.close();});
