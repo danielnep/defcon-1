@@ -31,3 +31,8 @@
  #alarm{left:max(211px,calc(env(safe-area-inset-left) + 195px));width:calc(100vw - max(211px,calc(env(safe-area-inset-left) + 195px)) - max(12px,env(safe-area-inset-right)))}
  #combat-state,#wave-status{font-size:9px;letter-spacing:0}
 }
+#ready h1{font:750 clamp(22px,4.5vmin,36px)/1.02 system-ui;letter-spacing:.035em;margin:0 0 7px;color:#edfbff}
+#ready #briefing-rule,#ready #briefing-input{font-size:11px;color:#bad7e5}
+#ready #briefing-goal{font-size:13px;color:#e6f7ff}
+#ready #start{margin-top:4px}
+@media(orientation:landscape) and (max-height:380px){#ready{bottom:max(4%,env(safe-area-inset-bottom));width:min(86vw,440px)}#ready p{margin:5px 0}}

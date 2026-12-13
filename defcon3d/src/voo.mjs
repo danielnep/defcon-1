@@ -2,6 +2,7 @@ import * as T from 'three';
 import {vanguarda,cargueiro,enemyCraft,catalog,bakeVessel} from './meshes.mjs';
 import {combatState,stepCombat,RUPTURE,CORRIDOR} from './combate.mjs';
 import {attacks} from './ameaca.mjs';
+import {briefing} from './briefing.mjs';
 import {flightState,stepFlight,cameraState,followCamera,cameraLens} from './voo-core.mjs';
 import {loadProfile,keepProfile,finishSortie} from './perfil.mjs';
 import {directorAudio} from './audio.mjs';
@@ -10,8 +11,9 @@ import {nebulaTexture} from './palco.mjs';
 import {makeCombatFeedback} from './feedback.mjs';
 const host=document.querySelector('#space'),status=document.querySelector('#status');
 const params=new URLSearchParams(location.search);
-const mission=params.get('missao')==='terra'||['campaign','infinite','duel'].includes(params.get('modo'));
-const session=mission?(params.get('modo')||'proof'):'free';
+const requested=params.get('modo');
+const session=['campaign','infinite','duel'].includes(requested)?requested:params.get('missao')==='terra'?'proof':'free';
+const mission=session!=='free';
 const names={campaign:'CAMPANHA',infinite:'INFINITO',duel:'DUELO',proof:'DEFESA DA TERRA · PROVA DE COMBATE'};
 
 const ready=document.querySelector('#ready'),hud=document.querySelector('#combat-state'),alarm=document.querySelector('#alarm'),result=document.querySelector('#result'),pause=document.querySelector('#pause');
@@ -94,9 +96,16 @@ let started=false,drag=null,brakeSteer=null,previous=null,elapsed=0,combat=comba
 const clamp=(x,m=1)=>Math.min(m,Math.max(-m,x));
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const buttons={brake:false,boost:false,fire:false,defense:false};
+const brief=briefing[session];
+document.title='DEFCON-1 | '+brief.title;
+document.getElementById('mode-label').textContent=names[session]??'VOO LIVRE';
+document.getElementById('briefing-title').textContent=brief.title;
+document.getElementById('briefing-goal').textContent=brief.line;
+document.getElementById('briefing-rule').textContent=brief.rule;
+document.getElementById('briefing-input').textContent=matchMedia('(pointer:coarse)').matches
+ ? (mission?'Deslize no espaço para pilotar. Para virar sem avançar, segure Freio e deslize.':'Deslize no espaço para virar e toque em Impulso para acelerar.')
+ : (mission?'Setas para pilotar · Espaço para disparar · F para Defesa':'← → para virar · ↑ para acelerar · ↓ para frear');
 if(mission){
- document.getElementById('mode-label').textContent=names[session];
- ready.querySelector('p').textContent='Intercepte a Sonda antes da Terra. Setas ou toque para pilotar; Disparar ou Espaço para atacar.';
  ['fire','defense'].forEach(n=>document.querySelector('[data-control="'+n+'"]').hidden=false);
  pause.hidden=false;hud.hidden=false;
 }
