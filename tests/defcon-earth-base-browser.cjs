@@ -22,11 +22,11 @@ const intersects=(a,b)=>!!a&&!!b&&Math.min(a.x+a.width,b.x+b.width)>Math.max(a.x
  const dev=await c.newCDPSession(p),shots=new Set(),began=Date.now();
  for(let i=0;i<135;i++){
   const view=await p.evaluate(()=>{const g=window.qaBase,d=g.orbitalDock,p=g.player,x=p.x-d.x,y=p.y-d.y,r=Math.hypot(x,y)||1;
-   const yaw=Math.atan2(x,-y),toward=yaw+.70,tx=d.x+205*Math.sin(toward),ty=d.y-205*Math.cos(toward);
+   const yaw=Math.atan2(x,-y),toward=yaw+.70,tx=d.x+157*Math.sin(toward),ty=d.y-157*Math.cos(toward);
    return {yaw,r,t:g.time,ends:g.state!=='playing',heading:Math.atan2(ty-p.y-p.vy*.19,tx-p.x-p.vx*.19),wings:d.wings.length};
   });
   const angle=[['frente',Math.abs(view.yaw)<.45],['lado',Math.abs(Math.abs(view.yaw)-Math.PI/2)<.42],['traseira',Math.abs(view.yaw)>2.65]].find(x=>x[1])?.[0];
-  if(angle&&view.r<380&&!shots.has(angle)){
+  if(angle&&view.r<245&&!shots.has(angle)){
    await p.screenshot({path:path.join(out,'base-orbital-'+angle+'.png')});
    shots.add(angle);console.log('ângulo',JSON.stringify({angle,...view}));
   }

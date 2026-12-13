@@ -61,3 +61,12 @@ export function drawOrbitalStation(c,view,active=true,hit=false){
  }
  c.restore();
 }
+export function stationCameraZoom(p,d,w,h,current){
+ if(!d||d.hp<=0)return current;
+ const dx=Math.abs(d.x-p.x),dy=Math.abs(d.y-p.y),distance=Math.hypot(dx,dy);
+ if(distance>410)return current;
+ const radius=(d.r||96)*1.28;
+ const fit=Math.min((w*.5-12)/(dx+radius),(h*.5-15)/(dy+radius));
+ const weight=distance<330?1:Math.max(0,(410-distance)/80);
+ return current+(Math.min(current,Math.max(.43,fit))-current)*weight;
+}

@@ -1,4 +1,4 @@
-import {stationPose} from './orbital-station-3d.mjs';
+import {stationPose,stationCameraZoom} from './orbital-station-3d.mjs';
 import {earthBackdropLayout,drawReformHull} from './reform-fleet-art.mjs';
 import {drawPremiumMark} from './premium-preview.mjs';
 import {tunnelRings} from './rupture-entry.mjs';
@@ -844,8 +844,9 @@ export class Renderer{
    // Center follows the actual rendered pilot every frame, even on pause/resize. Only zoom eases.
    this.camera.x=pilot.x;this.camera.y=pilot.y;
    if(game.state!=='paused'){
-    const rate=target.zoom<this.camera.zoom?6.5:1.85;
-    this.camera.zoom+=(target.zoom-this.camera.zoom)*(1-Math.exp(-Math.max(0,dt)*rate));
+    const zoom=game.mode==='campaign'?stationCameraZoom(pilot,game.orbitalDock,this.w,this.h,target.zoom):target.zoom;
+    const rate=zoom<this.camera.zoom?6.5:1.85;
+    this.camera.zoom+=(zoom-this.camera.zoom)*(1-Math.exp(-Math.max(0,dt)*rate));
    }
   }else{this.camera.x=Math.sin(this.time*.045)*160;this.camera.y=this.time*2;this.camera.zoom=1;}
   const moving=dt>0&&game?.state==='playing';this.background(!game,moving?(this.camera.x-oldX)/dt:0,moving?(this.camera.y-oldY)/dt:0,game?.mode==='flight'&&!game?.reform?game.player:null,game?.time??0,game?.reform?game.mode:null);if(!game)return;c.save();c.translate(this.w*.5,this.h*.5);c.scale(this.camera.zoom,this.camera.zoom);c.translate(-this.w*.5,-this.h*.5);if(game.gravityField)this.gravityField(game.gravityField);if(game.playerAnomalies?.length)drawPlayerAnomalies(this,game);this.drawEarthChannel(game,typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches);this.drawOrbitalDock(game,!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches));for(const rock of game.asteroids){const a=this.pos(rock.x,rock.y);if(this.visible(a,rock.r*1.3)){this.rock(a.x,a.y,rock.r,rock.seed||0,1,true);this.drawRockCracks(a,rock);}}const p=game.player, reduced=!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches),impact=impactFrame(game.damageImpact,game.time,reduced);c.save();this.sceneShiftX=0;this.sceneShiftY=0;if(!reduced){if(impact){this.sceneShiftX=impact.x;this.sceneShiftY=impact.y;}else if(game.shake>.1&&!game.flash){this.sceneShiftX=Math.sin(this.time*85)*game.shake*.65;this.sceneShiftY=Math.cos(this.time*97)*game.shake*.45;}c.translate(this.sceneShiftX,this.sceneShiftY);}for(const bomb of game.bombs)this.bomb(bomb);
