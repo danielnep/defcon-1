@@ -1,0 +1,13 @@
+# Íris → Maestro | 100 jogos na Google Play brasileira
+**Mercado de decisão: mobile Android, Brasil.** Coleta em 12/12/2026 às 23h08 BRT. Foram abertas 100 fichas de apps distintas, deduplicadas pelo identificador oficial, a partir de seis buscas intercaladas: bullet hell (21), survival roguelike (21), space shooter (18), shmup (16), arcade shooter (15) e tiro espacial (9). Os termos orientam a descoberta, não certificam gênero. [Planilha oficial por título](iris-amostra-google-play-br.csv) · [coleta reproduzível](coletar-google-play-br.py). É uma amostra de conveniência, sem ponderação por downloads.
+
+| O que a ficha exibia | Jogos |
+|---|---:|
+| Anúncios e compras no app | 67 |
+| Somente o rótulo de compras no app | 15 |
+| Somente o rótulo de anúncios | 10 |
+| Nenhum desses rótulos exibido | 8 |
+
+Práticas comparáveis em [Space Shooter – Galaxy Attack](https://play.google.com/store/apps/details?id=com.game.space.shooter2&hl=pt_BR&gl=BR), [Sky Force Reloaded](https://play.google.com/store/apps/details?id=pl.idreams.SkyForceReloaded2016&hl=pt_BR&gl=BR), [Wing Fighter](https://play.google.com/store/apps/details?id=com.minigame.wszj.android.gp&hl=pt_BR&gl=BR), [Bullet Hell Monday](https://play.google.com/store/apps/details?id=com.msykit.Stg1u&hl=pt_BR&gl=BR), [Space Scape](https://play.google.com/store/apps/details?id=com.spacescape.game&hl=pt_BR&gl=BR) e [Brotato](https://play.google.com/store/apps/details?id=com.brotato.shooting.survivors.action.roguelike&hl=pt_BR&gl=BR): os rótulos demonstram compatibilidade comercial entre jogo grátis, anúncios e compras. As fichas não dizem, de forma consistente, se o vídeo é opcional, qual a recompensa, o preço de cada cosmético, o desconto personalizado nem quantas compras ocorreram. Não use avaliações da comunidade como confirmação de ofertas ou regras. A amostra Steam ficou como contexto de PC; seus percentuais e valores não são referência de preço Android.
+
+**Decisão para DEFCON-1:** catálogo de duas compras avulsas permanentes e um pacote; demonstração no hangar, sem vantagem no combate. No pós-partida grátis, um ponto de anúncio recompensado e dispensável, com recompensa mostrada antes. Sem pop-up na primeira partida, sorteio, moeda paga ou assinatura. Usar valor real localizado e desconto verificável quando o catálogo existir. Não anunciar uma percentagem recomendada pela Google Play: os dados públicos não a sustentam. Para preços/incentivos locais específicos, capturar as ofertas efetivamente acessíveis em contas de teste Android e separar preço avulso, pacote, região e elegibilidade. As decisões detalhadas estão na [estrutura simples](defcon1-monetizacao-simples.md).
