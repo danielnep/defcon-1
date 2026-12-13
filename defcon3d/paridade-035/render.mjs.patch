@@ -1,0 +1,66 @@
+--- a/render.mjs
++++ b/render.mjs
+@@ -11 +11 @@
+-import {tunnelRings} from './rupture-entry.mjs';
++import {paintCorridorCore,paintHostileFault} from './orbital-signals.mjs';
+@@ -94 +94 @@
+-  }));this.craftSprites=new Map();this.hangarDecks=new Map();this.visibleHangarDecks=new WeakMap();this.hangarHalos=new Map();this.portalTexture=this.makePortalTexture();this.artReady=Promise.resolve(true);
++  }));this.craftSprites=new Map();this.hangarDecks=new Map();this.visibleHangarDecks=new WeakMap();this.hangarHalos=new Map();this.artReady=Promise.resolve(true);
+@@ -462,14 +461,0 @@
+- // One reusable pre-rendered luminous ring; no per-enemy shadowBlur.
+- makePortalTexture(){
+-  const img=this.surface(192,192);if(!img)return null;
+-  const c=img.getContext('2d');c.translate(96,96);
+-  const g=c.createRadialGradient(0,0,48,0,0,93);
+-  g.addColorStop(0,'#ae63ff00');g.addColorStop(.35,'#a34aff05');
+-  g.addColorStop(.55,'#b14fff65');g.addColorStop(.64,'#d1a4ffed');
+-  g.addColorStop(.69,'#f3deffff');g.addColorStop(.74,'#ba7bffab');
+-  g.addColorStop(.88,'#9b48ff25');g.addColorStop(1,'#8b36ff00');
+-  circle(c,0,0,93,g);
+-  c.lineWidth=2;c.strokeStyle='#f1d8ffb8';
+-  for(let i=0;i<9;i++){const a=i*TAU/9;c.beginPath();c.arc(0,0,76,a,a+.24);c.stroke();}
+-  return img;
+- }
+@@ -478,13 +464,2 @@
+-  c.save();c.translate(p.x,p.y);
+-  for(const ring of tunnelRings(t,r+31,elapsed*6,this.effects)){
+-   if(this.effects&&this.portalTexture){
+-    let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+-    for(const pt of ring.points){minX=Math.min(minX,pt.x);maxX=Math.max(maxX,pt.x);minY=Math.min(minY,pt.y);maxY=Math.max(maxY,pt.y);}
+-    const w=maxX-minX,h=maxY-minY;
+-    c.globalAlpha=ring.alpha*.74;c.drawImage(this.portalTexture,minX-w*.16,minY-h*.16,w*1.32,h*1.32);
+-   }
+-   c.globalAlpha=ring.alpha;c.beginPath();
+-   ring.points.forEach(({x,y},k)=>k?c.lineTo(x,y):c.moveTo(x,y));
+-   if(this.effects){c.strokeStyle='#7b54db';c.lineWidth=5;c.stroke();}
+-   c.strokeStyle='#e4d1ff';c.lineWidth=this.effects?1.5:2;c.stroke();
+-  }
++  c.save();c.translate(p.x,p.y);c.rotate(-.30);
++  paintHostileFault(c,r+26,t,elapsed*4,!this.effects||this.lowMotion?.matches);
+@@ -506,0 +482,3 @@
++   const entry=routePoint(orbital,0),from=this.pos(entry.x,entry.y);
++   const span=e.entryDuration||1.3;
++   if(this.visible(from,70))this.portal(from,e.r,span-e.warning,span);
+@@ -715,9 +693,13 @@
+-  const iris=c.createRadialGradient(0,0,2,0,0,gate.r*1.75);
+-  iris.addColorStop(0,'#071b26da');iris.addColorStop(.47,'#12375ba8');iris.addColorStop(.72,flash?'#e6fcfe83':'#5be1f040');iris.addColorStop(1,'#3a9aca00');
+-  c.fillStyle=iris;c.beginPath();c.ellipse(0,0,gate.r*1.65,gate.r*1.07,0,0,Math.PI*2);c.fill();
+-  for(let ring=0;ring<5;ring++){
+-   const f=((ring/5)+flow*.38)%1,r=gate.r*(.37+f*.82);
+-   c.lineWidth=.9+(1-f)*1.4;c.strokeStyle=flash?'#d5ffff':'#7eeaee';
+-   c.globalAlpha=(1-f)*.60+.18;
+-   c.beginPath();c.ellipse((1-f)*gate.r*.35,0,r,r*.65,Math.sin(f*Math.PI)*.17,flow+ring*.55,flow+ring*.55+Math.PI*1.52);c.stroke();
+-  }
++  const frame=reduced?0:Math.floor((((flow*.95)%TAU+TAU)%TAU)*32/TAU);
++  const key=(reduced?'s':'m')+':'+frame+':'+Number(flash);
++  this.corridorTiles??=new Map();
++  let tile=this.corridorTiles.get(key);
++  if(!tile){
++   tile=this.surface(160,160);
++   if(tile){const ctx=tile.getContext('2d');ctx.translate(80,80);paintCorridorCore(ctx,32,frame*TAU/(32*.95),reduced,flash);
++    if(this.corridorTiles.size>=34)this.corridorTiles.delete(this.corridorTiles.keys().next().value);
++    this.corridorTiles.set(key,tile);}
++  }
++  if(tile)c.drawImage(tile,-gate.r*2.5,-gate.r*2.5,gate.r*5,gate.r*5);
++  else paintCorridorCore(c,gate.r,flow,reduced,flash);
++

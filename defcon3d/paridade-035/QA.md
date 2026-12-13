@@ -1,0 +1,5 @@
+# Corredor e ruptura 035
+- Em campanha, a passagem para a Terra tem espiral contínua em planta elíptica, centro em profundidade e arco ligado ao planeta. A entrada hostil é uma fenda angular breve, não outro anel. Forma e tempo de permanência distinguem as duas, além da cor.
+- No caminho OrbitalEntry, o renderer antes desenhava só o rastro em algumas chegadas do inimigo; agora desenha também a origem da fenda quando está visível. A duração, relógio de entrada, rota, ponto de intercepção e raio são os mesmos.
+- A NASA serviu de referência visual para arcos curvos; não há afirmação de que um buraco de minhoca real se pareça com o efeito. O arquivo é procedural, não uma imagem copiada. Cache limitado de 34 quadros de 160×160 para o corredor; o modo de movimento reduzido conserva forma sem giro contínuo. Não é medição de aparelho móvel.
+- Prova: em dois formatos, com estado de cena controlado, compare o mesmo raio, vida da Base, radar e abertura de curta duração. Testar também jogo real decolando no endereço final, sem fixtures nem qualquer alteração de dano. A escolha de mecânica de reparo da Base fica separada.
