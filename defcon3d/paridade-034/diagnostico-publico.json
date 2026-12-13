@@ -1,0 +1,12 @@
+{
+  "wave": 5,
+  "loss": "dock",
+  "kills": 28,
+  "hull": 75,
+  "time": 115.86666666666137,
+  "allocation": "70% defesa, 30% ataque",
+  "impacts": 21,
+  "withThreat": 16,
+  "bossReached": false,
+  "medianRange": 312
+}

@@ -1,0 +1,8 @@
+{"seed":47,"alternative":false,"wave":8,"mother":false,"reason":"dock","kills":59,"t":274.12,"base":0,"repairCredit":0,"field":0}
+{"seed":47,"alternative":true,"wave":8,"mother":true,"reason":"playing","kills":71,"t":330,"base":34,"repairCredit":56,"field":0}
+{"seed":208,"alternative":false,"wave":6,"mother":false,"reason":"dock","kills":43,"t":149.85,"base":0,"repairCredit":0,"field":0}
+{"seed":208,"alternative":true,"wave":8,"mother":true,"reason":"dock","kills":77,"t":293.87,"base":0,"repairCredit":56,"field":0}
+{"seed":3012,"alternative":false,"wave":8,"mother":false,"reason":"dock","kills":67,"t":213.97,"base":0,"repairCredit":0,"field":0}
+{"seed":3012,"alternative":true,"wave":8,"mother":true,"reason":"victory","kills":77,"t":283.27,"base":27,"repairCredit":49,"field":0}
+{"seed":7711,"alternative":false,"wave":7,"mother":false,"reason":"dock","kills":52,"t":223.85,"base":0,"repairCredit":0,"field":0}
+{"seed":7711,"alternative":true,"wave":8,"mother":true,"reason":"playing","kills":75,"t":330,"base":34,"repairCredit":56,"field":0}
