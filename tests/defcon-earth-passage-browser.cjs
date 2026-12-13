@@ -21,7 +21,7 @@ const intersects=(a,b)=>!!a&&!!b&&Math.min(a.x+a.width,b.x+b.width)>Math.max(a.x
  assert.match(await p.locator('#mission-card-copy').innerText(),/origem é desconhecida/i);
  const launchIntruder=()=>p.evaluate(async()=>{
   const g=window.qaBase,{earthPassageGate}=await import('/earth-passage.mjs');
-  const gate=earthPassageGate(g),e=g.spawnEnemy('scout',gate.x+88,gate.y);
+  const gate=earthPassageGate(g);g.orbitalDock.combat=false;g.player.x=gate.x-800;g.player.y=gate.y-130;g.player.angle=Math.PI;g.player.vx=-100;g.player.vy=0;const e=g.spawnEnemy('scout',gate.x+88,gate.y);
   e.warning=0;e.earthDive=true;e.vx=-70;e.vy=0;window.qaDiver=e;
   return {gate,score:g.score,hp:g.player.hp,previous:g.earthPassage.breaches};
  });
@@ -33,7 +33,7 @@ const intersects=(a,b)=>!!a&&!!b&&Math.min(a.x+a.width,b.x+b.width)>Math.max(a.x
  const after=await p.evaluate(()=>({score:window.qaBase.score,hp:window.qaBase.player.hp,hits:window.qaBase.earthPassage.breaches}));
  assert(after.score>=initial.score);assert.deepEqual(errors,[]);
  await p.screenshot({path:path.join(out,'impacto-terra-800.png')});
- console.log(JSON.stringify({initial,after,viewport:'800×360 toque emulado; fixture posiciona o invasor vivo, que atravessa o corredor e chega à Terra em tempo real',errors}));
+ console.log(JSON.stringify({initial,after,viewport:'800×360 toque emulado; fixture posiciona o invasor vivo com alas fora da prova de vazamento, que atravessa o corredor e chega à Terra em tempo real',errors}));
  for(const expected of [2,3]){
   await launchIntruder();
   await p.waitForFunction(n=>window.qaBase?.earthPassage?.breaches===n,expected);

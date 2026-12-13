@@ -35,3 +35,12 @@ test('aproximação permite descida paralela e preserva proteção no save da re
  assert(storeReformCampaign(storage,g));const next=game();assert(restoreReformCampaign(next,readReformCampaign(storage)));
  assert.equal(next.earthPassage.breaches,2);
 });
+
+test('invasor já em descida não some por estar fora do campo de visão do piloto',()=>{
+ const g=game(),gate=earthPassageGate(g),e=diver(g,gate);
+ g.player.x=gate.x-2700;g.player.y=gate.y+300;
+ g.update(1/60);
+ assert(g.enemies.includes(e));
+ for(let n=0;n<225&&g.earthPassage.breaches===0;n++)g.update(1/60);
+ assert.equal(g.earthPassage.breaches,1);
+});

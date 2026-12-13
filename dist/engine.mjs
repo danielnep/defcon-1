@@ -425,7 +425,7 @@ export class Game{
     this.stepPickups(dt);
     if(this.state==='playing')this.rewards.update(dt,this);
     this.stepTransient(dt);
-    this.enemies=this.enemies.filter(e=>!e.dead&&(this.contactMission&&e.openingRaider||this.interceptMission&&(e.interceptCourier||this.extendedCampaign&&(e.courierEscort||e.phaseOneRaider))||e.screenGuard||this.siegeMission&&e.siegePatrol||dist(p,e)<2000));this.bullets=this.bullets.filter(s=>s.life>0).slice(-120);this.hostile=this.hostile.filter(s=>s.life>0).slice(-160);this.bombs=this.bombs.filter(b=>b.fuse>0&&dist(p,b)<1500).slice(-20);
+    this.enemies=this.enemies.filter(e=>!e.dead&&(e.earthDive&&this.earthPassage||this.contactMission&&e.openingRaider||this.interceptMission&&(e.interceptCourier||this.extendedCampaign&&(e.courierEscort||e.phaseOneRaider))||e.screenGuard||this.siegeMission&&e.siegePatrol||dist(p,e)<2000));this.bullets=this.bullets.filter(s=>s.life>0).slice(-120);this.hostile=this.hostile.filter(s=>s.life>0).slice(-160);this.bombs=this.bombs.filter(b=>b.fuse>0&&dist(p,b)<1500).slice(-20);
     const ruptureClear=stepRupture(this);
     const siegeClear=stepSiege(this);
     const intercepted=settleIntercept(this);
