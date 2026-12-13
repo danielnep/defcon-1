@@ -52,9 +52,9 @@ const srv=http.createServer((req,res)=>{
    assert(!tall.equals(banked),'a manobra da Nêmesis tem que aparecer no quadro renderizado');
    const a=await p.evaluate(()=>qaStationPose(0));
    const front=await p.screenshot({path:path.join(process.env.QA_DIR,'angulos-031-'+v.width+'-base-frente.png')});
-   const b=await p.evaluate(()=>qaStationPose(Math.PI));
+   const aftAngle=await p.evaluate(()=>qaStationPose(Math.PI));
    const rear=await p.screenshot({path:path.join(process.env.QA_DIR,'angulos-031-'+v.width+'-base-tras.png')});
-   assert.equal(a,b);assert(!front.equals(rear));
+   assert.equal(a,aftAngle);assert(!front.equals(rear));
 
   }
   assert.deepEqual(err,[]);report.push({v,frames,neutral:after.view.bank,gpu,bossFixture:!process.env.QA_NO_FIXTURE,err});await c.close();
