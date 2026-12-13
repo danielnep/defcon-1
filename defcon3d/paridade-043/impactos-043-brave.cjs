@@ -26,10 +26,15 @@ const srv=http.createServer((req,res)=>{
      for(const material of ['metal','stone','shield','hull']){
       const canvas=document.createElement('canvas');canvas.width=210;canvas.height=210;
       const scan=new ContactBursts(),g={time:5};scan.accept(g,{material,x:95,y:99,nx:0,ny:1});g.time+=.06;
-      scan.draw({c:canvas.getContext('2d'),pos:(x,y)=>({x,y}),visible:()=>true},g,reduced);
+      const commands=[];
+      const c=canvas.getContext('2d');
+      const proxy=new Proxy(c,{get(x,k){const v=x[k];if(typeof v!=='function')return v;
+       return (...args)=>{commands.push([k,...args]);return v.apply(x,args);};},
+       set(x,k,v){commands.push([k,v]);x[k]=v;return true;}});
+      scan.draw({c:proxy,pos:(x,y)=>({x,y}),visible:()=>true},g,reduced);
       const data=canvas.getContext('2d').getImageData(0,0,210,210).data;
       let h=2166136261,coverage=0;for(let i=0;i<data.length;i++){h=Math.imul(h^data[i],16777619);if(i%4===3&&data[i])coverage++;}
-      hashes[material]={h,coverage};
+      hashes[material]={commands:JSON.stringify(commands),coverage,h};
      }return hashes;
     },reducedMotion==='reduce');
     seen[ver]=hashes;
@@ -40,7 +45,7 @@ const srv=http.createServer((req,res)=>{
     await p.evaluate(()=>fixtureMetal043('metal'));await p.screenshot({path:path.join(process.env.QA_DIR,'metal-'+ver+'-'+viewport.width+'-'+reducedMotion+'.png')});
     assert.deepEqual(errors,[]);await c.close();
    }
-   assert.notEqual(seen.antes.metal.h,seen.depois.metal.h); for(const x of ['stone','shield','hull'])assert.deepEqual(seen.antes[x],seen.depois[x]);
+   assert.notEqual(seen.antes.metal.commands,seen.depois.metal.commands); for(const x of ['stone','shield','hull'])assert.equal(seen.antes[x].commands,seen.depois[x].commands);for(const ver of ['antes','depois'])for(const x of Object.keys(seen[ver])){const t=seen[ver][x];t.commandCount=JSON.parse(t.commands).length;delete t.commands;} 
    console.log(JSON.stringify({viewport,reducedMotion,seen,fixtureOnlyContact:true,impulseAndRadarReal:true,errors:[]}));
   }
  }
