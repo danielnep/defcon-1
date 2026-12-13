@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760">
+ <defs><pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#2a4758" stroke-width=".6"/></pattern></defs>
+ <rect width="1200" height="760" fill="#0b1724"/><rect width="1200" height="760" fill="url(#g)"/>
+ <g fill="#e0f3fb" font-family="monospace"><text x="30" y="45" font-size="25">DEFCON-1 / ATELIÊ 3D</text><text x="34" y="73" font-size="15" fill="#8caabd">PRANCHA 001 · CÉLULAS ORTOGRÁFICAS / BLOCO DE VOLUME</text>
+ <text x="155" y="106">VISTA SUPERIOR</text><text x="554" y="106">VISTA FRONTAL</text><text x="936" y="106">VISTA LATERAL</text><text x="30" y="146" fill="#76cbd8">A · VANGUARDA ARCO</text><text x="30" y="361" fill="#76cbd8">B · CARGUEIRO ORBITAL</text><text x="30" y="597" fill="#e9a683">C · SONDA HOSTIL</text></g>
+ <g stroke="#315669" stroke-width="1" fill="none"><path d="M18 318H1180M18 557H1180M400 95V735M800 95V735" /></g>
+ <g stroke="#79c8d6" stroke-width="2" stroke-linejoin="round" fill="#27485b">
+ <g transform="translate(200 225)"><path d="M-14-42L-44-68 -58-33 -47 37 -27 60 27 60 47 37 58-33 44-68 14-42 0-26Z"/><path d="M0-28L16-7 12 25 0 32 -12 25 -16-7Z" fill="#4e9db2"/><path d="M-45-49L-35-20M45-49L35-20M-24 45H24" fill="none"/></g>
+ <g transform="translate(590 228)"><path d="M-69 14L-53-6 -35 2 -16-11 -8-24 8-24 16-11 35 2 53-6 69 14 44 20 -44 20Z"/><path d="M-16-11H16L9-22H-9Z" fill="#529cb1"/><path d="M-55 0L-38 9M55 0L38 9" fill="none"/></g>
+ <g transform="translate(1010 229)"><path d="M-77 9L-44-7 -12-5 4-26 25-26 44-8 76 4 56 16 -57 18Z"/><path d="M-27-2L4-18 19-16 40-4M-58 14L-41 6" fill="none"/></g>
+ <g transform="translate(200 452)"><path d="M-30-97H30L51-64 72-48 85-20 83 41 66 71 35 91 25 79H-25L-35 91 -66 71 -83 41 -85-20 -72-48 -51-64Z"/><path d="M-36-78H-9V-46H-36ZM9-78H36V-46H9ZM-62-25H-37V31H-62ZM37-25H62V31H37ZM-21 25H21V61H-21Z" fill="#152c3d"/><path d="M-16 30H16V41H-16ZM-31 63H-18V79H-31ZM18 63H31V79H18Z" fill="#5e91a7"/></g>
+ <g transform="translate(590 462)"><path d="M-103 13L-79-7 -34-7 -22-33 22-33 34-7 79-7 103 13 70 33 -70 33Z"/><path d="M-69 3H-18V23H-69ZM18 3H69V23H18Z" fill="#122b3a"/><path d="M-60 6H-26M26 6H60M-9-21H9" fill="none" stroke="#a2e7ed"/></g>
+ <g transform="translate(1010 461)"><path d="M-111 10L-89-14 -45-11 -24-22 18-22 30-9 37-42 70-42 81-14 111 4 97 27 -98 26Z"/><path d="M-87-8L-51-3 -50 11 -89 11ZM-26-12H31V9H-26ZM43-35H70V-24H43Z" fill="#122e3d"/></g>
+ </g>
+ <g stroke="#df9a9e" fill="#473149" stroke-width="2" stroke-linejoin="round"><g transform="translate(200 665)"><path d="M0-46L24-25 61-12 55 23 28 42 0 33 -28 42 -55 23 -61-12 -24-25Z"/><path d="M-12-19L11-19 20 0 0 13 -19 0Z" fill="#9d586f"/></g><g transform="translate(590 668)"><path d="M-60 12L-47-10 -23-5 -13-25 13-25 23-5 47-10 60 12 32 22 -32 22Z"/></g><g transform="translate(1010 666)"><path d="M-79 14L-57-12 -18-16 0-27 28-22 64-4 79 13 39 21 -55 22Z"/></g></g>
+ <g font-family="monospace" font-size="11" fill="#87b5c2"><text x="359" y="217">PROA ↑</text><text x="359" y="465">PROA ↑</text><text x="359" y="662">PROA ↑</text><text x="30" y="734">Arco à frente. Cargueiro: duas baias na proa, módulos no meio e ponte recuada. Volumes separados dos limites de colisão.</text></g>
+</svg>

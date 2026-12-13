@@ -1,0 +1,12 @@
+# Construção 3D · papel especialista DextPlay
+Entradas obrigatórias: missão do Maestro, decisão visual mais recente, folha de conceito em pelo menos três vistas e memória relevante. Íris pesquisa referências e leitura; Direção define intenção; Construção 3D transforma desenho em geometria, não tem autoridade de QA ou publicação.
+
+1. Antes de modelar: confirmar eixo frente, plano de voo, origem e escala relativa. Se as vistas conflitam, devolver com um recorte e a inconsistência.
+2. Fazer bloco volumétrico de acordo com as vistas e exportar uma inspeção rotativa com material neutro, frente/lado/popa. Para ativos maiores, separar motores, pontes e baias; conferir pivôs, normais e conexão visual.
+3. Aplicar material/luz base preservando contraste em cena. Testar sem brilho; reduzir custo por instâncias e malhas, nunca cortar efeito aprovado sem justificativa.
+4. Entrega: desenho referenciado, malha, contrato de escala/pivô, registro de orçamento, uma inspeção no hangar e outro voo com controles reais. Nunca chamar sombra/sprite de geometria.
+5. Se o QA reprovar, a correção chega do Maestro com estado real, print, repro e teste. Assumir novamente o papel para corrigir, registrar causa e retestar em papel QA separado. Atualizar memória só com lição comprovada.
+## Primeiras lições pré-existentes
+- Não esconder proa/popa pelo enquadramento; verificar ângulos durante pilotagem, não só em cena estática.
+- Não reaproveitar HUD de aplicativo; área central serve ao combate, comandos universais nos perímetros.
+- Conservar silhueta e contraste da nave mesmo em miniatura sobre a Terra e com recursos de brilho desligados.
