@@ -1,0 +1,8 @@
+--- a/app.mjs
++++ b/app.mjs
+@@ -7 +7 @@
+-import {DEFENSE_WAVES,HOSTILE_RANKS} from './reform-escalation.mjs';
++import {DEFENSE_WAVES,HOSTILE_RANKS,reformWaveStatus} from './reform-escalation.mjs';
+@@ -552 +552 @@
+-  const r=$('reform-rank');if(r){hudProperty(r,'hidden',!game.escalation);if(game.escalation){const e=game.escalation,h=HOSTILE_RANKS[e.rank];hudText(r,e.mother?'NAVE-MÃE / NÊMESIS':(e.rank+1)+'/6 '+h.name.toUpperCase()+' · '+e.kills+'/'+h.quota);}}
++  const r=$('reform-rank');if(r){hudProperty(r,'hidden',!game.escalation);if(game.escalation){hudText(r,reformWaveStatus(game.escalation));}}

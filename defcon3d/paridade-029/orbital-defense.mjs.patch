@@ -1,0 +1,13 @@
+--- a/orbital-defense.mjs
++++ b/orbital-defense.mjs
+@@ -213,0 +214,10 @@
++  // Defend means prioritizing a present threat to the station, not chasing a closer decoy.
++  if(commanded&&d.hp>0&&!strike&&!regroup){
++   let urgency=440;
++   for(const enemy of game.enemies){
++    if(enemy.dead||enemy.hp<=0||enemy.warning>0||dockTarget(game,enemy)!==d||wingTarget(game,enemy))continue;
++    const gap=Math.hypot(enemy.x-d.x,enemy.y-d.y);
++    if(gap<=77||gap>=urgency||Math.hypot(enemy.x-w.x,enemy.y-w.y)>((enemy.r||10)+400))continue;
++    urgency=gap;target=enemy;w.mission='Defesa da Base';
++   }
++  }

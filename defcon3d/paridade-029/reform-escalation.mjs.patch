@@ -1,0 +1,11 @@
+--- a/reform-escalation.mjs
++++ b/reform-escalation.mjs
+@@ -27,0 +28,8 @@
++
++export function reformWaveStatus(state){
++ if(!state)return '';
++ if(state.mother)return 'NAVE-MÃE / NÊMESIS';
++ const wave=DEFENSE_WAVES[state.wave],name=HOSTILE_RANKS[wave?.rank]?.name;
++ if(!wave||!name)return '';
++ return 'ONDA '+(state.wave+1)+'/'+DEFENSE_WAVES.length+' · '+name.toUpperCase()+' · '+Math.min(wave.quota,Math.max(0,state.kills||0))+'/'+wave.quota;
++}
