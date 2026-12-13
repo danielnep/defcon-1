@@ -301,7 +301,7 @@ export class Renderer{
   const earth=earthBackdropLayout(w,h);
   const {x:px,y:py,r}=earth;
   this.earthChannelSource=earth;
-  c.save();c.globalAlpha=menu?1:.82;
+  c.save();c.globalAlpha=menu?1:.68;
   if(this.earthAtlas)drawEarthAndMoon(c,null,px,py,r,this.effects?this.time:Math.floor(this.time*2)/2,null,this.earthAtlas,false);
   else {
    if(this.planet===null)this.planet=earthTexture(this.surface)||false;
@@ -800,6 +800,12 @@ export class Renderer{
   };
   const diver=activeEarthRaider(game);
   arrow(diver,diver?.earthTransit?'INTERCEPTE · TERRA':'INTRUSO EM DESCIDA','#9df7e7',true);
+  // Secondary labels yield to the station silhouette; the Earth-bound warning still has first priority.
+  const station=game.reform&&game.orbitalDock;
+  if(station&&station.hp>0){
+   const q=this.screen(this.pos(station.x,station.y)), size=(station.r||96)*capitalDockScale(station)*z;
+   if(q.x>0&&q.x<this.w&&q.y>0&&q.y<this.h)occupied.push({left:q.x-size,right:q.x+size,top:q.y-size*.98,bottom:q.y+size*.73});
+  }
   arrow(courier,'MENSAGEIRO','#ffe1a0',true);
   arrow(carrier,carrier?.relief?'2º VESPEIRO':carrier?.variant?.label||'NAVE-MÃE','#ffc5a4');
   arrow(boss,'NAVE-MÃE','#ffc5a4');

@@ -1,0 +1,8 @@
+# Lote · forma do cargueiro orbital e legibilidade em voo
+**Maestro:** feedback de Daniel: a base parecia uma peça sem forma reconhecível. Preservar posição física, lançamento das duas alas, Terra, portal, campanha e HUD aprovado. Não resolver apenas pintando o bloco anterior.
+
+**Renderização:** substituir a plataforma octogonal uniforme por uma silhueta longitudinal, duas baias na proa, módulos de carga elevados nas laterais, ponte mais alta, quilha, motores e popa recuada. Os detalhes pertencem às paredes da malha e somem quando a parede gira para trás. Limitar a intensidade da Terra no fundo para não competir com a nave. O compositor permanece Canvas com projeção de malha 3D; não mudou a engine.
+
+**QA:** em voo horizontal 800×360, uma volta usando entrada de toque deve mostrar proa, lateral iluminada e popa sem precisar mudar de modo. As duas alas continuam saindo pelas mesmas coordenadas. Reprovado na primeira inspeção do novo casco: a popa tocava o HUD superior. Correção: considerar a altura da ponte e preservar margem superior na escala da câmera, mantendo a nave centrada. Reteste da candidata e comparação de imagens no diretório de evidência.
+
+**Íris, leitura das capturas:** a combinação de brilho frio, sombras próprias e arquitetura reconhecível tem mais valor que aumentar ruído e partículas. A Base tem de ser lida como veículo cargueiro no primeiro olhar: proa e baias diferentes da popa e dos motores; a Terra não deve competir com o piloto. Observação concreta no primeiro reteste: o rótulo de um vespeiro cruzava a popa. Rótulos secundários agora cedem a área ocupada pela Base; o alerta crítico de interceptação da Terra continua com prioridade. Referências de Play Store e Android encadeadas no documento do HUD, sem copiar assets.

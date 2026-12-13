@@ -11,6 +11,7 @@ const intersects=(a,b)=>!!a&&!!b&&Math.min(a.x+a.width,b.x+b.width)>Math.max(a.x
  await p.goto('http://127.0.0.1:'+server.address().port+'/?layout=mobile&reforma=1');
  await p.locator('#settings').tap();await p.locator('#modal-close').tap();
  await p.evaluate(async()=>{const {Game}=await import('/engine.mjs'),u=Game.prototype.update;Game.prototype.update=function(...a){window.qaBase=this;return u.apply(this,a);};});
+ await p.locator('.command-prep summary').tap();await p.locator('#difficulty').selectOption('cadet');await p.locator('#survival-mode').selectOption('reserve');
  await p.locator('#start').tap();
  await p.waitForFunction(()=>window.qaBase?.flightAwaiting==='launch');
  const origin=await p.evaluate(async()=>{const g=window.qaBase,{dockLaunchPoint}=await import('/capital-mesh.mjs');return {spawn:dockLaunchPoint(g.orbitalDock),player:{x:g.player.x,y:g.player.y}};});
@@ -20,13 +21,13 @@ const intersects=(a,b)=>!!a&&!!b&&Math.min(a.x+a.width,b.x+b.width)>Math.max(a.x
  await p.waitForFunction(()=>document.querySelector('#mission-card-title')?.textContent==='Intruso confirmado');
  assert.match(await p.locator('#mission-card-copy').innerText(),/origem é desconhecida/i);
  const dev=await c.newCDPSession(p),shots=new Set(),began=Date.now();
- for(let i=0;i<135;i++){
+ for(let i=0;i<150;i++){
   const view=await p.evaluate(()=>{const g=window.qaBase,d=g.orbitalDock,p=g.player,x=p.x-d.x,y=p.y-d.y,r=Math.hypot(x,y)||1;
-   const yaw=Math.atan2(x,-y),toward=yaw+.70,tx=d.x+157*Math.sin(toward),ty=d.y-157*Math.cos(toward);
-   return {yaw,r,t:g.time,ends:g.state!=='playing',heading:Math.atan2(ty-p.y-p.vy*.19,tx-p.x-p.vx*.19),wings:d.wings.length};
+   const yaw=Math.atan2(x,-y),toward=yaw+.50,tx=d.x+138*Math.sin(toward),ty=d.y-138*Math.cos(toward);
+   return {yaw,r,t:g.time,ends:g.state!=='playing',heading:Math.atan2(ty-p.y-p.vy*.32,tx-p.x-p.vx*.32),wings:d.wings.length};
   });
-  const angle=[['frente',Math.abs(view.yaw)<.45],['lado',Math.abs(Math.abs(view.yaw)-Math.PI/2)<.42],['traseira',Math.abs(view.yaw)>2.65]].find(x=>x[1])?.[0];
-  if(angle&&view.r<245&&!shots.has(angle)){
+  const angle=[['frente',Math.abs(view.yaw)<.45],['lado',Math.abs(Math.abs(view.yaw)-Math.PI/2)<.61],['traseira',Math.abs(view.yaw)>2.65]].find(x=>x[1])?.[0];
+  if(angle&&view.r<290&&!shots.has(angle)){
    await p.screenshot({path:path.join(out,'base-orbital-'+angle+'.png')});
    shots.add(angle);console.log('ângulo',JSON.stringify({angle,...view}));
   }

@@ -1,0 +1,4 @@
+ângulo {"angle":"frente","yaw":9.044485280485922e-19,"r":108.60416666666666,"t":0.08333333333333333,"ends":false,"heading":-0.03377698768105519,"wings":0}
+ângulo {"angle":"lado","yaw":1.1537286220837681,"r":200.4655889005075,"t":3.4166666666666594,"ends":false,"heading":1.7161220607669443,"wings":0}
+ângulo {"angle":"traseira","yaw":2.779676548830216,"r":187.9706109158019,"t":4.699999999999989,"ends":false,"heading":-2.2265546261549214,"wings":0}
+{"origin":{"spawn":{"x":0,"y":45},"player":{"x":0,"y":45}},"alas":[{"assignment":"guard","x":-31,"y":45},{"assignment":"strike","x":31,"y":45}],"viewport":"800×360 toque emulado","errors":[]}

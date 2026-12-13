@@ -40,3 +40,19 @@ test('o enquadramento abre perto da base sem alterar o ponto de referência do p
  assert(z<1);assert(190*z+96*z<180);
  assert.equal(stationCameraZoom({x:0,y:900},d,800,360,1),1);
 });
+
+test('marcas das paredes diferenciam baías, dissipadores e trilhos sem flutuar no plano',()=>{
+ const d={x:0,y:0};
+ const view=(x,y)=>stationFaces(stationPose({x,y},d)).filter(f=>f.part==='armor');
+ const front=view(0,-180).find(f=>f.name==='front'),right=view(180,0).find(f=>f.name==='right'&&f.details.length>0),rear=view(0,180).find(f=>f.name==='rear'&&f.details.length>0);
+ assert.equal(front.details.filter(d=>d.kind==='lamp').length,2);
+ assert.equal(right.details.filter(d=>d.kind==='rail').length,6);
+ assert.equal(rear.details.filter(d=>d.kind==='cool').length,4);
+ assert(!view(0,-180).some(f=>f.name==='rear'));
+ for(const f of [front,right,rear])for(const {points} of f.details)assert(points.flat().every(Number.isFinite));
+});
+test('próximo da popa, o novo casco cabe abaixo da margem superior do HUD',()=>{
+ const p={x:0,y:210},d={x:0,y:0,r:96,hp:160},w=800,h=360,z=stationCameraZoom(p,d,w,h,1);
+ assert(z>.35&&z<.48);
+ assert((210+96*1.34)*z<=h*.5-30);
+});
