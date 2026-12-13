@@ -1,0 +1,22 @@
+--- a/flight-bay.css
++++ b/flight-bay.css
+@@ -43,8 +43,8 @@
+ #modal[data-kind=hangar] .hangar-inspection .fleet-tabs button svg{display:block;height:23px;max-width:100%}
+ #modal[data-kind=hangar] .hangar-inspection .fleet-tabs button span{font-size:10px}
+ #modal[data-kind=hangar] .ship-copy,#modal[data-kind=hangar] .ship-handling{margin:4px 0}
+-#modal[data-kind=hangar] .hangar-engineering summary{cursor:pointer;padding:8px;border-top:1px solid #587386;border-bottom:1px solid #587386;color:#d9edf2;font:700 .87rem system-ui}
+-#modal[data-kind=hangar] .hangar-engineering summary small{font:8px monospace;margin-left:6px;color:#a6c8d5}
++#modal[data-kind=hangar] .hangar-engineering .hangar-section-title{padding:8px;border-top:1px solid #587386;border-bottom:1px solid #587386;color:#d9edf2;font:700 .87rem system-ui}
++#modal[data-kind=hangar] .hangar-engineering .hangar-section-title small{font:8px monospace;margin-left:6px;color:#a6c8d5}
+ #modal[data-kind=hangar] .hangar-launchbar{border-radius:0;background:#08141eee}
+ #modal[data-kind=hangar] .hangar-launchbar .primary{border-radius:3px;color:#08141d;border-color:#b1e2ef;background:#afe0eb}
+ @media(max-height:440px) and (orientation:landscape){
+@@ -59,7 +59,7 @@
+  #modal[data-kind=hangar] .hangar-inspection .balance{grid-column:2;grid-row:2;margin:0}
+  #modal[data-kind=hangar] .hangar-inspection .fleet-view{grid-column:1;grid-row:1/7;height:clamp(118px,40vh,143px)}
+  #modal[data-kind=hangar] .hangar-inspection .setting-row{min-height:0;margin:1px 0;padding:1px}
+- #modal[data-kind=hangar] .hangar-inspection .ship-stats{display:none}
++ #modal[data-kind=hangar] .hangar-inspection .ship-stats{display:grid;margin:3px 0;gap:3px}.ship-stats span{font-size:8px}
+  #modal[data-kind=hangar] .hangar-inspection .ship-heading h3{font-size:1.12rem}
+  #modal[data-kind=hangar] .hangar-launchbar{padding:2px 0}
+  #modal[data-kind=hangar] .hangar-launchbar .primary{min-height:43px}
