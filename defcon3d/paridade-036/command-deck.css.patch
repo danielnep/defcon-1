@@ -1,0 +1,39 @@
+--- command-deck.css
++++ command-deck.css
+@@ -23,7 +23,7 @@
+ .command-brief{margin:8px 0;min-height:2.5em;font:500 .78rem/1.3 system-ui;color:#d2d9ed}
+ #menu.command-deck .command-play,#modal[data-kind="hangar"] .hangar-launchbar .primary{min-height:48px;width:100%;margin:0;display:flex;justify-content:space-between;align-items:center;border:1px solid #c9b6ff;border-radius:9px;background:linear-gradient(110deg,#b898ff,#9bbfff);color:#10122b;box-shadow:0 3px 19px #a293f93a;font-weight:900;letter-spacing:.1em}
+ .command-secondary{margin-top:7px;display:grid;grid-template-columns:1fr 1fr;gap:6px}.command-secondary button{min-height:43px;padding:5px 8px;border:1px solid #8994bf71;background:#141c36;color:#ecebff;border-radius:8px;font:700 .79rem system-ui;text-align:left}.command-secondary b{float:right}
+-.command-prep{margin-top:8px;color:#d4d8f2;font:.76rem system-ui}.command-prep summary{cursor:pointer;min-height:29px;padding:5px 0}.command-fields{display:grid;gap:6px;padding:4px 0}.command-fields label{display:flex;justify-content:space-between;align-items:center;gap:8px}.command-fields select{max-width:65%;min-height:31px;color:#eee9ff;background:#11172e}.command-fields small{display:block;margin-top:2px;color:#c2c9e0}
++.command-prep{margin-top:8px;color:#d4d8f2;font:.76rem system-ui}.command-fields{display:grid;gap:6px;padding:4px 0}.command-fields label{display:flex;justify-content:space-between;align-items:center;gap:8px}.command-fields select{max-width:65%;min-height:31px;color:#eee9ff;background:#11172e}.command-fields small{display:block;margin-top:2px;color:#c2c9e0}
+ .command-foot{color:#c2c8e2;border-top:1px solid #9f9bff3a;padding-top:9px}
+ #modal[data-kind="hangar"] .hangar-bridge{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:10px;border-bottom:1px solid #b7a6ff65;padding-bottom:10px}
+ .hangar-bridge p,.hangar-bridge>span{margin:0;color:#c5b2ff;font:700 9px/1.4 monospace;letter-spacing:.08em}.hangar-bridge h2{margin:4px 0 0;font-size:clamp(1.8rem,6vw,2.7rem)!important}
+@@ -63,3 +63,27 @@
+ @media (max-height:460px) and (orientation:landscape){
+  #hud[data-reform=yes] #mission-card:not([hidden]){top:92px;width:min(32vw,208px)}
+ }
++
++/* Preparo exposto no próprio menu; o combate e o motor não dependem deste layout. */
++#menu .command-prep{border-top:1px solid #a1e5ff53!important;margin-top:12px;padding-top:8px}
++.command-prep-label{font:750 10px/1.2 monospace;letter-spacing:.12em;color:#a9ddeb;margin:0 0 5px}
++#menu .command-fields{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:0;align-items:start}
++#menu .command-fields label{display:grid;gap:3px;align-items:start;min-width:0;color:#e1edf8;font:650 .72rem/1.2 system-ui}
++#menu .command-fields select{width:100%;max-width:none;min-height:44px;border:0;border-bottom:1px solid #83bddb;background:#10192d;color:#eff9ff;font:650 .75rem system-ui;border-radius:0;padding:4px}
++#menu .command-fields select:focus-visible{outline:2px solid #a1ffff;outline-offset:2px}
++#menu .command-fields .command-reserve-hint{grid-column:1/-1;margin:0;color:#c2d3eb}
++@media(orientation:landscape) and (max-height:440px){
++ #menu.command-deck h1{font-size:clamp(2.75rem,8vw,5rem)}
++ #menu .command-prep{margin-top:7px;padding-top:5px}
++ #menu .command-fields{grid-template-columns:1fr 1fr 1.17fr}
++}
++@media(orientation:portrait) and (max-width:460px){
++ #menu.command-deck h1{font-size:clamp(2.8rem,12vw,4.65rem)}
++ #menu .command-prep{margin-top:7px;padding-top:5px}
++}
++
++/* Um CTA em fluxo: não pode recobrir Hangar ou Como jogar em telas baixas. */
++html[data-layout="mobile"] #menu.command-deck{padding-bottom:max(10px,var(--safe-bottom));scroll-padding-bottom:0}
++html[data-layout="mobile"] #menu.command-deck #start{
++ position:relative;inset:auto;transform:none;width:100%;min-height:49px
++}
