@@ -5,7 +5,7 @@ const srv=http.createServer((req,res)=>{
  const u=new URL(req.url,'http://localhost').pathname,f=path.resolve(root,'.'+(u==='/'?'/index.html':u));
  if(!f.startsWith(root+'/')||!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end();
  res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream','Cache-Control':'no-store'});
- if(u==='/app.mjs')return res.end(fs.readFileSync(f,'utf8')+`\nwindow.qaBossPose=(bank,angle)=>{if(!game?.orbitalDock)return;game.spawnBoss();const b=game.boss;b.x=game.player.x+90;b.y=game.player.y-105;b.angle=angle;b.bank=bank;b.warning=0;game.state='paused';};`);
+ if(u==='/app.mjs')return res.end(fs.readFileSync(f,'utf8')+`\nwindow.qaBossPose=(bank,angle)=>{if(!game?.orbitalDock)return;if(!game.boss)game.spawnBoss();const b=game.boss;b.x=game.player.x+90;b.y=game.player.y-105;b.angle=angle;b.bank=bank;b.warning=0;game.state='paused';renderer.draw(game,0);}; window.qaStationPose=yaw=>{game.boss=null;game.state='paused';const dock=game.orbitalDock;dock.x=game.player.x+80;dock.y=game.player.y+78;renderer.flightView.yaw=yaw;renderer.draw(game,0);return dock.angle;};`);
  fs.createReadStream(f).pipe(res);
 });
 (async()=>{await new Promise(r=>srv.listen(0,'127.0.0.1',r));
@@ -46,9 +46,16 @@ const srv=http.createServer((req,res)=>{
   if(!process.env.QA_NO_FIXTURE){
    await p.evaluate(()=>qaBossPose(0,-Math.PI/2));await p.waitForTimeout(500);
    const b=await read();assert(b.boss&&b.boss.bank===0);
-   await p.screenshot({path:path.join(process.env.QA_DIR,'angulos-031-'+v.width+'-nemesis-neutra.png')});
+   const tall=await p.screenshot({path:path.join(process.env.QA_DIR,'angulos-031-'+v.width+'-nemesis-neutra.png')});
    await p.evaluate(()=>qaBossPose(-.20,-Math.PI/2));await p.waitForTimeout(500);
-   await p.screenshot({path:path.join(process.env.QA_DIR,'angulos-031-'+v.width+'-nemesis-curva.png')});
+   const banked=await p.screenshot({path:path.join(process.env.QA_DIR,'angulos-031-'+v.width+'-nemesis-curva.png')});
+   assert(!tall.equals(banked),'a manobra da Nêmesis tem que aparecer no quadro renderizado');
+   const a=await p.evaluate(()=>qaStationPose(0));
+   const front=await p.screenshot({path:path.join(process.env.QA_DIR,'angulos-031-'+v.width+'-base-frente.png')});
+   const b=await p.evaluate(()=>qaStationPose(Math.PI));
+   const rear=await p.screenshot({path:path.join(process.env.QA_DIR,'angulos-031-'+v.width+'-base-tras.png')});
+   assert.equal(a,b);assert(!front.equals(rear));
+
   }
   assert.deepEqual(err,[]);report.push({v,frames,neutral:after.view.bank,gpu,bossFixture:!process.env.QA_NO_FIXTURE,err});await c.close();
  }

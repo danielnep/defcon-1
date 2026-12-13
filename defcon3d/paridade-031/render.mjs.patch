@@ -2,23 +2,32 @@
 +++ b/render.mjs
 @@ -0,0 +1 @@
 +import {capitalVisualBank} from './flight-view.mjs';
-@@ -738 +739,2 @@
+@@ -729,3 +730,5 @@
+-    const x=clamp(q.x,75,this.w-75),y=clamp(q.y,100,this.h-98);
+-    c.save();c.fillStyle=active?'#b8eafe':'#ffd394';c.font='bold 9px monospace';c.textAlign='center';
+-    c.fillText(active?'BASE ORBITAL':'BASE AVARIADA',x,y);c.restore();
++    const point=this.screen(q),x=clamp(point.x,75,this.w-75),y=clamp(point.y,100,this.h-98),anchor=this.unproject(x,y);
++    const angle=this.flightView?.yaw||0,zoom=Math.max(.01,this.camera.zoom);
++    c.save();c.translate(anchor.x,anchor.y);c.rotate(-angle);c.scale(1/zoom,1/zoom);
++    c.fillStyle=active?'#b8eafe':'#ffd394';c.font='bold 9px monospace';c.textAlign='center';
++    c.fillText(active?'BASE ORBITAL':'BASE AVARIADA',0,0);c.restore();
+@@ -738 +741,2 @@
 -  drawEarthDispenser(c,{active,hit:d.hit>0,integrity:d.hp/d.maxHp,time:game.time,damaged:d.hp<d.maxHp,reduced,repair:d.repair,stationView:stationPose(player,d,game.time,reduced)});
 +  const compass=this.flightView?.yaw||0;c.rotate(-compass);
 +  drawEarthDispenser(c,{active,hit:d.hit>0,integrity:d.hp/d.maxHp,time:game.time,damaged:d.hp<d.maxHp,reduced,repair:d.repair,stationView:stationPose(player,d,game.time,reduced,compass)});
-@@ -741,3 +743,3 @@
+@@ -741,3 +745,3 @@
 -  c.save();c.fillStyle='#0e203d';c.fillRect(q.x-38,q.y+d.r+18,76,5);
 -  c.fillStyle=d.hp/d.maxHp<.45?'#ff9276':'#a1dcff';c.fillRect(q.x-38,q.y+d.r+18,76*d.hp/d.maxHp,4);
 -  c.fillStyle='#e8f3ff';c.font='bold 9px monospace';c.textAlign='center';c.fillText(active?'BASE ORBITAL':'LANÇAMENTO INTERROMPIDO',q.x,q.y+d.r+14);c.restore();
 +  c.save();c.translate(q.x,q.y);c.rotate(-compass);c.fillStyle='#0e203d';c.fillRect(-38,d.r+18,76,5);
 +  c.fillStyle=d.hp/d.maxHp<.45?'#ff9276':'#a1dcff';c.fillRect(-38,d.r+18,76*d.hp/d.maxHp,4);
 +  c.fillStyle='#e8f3ff';c.font='bold 9px monospace';c.textAlign='center';c.fillText(active?'BASE ORBITAL':'LANÇAMENTO INTERROMPIDO',0,d.r+14);c.restore();
-@@ -950 +952 @@
+@@ -950 +954 @@
 -  if(game.boss&&game.boss.hp>0){const b=game.boss,s=this.pos(b.x,b.y);if(this.visible(s,150)){this.glow(s.x,s.y,110,'enemy',.5);c.save();c.translate(s.x,s.y);c.rotate(b.angle);if(game.reform)drawReformHull(c,49,6,{tilt:.46,roll:this.effects?(b.bank||0):0,hit:b.hit,effects:this.effects});else this.ship(c,39,'boss',b.hit,b.variant?.geometry);c.restore();for(const side of [-1,1]){c.save();const mount=turretMount(b,side),point=this.pos(mount.x,mount.y);const ray=game.beams.find(beam=>beam.side===side);c.translate(point.x,point.y);c.rotate(ray?.angle??Math.atan2(p.y-mount.y,p.x-mount.x));this.ship(c,9,'gunner',b.hit);c.restore();}c.save();c.translate(s.x,s.y);c.lineWidth=.8;circle(c,0,0,54,null,'#ff725437');
 +  if(game.boss&&game.boss.hp>0){const b=game.boss,s=this.pos(b.x,b.y);if(this.visible(s,150)){this.glow(s.x,s.y,110,'enemy',.5);c.save();c.translate(s.x,s.y);c.rotate(b.angle);if(game.reform)drawReformHull(c,49,6,{tilt:.23,roll:capitalVisualBank(b.bank,!this.effects),hit:b.hit,effects:this.effects});else this.ship(c,39,'boss',b.hit,b.variant?.geometry);c.restore();for(const side of [-1,1]){c.save();const mount=turretMount(b,side),point=this.pos(mount.x,mount.y);const ray=game.beams.find(beam=>beam.side===side);c.translate(point.x,point.y);c.rotate(ray?.angle??Math.atan2(p.y-mount.y,p.x-mount.x));this.ship(c,9,'gunner',b.hit);c.restore();}c.save();c.translate(s.x,s.y);c.lineWidth=.8;circle(c,0,0,54,null,'#ff725437');
-@@ -954 +956 @@
+@@ -954 +958 @@
 -    c.save();const descent=passageDepth(p,this.earthGateView);c.scale(1-descent*.29,(1-Math.abs(p.turnRate)*.022)*(1-descent*.29));drawPilotReadability(c,14,game.ship?.kind||'player',this.camera.zoom,this.hullShape);if(game.reform){
 +    c.save();const descent=passageDepth(p,this.earthGateView);c.scale(1-descent*.29,(game.reform?1:1-Math.abs(p.turnRate)*.022)*(1-descent*.29));drawPilotReadability(c,14,game.ship?.kind||'player',this.camera.zoom,this.hullShape);if(game.reform){
-@@ -957 +959 @@
+@@ -957 +961 @@
 -      drawReformHull(c,size,0,{pilot:true,kind:game.ship?.kind,shape:this.hullShape,roll:bank,pitch,tilt:.62+Math.abs(bank)*.16,hit:p.invul>0?p.flash:0});c.restore();
 +      drawReformHull(c,size,0,{pilot:true,kind:game.ship?.kind,shape:this.hullShape,roll:bank,pitch,tilt:.23,hit:p.invul>0?p.flash:0});c.restore();
