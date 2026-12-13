@@ -35,3 +35,11 @@ export function interceptPassage(g,e,gate,x0,y0){
  g.emit('earthIntercept',{x:gate.x,y:gate.y});
  return true;
 }
+
+export function passageDepth(body,gate){
+ if(!gate||!body)return 0;
+ const dx=gate.x-body.x,dy=gate.y-body.y,d=Math.hypot(dx,dy);
+ if(d>=gate.approach)return 0;
+ const t=1-d/gate.approach;
+ return t*t*(3-2*t);
+}

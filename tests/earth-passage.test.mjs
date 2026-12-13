@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Game} from '../dist/engine.mjs';
-import {earthPassageGate,crossedThroat,advancePassageRaider,interceptPassage,selectPassageRaid} from '../dist/earth-passage.mjs';
+import {earthPassageGate,crossedThroat,advancePassageRaider,interceptPassage,selectPassageRaid,passageDepth} from '../dist/earth-passage.mjs';
 test('a garganta detecta cruzamento rápido, mas não uma passagem paralela fora dela',()=>{
  const p={x:0,y:0,r:23};
  assert(crossedThroat(p,-100,4,100,4));
@@ -22,4 +22,12 @@ test('um invasor por vez pode mergulhar; só explode quando entra na garganta',(
  assert(!selectPassageRaid(g,gate));
  for(let i=0;i<220&&!a.dead;i++){const x=a.x,y=a.y;advancePassageRaider(a,gate,1/60);interceptPassage(g,a,gate,x,y);}
  assert(a.dead);assert(!b.dead);
+});
+
+test('a aproximação representa descida contínua, sem trocar o mapa nem teleportar a nave',()=>{
+ const p={x:0,y:0,r:23,approach:85};
+ const near={x:0,y:10},far={x:0,y:60};
+ assert.equal(passageDepth({x:90,y:0},p),0);
+ assert(passageDepth(near,p)>passageDepth(far,p));
+ assert.deepEqual(near,{x:0,y:10});
 });
