@@ -1,0 +1,4 @@
+# Campanha WebGL 2 — reprovação e reteste
+- Browser Chromium 800×360, teclado comandado pela sessão de teste, sem injeção na simulação. Primeiro voo chegou à Nêmesis e perdeu as três proteções. A matemática reproduziu que disparo podia cortar o casco entre dois quadros sem contato e o grande chefe usava o mesmo raio de caça.
+- Corrigidos teste varrido, raio da Nêmesis e tempo de descida. Reteste da mecânica: seis níveis, Nêmesis vencida com 24 abates, 3 do piloto (incluindo Nêmesis) e 21 da ala, Terra 3/3, 84,56 segundos simulados, sem erros de página.
+- O teste validou o trajeto de campanha com ala contínua, não diversidade de estratégia. Guia, partículas dos eventos e indicação periférica foram testados à parte; a vitória completa neste registro corresponde ao build de correção de colisão, pré-passe de HUD/partículas. Não publicar como versão comercial final com base nesta prova.

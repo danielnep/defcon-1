@@ -4,6 +4,7 @@ import {combatState,stepCombat,RUPTURE,CORRIDOR} from './combate.mjs';
 import {flightState,stepFlight,cameraState,followCamera,cameraLens} from './voo-core.mjs';
 import {loadProfile,keepProfile,finishSortie} from './perfil.mjs';
 import {directorAudio} from './audio.mjs';
+import {makeCombatFeedback} from './feedback.mjs';
 const host=document.querySelector('#space'),status=document.querySelector('#status');
 const params=new URLSearchParams(location.search);
 const mission=params.get('missao')==='terra'||['campaign','infinite','duel'].includes(params.get('modo'));
@@ -22,6 +23,7 @@ const camera=new T.PerspectiveCamera(42,1,.10,2200);
 const profile=loadProfile(localStorage),audio=directorAudio();
 const pilot=(catalog[profile.ship]??vanguarda)(),station=cargueiro();station.rotation.y=Math.PI*.072;pilot.rotation.order='YXZ';
 scene.add(pilot,station);
+const feedback=makeCombatFeedback(scene);
 function portal(color,r,x,z){
  const g=new T.Group();g.position.set(x,.22,z);
  for(let i=0;i<4;i++){
@@ -118,6 +120,17 @@ document.getElementById('restart').onclick=()=>{
 };
 function paintMission(time){
  const e=combat.enemy,a=combat.ally;
+ const cap=document.querySelector('#capital-readout'),arrow=document.querySelector('#threat-edge');cap.hidden=e?.type!=='nemesis';
+ if(!cap.hidden)document.querySelector('#capital-health').value=e.hp/e.maxHp;
+ arrow.hidden=true;
+ if(e){
+  const n=new T.Vector3(e.x,.36-(e.depth||0)*2.75,e.z).project(camera);
+  if(n.z>0&&n.z<1&&(Math.abs(n.x)>.90||Math.abs(n.y)>.72)){
+   const x=Math.max(.09,Math.min(.91,(n.x+1)*.5)),y=Math.max(.20,Math.min(.77,(1-n.y)*.5));
+   arrow.hidden=false;arrow.style.left=x*100+'%';arrow.style.top=y*100+'%';
+   const axis=Math.abs(n.x)>Math.abs(n.y)?(n.x>0?'→':'←'):(n.y>0?'↑':'↓');arrow.textContent=axis+' '+e.name.toUpperCase();
+  }
+ }
  const selected=e?.type||'sonda';
  for(const [key,ship] of Object.entries(hostiles))ship.visible=!!e&&key===selected;
  const hostile=hostiles[selected];escort.visible=!!a;
@@ -163,7 +176,7 @@ renderer.setAnimationLoop((time)=>{
    input.brake=buttons.brake||keys.has('ArrowDown');
    input.throttle=buttons.boost||keys.has('ArrowUp')||(!mission&&keys.has('Space'))?1:drag?.turn!==undefined?.75:(mission?0:.28);
    stepFlight(data,input,dt,{reduced:reduced.matches,idleThrottle:mission?0:.28});
-   if(mission){stepCombat(combat,data,{fire:buttons.fire||keys.has('Space'),defense:buttons.defense||keys.has('KeyF')},dt);audio.play(combat.events,true);}
+   if(mission){stepCombat(combat,data,{fire:buttons.fire||keys.has('Space'),defense:buttons.defense||keys.has('KeyF')},dt);audio.play(combat.events,true);feedback.emit(combat,data,combat.events,reduced.matches);}
    else audio.play([],true);
    elapsed+=dt;if(elapsed>.18){status.textContent='IMPULSO '+Math.round(Math.hypot(data.vx,data.vz))+' U/S';elapsed=0;}
  }
@@ -171,6 +184,7 @@ renderer.setAnimationLoop((time)=>{
  cam=followCamera(follow,data,dt);camera.position.set(...cam.eye);camera.up.set(...cam.up);camera.lookAt(...cam.target);
  stars.position.set(data.x*.24,0,data.z*.24);
  if(mission){
+  if(!combat.paused)feedback.advance(dt,reduced.matches);
   const aimed=new T.Vector3(...cam.target),behind=aimed.clone().sub(camera.position).normalize().multiplyScalar(31);
   globe.position.copy(aimed.add(behind));globe.rotation.y=-1.43;
   paintMission(time);

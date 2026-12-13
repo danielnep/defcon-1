@@ -1,0 +1,23 @@
+stage {"stage":1,"age":0.5567000000000003,"kills":{"pilot":0,"defense":0},"hull":100,"protections":3,"outcome":null}
+stage {"stage":2,"age":4.934999999999999,"kills":{"pilot":2,"defense":0},"hull":100,"protections":3,"outcome":null}
+stage {"stage":3,"age":15.543199999999995,"kills":{"pilot":2,"defense":3},"hull":100,"protections":3,"outcome":null}
+stage {"stage":4,"age":29.182700000000125,"kills":{"pilot":2,"defense":7},"hull":100,"protections":3,"outcome":null}
+stage {"stage":5,"age":42.84560000000034,"kills":{"pilot":2,"defense":11},"hull":100,"protections":3,"outcome":null}
+stage {"stage":6,"age":59.514900000000694,"kills":{"pilot":2,"defense":16},"hull":100,"protections":3,"outcome":null}
+stage {"stage":"Nêmesis","age":76.08260000000107,"kills":{"pilot":2,"defense":21},"hull":100,"protections":3,"outcome":null}
+stage {"stage":"Nêmesis","age":104.3716000000012,"kills":{"pilot":2,"defense":21},"hull":46,"protections":0,"outcome":"breached"}
+{"type":"partida completa por comandos reais de teclado, sem injetar estado","viewport":"800x360","ticks":1193,"last":{"started":true,"player":{"x":0,"z":-5.5,"vx":0,"vz":0,"yaw":-1.6768500000001363,"roll":0.004569584680403553,"bankRate":0,"age":104.3716000000012},"stationYaw":0.22619467105846508,"camera":{"eye":[0,11.4,3.3000000000000007],"target":[0,0.22,-7.1],"up":[0,1,0]},"fov":42,"mission":true,"session":"campaign","ship":"vanguarda","combat":{"hull":46,"progress":{"mode":"campaign","rank":5,"kills":0,"total":23,"complete":false,"capitalPending":true},"age":104.3716000000012,"outcome":"breached","kills":{"pilot":2,"defense":21},"protections":0,"serial":26,"enemy":null,"paused":false},"triangles":7224,"webgl":"WebGL 2.0 (OpenGL ES 3.0 Chromium)"},"errors":[]}
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'breached'
+- 'protected'
+
+    at /tmp/defcon-reconstrucao3d.14hfPF/defcon3d/testes/campanha-browser.cjs:33:9 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'breached',
+  expected: 'protected',
+  operator: 'strictEqual',
+  diff: 'simple'
+}

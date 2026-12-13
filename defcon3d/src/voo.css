@@ -6,3 +6,4 @@
 #result h1{margin:0}#controls button{padding-inline:10px}#controls button:disabled{opacity:.52;cursor:not-allowed}
 #wave-status{position:fixed;left:max(16px,env(safe-area-inset-left));top:76px;color:#94c6d5;font:650 11px monospace;pointer-events:none}
 #mute{position:fixed;right:max(64px,calc(env(safe-area-inset-right) + 53px));top:max(8px,env(safe-area-inset-top));min-height:40px;padding:0 11px;font-size:15px}#mute[aria-pressed=true]{opacity:.52}#result-prizes{color:#a0eee3;font-weight:680}
+#capital-readout{position:fixed;pointer-events:none;top:max(6px,env(safe-area-inset-top));left:50%;width:min(31vw,210px);transform:translateX(-50%);font:700 10px monospace;text-align:center;color:#fed3c3}#capital-readout meter{display:block;width:100%;height:7px;accent-color:#f59385}#threat-edge{position:fixed;z-index:2;transform:translate(-50%,-50%);font:800 10px monospace;color:#f9c7a9;text-shadow:0 1px 3px #010308;pointer-events:none;white-space:nowrap}

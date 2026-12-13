@@ -3,6 +3,11 @@ export const RUPTURE=Object.freeze({x:0,z:-20});
 export const CORRIDOR=Object.freeze({x:1.5,z:-10.5});
 export const EARTH=Object.freeze({x:4.6,z:-4.5});
 const hypot=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+export function sweptCircle(x,z,nx,nz,c,radius){
+ const dx=nx-x,dz=nz-z,l=dx*dx+dz*dz;
+ const t=l===0?0:Math.min(1,Math.max(0,((c.x-x)*dx+(c.z-z)*dz)/l));
+ return (x+dx*t-c.x)**2+(z+dz*t-c.z)**2<=radius*radius;
+}
 export function combatState(mode="proof"){
  return {age:0,protections:3,outcome:null,points:0,kills:{pilot:0,defense:0},enemy:null,ally:null,shots:[],nextSpawn:2,serial:0,
   fireAt:0,readyDefense:true,notice:null,events:[],paused:false,mode,progress:createProgress(mode),hull:100,hostileShots:[]};
@@ -16,6 +21,7 @@ function pursue(w,target,speed,dt){
 }
 function finishInterception(g,source){
  const name=g.enemy?.name||'Sonda';
+ g.actionSpot={x:g.enemy.x,z:g.enemy.z};
  g.kills[source]++;g.points+=100;g.enemy=null;g.ally=null;g.readyDefense=true;
  const transition=creditThreat(g.progress);
  if(transition?.kind==='victory'){
@@ -58,8 +64,9 @@ export function stepCombat(g,p,actions={},dt=1/60){
   pursue(e,sight,t.ritmo,dt);
   if(hypot(e,CORRIDOR)<.17){e.phase='descending';e.phaseAt=g.age;message(g,'corridor',e.name+' entrou no corredor · intercepte!',2.5);}
  }else if(e){
-  e.depth=Math.min(1,(g.age-e.phaseAt)/3.2);
-  pursue(e,EARTH,2.24,dt);
+  const capital=e.type==='nemesis';
+  e.depth=Math.min(1,(g.age-e.phaseAt)/(capital?5.9:3.2));
+  pursue(e,EARTH,capital?1.30:2.24,dt);
  }
  if(e&&g.mode!=='proof'&&g.age>=e.nextAttack&&hypot(e,p)<24){
    const t=profileFor(g.progress),rank=g.progress.capitalPending?6:g.progress.rank, aim=Math.atan2(p.x-e.x,p.z-e.z);
@@ -79,13 +86,15 @@ export function stepCombat(g,p,actions={},dt=1/60){
    e.nextAttack=g.age+t.periodo;g.events.push('enemyFire');
  }
  for(const b of g.hostileShots){
-  b.x+=b.vx*dt;b.z+=b.vz*dt;b.ttl-=dt;if(hypot(b,p)<.65){b.ttl=0;g.hull=Math.max(0,g.hull-b.power);g.events.push('playerHit');}
+  const x=b.x,z=b.z;b.x+=b.vx*dt;b.z+=b.vz*dt;b.ttl-=dt;
+  if(sweptCircle(x,z,b.x,b.z,p,.65)){b.ttl=0;g.hull=Math.max(0,g.hull-b.power);g.events.push('playerHit');}
  }
  g.hostileShots=g.hostileShots.filter(b=>b.ttl>0).slice(-36);
  if(g.hull===0){g.outcome='lost';message(g,'playerHit','Casco comprometido · voo encerrado',4);return g;}
  for(const b of g.shots){
-  b.x+=b.vx*dt;b.z+=b.vz*dt;b.ttl-=dt;
-  if(g.enemy&&hypot(b,e)<.64){b.ttl=0;e.hp--;g.events.push('impact');if(e.hp<=0)finishInterception(g,'pilot');}
+  const x=b.x,z=b.z;b.x+=b.vx*dt;b.z+=b.vz*dt;b.ttl-=dt;
+  const radius=e?.type==='nemesis'?1.49:e?.type==='manta'||e?.type==='forja'?1.02:.68;
+  if(g.enemy&&sweptCircle(x,z,b.x,b.z,e,radius)){b.ttl=0;e.hp--;g.events.push('impact');if(e.hp<=0)finishInterception(g,'pilot');}
  }
  g.shots=g.shots.filter(b=>b.ttl>0).slice(-18);
  if(g.enemy&&g.ally){

@@ -17,3 +17,18 @@ test('a ala pode interceptar uma Sonda já em descida e recebe o crédito separa
  march(g,3.2,{defense:true});assert.equal(g.outcome,'protected');assert.equal(g.kills.defense,1);assert.equal(g.kills.pilot,0);assert.equal(g.protections,3);
 });
 test('pausa congela a ameaça e o tempo da decisão',()=>{const g=combatState();march(g,2.8);const b=structuredClone(g);g.paused=true;march(g,7);assert.deepEqual({...g,paused:false},b);});
+import {sweptCircle} from '../src/combate.mjs';
+test('rajada cruza o casco mesmo quando nenhum dos extremos cai dentro do alvo',()=>{
+ assert(sweptCircle(-2,0,2,0,{x:0,z:.30},.65));
+ assert(!sweptCircle(-2,0,2,0,{x:0,z:.80},.65));
+ assert(sweptCircle(-2,0,2,0,{x:0,z:1.20},1.49));
+});
+test('Nêmesis tem descida mais lenta; o jogador tem tempo de interceptar e a defesa não finaliza a nave-mãe',()=>{
+ const g=combatState('campaign');
+ g.progress.capitalPending=true;g.progress.rank=5;g.nextSpawn=100;
+ g.enemy={x:1.5,z:-10.5,type:'nemesis',name:'Nêmesis',phase:'descending',phaseAt:0,depth:0,hp:3,nextAttack:100};
+ g.ally={x:1.5,z:-10.5,yaw:0};stepCombat(g,p,{},1/60);
+ assert(g.enemy);assert.equal(g.enemy.hp,1);assert.equal(g.kills.defense,0);
+ march(g,3.4);assert(g.enemy&&g.protections===3);
+ march(g,3);assert.equal(g.protections,2);
+});
