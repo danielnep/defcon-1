@@ -1,0 +1,32 @@
+--- impact-visual.mjs
++++ impact-visual.mjs
+@@ -48,6 +48,12 @@
+  shield:{rgb:'#82ddff',hot:'#ecfcff',count:20,life:.28,reach:43},
+  hull:{rgb:'#ff956c',hot:'#fff1cf',count:28,life:.37,reach:61}
+ });
++// The two corners identify a metal contact without relying on a change in hue.
++export function metalContactMark(material,t,reduced=false){
++ if(material!=='metal'||!Number.isFinite(t)||t<0||t>=.78)return null;
++ const a=reduced?0:Math.min(1,t/.78),span=4.8+3.2*a,depth=2.7+1.6*a;
++ return {span,depth,alpha:(1-t/.78)*.78};
++}
+ const fract=n=>n-Math.floor(n);
+ export class ContactBursts{
+  constructor(){this.items=[];this.reset();}
+@@ -106,6 +112,16 @@
+      }
+     }
+    }
++   const mark=metalContactMark(e.material,t,reduced);
++   if(mark){
++    c.save();c.rotate(Math.atan2(e.ny,e.nx));c.lineJoin='miter';c.lineCap='butt';
++    c.strokeStyle=e.style.hot;c.globalAlpha=light*mark.alpha;c.lineWidth=1.1;
++    const {span:u,depth:v}=mark;c.beginPath();
++    c.moveTo(-v,-u);c.lineTo(v*.62,-u*.42);c.lineTo(v*1.5,0);
++    c.moveTo(v*1.5,0);c.lineTo(v*.62,u*.42);c.lineTo(-v,u);
++    c.moveTo(-v*1.15,-u*.40);c.lineTo(-v*1.65,0);c.lineTo(-v*1.15,u*.40);
++    c.stroke();c.restore();
++   }
+    if(e.material==='shield'||e.material==='mineral'||e.material==='shatter'){
+     c.save();c.rotate(Math.atan2(e.ny,e.nx));
+     c.globalAlpha=light*.75*power;c.lineWidth=e.material==='shield'?2.1:1.3;c.beginPath();
