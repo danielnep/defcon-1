@@ -67,7 +67,7 @@ export class Encounters {
   }
   for(const e of g.enemies.filter(e=>!e.dead)){
    e.speed*=1+.08*Math.min(5,this.rank);
-   if(!this.round&&stage===0){e.duelist=true;e.weapon='bolt';e.movement='pursuit';}
+   if(!g.reform&&!this.round&&stage===0){e.duelist=true;e.weapon='bolt';e.movement='pursuit';}
   }
  }
 }

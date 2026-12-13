@@ -86,3 +86,14 @@ test('a campanha não lança o chefe antigo por tempo nem deixa aliado finalizar
  g.damageBoss(g.boss.hp);
  assert.equal(g.state,'victory');
 });
+
+test('o diretor de encontros não sobrescreve arma ou movimento dos reforços da reforma',()=>{
+ for(const [i,r] of HOSTILE_RANKS.entries()){
+  const g=new Game({mode:'campaign',reform:true,random:()=>.41});
+  g.escalation.rank=i;g.encounters.update(g,0);
+  const e=g.enemies.find(n=>!n.dead);
+  assert.equal(e.reformRank,i);
+  assert.equal(e.weapon,r.weapon,r.name+' arma');
+  assert.equal(e.movement,r.motion,r.name+' movimento');
+ }
+});
