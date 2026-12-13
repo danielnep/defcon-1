@@ -1,0 +1,5 @@
+page.waitForFunction: Timeout 29000ms exceeded.
+    at /tmp/defcon-orbital-base.rTGAyu/tests/defcon-earth-base-browser.cjs:22:10 {
+  log: [],
+  name: 'TimeoutError'
+}
