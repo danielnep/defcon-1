@@ -15,3 +15,7 @@ test('a câmera translada e mantém base de direção e horizonte ao mudar rumo 
  for(let i=0;i<3;i++)assert(Math.abs(a.eye[i]-a.target[i]-b.eye[i]+b.target[i])<1e-10);
  assert.equal(cameraLens(800/360),42);assert(cameraLens(390/720)>42);assert(cameraLens(390/720)<=62);
 });
+test('o corte de combate não afasta a nave do corredor quando o jogador está lendo o alerta',()=>{
+ const s=flightState();for(let i=0;i<480;i++)stepFlight(s,{},1/60,{idleThrottle:0});
+ assert.equal(s.z,-5.5);assert.equal(s.x,0);
+});

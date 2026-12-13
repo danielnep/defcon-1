@@ -1,0 +1,4 @@
+# Primeiro corte jogável: Defesa de Terra
+- Navegador Chromium, WebGL 2, 800×360, toque emulado; sem mudar estado do jogo. Vitória pessoal segurando disparo e freio, vitória da ala ativada após entrada no corredor, primeira perda não letal e terceira derrota. Pausa conserva a posição e os tempos. Jogar de novo reinicia contagem.
+- Ruptura roxa marca entrada de Sonda; corredor ciano abre descida, com alvo visível e vivo. No primeiro passe, a nave saía acelerando sem comando justo na leitura do corredor. A prova visual foi reprovada apesar dos estados verdes. O corte de combate mantém piloto no lugar até o comando e preserva inércia depois.
+- Arte provisória, um tipo de ameaça e partida curta. Revisão técnica do corte, não aprovação final de arte, sons, campanha, modos e publicação. O DEFCON-1 público não foi modificado.
