@@ -1,0 +1,18 @@
+--- a/battle-readout.mjs
++++ b/battle-readout.mjs
+@@ -1,4 +1,4 @@
+-import {HOSTILE_RANKS} from './reform-escalation.mjs';
++import {HOSTILE_RANKS,DEFENSE_WAVES} from './reform-escalation.mjs';
+ import {wingAllocation} from './orbital-defense.mjs';
+ import {COMMAND_WAVES} from './intercept-mission.mjs';
+ import {SUPER_REWARDS} from './super-reward.mjs';
+@@ -14,7 +14,8 @@
+  if(g.escalation){
+   const e=g.escalation,rank=HOSTILE_RANKS[e.rank];
+   phase=e.mother?'NAVE-MÃE':rank.name.toUpperCase();
+-  wave=e.mother?'NÊMESIS':`${e.kills} / ${rank.quota}`;
++  const quota=DEFENSE_WAVES[e.wave]?.quota??rank.quota;
++  wave=e.mother?'NÊMESIS':`${Math.min(quota,Math.max(0,e.kills))} / ${quota}`;
+  }else if(g.contactMission){phase='RESGATE';wave=`${g.contactMission.sent} / ${g.contactMission.sorties.length}`;}
+  else if(stage===1){
+   if(!c||c.phase==='report'){phase='PERSEGUIÇÃO';wave='MENSAGEIRO';}
