@@ -1,0 +1,22 @@
+stage {"stage":1,"age":1.2684999999999997,"kills":{"pilot":0,"defense":0},"hull":100,"protections":3,"outcome":null}
+stage {"stage":2,"age":4.770099999999995,"kills":{"pilot":2,"defense":0},"hull":100,"protections":3,"outcome":null}
+stage {"stage":3,"age":16.55599999999999,"kills":{"pilot":5,"defense":0},"hull":98,"protections":3,"outcome":null}
+stage {"stage":4,"age":31.543100000000482,"kills":{"pilot":9,"defense":0},"hull":97,"protections":3,"outcome":null}
+stage {"stage":5,"age":51.94930000000105,"kills":{"pilot":13,"defense":0},"hull":76,"protections":3,"outcome":null}
+stage {"stage":6,"age":75.77490000000164,"kills":{"pilot":18,"defense":0},"hull":84,"protections":3,"outcome":null}
+stage {"stage":6,"age":100.57830000000199,"kills":{"pilot":20,"defense":0},"hull":0,"protections":2,"outcome":"lost"}
+{"type":"campanha dirigida por dois contatos emulados no Chromium, sem alterar estado","url":"http://127.0.0.1:41850/voo.html?modo=campaign","viewport":"800x360","ticks":1205,"last":{"started":true,"player":{"x":0,"z":-5.5,"vx":0,"vz":0,"yaw":-0.45729782608700364,"roll":0.004634431919370702,"bankRate":0,"age":100.57830000000199},"stationYaw":0.22619467105846508,"camera":{"eye":[0,12.2,12.5],"target":[0,0.22,-4],"up":[0,1,0]},"fov":42,"mission":true,"session":"campaign","ship":"vanguarda","combat":{"hull":0,"progress":{"mode":"campaign","rank":5,"kills":2,"total":20,"complete":false,"capitalPending":false},"age":100.57830000000199,"outcome":"lost","kills":{"pilot":20,"defense":0},"protections":2,"serial":22,"phase":"descending","enemy":{"x":2.339033408814639,"z":-8.813427830536938,"id":22,"type":"cerbero","name":"Cérbero","yaw":-2.658797058529577,"phase":"descending","phaseAt":99.72820000000199,"depth":0.26565624999999926,"hp":7,"maxHp":10,"nextAttack":101.15150000000196,"flank":-1},"paused":false},"triangles":8542,"drawCalls":28,"webgl":"WebGL 2.0 (OpenGL ES 3.0 Chromium)"},"errors":[]}
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'lost'
+- 'protected'
+
+    at /tmp/defcon-reconstrucao3d.14hfPF/defcon3d/testes/campanha-toque-browser.cjs:26:37 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'lost',
+  expected: 'protected',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
