@@ -1,0 +1,12 @@
+[
+ {"id":"vanguarda","nome":"Vanguarda","perfil":"Jatinho de referência · asa baixa e cabine longa","span":2.42,"length":2.42,"sweep":0.26,"tip":0.28,"body":0.29,"canopy":1.00,"tone":"pearl","accent":"guide"},
+ {"id":"andorinha","nome":"Andorinha","perfil":"Ponta de asa estreita e cauda fina","span":2.43,"length":2.40,"sweep":0.29,"tip":0.22,"body":0.27,"canopy":0.95,"tone":"pearl","accent":"guide"},
+ {"id":"pioneira","nome":"Pioneira","perfil":"Laterais mais largas e faixa frontal azul","span":2.39,"length":2.43,"sweep":0.22,"tip":0.31,"body":0.32,"canopy":1.04,"tone":"pearl","accent":"glass"},
+ {"id":"meridiano","nome":"Meridiano","perfil":"Asas de ponta reta e cabine recuada","span":2.41,"length":2.40,"sweep":0.17,"tip":0.36,"body":0.29,"canopy":0.90,"tone":"alloy","accent":"guide"},
+ {"id":"apogeu","nome":"Apogeu","perfil":"Cabine alongada e asas de bordo limpo","span":2.44,"length":2.42,"sweep":0.24,"tip":0.28,"body":0.28,"canopy":1.12,"tone":"pearl","accent":"guide"},
+ {"id":"nacar","nome":"Nácar","perfil":"Acabamento claro e nariz mais curto","span":2.39,"length":2.37,"sweep":0.21,"tip":0.31,"body":0.31,"canopy":1.02,"tone":"pearl","accent":"guide"},
+ {"id":"alvorada","nome":"Alvorada","perfil":"Faixa coral e estabilizador alto","span":2.42,"length":2.44,"sweep":0.25,"tip":0.28,"body":0.29,"canopy":1.05,"tone":"alloy","accent":"coral"},
+ {"id":"vetor","nome":"Vetor","perfil":"Asas recuadas e cabine facetada","span":2.44,"length":2.45,"sweep":0.34,"tip":0.26,"body":0.28,"canopy":0.97,"tone":"alloy","accent":"guide"},
+ {"id":"orbital","nome":"Orbital","perfil":"Traseira mais robusta e asas médias","span":2.41,"length":2.43,"sweep":0.23,"tip":0.32,"body":0.33,"canopy":0.98,"tone":"pearl","accent":"glass"},
+ {"id":"zefero","nome":"Zéfiro","perfil":"Cabine estreita e extremidades turquesa","span":2.40,"length":2.42,"sweep":0.28,"tip":0.25,"body":0.26,"canopy":1.05,"tone":"pearl","accent":"guide"}
+]

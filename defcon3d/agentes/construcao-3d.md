@@ -10,3 +10,8 @@ Entradas obrigatórias: missão do Maestro, decisão visual mais recente, folha 
 - Não esconder proa/popa pelo enquadramento; verificar ângulos durante pilotagem, não só em cena estática.
 - Não reaproveitar HUD de aplicativo; área central serve ao combate, comandos universais nos perímetros.
 - Conservar silhueta e contraste da nave mesmo em miniatura sobre a Terra e com recursos de brilho desligados.
+
+## Correção permanente: jatinhos e hangar
+- Em Vanguarda e família, quadro 1:1 descreve a proporção vista de cima (envergadura/comprimento entre 0,96 e 1,04), não a forma da carenagem. Fuselagem de jatinho e asa aeronáutica, cabine e propulsão de ônibus espacial. Não confundir com um cubo ou nave de duas pontas. Prancha 002 substitui a Vanguarda Arco da folha A; cargueiro e Sonda continuam como guias em separado.
+- Variação sem perder parentesco: a mesma família tem 10 silhuetas próximas; diferenças discretas de bordo de asa, canopy, pintura e estabilizador. Não inventar atributos de combate para diferenças somente visuais.
+- Hangar: nome, resumo e detalhes da seleção já aparecem. Proibido usar seta, sanfona ou revelação de detalhes que obrigue outro clique. Teste de aceite: selecione uma nave com um toque; os detalhes aparecem na mesma tela sem interação adicional.
