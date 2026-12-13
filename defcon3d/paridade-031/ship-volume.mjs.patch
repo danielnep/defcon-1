@@ -1,0 +1,5 @@
+--- a/ship-volume.mjs
++++ b/ship-volume.mjs
+@@ -12200 +12200 @@
+-	let l = (e, t, n) => Math.abs(e) < t * .5 ? 0 : Math.max(-n, Math.min(n, Math.round(e / t))), u = l(r, .087, 4), d = l(s, .09, 2), f = t > 60 ? 320 : 120, p = [
++	let l = (e, t, n) => Math.abs(e) < t * .5 ? 0 : Math.sign(e) * Math.min(n, Math.round(Math.abs(e) / t)), u = l(r, .087, 4), d = l(s, .09, 2), f = t > 60 ? 320 : 120, p = [

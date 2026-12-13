@@ -1,0 +1,15 @@
+--- a/flight-view.mjs
++++ b/flight-view.mjs
+@@ -9 +9,2 @@
+- const wantBank=reduced?0:clamp(-(p.turnRate||0)*.068,-.38,.38);
++ const rate=p.turnRate||0;
++ const wantBank=reduced||Math.abs(rate)<.07?0:clamp(-rate*.075,-.42,.42);
+@@ -11 +12,3 @@
+- return {yaw,bank:ease(prev?.bank??0,wantBank,dt,wantBank?18:13),pitch:ease(prev?.pitch??0,wantPitch,dt,wantPitch?19:11)};
++ const previous=prev?.bank??0,reverse=wantBank!==0&&previous*wantBank<0;
++ const bank=ease(previous,wantBank,dt,reverse?26:wantBank?20:16),pitch=ease(prev?.pitch??0,wantPitch,dt,wantPitch?19:14);
++ return {yaw,bank:wantBank===0&&Math.abs(bank)<.008?0:bank,pitch:wantPitch===0&&Math.abs(pitch)<.006?0:pitch};
+@@ -15,0 +19,3 @@
++
++// Large vessels stay level except during an actual signed turn.
++export const capitalVisualBank=(bank=0,reduced=false)=>reduced||Math.abs(bank)<.075?0:clamp(bank*.67,-.15,.15);
