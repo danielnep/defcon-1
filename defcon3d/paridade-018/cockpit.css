@@ -1,0 +1,30 @@
+/* Keep original cockpit features. Give each instrument its own lane. */
+html body .command-foot{pointer-events:none}
+html #hud #flight-telemetry{left:max(12px,env(safe-area-inset-left));display:grid!important;min-width:0!important;gap:4px!important;background:none!important;box-shadow:none!important;text-shadow:0 1px 4px #02060b;z-index:10}
+html #hud :is(#hull-field,#shield-field){display:grid!important;grid-template-columns:auto 1fr auto!important;gap:4px!important;align-items:center}
+html #hud .hp-track{height:8px!important;border:1px solid #678675;border-radius:0!important;background:#071705!important;box-shadow:none!important}
+html #hud #hp-bar{height:100%;background:linear-gradient(90deg,#a5f387,#45d89b)!important;border-radius:0!important}
+html #hud .shield-track{height:6px!important;border:1px solid #578caa;border-radius:12px!important;background:#061725!important;box-shadow:none!important}
+html #hud #shield-bar{height:100%;background:repeating-linear-gradient(110deg,#7de9fc 0 6px,#4395e6 6px 10px)!important;border-radius:12px!important}
+html #hud .capacitor-track{height:4px!important;border-radius:0!important;background:#352819!important}
+html #hud #capacitor-bar{background:#efbc59!important;border-radius:0!important}
+html #hud #orbital-minimap:not([hidden]){position:absolute!important;left:auto!important;right:max(9px,env(safe-area-inset-right))!important;top:calc(max(0px,var(--safe-top,0px)) + 57px)!important;bottom:auto!important;width:clamp(94px,16vw,152px)!important;max-width:none!important;background:#071220a8!important;border-radius:0!important;transform:none!important;z-index:8}
+html #hud #orbital-minimap #wing-map{width:100%!important;height:auto!important;aspect-ratio:352/190;min-height:0!important;max-height:none!important}
+html #hud #orbital-minimap .scope-key{display:none!important}
+html #hud :is(#mission-card,#operational-alert):not([hidden]){position:absolute!important;inset:auto!important;left:50%!important;top:clamp(94px,31vh,44vh)!important;transform:translateX(-50%)!important;width:min(49vw,358px)!important;max-width:none!important;min-width:0!important;margin:0!important;padding:8px 14px!important;z-index:9!important;pointer-events:none;text-align:center;color:#eaf9ff;background:linear-gradient(110deg,#13314ae4,#091727c2 62%,#263050a0)!important;border:0!important;border-left:2px solid #a3e4ed!important;border-radius:0!important;box-shadow:none!important}
+html #hud #operational-alert[data-tone=alert]:not([hidden]){border-left-color:#ffba91!important}
+#operational-alert strong,#operational-alert small{display:block}#operational-alert strong{font:800 clamp(11px,2.4vmin,16px)/1.22 system-ui;letter-spacing:.05em}#operational-alert small{font:600 clamp(9px,2.2vmin,12px)/1.2 system-ui;margin-top:3px;color:#d8eaf5}
+html #hud #mission-card-copy{display:block!important;overflow:visible!important;-webkit-line-clamp:unset!important}
+html #hud:has(#operational-alert:not([hidden])) :is(#mission-card,#rupture-alert){visibility:hidden!important}
+html[data-layout=mobile] #hud:not(.tactical-open) .capacitor-hud{display:grid!important;position:absolute;top:auto;bottom:calc(70px + var(--safe-bottom,0px));left:max(10px,env(safe-area-inset-left));right:auto;max-width:104px;background:#0917269c;border:0;padding:3px 4px;text-shadow:0 1px 3px #050710}
+html[data-layout=mobile] #hud:not(.tactical-open) .capacitor-hud>span{font-size:8px}
+@media(orientation:landscape) and (max-height:450px){html #hud :is(#mission-card,#operational-alert):not([hidden]){width:min(41vw,330px)!important;padding:6px 9px!important}}
+@media(orientation:portrait){html #hud :is(#mission-card,#operational-alert):not([hidden]){top:max(157px,33vh)!important;width:min(82vw,350px)!important}}
+#modal[data-kind=hangar] :is(.ship-tab,.fleet-tab,[data-ship]){background:transparent!important;border:0!important;border-bottom:1px solid #6591a4!important;border-radius:0!important;box-shadow:none!important}
+
+html #hud #hull-field[data-low=true] #hp-bar{background:linear-gradient(90deg,#ff716e,#ffa078)!important}
+html #hud #reform-rank:not([hidden]){top:calc(max(0px,var(--safe-top,0px)) + 12px)!important;left:50%!important;right:auto!important;background:none!important;border:0!important;box-shadow:none!important;text-shadow:0 1px 4px #000}
+html #hud[data-reform=yes] #mobile-wave-indicator:not([hidden]){display:none!important}
+html #hud[data-reform=yes].tactical-open :is(#flight-mission,#evolution-hud,#battle-readout):not([hidden]){display:revert!important}
+html #modal[data-kind=hangar] :is(.hangar-inspection,.hangar-engineering){background:none!important;border:0!important;border-top:1px solid #3d576c!important;border-radius:0!important;box-shadow:none!important}
+html #modal[data-kind=hangar] .fleet-view{border-radius:0!important;background:radial-gradient(ellipse at 50% 65%,#203b5691,transparent 71%)!important}
