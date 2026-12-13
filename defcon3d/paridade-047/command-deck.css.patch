@@ -1,0 +1,11 @@
+--- command-deck.css
++++ command-deck.css
+@@ -104,3 +104,8 @@
+  #modal[data-kind="result"] #modal-title{font-size:clamp(1.27rem,4.4vmin,1.85rem);margin:3px 0 4px;line-height:1.12}
+  #modal[data-kind="result"] .debrief-actions{margin:5px 0 7px}
+ }
++
++/* Vitrine: retorno à nave sem esconder a comparação ou sugerir compra. */
++#modal[data-kind="hangar"] .hangar-visual-status{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px 8px;margin:5px 0 2px;padding:2px 0;border-bottom:1px solid #91d6eb50}
++#modal[data-kind="hangar"] #hangar-trial-name{color:#e2f5f7;font:650 .76rem/1.2 system-ui}
++#modal[data-kind="hangar"] #compare-visuals{min-height:44px;margin:0;padding:3px 7px;border-radius:0;border:0;border-bottom:1px solid #91d6eb87;background:none;color:#a8e7ee;font:750 .67rem/1.2 system-ui}
