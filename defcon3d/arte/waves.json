@@ -1,0 +1,8 @@
+[
+ {"id":"sonda","nome":"Sonda","abates":2,"vida":3,"ritmo":3.45,"deriva":0,"periodo":1.8,"comportamento":"Reconhecimento","armamento":"Disparo de aviso","cor":"d99fea"},
+ {"id":"agulha","nome":"Agulha","abates":3,"vida":4,"ritmo":4.0,"deriva":0.48,"periodo":1.4,"comportamento":"Arranque lateral e retorno","armamento":"Rajada breve","cor":"ff9f8a"},
+ {"id":"manta","nome":"Manta","abates":4,"vida":5,"ritmo":4.3,"deriva":1.24,"periodo":2.2,"comportamento":"Arco amplo pela lateral","armamento":"Tiros em leque","cor":"a6b2ff"},
+ {"id":"ferrao","nome":"Ferrão","abates":4,"vida":6,"ritmo":4.6,"deriva":0.92,"periodo":1.5,"comportamento":"Ziguezague alternado","armamento":"Pulso intermitente","cor":"f4c577"},
+ {"id":"forja","nome":"Forja","abates":5,"vida":8,"ritmo":4.9,"deriva":0.66,"periodo":2.4,"comportamento":"Flanco e avanço forte","armamento":"Cargas pesadas","cor":"d8b2fb"},
+ {"id":"cerbero","nome":"Cérbero","abates":5,"vida":10,"ritmo":5.3,"deriva":1.48,"periodo":1.1,"comportamento":"Troca rápida de flancos","armamento":"Dupla rajada cruzada","cor":"ffb4a6"}
+]
