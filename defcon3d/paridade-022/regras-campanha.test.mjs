@@ -14,6 +14,7 @@ assert(g.escalation);
 g.escalation=e;g.spawnBoss();g.boss.warning=0;
 const hp=g.boss.hp;assert(g.boss.guard>0);g.damageBoss(g.boss.guard+10);assert.equal(g.boss.guard,0);assert.equal(g.boss.hp,hp);
 g.damageBoss(10);assert.equal(g.boss.hp,hp-10);
+const orbit=new Game({reform:true,mode:'campaign'});orbit.orbitalDock={x:50,y:130,hp:10};orbit.player.x=6000;orbit.player.y=5000;const spawn=orbit.hostileEntry(0,.5);assert.equal(spawn.arrival,'orbit');assert.equal(Math.round(Math.hypot(spawn.x-50,spawn.y-130)),505);
 const b=new Game({reform:true,mode:'campaign'});
 b.escalation.wave=7;b.escalation.rank=5;b.escalation.nextAt=0;b.orbitalDock={hp:0};assert.equal(b.advanceReform(),false);assert.equal(b.boss,null);
 const f=new Game({reform:true,mode:'flight'});f.flightAwaiting=null;

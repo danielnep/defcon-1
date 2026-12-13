@@ -90,3 +90,11 @@ edit('app.mjs',
  ("resume.count+'/'+HOSTILE_RANKS[resume.rank].quota","resume.count+'/'+(DEFENSE_WAVES[resume.wave]?.quota??HOSTILE_RANKS[resume.rank].quota)"),
  ("kills:game?.kills??0,hostiles:","kills:game?.kills??0,boostCharge:game?.player?.boostCharge,escalation:game?.escalation?{wave:game.escalation.wave,rank:game.escalation.rank,mother:game.escalation.mother,nextAt:game.escalation.nextAt}:null,boss:game?.boss?{x:game.boss.x,y:game.boss.y,hp:game.boss.hp,guard:game.boss.guard,warning:game.boss.warning,bank:game.boss.bank}:null,hostiles:"))
 
+edit('engine.mjs',
+ ("const margin=roll<.87?130:roll<.97?4:-72;\n    return", """if(this.escalation&&!this.escalation.mother&&this.orbitalDock?.hp>0){
+      const d=this.orbitalDock,radius=420+roll*170;
+      return {x:d.x+Math.cos(angle)*radius,y:d.y+Math.sin(angle)*radius,arrival:'orbit'};
+    }
+    const margin=roll<.87?130:roll<.97?4:-72;
+    return"""))
+
