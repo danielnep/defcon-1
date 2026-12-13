@@ -1,0 +1,44 @@
+--- audio.mjs
++++ audio.mjs
+@@ -1,7 +1,8 @@
+-// Original procedural score: no downloads, samples, accounts or external services.
++import {AdaptiveScore} from './adaptive-score.mjs';
++// Original local tracks share this graph with the procedural reserve and the unchanged SFX bus.
+ import {createPulse} from './pulse.mjs';
+ export class GameAudio{
+- constructor({enabled=()=>true,levels=()=>({music:1,effects:1})}={}){this.enabled=enabled;this.levels=levels;this.frontNext=0;this.frontBar=0;this.frontScene='';this.gainTargets=new WeakMap();this.ctx=null;this.next=0;this.step=0;this.last={};this.nodes=0;this.peakNodes=0;this.voices=new Set();this.run=null;this.scoreGame=null;this.wasPlaying=false;this.rewardPending=false;this.duckUntil=0;this.shotUntil=0;}
++ constructor({enabled=()=>true,levels=()=>({music:1,effects:1})}={}){this.enabled=enabled;this.levels=levels;this.frontNext=0;this.frontBar=0;this.frontScene='';this.gainTargets=new WeakMap();this.ctx=null;this.next=0;this.step=0;this.last={};this.nodes=0;this.peakNodes=0;this.voices=new Set();this.run=null;this.scoreGame=null;this.wasPlaying=false;this.rewardPending=false;this.duckUntil=0;this.shotUntil=0;this.adaptive=new AdaptiveScore();this.adaptiveCueAt=0;}
+  init(){try{if(!this.ctx){this.ctx=new(globalThis.AudioContext||globalThis.webkitAudioContext||globalThis.window?.AudioContext||globalThis.window?.webkitAudioContext)();const c=this.ctx;this.master=c.createGain();this.master.gain.value=.32;this.compressor=c.createDynamicsCompressor();this.compressor.threshold.value=-16;this.compressor.ratio.value=4;this.compressor.connect(c.destination);this.master.connect(this.compressor);this.scoreBus=c.createGain();this.scoreBus.gain.value=0;this.scoreBus.connect(this.master);this.frontBus=c.createGain();this.frontBus.gain.value=0;this.frontBus.connect(this.master);this.effectsBus=c.createGain();this.effectsBus.gain.value=1;this.effectsBus.connect(this.master);this.noise=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const values=this.noise.getChannelData(0);for(let i=0;i<values.length;i++)values[i]=Math.random()*2-1;}if(this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});}catch{this.ctx=null;}if(this.ctx&&this.enabled()&&!this.pulseShot){try{this.pulseShot=createPulse(this.ctx,this.effectsBus||this.master);}catch{/* Keep audio available; the shot path can retry. */}}}
+  track(source,nodes,end,output,gain){
+   const voice={source,nodes,output,gain,end:end+.03};
+@@ -174,9 +175,11 @@
+   this.mixGain(this.master,!enabled?0:playing?.32:.26,.12);
+   this.frontScore(!game&&enabled?scene:'');
+   if(this.run&&this.run!==game){
++   this.adaptive.stop(c,true);this.adaptiveWasActive=false;this.adaptiveCueAt=0;
+    this.retireBus(this.scoreBus);this.run=null;this.scoreGame=null;this.wasPlaying=false;
+   }
+   if(!playing||c.state!=='running'){
++   this.adaptive.stop(c,game?.state==='dead'||game?.state==='victory'||!game);this.adaptiveWasActive=false;
+    if(this.wasPlaying)this.retireBus(this.scoreBus);
+    if(this.run&&(game?.state==='dead'||game?.state==='victory')){this.retireBus(this.scoreBus);this.run=null;this.scoreGame=null;}
+    this.wasPlaying=false;this.rewardPending=false;this.next=c.currentTime;
+@@ -200,6 +203,18 @@
+   const shot=c.currentTime<this.shotUntil;
+   const scoreMix=campaign?(duck?.88:shot?1.24:1.47):(duck?.32:shot?.59:.76);
+   this.mixGain(this.scoreBus,scoreMix*level.music,duck?.03:shot?.025:.15);
++  const intense=!!(siege||game.interceptMission?.command?.phase==='capital'||game.boss?.hp>0);
++  if(campaign&&this.adaptive.update(c,this.scoreBus,game,intense)){
++   if(!this.adaptiveWasActive)this.retireBus(this.scoreBus);
++   this.adaptiveWasActive=true;
++   // Retain the existing reward motif, avoiding overlapping notes.
++   if(this.rewardPending&&c.currentTime>=this.adaptiveCueAt){
++    this.note(880,.45,'sine',.025,c.currentTime+.02,0,2110,.03,this.scoreBus);
++    this.rewardPending=false;this.adaptiveCueAt=c.currentTime+.52;
++   }
++   this.next=c.currentTime;return;
++  }
++  this.adaptiveWasActive=false;
+   const tone=(f,d,type,vol,t,cutoff=0,attack=.008)=>this.note(f,d,type,vol,t,0,cutoff,attack,this.scoreBus);
+   while(this.next<c.currentTime+.12){
+    const t=Math.max(this.next,c.currentTime),step=this.step++,slot=step%8,bar=Math.floor(step/8)%4;

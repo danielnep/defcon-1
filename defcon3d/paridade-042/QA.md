@@ -1,0 +1,4 @@
+# Trilha adaptativa, prévia 042
+Recupera AdaptiveScore da antiga prévia 10/12. Duas faixas são do acervo privado do jogo, não incorporadas a este repositório público. Aplique a uma cópia de radar-041 com `python aplicar.py DIRETORIO_RUNTIME DIRETORIO_MASTERS_AUTORIZADOS`, respeitando SHA-256. Em indisponibilidade, o sintetizador existente continua; o módulo está no manifesto, as Ogg opcionais não impedem cache principal. Nenhum runtime oficial foi atualizado.
+Teste local em Brave gráfico: grafo e saída RMS em paisagem e retrato; no clímax controlado a trilha regular cai enquanto a segunda sobe. Em casos separados: sem contexto de áudio antes da ação, pausa/retomada pelo controle real, mix zerado sem silenciar SFX, e fallback com 404. São testes instrumentais, não teste auditivo em aparelho físico nem autorização de identidade final.
+Referência para autoplay: https://developer.chrome.com/blog/autoplay
