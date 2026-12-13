@@ -20,7 +20,7 @@ const group=new T.Group();scene.add(group);
 let choice='vanguarda', view='orbita', radius=2.3, count=0, model;
 const axes={frente:new T.Vector3(.04,.33,-1),lado:new T.Vector3(1,.33,.015),popa:new T.Vector3(.04,.30,1),orbita:new T.Vector3(1,.66,-1)};
 function setView(v){
- view=v;ctl.autoRotate=v==='orbita'&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
+ view=v;ctl.autoRotate=false;
  ctl.autoRotateSpeed=.85;
  camera.position.copy(axes[v].clone().normalize().multiplyScalar(radius*3.1/Math.min(camera.aspect,1.0)));ctl.target.set(0,.18,0);ctl.update();
  for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===v));

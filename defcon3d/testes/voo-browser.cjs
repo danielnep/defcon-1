@@ -1,0 +1,25 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+(async()=>{const b=await chromium.launch({executablePath:process.env.QA_CHROMIUM,args:['--enable-unsafe-swiftshader']});try{
+ const c=await b.newContext({viewport:{width:800,height:360},hasTouch:true,isMobile:true});
+ const p=await c.newPage(),err=[];p.on('pageerror',e=>err.push(e.message));p.setDefaultTimeout(20000);
+ await p.goto('http://127.0.0.1:'+process.env.QA_PORT+'/voo.html');await p.waitForFunction(()=>window.defconVoo?.read().camera);
+ const d=await c.newCDPSession(p),read=()=>p.evaluate(()=>window.defconVoo.read());
+ const dir=process.env.QA_DIR;fs.mkdirSync(dir,{recursive:true});
+ const snap=async n=>await p.screenshot({path:path.join(dir,n+'.jpg'),type:'jpeg',quality:83});
+ const before=await read();assert.equal(before.player.roll,0);assert.match(before.webgl,/WebGL 2/);
+ await snap('1-antes-decolar');
+ await p.getByRole('button',{name:'Decolar'}).tap();await p.waitForFunction(()=>window.defconVoo.read().player.age>.20);
+ const ready=await read();
+ await d.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:260,y:205,id:1}]});
+ await d.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:334,y:205,id:1}]});
+ await p.waitForFunction(()=>window.defconVoo.read().player.roll>.16);
+ const turning=await read();assert(turning.player.yaw<-.2);assert.equal(turning.stationYaw,ready.stationYaw);
+ await snap('2-curva-inclinada');
+ await d.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ const release=await read();
+ await p.waitForFunction(()=>Math.abs(window.defconVoo.read().player.roll)<.014);
+ const after=await read();assert.equal(after.player.yaw,release.player.yaw);assert.equal(after.stationYaw,ready.stationYaw);assert.equal(after.fov,ready.fov);
+ assert.deepEqual(after.camera.up,[0,1,0]);assert.notDeepEqual(after.camera.eye,ready.camera.eye);
+ await snap('3-curva-solta');
+ assert.deepEqual(err,[]);console.log(JSON.stringify({viewport:'800x360',controls:'toque emulado no navegador',before,ready,turning,after,errors:err}));
+}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

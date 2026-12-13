@@ -13,3 +13,4 @@ body{background:radial-gradient(ellipse at 37% 39%,#132b42,#081320 62%,#07101a)}
 #viewport{inset:68px min(27vw,225px) 111px 0;min-height:140px}
 @media(orientation:portrait){#viewport{inset:155px 0 206px;min-height:200px}}
 @media(orientation:landscape) and (max-height:420px){#viewport{inset:49px min(27vw,225px) 111px 0}}
+#voar{position:fixed;right:14px;top:29px;font-size:10px;color:#b2d5e7}
