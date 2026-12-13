@@ -1,0 +1,13 @@
+import {pathToFileURL} from 'node:url';
+import assert from 'node:assert/strict';
+const {activeNotice,paintActiveNotice}=await import(pathToFileURL(process.env.DEFCON_RUNTIME+'/live-notice.mjs'));
+const newstate=guard=>({state:'playing',mode:'campaign',escalation:{mother:true},orbitalDock:{hp:160,maxHp:160},boss:{hp:170,guard},enemies:[]});
+const g=newstate(370);const el={dataset:{},firstElementChild:{},lastElementChild:{}};
+paintActiveNotice(el,g);assert.match(el.lastElementChild.textContent,/Escudo ativo/);
+g.boss.guard=0;paintActiveNotice(el,g);assert.match(el.lastElementChild.textContent,/Casco exposto/);
+const exposed=el.dataset.notice;g.boss.guard=208;paintActiveNotice(el,g);assert.notEqual(el.dataset.notice,exposed);assert.match(el.lastElementChild.textContent,/Escudo ativo/);
+g.orbitalDock.hp=71;assert.match(activeNotice(g).copy,/Base em risco/);
+g.enemies.push({id:6,hp:40,warning:0,earthTransit:true});assert.equal(activeNotice(g).id,'descent:6');
+g.flightAwaiting='impact';assert.equal(activeNotice(g).id,'impact-descent:6');
+g.enemies=[];g.flightAwaiting=null;g.escalation={wave:7,nextAt:5,mother:false};g.boss=null;assert.match(activeNotice(g).title,/NAVE-MÃE EM APROXIMAÇÃO/);
+console.log('Estados persistentes: ativo → casco → reserva; Base, Terra, impacto e chegada preservados.');

@@ -1,0 +1,17 @@
+--- a/live-notice.mjs
++++ b/live-notice.mjs
+@@ -19,8 +19,12 @@
+   return {id:'next:'+s.wave+(defend?':base':''),tone:'alert',title:final?'NAVE-MÃE EM APROXIMAÇÃO':'INIMIGO CHAMOU REFORÇOS',
+     copy:defend?'Base em risco. Defenda o marcador aliado no radar.':final?'A frota confirmou a perda dos caças. Prepare-se para a Nêmesis.':'Uma formação mais forte está a caminho.'};
+  }
+- if(s?.mother&&g.boss?.hp>0)return {id:defend?'boss:base':'boss',tone:'alert',title:'NÊMESIS NA ÁREA',
+-   copy:defend?'Base em risco. Defenda o marcador aliado no radar.':'A nave-mãe ainda está em combate.'};
++ if(s?.mother&&g.boss?.hp>0){
++  const guarded=g.boss.guard>0;
++  const phase=guarded?'Escudo ativo.':'Casco exposto.';
++  return {id:'boss:'+(guarded?'shield':'hull')+(defend?':base':''),tone:'alert',title:'NÊMESIS NA ÁREA',
++   copy:phase+' '+(defend?'Base em risco: siga o radar.':guarded?'Abra uma brecha.':'Aproveite a abertura.')};
++ }
+  const defender=stationThreat(g);
+  if(defender)return {id:'dock-attacker',tone:'alert',title:'INIMIGO MIRA A BASE',copy:'Intercepte o hostil destacado no radar.'};
+  if(defend)return {id:'dock-critical',tone:'alert',title:'BASE ORBITAL EM RISCO',copy:'Defenda a Base. Siga o marcador aliado no radar.'};
