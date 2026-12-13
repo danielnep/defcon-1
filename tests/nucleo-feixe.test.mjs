@@ -37,10 +37,11 @@ test('outros feixes preservam rastreamento legado',()=>{
  assert.ok(beam.angle>0);
 });
 
-test('só a Nêmesis do Núcleo anuncia a janela de esquiva',()=>{
- for(const [options,expected] of [[{stage:4,campaignObjectives:true},.4],[{mode:'endless'},undefined]]){
+test('Nêmesis final oferece janela de esquiva no Núcleo clássico e na campanha da reforma',()=>{
+ for(const [options,expected] of [[{stage:4,campaignObjectives:true},.4],[{reform:true},.4],[{mode:'endless'},undefined]]){
   const game=new Game(options);
-  if(!game.boss)game.spawnBoss(false);
+  if(game.escalation)game.escalation.mother=true;
+  if(!game.boss)game.spawnBoss(!!game.escalation);
   Object.assign(game.boss,{x:game.player.x+180,y:game.player.y,warning:0,laser:0});
   game.update(1/60);
   assert.equal(game.beams.length,1);
