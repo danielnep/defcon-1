@@ -1,0 +1,3 @@
+{"mode":"duel","hostis":1,"reforma":true,"passagem":false}
+{"mode":"endless","hostis":1,"reforma":true,"passagem":false}
+{"mode":"flight","hostis":0,"reforma":true,"passagem":false}
