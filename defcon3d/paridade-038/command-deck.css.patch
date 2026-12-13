@@ -1,0 +1,17 @@
+--- command-deck.css
++++ command-deck.css
+@@ -93,3 +93,14 @@
+ #modal[data-kind="settings"] #toggle-control{min-height:44px;padding-inline:11px}
+ #modal[data-kind="settings"] #toggle-control:focus-visible{outline:2px solid #a1ffff;outline-offset:2px}
+ #modal[data-kind="settings"] #pilot-controls-guide{margin:2px 0 4px;font:500 .8rem/1.35 system-ui;color:#d9e9f7}
++
++#modal[data-kind="result"] .debrief-actions{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,.9fr) minmax(0,.75fr);gap:6px;margin:9px 0 10px}
++#modal[data-kind="result"] .debrief-actions button{min-height:46px;min-width:0;margin:0;padding:4px 6px;justify-content:center;text-align:center;font:750 clamp(.62rem,2.2vmin,.9rem)/1.16 system-ui}
++#modal[data-kind="result"] .debrief-actions button span[aria-hidden="true"]{display:none}
++#modal[data-kind="result"] .debrief-actions #retry span+span{display:none}
++#modal[data-kind="result"] .debrief-telemetry h3,#modal[data-kind="result"] .debrief-awards h3{margin:9px 0 5px;color:#b9eaff;font:750 .78rem system-ui;letter-spacing:.04em}
++#modal[data-kind="result"] .debrief-telemetry .stat{border:0;border-bottom:1px solid #8dcbea55;border-radius:0;background:none;box-shadow:none}
++@media(orientation:landscape) and (max-height:440px){
++ #modal[data-kind="result"] #modal-title{font-size:clamp(1.27rem,4.4vmin,1.85rem);margin:3px 0 4px;line-height:1.12}
++ #modal[data-kind="result"] .debrief-actions{margin:5px 0 7px}
++}
