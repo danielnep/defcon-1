@@ -18,6 +18,11 @@ const build=(outline,height)=>({
  brow:[.26,-.06,height*1.58],spine:[-.43,.06,height]
 });
 const hulls=[...ART.map((x,i)=>build(x,.18+i*.018)),build(capitalOutline,.33)];
+const pilotArcs={
+ arco:build([[.29,0],[.82,.16],[1.04,.44],[.68,.67],[.05,.71],[-.55,.54],[-.86,.30],[-.91,.14],[-.91,-.14],[-.86,-.30],[-.55,-.54],[.05,-.71],[.68,-.67],[1.04,-.44],[.82,-.16]],.26),
+ delta:build([[.93,.15],[.66,.33],[.25,.59],[-.32,.66],[-.87,.48],[-.98,.22],[-.90,0],[-.98,-.22],[-.87,-.48],[-.32,-.66],[.25,-.59],[.66,-.33],[.93,-.15]],.255)
+};
+export const pilotHullMesh=(shape='arco')=>shape==='delta'?pilotArcs.delta:pilotArcs.arco;
 export function hullMesh(rank){return hulls[rank]??hulls[0];}
 export function projectHullPoint([x,y,z=0],tilt,bank){
  const cb=Math.cos(bank),sb=Math.sin(bank),ct=Math.cos(tilt),st=Math.sin(tilt);
@@ -30,9 +35,9 @@ const paint=(c,pts,fill,stroke)=>{
  pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
  c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.stroke();}
 };
-export function drawReformHull(c,size,rank=0,{ally=false,pilot=false,kind='player',roll=0,hit=0,tilt=.48,effects=false}={}){
+export function drawReformHull(c,size,rank=0,{ally=false,pilot=false,kind='player',shape='arco',roll=0,hit=0,tilt=.48,effects=false}={}){
  if(ally||pilot)rank=family[kind]??0;
- const mesh=hullMesh(rank),{outline,deck,base,brow,spine}=mesh;
+ const mesh=(pilot||ally)&&kind==='player'?pilotHullMesh(shape):hullMesh(rank),{outline,deck,base,brow,spine}=mesh;
  const [shadow,rim,light]=ally?colors.ally:pilot?colors.pilot:rank===6?colors.capital:palettes[rank]??palettes[0];
  const map=v=>{const [x,y,z]=projectHullPoint(v,tilt,Math.max(-.8,Math.min(.8,roll)));return [x*size,y*size,z];};
  const d=deck.map(map),b=base.map(map),a=map(brow),z=map(spine);

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {hullMesh,projectHullPoint,drawReformHull} from '../dist/reform-fleet-art.mjs';
+import {hullMesh,pilotHullMesh,projectHullPoint,drawReformHull} from '../dist/reform-fleet-art.mjs';
 test('cada casco tem laterais profundas e a nave-mãe tem contorno próprio',()=>{
  const meshes=Array.from({length:7},(_,i)=>hullMesh(i));
  assert.equal(new Set(meshes.map(m=>JSON.stringify(m.outline))).size,7);
@@ -17,4 +17,11 @@ test('sem efeitos, o relevo ainda é desenhado sem brilho; cor/traço regressam 
  assert.equal(commands[0][0],'save');assert.equal(commands.at(-1)[0],'restore');
  assert(commands.filter(e=>e[0]==='fill').length>20);
  assert(!commands.some(x=>x[0]==='shadowBlur'));
+});
+
+test('Vanguarda conserva arco com dois braços e alternativa Delta',()=>{
+ const arc=pilotHullMesh('arco'),delta=pilotHullMesh('delta');
+ assert.notDeepEqual(arc.outline,delta.outline);
+ assert.equal(arc.outline.filter(p=>p[0]===1.04).length,2);
+ assert(arc.outline.find(p=>p[1]===0&&p[0]>0)[0]<.4);
 });
