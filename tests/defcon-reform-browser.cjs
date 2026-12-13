@@ -25,6 +25,11 @@ for(const [w,h,mobile] of [[360,640,true],[1280,720,false]]){
  await p.evaluate(()=>{const g=window.qaGame;g.player.invul=60;for(let i=0;i<6;i++){const x=g.spawnEnemy('scout',g.player.x+180,g.player.y-140);g.killEnemy(x);}});
  await p.waitForFunction(()=>document.querySelector('#mission-card-title')?.textContent==='Eles perceberam nossa defesa');
  assert.equal(await p.evaluate(()=>window.qaGame.escalation.rank),0);
+ const radio=await p.locator('#mission-card').boundingBox(),rankBox=await p.locator('#reform-rank').boundingBox(),radar=await p.locator('#orbital-minimap').boundingBox();
+ assert(radio&&rankBox,'rádio e nível visíveis');
+ const overlap=(a,b)=>a&&b&&a.x<b.x+b.width&&b.x<a.x+a.width&&a.y<b.y+b.height&&b.y<a.y+a.height;
+ assert(!overlap(radio,rankBox)&&!overlap(radio,radar),'rádio não pode encobrir nível ou radar');
+ assert.equal(await p.locator('#flight-mission').isVisible(),false,'o objetivo clássico não pode contradizer a onda atual');
  await p.screenshot({path:screen('reforma-alerta-'+w+'.png'),timeout:9000});
  await p.waitForFunction(()=>window.qaGame.escalation.rank===1,{},{timeout:16000});
  await p.waitForFunction(()=>document.querySelector('#reform-rank')?.textContent.includes('AGULHA'));
