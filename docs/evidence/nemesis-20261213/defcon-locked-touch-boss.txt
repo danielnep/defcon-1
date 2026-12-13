@@ -1,0 +1,10 @@
+checkpoint {"active":"playing","kills":66,"t":0.18333333333333332,"hp":78,"shield":100,"bossHp":4000,"rank":5,"mother":true,"dodge":null,"range":null,"dash":true,"pulse":true,"aim":null}
+esquiva {"t":7.849999999999977,"bossHp":3835,"shield":100}
+esquiva {"t":22.833333333333318,"bossHp":3530,"shield":100}
+checkpoint {"active":"playing","kills":67,"t":33.88333333333269,"hp":78,"shield":52,"bossHp":3015,"rank":5,"mother":true,"dodge":null,"range":249.16075243463507,"dash":true,"pulse":false,"aim":1.7724350103707949}
+esquiva {"t":35.69999999999926,"bossHp":3005,"shield":52}
+esquiva {"t":50.76666666666507,"bossHp":1700,"shield":81.89999999999932}
+esquiva {"t":59.48333333333124,"bossHp":1367,"shield":81.41666666666495}
+checkpoint {"active":"playing","kills":67,"t":67.01666666666415,"hp":78,"shield":70,"bossHp":516,"rank":5,"mother":true,"dodge":null,"range":346.38915483896375,"dash":true,"pulse":true,"aim":-1.9155407332886185}
+esquiva {"t":70.59999999999728,"bossHp":294,"shield":70.46666666666664}
+{"screen":"390x720 toque simulado","partida":"fixture de checkpoint anterior à Nêmesis","before":{"time":0.16666666666666666,"angle":-1.5707963267948966,"speed":64.16666666666666,"x":3.6016522183257236e-16,"y":-5.881944444444445,"kills":66,"state":"playing","hp":78,"shield":100},"last":{"active":"victory","kills":68,"t":73.71666666666377,"hp":78,"shield":92.28333333333207,"bossHp":0,"rank":5,"mother":true,"dodge":null,"range":1359.1879380376097,"dash":true,"pulse":true,"aim":-1.1814818141282855},"after":{"time":73.71666666666377,"angle":-0.5521383073124434,"speed":270.3260423232366,"x":2948.650513888801,"y":5545.744212015449,"kills":68,"state":"victory","hp":78,"shield":92.28333333333207},"input":"toque CDP; nenhuma alteração na partida ou dano injetado","errors":[]}

@@ -1,0 +1,13 @@
+✔ Núcleo acompanha durante o aviso e fixa o rumo antes do tiro (1.952549ms)
+✔ feixe fixado ainda causa o dano normal se o jogador ficar na faixa (0.322712ms)
+✔ outros feixes preservam rastreamento legado (0.218951ms)
+✔ Nêmesis final oferece janela de esquiva no Núcleo clássico e na campanha da reforma (13.645292ms)
+✔ a transição para esquiva avisa uma vez mesmo com dois feixes (1.150836ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 128.412675

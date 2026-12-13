@@ -58,6 +58,11 @@ for(const [w,h,mobile] of [[360,640,true],[1280,720,false]]){
     assert.equal(await p.evaluate(()=>window.qaGame.boss),null);
     await p.waitForFunction(()=>window.qaGame.escalation.mother&&window.qaGame.boss?.final,{},{timeout:20000});
     await p.screenshot({path:screen('reforma-nemesis-'+w+'.png'),timeout:9000});
+    await p.evaluate(()=>{window.qaNextTick=g=>{Object.assign(g.boss,{x:g.player.x+310,y:g.player.y,warning:0,laser:0});};});
+    await p.waitForFunction(()=>window.qaGame.beams.some(b=>b.side!=null&&b.locked&&b.warning>0));
+    const windowSeconds=await p.evaluate(()=>window.qaGame.beams.find(b=>b.side!=null&&b.locked&&b.warning>0)?.lockWindow);
+    assert.equal(windowSeconds,.4);
+    await p.screenshot({path:screen('reforma-esquiva-'+w+'.png'),timeout:9000});
     await p.evaluate(()=>{window.qaNextTick=g=>{g.boss.warning=0;g.damageBoss(g.boss.hp);};});
     await p.waitForFunction(()=>document.querySelector('#modal-title')?.textContent.includes('Nêmesis abatida'));
     assert.match(await p.locator('#modal-content').innerText(),/Bastião de Ruptura/);

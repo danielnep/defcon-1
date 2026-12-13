@@ -1,0 +1,36 @@
+✔ Núcleo acompanha durante o aviso e fixa o rumo antes do tiro (1.161775ms)
+✔ feixe fixado ainda causa o dano normal se o jogador ficar na faixa (0.181491ms)
+✔ outros feixes preservam rastreamento legado (0.142811ms)
+✖ Nêmesis final oferece janela de esquiva no Núcleo clássico e na campanha da reforma (8.82242ms)
+✔ a transição para esquiva avisa uma vez mesmo com dois feixes (0.786564ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 105.458923
+
+✖ failing tests:
+
+test at tests/nucleo-feixe.test.mjs:40:1
+✖ Nêmesis final oferece janela de esquiva no Núcleo clássico e na campanha da reforma (8.82242ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  undefined !== 0.4
+
+      at TestContext.<anonymous> (file:///tmp/defcon-reform.qWFhRG/tests/nucleo-feixe.test.mjs:48:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 0.4,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
