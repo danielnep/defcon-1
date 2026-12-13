@@ -12,3 +12,13 @@ test('prêmios e pontuação creditam uma vez por partida encerrada',()=>{
  assert.equal(finishSortie(p,g),null);assert.equal(p.intercepted,1);assert.equal(p.best,100);assert.equal(p.sorties,1);
  assert.equal(finishSortie(p,{mode:'campaign',outcome:null}),null);
 });
+import {readCampaign,saveCampaign,applyCheckpoint,checkpointKey} from '../src/checkpoint.mjs';
+import {combatState} from '../src/combate.mjs';
+test('checkpoint de campanha recupera a onda, casco e créditos sem tocar na versão anterior',()=>{
+ const s=memory(),g=combatState('campaign');s.setItem('defcon1-reform-campaign-v1','inalterado');
+ g.progress.rank=2;g.protections=2;g.hull=74;g.kills.pilot=3;g.kills.defense=2;g.events=['wave'];
+ assert(saveCampaign(s,g));const fresh=combatState('campaign');assert(applyCheckpoint(fresh,readCampaign(s)));
+ assert.equal(fresh.progress.rank,2);assert.equal(fresh.hull,74);assert.equal(fresh.points,500);assert.equal(fresh.protections,2);
+ assert.equal(s.getItem('defcon1-reform-campaign-v1'),'inalterado');
+ s.setItem(checkpointKey,JSON.stringify({v:1,rank:99}));assert.equal(readCampaign(s),null);
+});

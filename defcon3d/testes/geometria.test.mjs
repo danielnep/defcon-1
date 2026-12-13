@@ -35,3 +35,12 @@ test('prancha de dez jatinhos 1:1 vira dez malhas válidas, não dez nomes para 
  }
  assert(poses.size>=8);
 });
+import {bakeVessel} from '../src/meshes.mjs';
+test('lote por material reduz chamadas sem alterar o tamanho das naves nem perder triângulos',()=>{
+ const create=catalog.cargueiro,raw=create(),merged=bakeVessel(create());
+ const size=m=>new T.Box3().setFromObject(m).getSize(new T.Vector3()).toArray();
+ const count=m=>{let c=0;m.traverse(o=>{if(o.isMesh)c+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;});return c;};
+ assert(merged.children.length<=7);
+ assert(count(raw)===count(merged));
+ size(raw).forEach((v,i)=>assert(Math.abs(v-size(merged)[i])<.001));
+});

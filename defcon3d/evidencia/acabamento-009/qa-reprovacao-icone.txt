@@ -1,0 +1,14 @@
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'Vanguarda'
+- 'Andorinha'
+
+    at /tmp/defcon-reconstrucao3d.14hfPF/defcon3d/testes/ateliê-browser.cjs:12:10 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'Vanguarda',
+  expected: 'Andorinha',
+  operator: 'strictEqual',
+  diff: 'simple'
+}

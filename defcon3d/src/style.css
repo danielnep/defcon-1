@@ -15,3 +15,8 @@ body{background:radial-gradient(ellipse at 37% 39%,#132b42,#081320 62%,#07101a)}
 @media(orientation:landscape) and (max-height:420px){#viewport{inset:49px min(27vw,225px) 111px 0}}
 #voar{position:fixed;right:14px;top:29px;font-size:10px;color:#b2d5e7}
 #voar{display:flex;gap:10px;font:650 11px monospace;line-height:1.15}#voar a{color:#b2d5e7;text-decoration:none;border-bottom:1px solid #496b7e}
+#family button{border:0;border-bottom:2px solid #395568;border-radius:0;background:#08152488;display:flex;gap:4px;align-items:center;justify-content:center;font-size:clamp(8px,1.65vw,12px);color:#b9ccda}
+#family button[aria-pressed=true]{border-bottom-color:#91f4f5;background:#13374fba;color:#f3ffff}
+#family button svg{width:23px;height:23px;flex:0 0 23px;display:block;filter:drop-shadow(0 0 1px #000)}
+#family .wing{fill:#64889d;stroke:#98bcce;stroke-width:.025}#family .body{fill:#c0d6e0}#family .glass{fill:#2a718e}
+@media(max-width:620px){#family button svg{width:15px;height:15px;flex-basis:15px}#family button{gap:3px}}

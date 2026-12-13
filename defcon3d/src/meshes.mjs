@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {variants,template} from './jatinho-perfil.mjs';
 import {attacks} from '../arte/ameaças-layout.mjs';
 export const units=Object.freeze({VANGUARDA:1,BASE:3.2,SONDA:.89});
@@ -110,3 +111,25 @@ export function enemyCraft(id){
  return g;
 }
 export const catalog=Object.freeze({...Object.fromEntries(variants.map(v=>[v.id,()=>jatinho(v)])),cargueiro,sonda});
+
+// Runtime batching only. Source models retain named parts in the workshop/test contract.
+export function bakeVessel(source){
+ source.updateWorldMatrix(true,true);
+ const out=new T.Group(),buckets=new Map();
+ out.name=source.name;out.userData={...source.userData};
+ source.traverse(mesh=>{
+  if(!mesh.isMesh)return;
+  const geo=mesh.geometry.index?mesh.geometry.toNonIndexed():mesh.geometry.clone();
+  geo.clearGroups();geo.applyMatrix4(mesh.matrixWorld);
+  const list=buckets.get(mesh.material)||[];
+  list.push(geo);buckets.set(mesh.material,list);
+  mesh.geometry.dispose();
+ });
+ for(const [mat,list] of buckets){
+  const union=mergeGeometries(list,false);
+  if(!union){for(const g of list)out.add(new T.Mesh(g,mat));continue;}
+  for(const g of list)g.dispose();
+  const row=new T.Mesh(union,mat);row.name=mat.name;out.add(row);
+ }
+ return out;
+}

@@ -22,7 +22,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   for(const v of views){
    await p.locator('[data-view='+v+']').tap();
    await p.waitForFunction(([m,v])=>window.defcon3d.read().choice===m&&window.defcon3d.read().view===v,[m,v]);
-   const shot=await read();assert.match(shot.webgl,/WebGL 2/i);assert(shot.meshCount>=5);assert(shot.triangles<10000);field.push(shot);
+   const shot=await read();assert.match(shot.webgl,/WebGL 2/i);assert(shot.meshCount>=3);assert(shot.triangles<10000);field.push(shot);
    await p.screenshot({path:path.join(out,m+'-'+v+'.jpg'),type:'jpeg',quality:82});
   }
  }

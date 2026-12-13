@@ -1,9 +1,11 @@
 import * as T from 'three';
-import {vanguarda,cargueiro,enemyCraft,catalog} from './meshes.mjs';
+import {vanguarda,cargueiro,enemyCraft,catalog,bakeVessel} from './meshes.mjs';
 import {combatState,stepCombat,RUPTURE,CORRIDOR} from './combate.mjs';
 import {flightState,stepFlight,cameraState,followCamera,cameraLens} from './voo-core.mjs';
 import {loadProfile,keepProfile,finishSortie} from './perfil.mjs';
 import {directorAudio} from './audio.mjs';
+import {readCampaign,saveCampaign,clearCampaign,applyCheckpoint} from './checkpoint.mjs';
+import {nebulaTexture} from './palco.mjs';
 import {makeCombatFeedback} from './feedback.mjs';
 const host=document.querySelector('#space'),status=document.querySelector('#status');
 const params=new URLSearchParams(location.search);
@@ -18,10 +20,10 @@ catch(e){status.textContent='WebGL 2 indisponível.';throw e;}
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.45));
 renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.01;
 host.append(renderer.domElement);
-const scene=new T.Scene();scene.background=new T.Color(0x050d18);
+const scene=new T.Scene();scene.background=nebulaTexture();
 const camera=new T.PerspectiveCamera(42,1,.10,2200);
 const profile=loadProfile(localStorage),audio=directorAudio();
-const pilot=(catalog[profile.ship]??vanguarda)(),station=cargueiro();station.rotation.y=Math.PI*.072;pilot.rotation.order='YXZ';
+const pilot=bakeVessel((catalog[profile.ship]??vanguarda)()),station=bakeVessel(cargueiro());station.rotation.y=Math.PI*.072;pilot.rotation.order='YXZ';
 scene.add(pilot,station);
 const feedback=makeCombatFeedback(scene);
 function portal(color,r,x,z){
@@ -36,9 +38,9 @@ function portal(color,r,x,z){
 const rift=portal(0xd796fe,1.02,RUPTURE.x,RUPTURE.z),corridor=portal(0x74e4e8,1.24,CORRIDOR.x,CORRIDOR.z);
 rift.visible=false;corridor.visible=mission;
 const hostiles=Object.fromEntries(['sonda','agulha','manta','ferrao','forja','cerbero','nemesis'].map(n=>{
- const m=enemyCraft(n);m.visible=false;scene.add(m);return [n,m];
+ const m=bakeVessel(enemyCraft(n));m.visible=false;scene.add(m);return [n,m];
 }));
-const escort=vanguarda();escort.scale.setScalar(.71);escort.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.multiply(new T.Color(0x709d98));}});escort.visible=false;scene.add(escort);
+const escort=bakeVessel(vanguarda());escort.scale.setScalar(.71);escort.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.multiply(new T.Color(0x709d98));}});escort.visible=false;scene.add(escort);
 const laserMaterial=new T.MeshBasicMaterial({color:0x8fcfff});
 const lasers=Array.from({length:18},()=>{const m=new T.Mesh(new T.BoxGeometry(.045,.045,.48),laserMaterial);m.visible=false;scene.add(m);return m;});
 function blueMarble(){
@@ -113,7 +115,12 @@ for(const b of document.querySelectorAll('[data-control]')){
  b.onpointerdown=e=>{buttons[n]=true;b.setPointerCapture(e.pointerId);};
  b.onlostpointercapture=b.onpointercancel=b.onpointerup=()=>buttons[n]=false;
 }
-document.getElementById('start').onclick=()=>{audio.prime();started=true;ready.hidden=true;document.getElementById('controls').hidden=false;};
+document.getElementById('start').onclick=()=>{
+ if(session==='campaign'){
+  if(params.get('retomar')==='1')applyCheckpoint(combat,readCampaign(localStorage));else clearCampaign(localStorage);
+ }
+ audio.prime();started=true;ready.hidden=true;document.getElementById('controls').hidden=false;
+};
 document.getElementById('restart').onclick=()=>{
  audio.prime();combat=combatState(session);Object.assign(data,flightState());Object.assign(follow,cameraState(data));keys.clear();drag=null;shownOutcome=null;result.hidden=true;alarm.hidden=true;
  document.getElementById('controls').hidden=false;pause.textContent='Pausar';
@@ -160,7 +167,7 @@ function paintMission(time){
    if(!alarm.hidden&&alarm.textContent!==note.text){alarm.textContent=note.text;alarm.dataset.kind=note.kind;}
  }
  if(combat.outcome&&shownOutcome!==combat.outcome){
-  shownOutcome=combat.outcome;audio.stop();result.hidden=false;
+  shownOutcome=combat.outcome;if(session==='campaign')clearCampaign(localStorage);audio.stop();audio.play([combat.outcome==='protected'?'intercept':'impactEarth'],false);result.hidden=false;
   const loot=finishSortie(profile,combat);if(loot)keepProfile(localStorage,profile);
   const score=document.querySelector('#result-prizes');
   score.textContent=loot?.added?.length?'Conquista: '+loot.added.join(' · '):'Melhor partida: '+profile.best;
@@ -181,7 +188,7 @@ renderer.setAnimationLoop((time)=>{
    input.brake=buttons.brake||keys.has('ArrowDown');
    input.throttle=buttons.boost||keys.has('ArrowUp')||(!mission&&keys.has('Space'))?1:drag?.turn!==undefined?.75:(mission?0:.28);
    stepFlight(data,input,dt,{reduced:reduced.matches,idleThrottle:mission?0:.28});
-   if(mission){stepCombat(combat,data,{fire:buttons.fire||keys.has('Space'),defense:buttons.defense||keys.has('KeyF')},dt);audio.play(combat.events,true);feedback.emit(combat,data,combat.events,reduced.matches);}
+   if(mission){stepCombat(combat,data,{fire:buttons.fire||keys.has('Space'),defense:buttons.defense||keys.has('KeyF')},dt);saveCampaign(localStorage,combat);audio.play(combat.events,true);feedback.emit(combat,data,combat.events,reduced.matches);}
    else audio.play([],true);
    elapsed+=dt;if(elapsed>.18){status.textContent='IMPULSO '+Math.round(Math.hypot(data.vx,data.vz))+' U/S';elapsed=0;}
  }
@@ -196,4 +203,4 @@ renderer.setAnimationLoop((time)=>{
  }
  renderer.render(scene,camera);
 });
-Object.defineProperty(window,'defconVoo',{value:{read:()=>({started,player:{...data},stationYaw:station.rotation.y,camera:cam,fov:camera.fov,mission,session,ship:profile.ship,combat:{hull:combat.hull,progress:{...combat.progress},age:combat.age,outcome:combat.outcome,kills:{...combat.kills},protections:combat.protections,serial:combat.serial,phase:combat.enemy?.phase,enemy:combat.enemy?{...combat.enemy}:null,paused:combat.paused},triangles:renderer.info.render.triangles,webgl:renderer.getContext().getParameter(renderer.getContext().VERSION)})}});
+Object.defineProperty(window,'defconVoo',{value:{read:()=>({started,player:{...data},stationYaw:station.rotation.y,camera:cam,fov:camera.fov,mission,session,ship:profile.ship,combat:{hull:combat.hull,progress:{...combat.progress},age:combat.age,outcome:combat.outcome,kills:{...combat.kills},protections:combat.protections,serial:combat.serial,phase:combat.enemy?.phase,enemy:combat.enemy?{...combat.enemy}:null,paused:combat.paused},triangles:renderer.info.render.triangles,drawCalls:renderer.info.render.calls,webgl:renderer.getContext().getParameter(renderer.getContext().VERSION)})}});
