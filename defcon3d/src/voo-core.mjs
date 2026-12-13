@@ -24,5 +24,6 @@ export const cameraState=(s)=>({x:s.x,z:s.z});
 export function followCamera(c,s,dt){
  const alpha=1-Math.exp(-Math.max(0,dt)*6.8);
  c.x+=(s.x-c.x)*alpha; c.z+=(s.z-c.z)*alpha;
- return {eye:[c.x,12.2,c.z+18],target:[c.x,.22,c.z+1.5],up:[0,1,0]};
+ // Olhar quase vertical; o avanço do alvo preserva o corredor à frente.
+ return {eye:[c.x,35,c.z+4.4],target:[c.x,.22,c.z-2.4],up:[0,1,0]};
 }

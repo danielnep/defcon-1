@@ -28,3 +28,15 @@ test('enquadramento inicial contém proa, popa e ruptura sem recorte nem zoom dr
   const p=new T.Vector3(...q).project(c);assert(Math.abs(p.x)<.94&&Math.abs(p.y)<.93, q+' fora da área segura: '+p.toArray());
  }
 });
+
+test('a câmera de combate observa o plano de cima, com inclinação leve e perspectiva real',()=>{
+ const s=flightState(), v=followCamera(cameraState(s),s,1/60);
+ const d=v.eye.map((a,i)=>a-v.target[i]);
+ const tilt=Math.atan2(Math.hypot(d[0],d[2]),d[1])*180/Math.PI;
+ assert(tilt>=8 && tilt<=16, 'inclinação em relação à vertical: '+tilt);
+ const c=new T.PerspectiveCamera(cameraLens(800/360),800/360,.1,2200);
+ c.position.set(...v.eye);c.lookAt(...v.target);c.updateMatrixWorld();
+ const hullBase=new T.Vector3(3.3,0,3).project(c);
+ const hullTop=new T.Vector3(3.3,1.5,3).project(c);
+ assert(hullTop.distanceTo(hullBase)>.007,'altura real produz paralaxe visível');
+});
