@@ -11,12 +11,24 @@
  #modal[data-kind=hangar] .hangar-launchbar{border-radius:0;background:#08141eee}
  #modal[data-kind=hangar] .hangar-launchbar .primary{border-radius:3px;color:#08141d;border-color:#b1e2ef;background:#afe0eb}
  @media(max-height:440px) and (orientation:landscape){
-@@ -59,7 +59,7 @@
+@@ -59,7 +59,8 @@
   #modal[data-kind=hangar] .hangar-inspection .balance{grid-column:2;grid-row:2;margin:0}
   #modal[data-kind=hangar] .hangar-inspection .fleet-view{grid-column:1;grid-row:1/7;height:clamp(118px,40vh,143px)}
   #modal[data-kind=hangar] .hangar-inspection .setting-row{min-height:0;margin:1px 0;padding:1px}
 - #modal[data-kind=hangar] .hangar-inspection .ship-stats{display:none}
-+ #modal[data-kind=hangar] .hangar-inspection .ship-stats{display:grid;margin:3px 0;gap:3px}.ship-stats span{font-size:8px}
++ #modal[data-kind=hangar] .hangar-inspection .ship-stats{display:grid;margin:3px 0;gap:3px}
++ #modal[data-kind=hangar] .ship-stats span{font-size:8px}
   #modal[data-kind=hangar] .hangar-inspection .ship-heading h3{font-size:1.12rem}
   #modal[data-kind=hangar] .hangar-launchbar{padding:2px 0}
   #modal[data-kind=hangar] .hangar-launchbar .primary{min-height:43px}
+@@ -109,3 +110,10 @@
+  html[data-layout=mobile] #hud[data-reform=yes] #mobile-wave-indicator strong{font-size:11px}
+ }
+ /* End cockpit HUD. */
++
++/* Oficina uses the hangar's instrumentation rails, not storefront cards. */
++html #modal[data-kind=hangar] :is(.premium-preview,.premium-preview article,.installed-upgrade){
++ border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;
++}
++html #modal[data-kind=hangar] .premium-preview{padding:8px 0!important;border-top:1px solid #587386!important}
++html #modal[data-kind=hangar] .premium-preview article{border-top:1px solid #405775!important}

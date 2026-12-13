@@ -1,6 +1,6 @@
 --- a/app.mjs
 +++ b/app.mjs
-@@ -320,16 +320,16 @@
+@@ -320,18 +320,18 @@
     return '<div class="upgrade"><div class="upgrade-info"><h3>'+kit.name+'</h3><p>'+kit.description+'</p></div><button class="buy" data-arsenal="'+id+'" '+(active||(!owned&&data.cores<kit.price)?'disabled':'')+'>'+(active?'EQUIPADO':owned?'EQUIPAR':kit.price+' ◇')+'</button></div>';
    }).join('')+(rewardState?.arsenal&&rewardState.arsenal!=='none'?'<button class="outline" data-arsenal="none">RETIRAR EQUIPAMENTO ESPECIAL</button>':''):'';
    const configurations=rewardState?.blackBox?'<div class="engineering-label">CAIXA-PRETA / CONFIGURAÇÃO DE VOO</div><p class="body-copy">Interceptor: mais velocidade, menos escudo. Bastião: mais escudo, menos velocidade. Uma configuração por vez. Troca grátis.</p><div class="fleet-tabs" role="group" aria-label="Configuração de voo">'+[['original','Original'],['interceptor','Interceptor'],['bastiao','Bastião']].map(([id,name])=>'<button data-flight-config="'+id+'" aria-pressed="'+(rewardState.config===id)+'">'+name+'</button>').join('')+'</div>':'';
@@ -19,5 +19,8 @@
 -  renderer.hangar($('hangar-preview'),ship,0,$('hangar-deck'));$('ship-prev').onclick=()=>{menuTone('uiBrowse');hangar('',FLEET[(index+3)%4].id);};$('ship-next').onclick=()=>{menuTone('uiBrowse');hangar('',FLEET[(index+1)%4].id);};for(const b of $('modal-content').querySelectorAll('[data-ship]'))b.onclick=()=>{if(b.dataset.ship!==ship.id)menuTone('uiBrowse');hangar('',b.dataset.ship);};
 +  renderer.hangar($('hangar-preview'),ship,0,$('hangar-deck'));for(const b of $('modal-content').querySelectorAll('[data-ship]'))b.onclick=()=>{if(b.dataset.ship!==ship.id)menuTone('uiBrowse');hangar('',b.dataset.ship);};
    for(const b of $('modal-content').querySelectorAll('[data-premium]'))if(b.dataset.premium)b.onclick=()=>{premiumTrial=b.dataset.premium;renderer.premiumVisual=premiumPreview(premiumTrial);renderer.hangar($('hangar-preview'),ship,0,$('hangar-deck'));for(const other of $('modal-content').querySelectorAll('[data-premium]')){const on=other.dataset.premium===premiumTrial;other.setAttribute('aria-pressed',String(on));other.textContent=on?'Em teste':'Experimentar';}};
-   $('use-ship').onclick=()=>{menuTone('uiConfirm');data.selectedShip=ship.id;data.upgrades={...data.fleet[ship.id]};save();updateMenu();hangar('NAVE SELECIONADA',ship.id);};
+-  $('use-ship').onclick=()=>{menuTone('uiConfirm');data.selectedShip=ship.id;data.upgrades={...data.fleet[ship.id]};save();updateMenu();hangar('NAVE SELECIONADA',ship.id);};
++  $('use-ship').onclick=()=>{menuTone('uiConfirm');data.selectedShip=ship.id;data.upgrades={...data.fleet[ship.id]};save();updateMenu();hangar('NAVE SELECIONADA',ship.id);const panel=$('modal').querySelector('.panel');panel.scrollTop=0;panel.querySelector('[data-ship][aria-pressed=true]')?.focus({preventScroll:true});};
    $('hangar-go').onclick=()=>{hideModal();launch();};
+   for(const b of $('modal-content').querySelectorAll('[data-arsenal]'))if(b.dataset.arsenal)b.onclick=async()=>{
+    const id=b.dataset.arsenal,profile=whichPilot(),owned=id==='none'||rewardState?.weapons?.includes(id);b.disabled=true;

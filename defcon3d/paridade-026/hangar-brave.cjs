@@ -35,6 +35,8 @@ const srv=http.createServer((req,res)=>{
     await hangar.locator('#use-ship').tap();assert.equal(await hangar.locator('.ship-heading > span').innerText(),'EM USO');
     assert.match(await hangar.locator('#hangar-go').innerText(),/SIROCO/);
     assert(await hangar.locator('#hangar-workshop-title').isVisible());assert(await hangar.locator('.hangar-engineering [data-buy]').first().isVisible());
+    const presentation=await hangar.evaluate(e=>({scroll:e.querySelector('.panel').scrollTop,card:getComputedStyle(e.querySelector('.premium-preview')).borderRadius}));
+    assert.equal(presentation.scroll,0);assert.equal(presentation.card,'0px');audit.presentation=presentation;
     await p.screenshot({path:path.join(process.env.QA_DIR,'hangar-depois-'+v.width+'.png')});
     await hangar.locator('#hangar-go').tap();
     if(await p.locator('#flight-engage').isVisible())await p.locator('#flight-engage').tap();
