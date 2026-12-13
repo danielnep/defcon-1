@@ -1,0 +1,14 @@
+--- a/flight-bay.css
++++ b/flight-bay.css
+@@ -126,3 +126,11 @@
+  html #modal[data-kind=hangar] .hangar-inspection .fleet-view{grid-row:1/5}
+  html #modal[data-kind=hangar] .hangar-inspection .ship-stats{grid-column:1;grid-row:5/7;align-self:start}
+ }
++
++#modal[data-kind=hangar] .hull-rack{border-top:1px solid #456074;padding:8px 0;margin:8px 0}
++#modal[data-kind=hangar] .hull-rack h4{font:700 14px system-ui;color:#e0f2ff;margin:0}
++#modal[data-kind=hangar] .hull-rack h4 output{float:right;color:#acf1f7}
++#modal[data-kind=hangar] .hull-rack p{margin:5px 0;color:#adbed3;font-size:12px}
++#modal[data-kind=hangar] .hull-rack-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 8px}
++#modal[data-kind=hangar] .hull-rack-options button{background:none;border:0;border-radius:0;border-bottom:1px solid #52677d;color:#deebfb;min-height:44px;font:600 11px system-ui}
++#modal[data-kind=hangar] .hull-rack-options button[aria-pressed=true]{color:#fff;border-bottom:3px solid #80e8ff}

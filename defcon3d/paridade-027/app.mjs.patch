@@ -1,0 +1,51 @@
+--- a/app.mjs
++++ b/app.mjs
+@@ -1,3 +1,4 @@
++import {variants,webglHullParts} from './hangar-blueprint.mjs';
+ import {spin} from './flight-view.mjs';
+ import {paintRadarGrid,navHeading} from './tactical-radar.mjs';
+ import {paintActiveNotice} from './live-notice.mjs';
+@@ -112,7 +113,7 @@
+  }
+ }
+ function readHullShape(){
+- try{return profileStorage.getItem('defcon1-hull-'+memory.current.id)==='delta'?'delta':'arco';}
++ try{const saved=profileStorage.getItem('defcon1-hull-'+memory.current.id);return saved==='delta'||webglHullParts(saved)?saved:'arco';}
+  catch{return 'arco';}
+ }
+ const MODE_BRIEF={
+@@ -311,6 +312,10 @@
+  bastion:'M52 8 43 3 18 3 8 8 5 17 8 26 18 31 43 31 52 26 55 17Z'
+ };
+ const bayIcon=o=>`<svg viewBox="0 0 60 34" aria-hidden="true" focusable="false"><path fill="currentColor" fill-opacity=".34" stroke="currentColor" stroke-width="1.5" d="${BAYS[o.id]}"/><path fill="none" stroke="currentColor" stroke-width="2" d="M15 13v8m6-8v8m10-4h13"/></svg>`;
++function uxHullRack(selected){
++ const base=[{id:'arco',nome:'Arco'},{id:'delta',nome:'Delta'},...variants],name=base.find(v=>v.id===selected)?.nome||'Arco';
++ return `<div class="hull-rack"><h4>CASCO DA VÉSPER <output id="hull-rack-choice" aria-live="polite">${name}</output></h4><p>Desenho da fuselagem e asas. Não muda os atributos de voo.</p><div class="hull-rack-options" role="group" aria-label="Casco da Vésper">${base.map(v=>`<button type="button" data-hull-frame="${v.id}" aria-pressed="${v.id===selected}">${v.nome}</button>`).join('')}</div></div>`;
++}
+ function hangar(feedback='',shipId=data.selectedShip,loaded=false){
+   if(!loaded&&canStoreRewards()){const profile=whichPilot();getRewardState().then(async()=>{let pending;try{pending=JSON.parse(profileStorage.getItem(outboxKey(profile))||'null');}catch{}if(pending)await captureBlackBox(profile,pending);}).then(()=>{if(modalKind==='hangar'&&whichPilot()===profile&&hangarPreview?.id===shipId)hangar(feedback,shipId,true);}).catch(()=>{});}
+   const demo=simulatedBundleParts();
+@@ -321,13 +326,20 @@
+   }).join('')+(rewardState?.arsenal&&rewardState.arsenal!=='none'?'<button class="outline" data-arsenal="none">RETIRAR EQUIPAMENTO ESPECIAL</button>':''):'';
+   const configurations=rewardState?.blackBox?'<div class="engineering-label">CAIXA-PRETA / CONFIGURAÇÃO DE VOO</div><p class="body-copy">Interceptor: mais velocidade, menos escudo. Bastião: mais escudo, menos velocidade. Uma configuração por vez. Troca grátis.</p><div class="fleet-tabs" role="group" aria-label="Configuração de voo">'+[['original','Original'],['interceptor','Interceptor'],['bastiao','Bastião']].map(([id,name])=>'<button data-flight-config="'+id+'" aria-pressed="'+(rewardState.config===id)+'">'+name+'</button>').join('')+'</div>':'';
+   const ship=shipSpec(shipId),installed=data.fleet[ship.id];hangarPreview=ship;
+-  showModal('hangar','HANGAR / FROTA XF',`<header class="hangar-bridge"><div><p>COMANDO DE LANÇAMENTO</p><h2 id="modal-title">Hangar XF</h2></div><span>◈ FROTA OPERACIONAL</span></header><section class="hangar-inspection" aria-label="Inspeção da nave">${feedback?`<div class="installed-upgrade">${feedback}</div>`:''}<div class="balance">${data.cores} <small>CRISTAIS DE PLASMA</small></div><div class="fleet-view"><canvas id="hangar-deck" aria-hidden="true"></canvas><canvas id="hangar-preview" aria-label="Nave ${ship.name}, nível base 1"></canvas></div>${ship.kind==='player'?'<label class="setting-row">Casco da Vanguarda<select id="hull-shape"><option value="arco">Arco</option><option value="delta">Delta</option></select></label>':''}<div class="fleet-tabs" role="group" aria-label="Selecionar modelo">${FLEET.map((o,i)=>`<button data-ship="${o.id}" aria-pressed="${o.id===ship.id}" class="${o.id===ship.id?'selected':''}">${bayIcon(o)}<span>${o.name}</span></button>`).join('')}</div><div class="ship-heading"><div><small>${ship.code} · NÍVEL BASE 1</small><h3>${ship.name}</h3></div><span>${data.selectedShip===ship.id?'EM USO':'DISPONÍVEL'}</span></div><p class="ship-copy">${ship.copy}</p><p class="ship-handling"><span>PILOTAGEM</span> ${hullHandling(ship.id).style}</p><div class="ship-stats">${['ATAQUE','MOBILIDADE','ESCUDO'].map((label,i)=>`<div><span>${label}</span><i><b style="width:${ship.stats[i]}%;background:${ship.color}"></b></i></div>`).join('')}</div><button id="use-ship" class="outline" ${data.selectedShip===ship.id?'disabled':''}>${data.selectedShip===ship.id?'NAVE SELECIONADA':'USAR '+ship.name.toUpperCase()}</button></section><div class="hangar-launchbar"><button id="hangar-go" class="primary"><span>VOAR COM ${shipSpec(data.selectedShip).name.toUpperCase()}</span><span aria-hidden="true">▸</span></button></div><section class="hangar-engineering" aria-labelledby="hangar-workshop-title"><h3 class="hangar-section-title" id="hangar-workshop-title">Oficina <small>EQUIPAMENTOS E VISUAIS</small></h3>${configurations}${arsenal}${showcase}<div class="engineering-label">MELHORIAS PERMANENTES / ${ship.name.toUpperCase()}</div>${Object.entries(upgrades).map(([key,o])=>{
++  showModal('hangar','HANGAR / FROTA XF',`<header class="hangar-bridge"><div><p>COMANDO DE LANÇAMENTO</p><h2 id="modal-title">Hangar XF</h2></div><span>◈ FROTA OPERACIONAL</span></header><section class="hangar-inspection" aria-label="Inspeção da nave">${feedback?`<div class="installed-upgrade">${feedback}</div>`:''}<div class="balance">${data.cores} <small>CRISTAIS DE PLASMA</small></div><div class="fleet-view"><canvas id="hangar-deck" aria-hidden="true"></canvas><canvas id="hangar-preview" aria-label="Nave ${ship.name}, nível base 1"></canvas></div><div class="fleet-tabs" role="group" aria-label="Selecionar modelo">${FLEET.map((o,i)=>`<button data-ship="${o.id}" aria-pressed="${o.id===ship.id}" class="${o.id===ship.id?'selected':''}">${bayIcon(o)}<span>${o.name}</span></button>`).join('')}</div><div class="ship-heading"><div><small>${ship.code} · NÍVEL BASE 1</small><h3>${ship.name}</h3></div><span>${data.selectedShip===ship.id?'EM USO':'DISPONÍVEL'}</span></div><p class="ship-copy">${ship.copy}</p><p class="ship-handling"><span>PILOTAGEM</span> ${hullHandling(ship.id).style}</p><div class="ship-stats">${['ATAQUE','MOBILIDADE','ESCUDO'].map((label,i)=>`<div><span>${label}</span><i><b style="width:${ship.stats[i]}%;background:${ship.color}"></b></i></div>`).join('')}</div><button id="use-ship" class="outline" ${data.selectedShip===ship.id?'disabled':''}>${data.selectedShip===ship.id?'NAVE SELECIONADA':'USAR '+ship.name.toUpperCase()}</button></section><div class="hangar-launchbar"><button id="hangar-go" class="primary"><span>VOAR COM ${shipSpec(data.selectedShip).name.toUpperCase()}</span><span aria-hidden="true">▸</span></button></div><section class="hangar-engineering" aria-labelledby="hangar-workshop-title"><h3 class="hangar-section-title" id="hangar-workshop-title">Oficina <small>EQUIPAMENTOS E VISUAIS</small></h3>${ship.kind==='player'?uxHullRack(renderer.hullShape):''}${configurations}${arsenal}${showcase}<div class="engineering-label">MELHORIAS PERMANENTES / ${ship.name.toUpperCase()}</div>${Object.entries(upgrades).map(([key,o])=>{
+     const level=installed[key],max=level>=3,cost=o.cost[level],gap=max?0:Math.max(0,cost-data.cores);
+     return `<div class="upgrade"><div class="upgrade-info"><h3>${o.name}</h3><p>${o.description}</p><div class="pips">${[0,1,2].map(i=>`<i class="${i<level?'on':''}"></i>`).join('')}</div>${max?'':`<small class="upgrade-gap">${gap?`Faltam ${gap} cristais`:'Pronta para instalar'}</small>`}</div><button class="buy" data-buy="${key}" ${max||gap>0?'disabled':''}>${max?'MÁXIMO':`${cost} ◇ ↗`}</button></div>`;
+   }).join('')}<p class="credits">Cada nave conserva suas próprias melhorias neste aparelho. As quatro começam no nível base 1. Evoluções durante o voo são conquistadas a cada missão.</p></section>`);
+   if(ship.kind==='player'){
+-   const selector=$('hull-shape');selector.value=renderer.hullShape;
+-   selector.onchange=()=>{hangarBackdropDirty=true;renderer.hullShape=selector.value;try{profileStorage.setItem('defcon1-hull-'+memory.current.id,selector.value);}catch{}};
++   const frames=[...$('modal-content').querySelectorAll('[data-hull-frame]')];
++   for(const button of frames)button.onclick=()=>{
++    hangarBackdropDirty=true;renderer.hullShape=button.dataset.hullFrame;
++    try{profileStorage.setItem('defcon1-hull-'+memory.current.id,renderer.hullShape);}catch{}
++    for(const b of frames)b.setAttribute('aria-pressed',String(b===button));
++    const status=$('hull-rack-choice');if(status)status.textContent=button.textContent.trim();
++    $('hangar-preview')?.setAttribute('aria-label',ship.name+' · '+button.textContent.trim());
++    renderer.hangar($('hangar-preview'),ship,0,$('hangar-deck'));
++   };
+   }
+   renderer.hangar($('hangar-preview'),ship,0,$('hangar-deck'));for(const b of $('modal-content').querySelectorAll('[data-ship]'))b.onclick=()=>{if(b.dataset.ship!==ship.id)menuTone('uiBrowse');hangar('',b.dataset.ship);};
+   for(const b of $('modal-content').querySelectorAll('[data-premium]'))if(b.dataset.premium)b.onclick=()=>{premiumTrial=b.dataset.premium;renderer.premiumVisual=premiumPreview(premiumTrial);renderer.hangar($('hangar-preview'),ship,0,$('hangar-deck'));for(const other of $('modal-content').querySelectorAll('[data-premium]')){const on=other.dataset.premium===premiumTrial;other.setAttribute('aria-pressed',String(on));other.textContent=on?'Em teste':'Experimentar';}};

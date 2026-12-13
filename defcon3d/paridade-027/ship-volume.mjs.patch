@@ -1,0 +1,26 @@
+--- a/ship-volume.mjs
++++ b/ship-volume.mjs
+@@ -0,0 +1 @@
++import {webglHullParts} from './hangar-blueprint.mjs';
+@@ -12105,0 +12107,21 @@
++ const design=e==='player'&&!t?webglHullParts(n):null;
++ if(design){
++  const {body,wingL,wingR,canopy,width,length}=design;
++  const hullMetal=a(0xbac8cf,.57,.31),wingMetal=a(0x405467,.51,.46),glass=a(0x14618a,.35,.19);
++  f(body.map(([x,z])=>[x*.93,z*.91]),.12,-.09,c,.035);
++  f(wingL,.075,-.02,wingMetal,.038);f(wingR,.075,-.02,wingMetal,.038);
++  f(body,.17,.063,hullMetal,.043);
++  f(canopy,.104,.25,glass,.028);
++  const trim=a(0x9bb7c7,.48,.36);
++  for(const side of [-1,1]){
++   const rib=[[-.10,side*.33],[-.23,side*.55],[-.45,side*.63],[-.40,side*.40]];
++   f(rib,.012,.073,trim,.008);
++   p(-.30,.240,side*.138,.29,.023,.027,l);
++  }
++  for(const side of [-1,1]){
++   p(-length*.34,.095,side*width*.205,length*.30,.12,.13,l);
++   p(-length*.493,.101,side*width*.205,.034,.056,.084,d);
++  }
++  return i;
++ }
++
