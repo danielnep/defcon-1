@@ -1,0 +1,46 @@
+/* A prioridade é entrar em voo; a nave continua visível no fundo. */
+#menu.command-deck{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,445px);grid-template-rows:auto 1fr auto;gap:clamp(14px,3vw,42px);padding:max(14px,var(--safe-top)) clamp(18px,5vw,80px) max(16px,var(--safe-bottom));max-width:none;align-items:center;overflow:auto;background:linear-gradient(90deg,#070b1dc9 0%,#080d2145 52%,#060a18dc 100%);font-family:Inter,system-ui,sans-serif}
+#menu.command-deck.hidden{display:none}
+.command-top,.command-foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:13px;min-width:0}
+.command-top{border-bottom:1px solid #9f9bff4f;padding:3px 0 9px}
+.command-brand{font-size:11px;color:#efeaff;font-weight:800;letter-spacing:.18em;text-decoration:none;white-space:nowrap}
+.command-brand i,.command-kicker b{display:inline-block;width:7px;height:7px;margin-right:6px;background:#ad91ff;transform:rotate(45deg);box-shadow:0 0 14px #a57bff}
+.command-telemetry,.command-ship,.command-foot,.command-kicker{font:700 10px/1.3 monospace;letter-spacing:.12em;color:#cbc1f9}
+.command-tools{display:flex;gap:6px}.command-tools button{min-width:42px;min-height:40px;padding:1px 8px;border:1px solid #8d86d782;background:#10142cde;color:#f3eaff;border-radius:8px}
+.command-hero{position:relative;min-width:0;max-width:620px;padding:8px 0}
+#menu.command-deck h1{margin:0;font-size:clamp(4.8rem,11vw,11rem);font-family:Impact,'Arial Narrow',sans-serif;line-height:.88;letter-spacing:-.055em;color:#f0eaff;text-shadow:0 0 30px #ada2ff54}
+#menu.command-deck h1 span{color:#b297ff}
+.command-story{margin:11px 0 8px;font:700 clamp(1.08rem,2.6vw,1.65rem)/1.16 Inter,system-ui,sans-serif;color:#f7f4ff}
+.command-ship{margin:7px 0;border-left:2px solid #9f9bff;padding:3px 8px}
+.command-launch{align-self:center;min-width:0;padding:clamp(13px,3vw,27px);border:1px solid #b7a6ff55;border-radius:16px;background:linear-gradient(135deg,#16203be8,#080c20f4 70%);box-shadow:0 18px 76px #050610ba}
+.command-caption{display:flex;justify-content:space-between;gap:8px;align-items:center;font:700 10px/1.2 monospace;letter-spacing:.07em;color:#c8baff}
+.command-caption p{margin:0}.command-caption #record{position:static;color:#c5d2eb;font-size:9px}
+.command-modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+#menu.command-deck .command-modes .mode{position:static;transform:none;width:auto;min-width:0;min-height:55px;margin:0;padding:7px 8px;display:flex;align-items:center;justify-content:space-between;text-align:left;font:700 .89rem/1.22 system-ui;color:#ecebff;border:1px solid #8a92c15e;border-radius:9px;background:#141b34}
+#menu.command-deck .command-modes .mode.selected{border-color:#d5c6ff;background:#322958;box-shadow:inset 3px 0 #a883ff}
+.command-modes small,.command-secondary small{display:block;margin-top:3px;color:#c0c4df;font:500 .68rem/1.15 system-ui}
+.command-modes b{color:#b5a7e7;font:700 10px monospace}
+.command-brief{margin:8px 0;min-height:2.5em;font:500 .78rem/1.3 system-ui;color:#d2d9ed}
+#menu.command-deck .command-play,#modal[data-kind="hangar"] .hangar-launchbar .primary{min-height:48px;width:100%;margin:0;display:flex;justify-content:space-between;align-items:center;border:1px solid #c9b6ff;border-radius:9px;background:linear-gradient(110deg,#b898ff,#9bbfff);color:#10122b;box-shadow:0 3px 19px #a293f93a;font-weight:900;letter-spacing:.1em}
+.command-secondary{margin-top:7px;display:grid;grid-template-columns:1fr 1fr;gap:6px}.command-secondary button{min-height:43px;padding:5px 8px;border:1px solid #8994bf71;background:#141c36;color:#ecebff;border-radius:8px;font:700 .79rem system-ui;text-align:left}.command-secondary b{float:right}
+.command-prep{margin-top:8px;color:#d4d8f2;font:.76rem system-ui}.command-prep summary{cursor:pointer;min-height:29px;padding:5px 0}.command-fields{display:grid;gap:6px;padding:4px 0}.command-fields label{display:flex;justify-content:space-between;align-items:center;gap:8px}.command-fields select{max-width:65%;min-height:31px;color:#eee9ff;background:#11172e}.command-fields small{display:block;margin-top:2px;color:#c2c9e0}
+.command-foot{color:#c2c8e2;border-top:1px solid #9f9bff3a;padding-top:9px}
+#modal[data-kind="hangar"] .hangar-bridge{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:10px;border-bottom:1px solid #b7a6ff65;padding-bottom:10px}
+.hangar-bridge p,.hangar-bridge>span{margin:0;color:#c5b2ff;font:700 9px/1.4 monospace;letter-spacing:.08em}.hangar-bridge h2{margin:4px 0 0;font-size:clamp(1.8rem,6vw,2.7rem)!important}
+#modal[data-kind="hangar"] .hangar-inspection,#modal[data-kind="hangar"] .hangar-engineering{border:1px solid #a69cf258;padding:12px;margin:9px 0;border-radius:12px;background:linear-gradient(155deg,#101c32de,#0b1025)}
+#modal[data-kind="hangar"] .hangar-inspection .fleet-view{border:0;border-radius:10px;background:radial-gradient(ellipse at 50% 60%,#253456,#090e1f 70%)}
+#modal[data-kind="hangar"] .hangar-inspection .fleet-tabs button[aria-pressed="true"]{background:#382963;border-color:#c5acff;color:#f0e6ff}
+#modal[data-kind="hangar"] .hangar-inspection .ship-heading h3{margin:3px 0;color:#f4edff;font:800 clamp(1.4rem,5vw,2.2rem)/1.02 system-ui}
+#modal[data-kind="hangar"] .hangar-section-title{margin:0 0 5px;color:#eee5ff;font:800 1.15rem system-ui}
+#modal[data-kind="hangar"] .hangar-launchbar{position:sticky;bottom:0;z-index:3;padding:7px 0;background:#080d20ee;border-top:1px solid #a99aff53}
+@media(max-width:720px),(max-height:530px) and (max-width:980px){
+ #menu.command-deck{grid-template-columns:1fr;grid-template-rows:auto auto auto auto;align-content:start;gap:9px;padding:max(9px,var(--safe-top)) 13px max(10px,var(--safe-bottom));background:linear-gradient(180deg,#0b1028d4,#080d20cd 26%,#080d1ff7 76%)}
+ #menu.command-deck h1{font-size:clamp(3.7rem,14vw,5.4rem)}.command-hero{padding:1px 0 3px}.command-kicker{margin:1px 0 6px}.command-story{margin:7px 0 4px}.command-ship{margin:2px 0;padding:2px 7px}.command-launch{padding:10px}.command-telemetry{display:none}.command-foot{padding:5px 0;font-size:8px}.command-top{padding:0 0 5px}.command-tools button{min-height:36px}
+}
+@media(orientation:landscape) and (max-height:440px){
+ #menu.command-deck{grid-template-columns:minmax(0,1fr) minmax(290px,1fr);grid-template-rows:auto 1fr auto;padding:4px 10px 7px;gap:6px}
+ .command-hero{padding:0}.command-modes{margin-top:5px}.command-caption{font-size:9px}#menu.command-deck .command-modes .mode{min-height:40px;padding:4px 5px}.command-brief{margin:4px 0}.command-prep{margin-top:3px}
+}
+.premium-preview{margin:14px 0;border:1px solid #b99cf473;border-radius:10px;padding:9px;background:#13132c}.premium-preview header{display:flex;align-items:center;justify-content:space-between;gap:5px}.premium-preview h3{margin:0;font:800 1.05rem system-ui}.premium-preview p{color:#d1cdec;font:500 .76rem/1.25 system-ui;margin:5px 0}.premium-preview small{color:#d9caff;font:700 8px monospace}.premium-preview article{display:grid;grid-template-columns:24px 1fr;gap:7px;padding:7px 0;border-top:1px solid #ab98ff3b}.premium-dot{align-self:start;width:17px;height:17px;margin:4px;border:1px solid #ecddff;border-radius:50%;background:var(--swatch);box-shadow:0 0 12px var(--swatch)}.premium-actions{display:flex;gap:4px;flex-wrap:wrap}.premium-actions button{min-height:36px;padding:3px 7px;color:#f2eaff;border:1px solid #a89ae8a3;background:#1e1e3e;border-radius:6px;font:700 .68rem system-ui}.premium-actions button[aria-pressed=true]{background:#463472;border-color:#d2b4ff}
+.premium-simulation{display:grid;gap:4px;margin:7px 0 3px;padding:8px 9px;background:#29224b;border-left:2px solid #c5a7ff;border-radius:4px;color:#eee8ff;font:600 .76rem system-ui}.premium-simulation span strong{color:#e0d1ff;font-size:1.03rem}
+#reform-rank:not([hidden]){position:absolute;z-index:8;top:34%;left:50%;transform:translateX(-50%);background:#10152dea;border-bottom:1px solid #ab96fd;color:#eae0ff;font:700 10px/1.3 monospace;white-space:nowrap;padding:4px 7px;pointer-events:none}

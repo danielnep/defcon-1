@@ -53,6 +53,12 @@ export function moveEnemy(game,e,dt){const p=wingTarget(game,e)??dockTarget(game
   sx=sx*(1-weight)+tx/Math.max(1,gap)*weight*gain;
   sy=sy*(1-weight)+ty/Math.max(1,gap)*weight*gain;
  }
+ if(e.reformRank!=null){
+  const side=e.id%2?1:-1,tx=-dy/d*side,ty=dx/d*side;
+  if(movement==='standoff'){const drift=Math.sin(e.age*1.6);sx=dx/d*(d<330?-1:d>410?1:.15)+tx*drift*.68;sy=dy/d*(d<330?-1:d>410?1:.15)+ty*drift*.68;}
+  else if(movement==='crosscut'){const cut=Math.sin(e.age*1.8);sx=dx/d*.31+tx*cut*.94;sy=dy/d*.31+ty*cut*.94;}
+  else if(movement==='guard'){sx=dx/d*(d>250?.82:-.24)+tx*.29;sy=dy/d*(d>250?.82:-.24)+ty*.29;}
+ }
  const avoid=avoidance(e,game);sx+=avoid.x;sy+=avoid.y;const len=Math.max(1,Math.hypot(sx,sy)),slow=e.slow>0?.55:1,speed=Math.min(220,e.speed*game.rules.speed)*slow;// Light attackers fly an intercept alongside the pilot before breaking away.
  const lightHull=e.type==='scout'||e.type==='hunter';
  const intercept=lightHull && !e.duelist ? .5 : lightHull ? .36 : .16;
@@ -98,7 +104,10 @@ export function attackEnemy(game,e){const p=game.decoy?{...game.player,...game.d
    return;
  }
  const muzzleX=e.x+Math.cos(a)*e.r,muzzleY=e.y+Math.sin(a)*e.r;
- if(e.weapon==='grenade'){if(game.bombs.length<20){const ga=a+(e.id%2?.2:-.2);game.bombs.push({x:e.x+Math.cos(ga)*22,y:e.y+Math.sin(ga)*22,vx:Math.cos(ga)*75,vy:Math.sin(ga)*75,r:92,bodyR:9,fuse:8,total:8,primed:false,damage});game.emit('bomb');}}
+ if(e.weapon==='beam'){
+  if(game.beams.length<4){game.beams.push({x:muzzleX,y:muzzleY,angle:a,warning:1.16,active:.34,length:560,width:6,hit:false,life:1.50,damage});game.emit('laserCharge');}
+ }
+ else if(e.weapon==='grenade'){if(game.bombs.length<20){const ga=a+(e.id%2?.2:-.2);game.bombs.push({x:e.x+Math.cos(ga)*22,y:e.y+Math.sin(ga)*22,vx:Math.cos(ga)*75,vy:Math.sin(ga)*75,r:92,bodyR:9,fuse:8,total:8,primed:false,damage});game.emit('bomb');}}
  else if(e.weapon==='missile'){game.fireHostile(muzzleX,muzzleY,a,speed*.92,4,'missile',damage);game.emit('missile');}
  else if(e.weapon==='fan'){for(let k=-1;k<=1;k++)game.fireHostile(muzzleX,muzzleY,a+k*.26,speed,3,'bullet',damage);game.emit('enemyShot');}
  else{game.fireHostile(muzzleX,muzzleY,a,speed,3,'bullet',damage);if(v?.burst===2)game.fireHostile(muzzleX,muzzleY,a+.18,speed*.9,3,'bullet',damage);game.emit('enemyShot');}

@@ -60,7 +60,7 @@ export function updateBeams(game,dt){
    }
    if(beam.warning>0||beam.life<=0||beam.hit)continue;
    const dx=p.x-beam.x,dy=p.y-beam.y,along=dx*Math.cos(beam.angle)+dy*Math.sin(beam.angle),across=Math.abs(dx*Math.sin(beam.angle)-dy*Math.cos(beam.angle));
-   if(along>0&&along<beam.length&&across<p.r+beam.width){beam.hit=true;game.hurt(30,'laser',beam);}
+   if(along>0&&along<beam.length&&across<p.r+beam.width){beam.hit=true;game.hurt(beam.damage??30,'laser',beam);}
  }
  if(justLocked)game.emit('laserLock');
  game.beams=game.beams.filter(b=>b.life>0).slice(-6);

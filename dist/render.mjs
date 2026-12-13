@@ -1,3 +1,5 @@
+import {drawReformHull} from './reform-fleet-art.mjs';
+import {drawPremiumMark} from './premium-preview.mjs';
 import {tunnelRings} from './rupture-entry.mjs';
 import {placeRewardBeacons} from './beacon-layout.mjs';
 import {sceneryShower} from './asteroid-showers.mjs';
@@ -22,7 +24,7 @@ import {drawCraft,drawEnemyCraft,drawPilotReadability,pilotHullScale,aftNozzle,a
 import {drawScenicRock} from './rock-art.mjs';
 import {STAR_PLANES,ROCK_PLANES,starTrail,repeatTile} from './scenery.mjs';
 import {earthTexture,earthDisc,drawEarthAndMoon,drawMoon} from './earth.mjs';
-import {surveySky,projectSurveyPlanet,surveyEarthRadius,planetRadiusRatio,surveyMoons,drawSideSun,drawDistantPlanet,orbitalPosition,planetScreenPosition} from './solar.mjs';
+import {DESTINATIONS,surveySky,projectSurveyPlanet,surveyEarthRadius,planetRadiusRatio,surveyMoons,drawSideSun,drawDistantPlanet,orbitalPosition,planetScreenPosition} from './solar.mjs';
 const wrap=(n,m)=>((n%m)+m)%m;
 const SPRITES={player:[95,5,272,415],scout:[490,32,273,356],hunter:[888,0,285,412],gunner:[32,420,400,374],tank:[434,412,389,394],boss:[812,400,429,413],assault:[89,791,290,433],interceptor:[439,817,377,395],guardian:[821,814,419,380]};
 function polygon(c,points,fill,stroke){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}}
@@ -283,7 +285,7 @@ export class Renderer{
    this.drawSkyPlanes(c,w,h,this.starTiles,wake);
   }
  }
- background(menu,vx=0,vy=0,flight=null,orbitalSeconds=0){
+ background(menu,vx=0,vy=0,flight=null,orbitalSeconds=0,reformMode=null){
   const c=this.c,w=this.w,h=this.h;
   if(this.backdrop===null){const scale=Math.min(1,1440/Math.max(w,h)),asset=this.surface(Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)));if(asset)this.baseSpace(asset.getContext('2d'),asset.width,asset.height);this.backdrop=asset||false;}
   if(this.effects&&this.nebula===null)this.nebula=this.makeNebula()||false;
@@ -294,15 +296,17 @@ export class Renderer{
   }else{this.skyBackend='2D';this.fallbackSky(c,w,h,wake);}
   c.globalAlpha=1;
   this.earthChannelSource=null;
-  const skyObjects=flight?surveySky(flight.x,flight.y,orbitalSeconds):[{name:'Terra',earth:true,opacity:1}];
+  const set=reformMode?({campaign:'Marte',endless:'Saturno',duel:'Vênus',flight:'Netuno'})[reformMode]:null;
+  const scenePlanet=set?DESTINATIONS.find(x=>x.name===set):null;
+  const skyObjects=flight&&!set?surveySky(flight.x,flight.y,orbitalSeconds):[{name:'Terra',earth:true,opacity:1},...(scenePlanet?[{name:set,planet:scenePlanet,opacity:.66}]:[])];
   const reference=Math.min(65,Math.max(27,Math.min(w,h)*.099)),earthR=flight?surveyEarthRadius(reference,skyObjects):reference;
   for(const lazyPlanet of skyObjects){
-   const r=earthR*planetRadiusRatio(lazyPlanet.name),orbit=orbitalPosition(lazyPlanet.planet?.name||'Terra',this.time);
-   const {x:px,y:py}=flight?projectSurveyPlanet(this.camera,w,h,lazyPlanet):planetScreenPosition(this.camera,w,h,menu,lazyPlanet.planet,orbit,r);
+   const r=set&&lazyPlanet.planet?Math.min(reference*.85,Math.max(20,reference*.66*planetRadiusRatio(lazyPlanet.name))):earthR*planetRadiusRatio(lazyPlanet.name),orbit=orbitalPosition(lazyPlanet.planet?.name||'Terra',this.time);
+   const {x:px,y:py}=set?{x:w*(lazyPlanet.earth?.78:.21)+Math.sin(this.camera.x*.0018)*w*.035+orbit.x*9,y:h*(lazyPlanet.earth?.24:.63)+Math.sin(this.camera.y*.0018)*h*.025+orbit.y*6}:flight?projectSurveyPlanet(this.camera,w,h,lazyPlanet):planetScreenPosition(this.camera,w,h,menu,lazyPlanet.planet,orbit,r);
    if(lazyPlanet.earth&&lazyPlanet.opacity>.45)this.earthChannelSource={x:px,y:py,r};
    // Darken with luminance, not transparency: the planet hides the stars behind it.
    c.save();c.globalAlpha=lazyPlanet.opacity;
-   const moons=flight?surveyMoons(lazyPlanet.name,orbitalSeconds,r):[];
+   const moons=flight&&!set?surveyMoons(lazyPlanet.name,orbitalSeconds,r):[];
    for(const moon of moons)if(moon.behind)drawMoon(c,px+moon.x,py+moon.y,moon.radius);
    if(lazyPlanet.earth&&this.earthAtlas)drawEarthAndMoon(c,null,px,py,r,this.effects?this.time:Math.floor(this.time*2)/2,null,this.earthAtlas,!flight);
    else if(lazyPlanet.earth){if(this.planet===null)this.planet=earthTexture(this.surface)||false;if(this.planet){const key=Math.floor(this.time*(this.effects?6:2));if(this.earthTick!==key){this.earthTick=key;this.earthDisc=earthDisc(this.surface,this.planet,this.time,this.earthDisc,null,!flight);}drawEarthAndMoon(c,this.planet,px,py,r,this.time,this.earthDisc);}}
@@ -496,7 +500,7 @@ export class Renderer{
    const prev=routePoint(orbital,Math.max(0,1-e.warning/(e.entryDuration||1.3)-.15)),tail=this.pos(prev.x,prev.y);
    c.save();c.strokeStyle='#d5adff9b';c.lineWidth=Math.max(1,scale*1.9);c.beginPath();c.moveTo(tail.x,tail.y);c.lineTo(p.x,p.y);c.stroke();c.restore();
   }
-  this.glow(p.x,p.y,e.r*2*scale,'enemy',.11*scale);c.save();c.translate(p.x,p.y);c.scale(scale,scale);c.rotate(e.angle);drawEnemyCraft(c,e.r*(e.tier===3?.95:e.tier===2?.88:.8),e.type,e.hit,e.geometry);c.rotate((e.aimAngle??e.angle)-e.angle);
+  this.glow(p.x,p.y,e.r*2*scale,'enemy',.11*scale);c.save();c.translate(p.x,p.y);c.scale(scale,scale);c.rotate(e.angle);if(e.reformRank!=null)drawReformHull(c,e.r*.9,e.reformRank,{roll:Math.sin(e.age*1.4)*.25,hit:e.hit});else drawEnemyCraft(c,e.r*(e.tier===3?.95:e.tier===2?.88:.8),e.type,e.hit,e.geometry);c.rotate((e.aimAngle??e.angle)-e.angle);
   if(e.fire<.78 && e.warning<=0){
    const charge=clamp(1-e.fire/.78,0,1);
    circle(c,e.r,0,2+charge*2.3,'#ffd79b');
@@ -622,14 +626,14 @@ export class Renderer{
   }
   const halo=this.hangarHalos.get(color),y=136+Math.sin(t*1.5)*4;
   if(halo)c.drawImage(halo,184,y-136);else this.paintHangarHalo(c,color,320,y);
-  c.save();c.translate(320,y);c.rotate(-.23+t*.18);this.ship(c,82,ship.kind);c.restore();
+  c.save();c.translate(320,y);c.rotate(-.23+t*.18);this.ship(c,82,ship.kind);drawPremiumMark(c,82,this.premiumVisual);c.restore();
  }
- escort(e){
+ escort(e,game){
   const c=this.c,s=this.pos(e.x,e.y),color=e.role==='interceptor'?'#cfb2ff':e.role==='guardian'?'#81ffd8':'#80e8ff';
   if(e.role==='assault'&&e.hp<=0)return;
   const body=this.visibleSegment(s,s,80);
   if(body){
-   c.save();c.translate(s.x,s.y);c.rotate(e.angle);this.ship(c,e.role==='assault'?9:4,e.role,e.invul>0?e.flash:0);c.restore();
+   c.save();c.translate(s.x,s.y);c.rotate(e.angle);if(game?.reform)drawReformHull(c,e.role==='assault'?9:7,0,{ally:true,kind:game.ship?.kind,hit:e.invul>0?e.flash:0});else this.ship(c,e.role==='assault'?9:4,e.role,e.invul>0?e.flash:0);c.restore();
    if(e.role==='assault'){c.fillStyle='#193441';c.fillRect(s.x-10,s.y+13,20,2);c.fillStyle=color;c.fillRect(s.x-10,s.y+13,20*e.hp/e.maxHp,2);}
    if(e.flash>0)circle(c,s.x,s.y,e.role==='assault'?15:10,null,color);
   }
@@ -704,8 +708,8 @@ export class Renderer{
   for(const e of game.orbitalDock?.wings||[]){
    if(e.dead)continue;
    const p=this.pos(e.x,e.y);if(!this.visible(p,45))continue;
-   const scale=clamp(.31+(game.time-e.launchAt)*.68,.31,1),c=this.c;this.glow(p.x,p.y,32*scale,'mint',.22);
-   c.save();c.translate(p.x,p.y);c.scale(scale,scale);c.rotate(e.angle);this.exhaust(12,.85,'mint','earth-wing');this.ship(c,12,'earth-wing',0);c.restore();
+   const scale=clamp(.31+(game.time-e.launchAt)*.68,.31,1),c=this.c;this.glow(p.x,p.y,32*scale,'mint',game.reform?.09:.22);
+   c.save();c.translate(p.x,p.y);c.scale(scale,scale);c.rotate(e.angle);this.exhaust(12,.85,'mint','earth-wing');if(game.reform)drawReformHull(c,10,0,{ally:true,kind:game.ship?.kind});else this.ship(c,12,'earth-wing',0);c.restore();
    c.fillStyle='#9ce4d4';c.font='bold 8px monospace';c.textAlign='center';c.fillText((e.mission||'Defesa').toUpperCase()+' '+(e.slot+1),p.x,p.y+18);
   }
  }
@@ -861,7 +865,7 @@ export class Renderer{
     this.camera.zoom+=(target.zoom-this.camera.zoom)*(1-Math.exp(-Math.max(0,dt)*rate));
    }
   }else{this.camera.x=Math.sin(this.time*.045)*160;this.camera.y=this.time*2;this.camera.zoom=1;}
-  const moving=dt>0&&game?.state==='playing';this.background(!game,moving?(this.camera.x-oldX)/dt:0,moving?(this.camera.y-oldY)/dt:0,game?.mode==='flight'?game.player:null,game?.time??0);if(!game)return;c.save();c.translate(this.w*.5,this.h*.5);c.scale(this.camera.zoom,this.camera.zoom);c.translate(-this.w*.5,-this.h*.5);if(game.gravityField)this.gravityField(game.gravityField);if(game.playerAnomalies?.length)drawPlayerAnomalies(this,game);this.drawEarthChannel(game,typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches);this.drawOrbitalDock(game,!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches));for(const rock of game.asteroids){const a=this.pos(rock.x,rock.y);if(this.visible(a,rock.r*1.3)){this.rock(a.x,a.y,rock.r,rock.seed||0,1,true);this.drawRockCracks(a,rock);}}const p=game.player, reduced=!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches),impact=impactFrame(game.damageImpact,game.time,reduced);c.save();this.sceneShiftX=0;this.sceneShiftY=0;if(!reduced){if(impact){this.sceneShiftX=impact.x;this.sceneShiftY=impact.y;}else if(game.shake>.1&&!game.flash){this.sceneShiftX=Math.sin(this.time*85)*game.shake*.65;this.sceneShiftY=Math.cos(this.time*97)*game.shake*.45;}c.translate(this.sceneShiftX,this.sceneShiftY);}for(const bomb of game.bombs)this.bomb(bomb);
+  const moving=dt>0&&game?.state==='playing';this.background(!game,moving?(this.camera.x-oldX)/dt:0,moving?(this.camera.y-oldY)/dt:0,game?.mode==='flight'&&!game?.reform?game.player:null,game?.time??0,game?.reform?game.mode:null);if(!game)return;c.save();c.translate(this.w*.5,this.h*.5);c.scale(this.camera.zoom,this.camera.zoom);c.translate(-this.w*.5,-this.h*.5);if(game.gravityField)this.gravityField(game.gravityField);if(game.playerAnomalies?.length)drawPlayerAnomalies(this,game);this.drawEarthChannel(game,typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches);this.drawOrbitalDock(game,!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches));for(const rock of game.asteroids){const a=this.pos(rock.x,rock.y);if(this.visible(a,rock.r*1.3)){this.rock(a.x,a.y,rock.r,rock.seed||0,1,true);this.drawRockCracks(a,rock);}}const p=game.player, reduced=!this.effects||(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches),impact=impactFrame(game.damageImpact,game.time,reduced);c.save();this.sceneShiftX=0;this.sceneShiftY=0;if(!reduced){if(impact){this.sceneShiftX=impact.x;this.sceneShiftY=impact.y;}else if(game.shake>.1&&!game.flash){this.sceneShiftX=Math.sin(this.time*85)*game.shake*.65;this.sceneShiftY=Math.cos(this.time*97)*game.shake*.45;}c.translate(this.sceneShiftX,this.sceneShiftY);}for(const bomb of game.bombs)this.bomb(bomb);
   if(game.state!=='paused'&&this.rockFragments.items.length){
    const hulls=[game.player,...game.enemies.filter(e=>!e.dead&&e.warning<=0),...game.escorts.filter(e=>e.hp>0)];
    if(game.boss?.hp>0&&game.boss.warning<=0)hulls.push(game.boss);
@@ -870,7 +874,7 @@ export class Renderer{
   this.drawRockFragmentLayer('far');
   for(const loot of game.pickups)this.pickup(loot);
   if(game.decoy){const s=this.pos(game.decoy.x,game.decoy.y);c.save();c.translate(s.x,s.y);c.rotate(p.angle);c.globalAlpha=.48;this.ship(c,17,'player',0);c.restore();}
-  this.drawHostileCarrier(game,reduced,game.hostileCarrier);this.drawPropulsion(game);this.drawDefenseWings(game);for(const escort of game.escorts)this.escort(escort);for(const shot of game.bullets)this.laser(shot);for(const shot of game.hostile)this.laser(shot,true);for(const e of game.enemies)this.enemy(e);
+  this.drawHostileCarrier(game,reduced,game.hostileCarrier);this.drawPropulsion(game);this.drawDefenseWings(game);for(const escort of game.escorts)this.escort(escort,game);for(const shot of game.bullets)this.laser(shot);for(const shot of game.hostile)this.laser(shot,true);for(const e of game.enemies)this.enemy(e);
   for(const beam of game.beams||[])this.beam(beam);
   if(game.rendezvous){
    const gate=game.rendezvous,q=this.pos(gate.x,gate.y);
@@ -894,7 +898,7 @@ export class Renderer{
   }
   if(game.boss&&game.boss.hp>0){const b=game.boss,s=this.pos(b.x,b.y);if(this.visible(s,150)){this.glow(s.x,s.y,110,'enemy',.5);c.save();c.translate(s.x,s.y);c.rotate(b.angle);this.ship(c,39,'boss',b.hit,b.variant?.geometry);c.restore();for(const side of [-1,1]){c.save();const mount=turretMount(b,side),point=this.pos(mount.x,mount.y);const ray=game.beams.find(beam=>beam.side===side);c.translate(point.x,point.y);c.rotate(ray?.angle??Math.atan2(p.y-mount.y,p.x-mount.x));this.ship(c,9,'gunner',b.hit);c.restore();}c.save();c.translate(s.x,s.y);c.lineWidth=.8;circle(c,0,0,54,null,'#ff725437');c.restore();}this.threat(b,p);}
   if(game.state!=='dead'){const s=this.pos(p.x,p.y);this.glow(s.x,s.y,p.overloadTime>0?65:45,p.overloadTime>0?'gold':'player',p.overloadTime>0?.5:p.dashTime>0?.7:.16);c.save();c.translate(s.x,s.y);if(game.playerLaunch&&game.time<.78){const t=clamp(game.time/.78,0,1),size=.34+.66*t;c.scale(size,size);}c.rotate(p.angle);this.shieldFilm(p,game.ship?.kind||'player');
-    c.save();c.scale(1,1-Math.abs(p.turnRate)*.022);drawPilotReadability(c,14,game.ship?.kind||'player',this.camera.zoom,this.hullShape);this.ship(c,14,game.ship?.kind||'player');drawHullAvaria(c,14,game.ship?.kind||'player',p,this.hullShape);this.reactionJets(14,p,game.ship?.kind||'player');c.restore();this.barrelLight(game,p);c.restore();c.save();c.globalAlpha=.45;c.strokeStyle='#a4eaff';c.lineWidth=.8;const fx=Math.cos(p.angle),fy=Math.sin(p.angle);c.beginPath();c.moveTo(s.x+fx*45-fy*3,s.y+fy*45+fx*3);c.lineTo(s.x+fx*49,s.y+fy*49);c.lineTo(s.x+fx*45+fy*3,s.y+fy*45-fx*3);c.stroke();c.restore();}
+    c.save();c.scale(1,1-Math.abs(p.turnRate)*.022);drawPilotReadability(c,14,game.ship?.kind||'player',this.camera.zoom,this.hullShape);if(game.reform)drawReformHull(c,14,0,{pilot:true,kind:game.ship?.kind,roll:p.turnRate*.06});else this.ship(c,14,game.ship?.kind||'player');drawPremiumMark(c,14,game.premiumVisual);drawHullAvaria(c,14,game.ship?.kind||'player',p,this.hullShape);this.reactionJets(14,p,game.ship?.kind||'player');c.restore();this.barrelLight(game,p);c.restore();c.save();c.globalAlpha=.45;c.strokeStyle='#a4eaff';c.lineWidth=.8;const fx=Math.cos(p.angle),fy=Math.sin(p.angle);c.beginPath();c.moveTo(s.x+fx*45-fy*3,s.y+fy*45+fx*3);c.lineTo(s.x+fx*49,s.y+fy*49);c.lineTo(s.x+fx*45+fy*3,s.y+fy*45-fx*3);c.stroke();c.restore();}
   this.drawChainLinks(game);
   if(game.state==='dead'&&Number.isFinite(game.implosionAge))drawImplosion(this,game,game.implosionAge,reduced);
   this.shipDestruction.draw(this,game,dt,reduced);
