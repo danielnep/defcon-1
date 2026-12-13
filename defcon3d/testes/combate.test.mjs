@@ -43,3 +43,10 @@ test('reparo parcial de fim de onda é prêmio, limitado ao máximo e registrado
  g.ally={x:0,z:-7,yaw:0};stepCombat(g,p,{},1/120);
  assert.equal(g.hull,100);assert.equal(g.reward.hull,9);assert(g.reward.until>g.age);assert(g.events.includes('repair'));
 });
+import {attacks,pathBias} from '../src/ameaca.mjs';
+test('as seis ameaças têm estilos e variações cinéticas próprias, não apenas HP',()=>{
+ const ids=['sonda','agulha','manta','ferrao','forja','cerbero'];
+ const paths=ids.map(x=>[.1,.4,.8,1.3,2.4].map(t=>Math.round(pathBias(x,t)*100)).join(','));
+ assert.equal(new Set(paths).size,6);assert.equal(new Set(ids.map(x=>attacks[x].shape)).size,6);
+ assert.equal(attacks.manta.volley.length,3);assert(attacks.forja.speed<attacks.agulha.speed);
+});

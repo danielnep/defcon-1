@@ -1,4 +1,5 @@
 import {createProgress,creditThreat,profileFor} from "./progressao.mjs";
+import {pathBias,attacks} from "./ameaca.mjs";
 export const RUPTURE=Object.freeze({x:0,z:-20});
 export const CORRIDOR=Object.freeze({x:1.5,z:-10.5});
 export const EARTH=Object.freeze({x:4.6,z:-4.5});
@@ -64,7 +65,7 @@ export function stepCombat(g,p,actions={},dt=1/60){
   pursue(e,follow,t.ritmo,dt);
  }else if(e&&e.phase==='incoming'){
   const t=profileFor(g.progress),f=Math.min(1,hypot(e,CORRIDOR)/6),age=g.age-e.phaseAt;
-  const fx=Math.sin(age*(2+g.progress.rank*.35))*t.deriva*f*e.flank;
+  const fx=pathBias(e.type,age)*t.deriva*f*e.flank;
   const sight=g.mode==='proof'?CORRIDOR:{x:CORRIDOR.x+fx,z:CORRIDOR.z};
   pursue(e,sight,t.ritmo,dt);
   if(hypot(e,CORRIDOR)<.17){e.phase='descending';e.phaseAt=g.age;message(g,'corridor',e.name+' entrou no corredor · intercepte!',2.5);}
@@ -75,18 +76,10 @@ export function stepCombat(g,p,actions={},dt=1/60){
  }
  if(e&&g.mode!=='proof'&&g.age>=e.nextAttack&&hypot(e,p)<24){
    const t=profileFor(g.progress),rank=g.progress.capitalPending?6:g.progress.rank, aim=Math.atan2(p.x-e.x,p.z-e.z);
-   const patterns=[
-    {fan:[0],vel:5.8},
-    {fan:[-.045,.045],vel:8.1},
-    {fan:[-.25,0,.25],vel:6.3},
-    {fan:[0],vel:9.0},
-    {fan:[-.18,.18],vel:4.85},
-    {fan:[-.16,.065,.22],vel:8.0},
-    {fan:[-.32,-.1,.1,.32],vel:7.0}
-   ];
-   const {fan,vel:speed}=patterns[rank];
+   const pattern=attacks[e.type]??attacks.sonda;
+   const fan=pattern.volley,speed=pattern.speed;
    for(const f of fan){
-    const a=aim+f;g.hostileShots.push({x:e.x,z:e.z,vx:Math.sin(a)*speed,vz:Math.cos(a)*speed,ttl:2.1,power:3+rank});
+    const a=aim+f;g.hostileShots.push({x:e.x,z:e.z,vx:Math.sin(a)*speed,vz:Math.cos(a)*speed,ttl:2.1,power:3+rank,style:pattern.shape});
    }
    e.nextAttack=g.age+t.periodo;g.events.push('enemyFire');
  }

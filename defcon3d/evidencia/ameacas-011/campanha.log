@@ -1,0 +1,9 @@
+stage {"stage":1,"age":0.8550000000000002,"kills":{"pilot":0,"defense":0},"hull":100,"protections":3,"outcome":null}
+stage {"stage":2,"age":4.841699999999997,"kills":{"pilot":2,"defense":0},"hull":100,"protections":3,"outcome":null}
+stage {"stage":3,"age":18.306800000000038,"kills":{"pilot":4,"defense":1},"hull":98,"protections":3,"outcome":null}
+stage {"stage":4,"age":33.63380000000036,"kills":{"pilot":7,"defense":2},"hull":94,"protections":3,"outcome":null}
+stage {"stage":5,"age":50.29620000000075,"kills":{"pilot":9,"defense":4},"hull":91,"protections":3,"outcome":null}
+stage {"stage":6,"age":71.06710000000102,"kills":{"pilot":12,"defense":6},"hull":100,"protections":3,"outcome":null}
+stage {"stage":"Nêmesis","age":93.953200000001,"kills":{"pilot":14,"defense":9},"hull":66,"protections":3,"outcome":null}
+stage {"stage":"Nêmesis","age":102.77940000000103,"kills":{"pilot":15,"defense":9},"hull":48,"protections":3,"outcome":"protected"}
+{"type":"partida completa por comandos reais de teclado, sem injetar estado","viewport":"800x360","ticks":1204,"last":{"started":true,"player":{"x":0,"z":-5.5,"vx":0,"vz":0,"yaw":-0.559999999999943,"roll":0.0005346858554233809,"bankRate":0,"age":102.77940000000103},"stationYaw":0.22619467105846508,"camera":{"eye":[0,12.2,12.5],"target":[0,0.22,-4],"up":[0,1,0]},"fov":42,"mission":true,"session":"campaign","ship":"vanguarda","combat":{"hull":48,"progress":{"mode":"campaign","rank":5,"kills":0,"total":24,"complete":true,"capitalPending":true},"age":102.77940000000103,"outcome":"protected","kills":{"pilot":15,"defense":9},"protections":3,"serial":24,"enemy":null,"paused":false},"triangles":8578,"drawCalls":22,"webgl":"WebGL 2.0 (OpenGL ES 3.0 Chromium)"},"errors":[]}

@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {vanguarda,cargueiro,enemyCraft,catalog,bakeVessel} from './meshes.mjs';
 import {combatState,stepCombat,RUPTURE,CORRIDOR} from './combate.mjs';
+import {attacks} from './ameaca.mjs';
 import {flightState,stepFlight,cameraState,followCamera,cameraLens} from './voo-core.mjs';
 import {loadProfile,keepProfile,finishSortie} from './perfil.mjs';
 import {directorAudio} from './audio.mjs';
@@ -65,7 +66,11 @@ function blueMarble(){
  for(let i=0;i<11;i++){const y=37+i*17;ctx.beginPath();ctx.moveTo((i*61)%512,y);ctx.bezierCurveTo((i*45)%512,y-21,(i*83)%512,y+16,(i*121)%512,y+4);ctx.stroke();}
  const t=new T.CanvasTexture(map);t.colorSpace=T.SRGBColorSpace;return t;
 }
+const shapeColors={único:0xf6ac87,duplo:0xffd295,leque:0xafb3ff,pulso:0xf5d287,pesada:0xf4aafc,cruzada:0xf19ba6,capital:0xffceb1};
 const hostileM=new T.MeshBasicMaterial({color:0xffa779});
+const materials=Object.fromEntries(Object.entries(shapeColors).map(([style,h])=>[style,new T.MeshBasicMaterial({color:h})]));
+const forecast=new T.Mesh(new T.TorusGeometry(.9,.028,8,44),new T.MeshBasicMaterial({color:0xffc5a3,transparent:true,opacity:.66}));
+forecast.rotation.x=-Math.PI/2;forecast.visible=false;scene.add(forecast);
 const hostileLasers=Array.from({length:36},()=>{const m=new T.Mesh(new T.BoxGeometry(.065,.065,.40),hostileM);m.visible=false;scene.add(m);return m;});
 const globe=new T.Mesh(new T.SphereGeometry(3.8,48,30),new T.MeshStandardMaterial({map:blueMarble(),roughness:.78,emissive:0x091831,emissiveIntensity:.25}));
 globe.scale.setScalar(1.84);globe.material.color.setRGB(.72,.86,.96);globe.visible=mission;scene.add(globe);
@@ -139,6 +144,12 @@ function paintMission(time){
   }
  }
  const selected=e?.type||'sonda';
+ const prepares=!!e&&session!=='proof'&&!combat.paused&&e.nextAttack-combat.age>0&&e.nextAttack-combat.age<.48&&Math.hypot(e.x-data.x,e.z-data.z)<24;
+ forecast.visible=prepares;
+ if(prepares){
+  forecast.position.set(e.x,.13-(e.depth||0)*2.75,e.z);forecast.material.color.setHex(shapeColors[attacks[selected]?.shape]||shapeColors.único);
+  forecast.scale.setScalar(selected==='nemesis'?1.7:1);
+ }
  for(const [key,ship] of Object.entries(hostiles))ship.visible=!!e&&key===selected;
  const hostile=hostiles[selected];escort.visible=!!a;
  if(e){hostile.position.set(e.x,.36-(e.depth||0)*2.75,e.z);hostile.rotation.y=e.yaw;}
@@ -147,7 +158,8 @@ function paintMission(time){
  corridor.visible=session!=='duel';
  if(!combat.paused&&!combat.outcome){rift.rotation.y=time*.0007;corridor.rotation.y=-time*.00052;}
  for(let i=0;i<lasers.length;i++){const shot=combat.shots[i],l=lasers[i];l.visible=!!shot;if(shot){l.position.set(shot.x,.36,shot.z);l.rotation.y=Math.atan2(shot.vx,shot.vz);}}
- for(let i=0;i<hostileLasers.length;i++){const shot=combat.hostileShots[i],l=hostileLasers[i];l.visible=!!shot;if(shot){l.position.set(shot.x,.38,shot.z);l.rotation.y=Math.atan2(shot.vx,shot.vz);}}
+ for(let i=0;i<hostileLasers.length;i++){const shot=combat.hostileShots[i],l=hostileLasers[i];l.visible=!!shot;if(shot){l.position.set(shot.x,.38,shot.z);l.rotation.y=Math.atan2(shot.vx,shot.vz);l.material=materials[shot.style]??hostileM;
+  l.scale.setScalar(shot.style==='pesada'?1.57:shot.style==='pulso'?1.19:1);}}
  const reward=document.querySelector('#repair-prize'),perk=combat.reward;
  reward.hidden=!perk||combat.age>=perk.until;
  if(!reward.hidden)reward.textContent='REPARO DA BASE +'+perk.hull+' CASCO';
