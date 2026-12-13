@@ -1,0 +1,2 @@
+{"initial":{"gate":{"x":142,"y":116,"r":23,"approach":85},"score":0,"hp":78,"previous":0},"after":{"score":0,"hp":78,"hits":1},"viewport":"800×360 toque emulado; fixture posiciona o invasor vivo com alas fora da prova de vazamento, que atravessa o corredor e chega à Terra em tempo real","errors":[]}
+Três brechas exibiram derrota por Terra atingida e encerraram o save; ausência de punição em pontos validada isoladamente no teste unitário.
