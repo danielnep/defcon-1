@@ -48,10 +48,12 @@ if(browser){
     const qx=Math.min(255,Math.max(0,Math.round((sx+1)*127.5))),qy=Math.min(255,Math.max(0,Math.round((1-yn)*127.5)));
     const si=(qy*256+qx)*4;
     const bx=Math.floor(((phi-Math.PI/6+Math.PI)%tau+tau)%tau/tau*1024), by=Math.min(511,Math.max(0,Math.round((.5-lat/Math.PI)*511))), bi=(by*1024+bx)*4;
-    const smooth=Math.max(0,Math.min(1,cs/.50)), mix=smooth*smooth*(3-2*smooth);
-    const n=Math.max(0,xn*.72+yn*.28+z*.48), illum=.14+.86*Math.pow(n,.77);
+    const smooth=Math.max(0,Math.min(1,cs/.50));
+    const guard=Math.max(0,Math.min(1,(.956-Math.hypot(sx,yn))/.23));
+    const mix=smooth*smooth*(3-2*smooth)*((1-Math.min(1,t*.65))+Math.min(1,t*.65)*guard*guard*(3-2*guard));
+    const n=Math.max(0,xn*.72+yn*.28+z*.48), illum=.12+.83*Math.pow(n,.76);
     const origN=Math.max(0,sx*.72+yn*.28+Math.max(0,cs)*Math.sqrt(1-yn*yn)*.48);
-    const ratio=illum/(.18+.82*Math.pow(origN,.77));
+    const ratio=Math.min(1.28,illum/(.18+.82*Math.pow(origN,.77)));
     const startBlend=Math.min(1,t*.95);
     for(let channel=0;channel<3;channel++){
      const painted=original[si+channel]*(1-startBlend+startBlend*ratio);
