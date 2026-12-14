@@ -103,10 +103,10 @@ if(browser){
   ctx.save();ctx.translate(sx,sy);ctx.rotate(-.47);ctx.scale(1,.63);
   const wide=ctx.createRadialGradient(0,0,0,0,0,fall);
   wide.addColorStop(0,'#ffe1adbb');wide.addColorStop(.25,'#df9a5b66');wide.addColorStop(.58,'#ad6a382b');wide.addColorStop(1,'#6b3b1700');
-  ctx.fillStyle=wide;ctx.fillRect(-w,-h*3,w*2,h*7);ctx.restore();
+  const bound=Math.hypot(w,h)*4;ctx.fillStyle=wide;ctx.fillRect(-bound,-bound,bound*2,bound*2);ctx.restore();
   const soft=ctx.createRadialGradient(w*.98,-h*.08,0,w*.98,-h*.08,Math.min(w*.51,h*.92));
   soft.addColorStop(0,'#ffd3a157');soft.addColorStop(.48,'#cf8c4935');soft.addColorStop(1,'#87491e00');
-  ctx.fillStyle=soft;ctx.fillRect(w*.50,0,w*.5,h);
+  ctx.fillStyle=soft;ctx.fillRect(0,0,w,h);
   earthSurface(t,x,y,r);
   ctx.save();ctx.lineWidth=Math.max(1,r*.014);
   const atmosphere=ctx.createLinearGradient(x-r,y+r,x+r,y-r);
