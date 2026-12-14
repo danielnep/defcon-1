@@ -1,0 +1,19 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {orbitAt,starBrightness} from '../dist/menu-v9.mjs';
+test('orbit closes around Earth without crossing its limb',()=>{
+ const a=orbitAt(0,100),b=orbitAt(55,100);
+ assert.ok(Math.hypot(a.dx-b.dx,a.dy-b.dy)<1e-7);
+ for(let t=0;t<55;t+=.12) assert.ok(Math.hypot(orbitAt(t,100).dx,orbitAt(t,100).dy)>130);
+});
+test('starlight remains bounded and phases differ',()=>{
+ for(let t=0;t<30;t+=.25)assert.ok(starBrightness(t,1,7)>=.22 && starBrightness(t,1,7)<=.59);
+ assert.notEqual(starBrightness(1,.7,6),starBrightness(1,3,11));
+});
+test('new presentation does not replace menu handlers or ship controls',async()=>{
+ const h=await readFile(new URL('../dist/index.html',import.meta.url),'utf8');
+ for(const key of ['start','settings','campaign-mode','endless-mode','duel-mode','hangar','v9-orbital-art'])
+  assert.equal(h.split('id="'+key+'"').length,2);
+ assert.match(h,/id="flight-mode" class="mode" hidden/);
+});

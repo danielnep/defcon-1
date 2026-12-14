@@ -8,19 +8,21 @@
   <title>DEFCON1 · Horizonte interestelar</title><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./evolution.css"><link rel="stylesheet" href="./combat.css"><link rel="stylesheet" href="./cinematic.css"><link rel="stylesheet" href="./mobile-hud.css">
 <link rel="stylesheet" href="./command-deck.css">
 <link rel="stylesheet" href="./flight-bay.css">
+<link rel="stylesheet" href="./menu-v9.css">
+<script type="module" src="./menu-v9.mjs"></script>
 </head>
 <body>
-  <div id="splash" aria-hidden="true"><div class="splash-orbit"><i></i><i></i><i></i></div><div class="splash-lockup"><span class="splash-kicker">BACKSTAGE PLAY / COMANDO ORBITAL</span><strong>DEFCON<span>1</span></strong><span class="splash-sub">ÚLTIMA LINHA DE DEFESA</span><div class="splash-line"></div></div></div>
+  <div id="splash" aria-hidden="true"><div class="splash-orbit"><i></i><i></i><i></i></div><div class="splash-lockup"><span class="splash-kicker">BACKSTAGE PLAY / COMANDO ORBITAL</span><strong>DEFCON<span>-1</span></strong><span class="splash-sub">ÚLTIMA LINHA DE DEFESA</span><div class="splash-line"></div></div></div>
   <div id="hangar-backdrop">
   <canvas id="gpu-sky" aria-hidden="true" hidden></canvas><canvas id="sky-2d" aria-hidden="true" hidden></canvas><canvas id="space" aria-label="Campo de combate espacial"></canvas><div class="noise" aria-hidden="true"></div>
-  <main id="menu" class="screen menu command-deck">
+  <main id="menu" class="screen menu command-deck"><canvas id="v9-orbital-art" aria-hidden="true"></canvas>
     <header class="command-top">
-      <a class="command-brand" href="./" aria-label="Início do DEFCON-1"><i aria-hidden="true"></i> BACKSTAGE <span>PLAY</span></a>
+      <a class="command-brand" href="./" aria-label="Início do DEFCON-1"><i aria-hidden="true"></i> DEXTPLAY <span> / COMANDO ORBITAL</span></a>
       <span class="command-telemetry" aria-hidden="true">FROTA XF / TERRA</span>
       <div class="command-tools"><button id="sound" aria-label="Ativar som" title="Som">♪ <span id="sound-label">OFF</span></button><button id="install-game" type="button" hidden aria-label="Instalar DEFCON1">↓</button><button id="settings" aria-label="Configurações">⚙</button></div>
     </header>
     <section class="command-hero" aria-label="DEFCON-1">
-      <p class="command-kicker"><b></b> COMANDO ORBITAL · SINAL ATIVO</p><h1>DEFCON<span>1</span></h1>
+      <p class="command-kicker"><b></b> DEFESA TERRESTRE / XF</p><h1>DEFCON<span>-1</span></h1>
       <p class="command-story">A última linha de defesa da Terra.</p>
       <p class="command-ship" id="fleet-caption">XF—01 / VANGUARDA</p>
     </section>
@@ -28,12 +30,12 @@
       <div class="command-caption"><p>ESCOLHA SEU VOO</p><span id="record">RECORDE 000000</span></div>
       <div class="command-modes" role="group" aria-label="Modo de jogo">
         <button id="campaign-mode" class="mode selected" type="button"><span>Campanha<small>Defenda a Terra</small></span><b aria-hidden="true">01</b></button>
-        <button id="endless-mode" class="mode" type="button"><span>Infinito<small>Supere seu recorde</small></span><b aria-hidden="true">02</b></button>
-        <button id="flight-mode" class="mode" type="button"><span>Voo livre<small>Treine a pilotagem</small></span><b aria-hidden="true">03</b></button>
+        <button id="endless-mode" class="mode" type="button"><span>Sobrevivência<small>Supere seu recorde</small></span><b aria-hidden="true">02</b></button>
+        <button id="flight-mode" class="mode" hidden tabindex="-1" type="button"><span>Voo livre<small>Treine a pilotagem</small></span><b aria-hidden="true">03</b></button>
         <button id="duel-mode" class="mode" type="button"><span>Duelo<small>Um contra um</small></span><b aria-hidden="true">04</b></button>
       </div>
       <p id="mode-brief" class="command-brief" aria-live="polite">A frota caiu. Seu caça decola primeiro.</p>
-      <button id="start" class="primary command-play"><span>JOGAR</span><span aria-hidden="true">↗</span></button>
+      <button id="start" class="primary command-play"><span>DECOLAR</span><span aria-hidden="true">↗</span></button>
       <div class="command-secondary"><button id="hangar">Hangar <small id="core-count">0 cristais de plasma</small></button><button id="help">Como jogar <b aria-hidden="true">?</b></button></div>
       <details class="command-prep"><summary>Perfil, dificuldade e reserva</summary><div class="command-fields">
         <label for="pilot-profile">Piloto <select id="pilot-profile" aria-label="Perfil local do piloto"></select></label>
