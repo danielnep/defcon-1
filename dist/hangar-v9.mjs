@@ -1,4 +1,4 @@
-import { FLEET } from './fleet.mjs';
+import { FLEET,V9_PREMIUM_SHIP } from './fleet.mjs';
 
 export const SHOWCASE='premium-preview';
 export const HANGAR_ORDER=['bastion','lancer','vanguard','cyclone',SHOWCASE];
@@ -19,9 +19,12 @@ export function carousel(id,offset=0){
 const names={...Object.fromEntries(FLEET.map(x=>[x.id,x.name])),[SHOWCASE]:'Nave premium'};
 const shipArt=id=>`<i class="hv9-ship hv9-${id}" aria-hidden="true"></i>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export function presentation({id,selected,open,feedback,cores,installed,upgrades}){
- const ship=FLEET.find(x=>x.id===id),locked=!ship;
- const upgradesList=ship?Object.entries(upgrades).map(([k,u])=>{
+export function presentation({id,selected,open,feedback,cores,installed,upgrades,access=null}){
+ const stock=FLEET.find(x=>x.id===id),full=access?.tier==='premium';
+ const ship=stock||(full&&id===SHOWCASE?V9_PREMIUM_SHIP:null),locked=!ship;
+ const accessLine=access?'<div class="hv9-test" role="group" aria-label="Simulação de acesso"><button id="hv9-access" type="button" aria-pressed="'+full+'">'+(full?'Voltar à prévia grátis':'Simular acesso completo')+'</button><small>'+(full?'ACESSO COMPLETO SIMULADO':'PRÉVIA GRÁTIS')+' · SEM COBRANÇA</small></div>':'';
+ const module=access?'<span>Defletor orbital · +30 de escudo</span>'+(full?'<button type="button" id="hv9-module" aria-pressed="'+access.module+'">'+(access.module?'Remover do voo':'Equipar no voo')+'</button>':'<span>Bloqueado na prévia</span>'):'<span>Conteúdo premium da frota</span><span>Prévia · sem cobrança</span>';
+ const upgradesList=stock?Object.entries(upgrades).map(([k,u])=>{
   const level=installed[k]||0,cost=u.cost[level];
   return {k,name:u.name,detail:u.description,cost,canBuy:cost!=null&&cores>=cost};
  }):[];
@@ -35,9 +38,9 @@ export function presentation({id,selected,open,feedback,cores,installed,upgrades
   <div class="hv9-line">${[-2,-1,0,1,2].map(off=>{const item=carousel(id,off);return `<button class="hv9-bay" data-offset="${off}" type="button" aria-label="${esc(names[item])}" aria-current="${off===0?'true':'false'}">${shipArt(item)}</button>`;}).join('')}</div>
   <button class="hv9-arrow hv9-next" id="hv9-next" type="button" aria-label="Próxima nave">›</button>
  </div>
- <div class="hv9-details" aria-live="polite"><div class="hv9-readout">${ship?ship.code:'VITRINE PREMIUM'} <span>·</span> ${id===selected?'EQUIPADA':locked?'BLOQUEADA':'EM INSPEÇÃO'}</div><h3>${names[id]}</h3>
+ <div class="hv9-details" aria-live="polite"><div class="hv9-readout">${ship?ship.code:'VITRINE PREMIUM'} <span>·</span> ${id===selected?'EQUIPADA':locked?'BLOQUEADA':'EM INSPEÇÃO'}</div><h3>${full&&id===SHOWCASE?esc(ship.name):names[id]}</h3>
  <p>${ship?esc(ship.role)+' · Escudo '+ship.shield:'Nave em prévia. Compra não disponível neste teste.'}</p></div>
- <div class="hv9-actions">
+ ${accessLine}<div class="hv9-actions">
   <button type="button" id="hv9-improve" aria-expanded="${open}" aria-controls="hv9-curtain">Melhorias</button>
   <button type="button" id="hv9-equip" ${locked||id===selected?'disabled':''}>Equipar</button>
   <button type="button" class="hv9-launch" id="hv9-launch" ${locked?'disabled':''}>${id===selected?'Decolar':'Equipar e decolar'}</button>
@@ -48,7 +51,7 @@ export function presentation({id,selected,open,feedback,cores,installed,upgrades
   <div class="hv9-items">
    <div class="hv9-row"><span class="hv9-state available">Disponível</span><span>Acabamento original</span><span>Em uso</span></div>
    <div class="hv9-row"><span class="hv9-state progress">Progressão</span><span>${progress}</span>${action}</div>
-   <div class="hv9-row"><span class="hv9-state premium">Premium</span><span>Conteúdo premium da frota</span><span>Prévia · sem cobrança</span></div>
+   <div class="hv9-row"><span class="hv9-state premium">Premium</span>${module}</div>
   </div>
  </section></section>`;
 }

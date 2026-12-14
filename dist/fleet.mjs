@@ -4,6 +4,8 @@ export const FLEET=Object.freeze([
  {id:'cyclone',name:'Ciclone',code:'XF—03',kind:'cyclone',role:'Controle de formações',copy:'Três feixes em leque estreito. Cobre uma área maior à frente.',color:'#ffcb87',weapon:'fan',damage:12,rate:.3,speed:230,shield:95,stats:[78,90,63]},
  {id:'bastion',name:'Bastião',code:'XF—04',kind:'bastion',role:'Defesa de campo',copy:'Escudo de alta capacidade e dois canhões de impacto. Avança mais devagar.',color:'#81ffd8',weapon:'impact',damage:21,rate:.34,speed:205,shield:150,stats:[82,67,100]}
 ]);
+// Candidate-only hull; never included in the production wallet or stock fleet.
+export const V9_PREMIUM_SHIP=Object.freeze({id:'premium-preview',name:'Aurora',code:'XF—05',kind:'premium',role:'Interceptação de alto escudo',color:'#ffdb9a',weapon:'fan',damage:15,rate:.27,speed:228,shield:128,stats:[89,88,86]});
 // Separate steering response from weapon balance and saved upgrades.
 const HANDLING=Object.freeze({
  vanguard:Object.freeze({turn:1,grip:1,style:'Curva e freio equilibrados'}),

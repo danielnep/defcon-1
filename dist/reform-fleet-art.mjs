@@ -8,7 +8,7 @@ const ART=Object.freeze([
  [[.98,.29],[.72,.79],[-.74,.87],[-1.11,.57],[-1.11,-.57],[-.74,-.87],[.72,-.79],[.98,-.29]]
 ]);
 const palettes=[['#3c3148','#8f7792','#ffb98f'],['#432849','#aa709f','#ed9eff'],['#2d3250','#727ca8','#ffd3a1'],['#384158','#919bc1','#f9ac79'],['#412957','#9d78c6','#e7b5ff'],['#3b2a53','#a885bf','#ffe398']];
-const family={player:0,lancer:1,cyclone:2,bastion:5};
+const family={player:0,lancer:1,cyclone:2,bastion:5,premium:3};
 const capitalOutline=[[1.34,.04],[.93,.31],[.58,.57],[-.13,.57],[-.30,.92],[-1.10,.79],[-1.25,.36],[-.93,0],[-1.25,-.36],[-1.10,-.79],[-.30,-.92],[-.13,-.57],[.58,-.57],[.93,-.31],[1.34,-.04]];
 const colors={ally:['#27354f','#617da5','#9ac2e0'],pilot:['#1d3951','#a9c8dc','#f1fbff'],capital:['#241a35','#cb6e99','#ffd6aa']};
 const build=(outline,height)=>({
@@ -34,7 +34,7 @@ export function earthBackdropLayout(w,h){return {x:w*.5,y:h*.5,r:Math.min(66,Mat
 export function drawReformHull(c,size,rank=0,{ally=false,pilot=false,kind='player',shape='arco',roll=0,hit=0,tilt=.48,effects=false}={}){
  if(ally||pilot)rank=family[kind]??0;
  const mesh=(pilot||ally)&&kind==='player'?pilotHullMesh(shape):hullMesh(rank),{deck,base}=mesh;
- const [shadow,rim,light]=ally?colors.ally:pilot?colors.pilot:rank===6?colors.capital:palettes[rank]??palettes[0];
+ const [shadow,rim,light]=ally?colors.ally:pilot?(kind==='premium'?['#423347','#bf9b73','#fff5ca']:colors.pilot):rank===6?colors.capital:palettes[rank]??palettes[0];
  const map=v=>{const [x,y,z]=projectHullPoint(v,tilt,Math.max(-.8,Math.min(.8,roll)));return [x*size,y*size,z];};
  const d=deck.map(map),b=base.map(map);
  const hullPath=pts=>{

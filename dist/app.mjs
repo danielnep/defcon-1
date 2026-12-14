@@ -1,4 +1,5 @@
 import { arenaTelemetry, drawArenaRadar, recordSurvival } from './arena-v9.mjs';
+import {DEMO_SECONDS,TEST_LEDGER,readAccess,updateAccess,flightLoadout,demoEnded,scopedRecordStorage} from './access-v9.mjs';
 import { SHOWCASE, readEquip, storeEquip, carousel, presentation as v9HangarPresentation } from './hangar-v9.mjs';
 import {activeEarthRaider,EARTH_PROTECTION} from './earth-passage.mjs';
 import {readReformCampaign,storeReformCampaign,clearReformCampaign,restoreReformCampaign} from './reform-save.mjs';
@@ -22,7 +23,7 @@ import {orderOrbitalWing,wingAllocation} from './orbital-defense.mjs';
 import {orbitalEye,projectRadarContact,activeObjectiveCourier} from './orbital-view.mjs';
 import {LocalPerformance} from './local-performance.mjs';
 import {surveyNames,surveyRoute,surveyOrbitSites} from './solar.mjs';
-import {FLEET,shipSpec,normalizeFleet,hullHandling} from './fleet.mjs';
+import {FLEET,shipSpec,normalizeFleet,hullHandling,V9_PREMIUM_SHIP} from './fleet.mjs';
 import {activatePower,powers,powerCount} from './encounters.mjs';
 import {GameAudio} from './audio.mjs';
 import {Game,SECTORS,clamp} from './engine.mjs';
@@ -39,6 +40,8 @@ import {FLIGHT_MODULES,moduleSpec} from './solo-variant.mjs';
 import {visualSettings,visualControls,visualCards} from './orbital-style.mjs';
 const reformPreview=new URLSearchParams(globalThis.location?.search||'').get('reforma')==='1';
 const getReformStorage=()=>{try{return globalThis.localStorage;}catch{return null;}};
+// Only versioned DextPlay test aliases can enter simulated access.
+const v9AccessEnabled=reformPreview&&/^\/reconstrucao-3d\/v9-revisoes\/[a-f0-9]{40}\//.test(new URL(import.meta.url).pathname);
 const volatileProfile=new Map();let premiumTrial='standard';
 let recoveryPending=false;
 try{recoveryPending=!reformPreview&&!!localStorage.getItem(RESTORE_JOURNAL);}catch{/* Storage may be disabled for a fresh session. */}
@@ -130,6 +133,33 @@ const pendingReward=new Map();
 const canStoreRewards=()=>!reformPreview&&!!globalThis.indexedDB;
 const ledger=()=>rewardDB??=(openRewardLedger().catch(e=>{rewardDB=null;throw e;}));
 const whichPilot=()=>memory.current.id;
+const v9Access=()=>v9AccessEnabled?readAccess(getReformStorage(),whichPilot()):null;
+const v9Ship=()=>v9Access()?.tier==='premium'&&v9Access().hull===SHOWCASE?SHOWCASE:data.selectedShip;
+const v9RecordStorage=()=>scopedRecordStorage(getReformStorage(),game?.v9AccessTier);
+let v9Ledger;
+const v9DB=()=>v9Ledger??=openRewardLedger(globalThis.indexedDB,TEST_LEDGER).catch(error=>{v9Ledger=null;throw error;});
+function useV9Rewards(pilot,result){
+ if(pilot!==whichPilot()||!result?.state?.wallet)return;
+ const {cores,fleet}=result.state.wallet;
+ data.cores=cores;data.fleet=fleet;data.upgrades={...fleet[data.selectedShip]};save();updateMenu();
+}
+async function prepareV9Wallet(){
+ const pilot=whichPilot(),legacy={cores:data.cores,fleet:structuredClone(data.fleet)};
+ const result=await transactReward(await v9DB(),pilot,{type:'wallet:init',legacy});
+ useV9Rewards(pilot,result);
+ return result;
+}
+function v9CampaignStorage(){
+ const ls=getReformStorage(); if(!v9AccessEnabled||!ls)return ls;
+ const pilot=whichPilot(),prefix='campanha-v9:'+pilot+':';
+ const prior=k=>{
+  const scoped=ls.getItem(prefix+k);
+  if(scoped!==null||pilot!=='pilot-1'||ls.getItem(prefix+'migrado'))return scoped;
+  const legacy=ls.getItem(k);if(legacy!==null)ls.setItem(prefix+k,legacy);
+  ls.setItem(prefix+'migrado','1');return legacy;
+ };
+ return {getItem:prior,setItem:(k,v)=>{ls.setItem(prefix+'migrado','1');ls.setItem(prefix+k,v);},removeItem:k=>{ls.setItem(prefix+'migrado','1');ls.removeItem(prefix+k);}};
+}
 function useRewardState(profile,state){
  if(profile!==whichPilot())return;
  rewardState=state;data.cores=state.wallet.cores;data.fleet=state.wallet.fleet;data.upgrades={...data.fleet[data.selectedShip]};save();updateMenu();
@@ -146,9 +176,25 @@ function getRewardState(){
  const profile=whichPilot(),snapshot={cores:data.cores,fleet:data.fleet};
  return rewardAction(profile,{type:'wallet:init',legacy:snapshot});
 }
+function creditV9(run){
+ if(run.creditPending||run.cores<=(run.v9Paid??0))return;
+ run.creditPending=true;const earned=run.cores,pilot=run.rewardPilot;
+ v9DB().then(async db=>{
+  const result=await transactReward(db,pilot,{type:'wallet:credit',runId:run.runId,earned,baseline:0});
+  useV9Rewards(pilot,result);
+  if(result.changed||result.reason==='already-credited'){
+   run.v9Paid=Math.max(run.v9Paid??0,earned);
+   if(run===game)paidCores=run.v9Paid;
+  }
+ }).catch(()=>{if(run===game)banner('CRÉDITO DE TESTE NÃO GRAVADO');}).finally(()=>{
+  run.creditPending=false;
+  if((run.v9Paid??0)>=earned&&run.cores>earned)creditV9(run);
+ });
+}
 function credit(){
  if(!game)return;
  const amount=Math.max(0,game.cores-paidCores);if(!amount)return;
+ if(v9AccessEnabled){creditV9(game);return;}
  if(!canStoreRewards()){
   data.cores+=amount;paidCores=game.cores;save();updateMenu();return;
  }
@@ -186,7 +232,7 @@ function updateDeposit(){
  }
  return 'Sinal mineral '+['→','↘','↓','↙','←','↖','↑','↗'][(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8]+' '+Math.round(gap)+' u';
 }
-function checkpoint(){if(reformPreview){storeReformCampaign(getReformStorage(),game);return;}if(!game||game.mode!=='campaign'||game.state!=='playing')return;data.checkpoint={...(game.coreMission?.phase==='escape'?{coreEscape:true}:{}),runId:game.runId,stage:game.stage,dock:game.dockCheckpoint(),difficulty:game.difficulty,score:game.score,kills:game.kills,killsByTier:{...game.killsByTier},ship:game.ship.id,flightModule:game.flightModule,flightConfig:game.flightConfig,arsenal:game.arsenal,rewardBaseline:game.rewardBaseline,anomaly:!!game.gravityField,mapAnomalies:!!game.anomalyMap,worldSeed:game.anomalyMap?.seed,upgrades:{...game.upgrades},shield:game.player.shield,nearMisses:game.nearMisses,cores:game.cores,hp:game.player.hp,perks:{...game.perks},time:game.time,reserveUsed:game.player.reserveUsed,reserveEnabled:game.reserveEnabled,overloadsUsed:game.overloadsUsed,maxChain:game.maxChain,progression:{...game.progression.snapshot(),powers:game.unlockedPowers},superReward:snapshotSuperReward(game)};save();}
+function checkpoint(){if(reformPreview){if(!v9AccessEnabled||game?.v9AccessTier==='premium')storeReformCampaign(v9CampaignStorage(),game);return;}if(!game||game.mode!=='campaign'||game.state!=='playing')return;data.checkpoint={...(game.coreMission?.phase==='escape'?{coreEscape:true}:{}),runId:game.runId,stage:game.stage,dock:game.dockCheckpoint(),difficulty:game.difficulty,score:game.score,kills:game.kills,killsByTier:{...game.killsByTier},ship:game.ship.id,flightModule:game.flightModule,flightConfig:game.flightConfig,arsenal:game.arsenal,rewardBaseline:game.rewardBaseline,anomaly:!!game.gravityField,mapAnomalies:!!game.anomalyMap,worldSeed:game.anomalyMap?.seed,upgrades:{...game.upgrades},shield:game.player.shield,nearMisses:game.nearMisses,cores:game.cores,hp:game.player.hp,perks:{...game.perks},time:game.time,reserveUsed:game.player.reserveUsed,reserveEnabled:game.reserveEnabled,overloadsUsed:game.overloadsUsed,maxChain:game.maxChain,progression:{...game.progression.snapshot(),powers:game.unlockedPowers},superReward:snapshotSuperReward(game)};save();}
 function achievement(id){if(data.achievements.includes(id))return;data.achievements.push(id);save();banner(`CONQUISTA / ${id}`,2.5);}
 let surveyed=new Set();
 function loadSurvey(){
@@ -222,14 +268,14 @@ function touchLesson(key){
  if(key==='dash')return {copy:'Deslize rápido para cima para impulsionar na direção da nave.',tip:'O botão IMPULSO também funciona. Arrasto curto do joystick só muda a direção.'};
  return null;
 }
-function startGame(cp=null,reformSave=null){setTactical(false);if(reformPreview)cp=null;if(!profileStorage.current()){banner("Backup recuperado em outra aba. Reabra o jogo.");return;}retainedFrame.reset();if(canStoreRewards())getRewardState().catch(()=>{});deathPresentation=null;missionNotices.reset();if(missionCard)missionCard.hidden=true;dismissSplash();if(mode==="flight")loadSurvey();lessonQueue=[];nextLessonAt=0;evolutionQueue=[];evolutionUntil=0;activeEvolution=null;hideModal();audio.init();clearInput();document.querySelector?.('#orbital-view')?.setAttribute('aria-pressed','false');game=new Game({mode,reform:reformPreview,difficulty:reformSave?.difficulty??(cp?cp.difficulty:data.difficulty),ship:reformSave?.ship||cp?.ship||data.selectedShip,upgrades:{...(cp?.upgrades||data.upgrades)},stage:cp?cp.stage:0,reserveUsed:reformSave?.reserveUsed??cp?.reserveUsed,reserveEnabled:mode!=='flight'&&(reformSave?.reserve??(cp?cp.reserveEnabled!==false:data.reserveEnabled)),progression:cp?.progression,memory,runId:cp?.runId,flightModule:cp?(cp.flightModule||'standard'):data.flightModule,flightConfig:cp?.flightConfig??rewardState?.config??'original',arsenal:cp?.arsenal??rewardState?.arsenal??'none',anomaly:false,hazardMap:cp?.mapAnomalies??data.mapAnomalies,worldSeed:cp?.worldSeed,orbitalIntro:!cp||mode==='campaign'&&cp.stage===0,campaignObjectives:true,extendedCampaign:true,manualFlight:true,coreEscape:cp?.coreEscape===true,superReward:cp?.superReward});if(reformPreview&&reformSave&&game.escalation)restoreReformCampaign(game,reformSave);game.missionNoticeReady=(id,notice)=>missionNotices.before(id,notice);game.reformNoticeDone=rank=>missionNotices.hasCompleted('reform:'+rank);game.premiumVisual=premiumPreview(premiumTrial);if(cp){game.score=Number(cp.score)||0;game.kills=Number(cp.kills)||0;game.nearMisses=Number(cp.nearMisses)||0;game.cores=Number(cp.cores)||0;game.time=Number(cp.time)||0;game.overloadsUsed=clamp(Number(cp.overloadsUsed)||0,0,100000)|0;game.maxChain=clamp(Number(cp.maxChain)||0,0,1000)|0;game.perks={...game.perks,...cp.perks};game.player.hp=clamp(Number(cp.hp)||game.player.maxHp,1,game.player.maxHp);game.player.shield=clamp(cp.shield===undefined?game.player.maxShield:Number(cp.shield)||0,0,game.player.maxShield);game.killsByTier={1:game.kills,2:0,3:0,...cp.killsByTier};if(cp.dock)game.restoreDockCheckpoint(cp.dock);}game.rewardPilot=whichPilot();game.rewardBaseline=cp?.rewardBaseline??game.cores;paidCores=game.cores;summaryDone=false;renderer.resetTransientEffects();renderer.camera={x:0,y:0,zoom:1};renderer.effects=data.effects;game.resize(innerWidth,innerHeight);$('menu').classList.add('hidden');$('hud').classList.remove('hidden');$('hud').dataset.mode=mode;$('hud').dataset.reform=game.reform?'yes':'no';showControlBrief();started=true;accumulator=0;last=performance.now();checkpoint();updateHUD();if(mode==='campaign'&&!cp&&!game.contactMission){if(game.escalation){if(!reformSave)missionNotices.enqueue({id:'reform-opening',source:'COMANDO DA BASE ORBITAL',title:'Intruso confirmado',copy:'O primeiro intruso atacou. A origem é desconhecida. Decole da Base Orbital e proteja a Terra.',tone:'info'});}else contactRadio('Proteja a Base Orbital');}data.tutorial=true;data.controlsVersion=5;save();if(mode==='flight'){queueLesson('flight');queueLesson('dash');}else{queueLesson('shield',{priority:true});queueLesson('flight');queueLesson('aim');queueLesson('dash');queueLesson('pulse');queueLesson('overload');queueLesson('space');}}
-function launch(){if(!profileStorage.current()){banner("Backup recuperado em outra aba. Reabra o jogo.");return;}if(canStoreRewards()&&!rewardState){getRewardState().finally(()=>launchReady()).catch(()=>{});return;}launchReady();}
+function startGame(cp=null,reformSave=null){setTactical(false);if(reformPreview)cp=null;if(!profileStorage.current()){banner("Backup recuperado em outra aba. Reabra o jogo.");return;}retainedFrame.reset();if(canStoreRewards())getRewardState().catch(()=>{});deathPresentation=null;missionNotices.reset();if(missionCard)missionCard.hidden=true;dismissSplash();if(mode==="flight")loadSurvey();lessonQueue=[];nextLessonAt=0;evolutionQueue=[];evolutionUntil=0;activeEvolution=null;hideModal();audio.init();clearInput();document.querySelector?.('#orbital-view')?.setAttribute('aria-pressed','false');const access=v9Access(),loadout=access?flightLoadout(access,reformSave?.ship||v9Ship(),data.fleet):null;game=new Game({mode,reform:reformPreview,difficulty:reformSave?.difficulty??(cp?cp.difficulty:data.difficulty),ship:loadout?.ship??(reformSave?.ship||cp?.ship||data.selectedShip),upgrades:loadout?.upgrades??{...(cp?.upgrades||data.upgrades)},v9Module:loadout?.v9Module,v9PremiumHull:loadout?.v9PremiumHull,stage:cp?cp.stage:0,reserveUsed:reformSave?.reserveUsed??cp?.reserveUsed,reserveEnabled:mode!=='flight'&&(reformSave?.reserve??(cp?cp.reserveEnabled!==false:data.reserveEnabled)),progression:cp?.progression,memory,runId:access?(reformSave?.runId??('v9:'+crypto.randomUUID())):cp?.runId,flightModule:cp?(cp.flightModule||'standard'):data.flightModule,flightConfig:cp?.flightConfig??rewardState?.config??'original',arsenal:cp?.arsenal??rewardState?.arsenal??'none',anomaly:false,hazardMap:cp?.mapAnomalies??data.mapAnomalies,worldSeed:cp?.worldSeed,orbitalIntro:!cp||mode==='campaign'&&cp.stage===0,campaignObjectives:true,extendedCampaign:true,manualFlight:true,coreEscape:cp?.coreEscape===true,superReward:cp?.superReward});if(reformPreview&&reformSave&&game.escalation)restoreReformCampaign(game,reformSave);game.v9AccessTier=access?.tier??null;if(access)game.cores=reformSave?.earned??0;game.missionNoticeReady=(id,notice)=>missionNotices.before(id,notice);game.reformNoticeDone=rank=>missionNotices.hasCompleted('reform:'+rank);game.premiumVisual=premiumPreview(premiumTrial);if(cp){game.score=Number(cp.score)||0;game.kills=Number(cp.kills)||0;game.nearMisses=Number(cp.nearMisses)||0;game.cores=Number(cp.cores)||0;game.time=Number(cp.time)||0;game.overloadsUsed=clamp(Number(cp.overloadsUsed)||0,0,100000)|0;game.maxChain=clamp(Number(cp.maxChain)||0,0,1000)|0;game.perks={...game.perks,...cp.perks};game.player.hp=clamp(Number(cp.hp)||game.player.maxHp,1,game.player.maxHp);game.player.shield=clamp(cp.shield===undefined?game.player.maxShield:Number(cp.shield)||0,0,game.player.maxShield);game.killsByTier={1:game.kills,2:0,3:0,...cp.killsByTier};if(cp.dock)game.restoreDockCheckpoint(cp.dock);}game.rewardPilot=whichPilot();game.rewardBaseline=cp?.rewardBaseline??game.cores;paidCores=access?0:game.cores;summaryDone=false;renderer.resetTransientEffects();renderer.camera={x:0,y:0,zoom:1};renderer.effects=data.effects;game.resize(innerWidth,innerHeight);$('menu').classList.add('hidden');$('hud').classList.remove('hidden');$('hud').dataset.mode=mode;$('hud').dataset.reform=game.reform?'yes':'no';showControlBrief();started=true;accumulator=0;last=performance.now();checkpoint();updateHUD();if(mode==='campaign'&&!cp&&!game.contactMission){if(game.escalation){if(!reformSave)missionNotices.enqueue({id:'reform-opening',source:'COMANDO DA BASE ORBITAL',title:'Intruso confirmado',copy:'O primeiro intruso atacou. A origem é desconhecida. Decole da Base Orbital e proteja a Terra.',tone:'info'});}else contactRadio('Proteja a Base Orbital');}data.tutorial=true;data.controlsVersion=5;save();if(mode==='flight'){queueLesson('flight');queueLesson('dash');}else{queueLesson('shield',{priority:true});queueLesson('flight');queueLesson('aim');queueLesson('dash');queueLesson('pulse');queueLesson('overload');queueLesson('space');}}
+function launch(){if(!profileStorage.current()){banner("Backup recuperado em outra aba. Reabra o jogo.");return;}if(canStoreRewards()&&!rewardState){getRewardState().finally(()=>launchReady()).catch(()=>{});return;}if(v9AccessEnabled){prepareV9Wallet().then(()=>launchReady()).catch(()=>banner('Armazenamento de teste indisponível. Tente novamente.'));return;}launchReady();}
 function launchReady(){audio.init();if(reformPreview&&mode==='campaign'){
- const resume=readReformCampaign(getReformStorage());
+ const resume=!v9AccessEnabled||v9Access()?.tier==='premium'?readReformCampaign(v9CampaignStorage()):null;
  if(!resume){startGame();return;}
  const label=resume.phase==='mother'?'Nêmesis':HOSTILE_RANKS[resume.rank].name+' · '+resume.count+'/'+HOSTILE_RANKS[resume.rank].quota;
  showModal('continue','CAMPANHA DE TESTE',`<h2 id="modal-title">Retomar campanha?</h2><p class="body-copy">Ponto de retorno: <strong>${label}</strong>. O combate recomeça neste escalão, com a nave e o casco salvos.</p><button class="primary" id="resume-run">RETOMAR MISSÃO</button><button class="outline" id="new-run">COMEÇAR DO ZERO</button>`);
- $('resume-run').onclick=()=>startGame(null,resume);$('new-run').onclick=()=>{clearReformCampaign(getReformStorage());startGame();};return;
+ $('resume-run').onclick=()=>startGame(null,resume);$('new-run').onclick=()=>{clearReformCampaign(v9CampaignStorage());startGame();};return;
  }if(mode==='campaign'&&data.checkpoint&&(data.checkpoint.stage>0||data.checkpoint.stage===0&&data.checkpoint.dock)&&data.checkpoint.stage<=4){const cp=data.checkpoint;showModal('continue','SINAL RECUPERADO',`<h2 id="modal-title">Sua missão continua.</h2><p class="body-copy">Último ponto seguro: <span class="focus-detail">DEFCON ${5-cp.stage} / ${SECTORS[cp.stage].name}</span>.<br>Continue com ${shipSpec(cp.ship).name}, a dificuldade e as melhorias daquela missão.<br>Regra de sobrevivência: ${cp.reserveEnabled!==false?'Reserva de emergência':'Jogar normal'}.</p><button class="primary" id="resume-run"><span>RETOMAR MISSÃO</span><span>↗</span></button><button class="outline" id="new-run">COMEÇAR DO ZERO</button>`);$('resume-run').onclick=()=>startGame(cp);$('new-run').onclick=()=>startGame();}else startGame();}
 function lessonHTML(key,{name,copy,level=1,button='ENTENDIDO. CONTINUAR.',buttonId='lesson-go',kicker=''}={}){
  const o=LESSONS[key],mobile=touchLesson(key);if(mobile)copy=mobile.copy;return `<div class="lesson-heading"><span class="lesson-icon" data-type="${o.category}">${o.icon}</span><div><small>${kicker||o.category}</small><h2 id="modal-title">${name||o.name}</h2></div></div><canvas id="guide-demo" aria-label="Demonstração animada: ${o.name}"></canvas><p class="lesson-copy">${copy||o.copy}</p><p class="lesson-tip">${mobile?.tip||o.tip}</p>${game?'<div class="safe-reading"><i></i> COMBATE PAUSADO · VOCÊ ESTÁ SEGURO</div>':''}<button id="${buttonId}" class="primary"><span>${button}</span><span>↗</span></button>`;
@@ -286,7 +332,7 @@ function sectorReward(event){
 }
 
 function results(victory){recordKills();
-  if(game?.reform&&game.mode==='endless'&&!summaryDone)arenaBest=recordSurvival(getReformStorage(),whichPilot(),game.difficulty,game.time);
+  if(game?.reform&&game.mode==='endless'&&!summaryDone)arenaBest=recordSurvival(v9RecordStorage(),whichPilot(),game.difficulty,game.time);
   if(summaryDone)return;lessonQueue=[];nextLessonAt=0;evolutionQueue=[];evolutionUntil=0;activeEvolution=null;summaryDone=true;credit();renderer.resetTransientEffects();game.particles.length=0;game.rings.length=0;game.chainLinks.length=0;const key=`${game.mode}:${game.difficulty}`,old=Number(data.records[key])||0,newRecord=game.score>old;data.records[key]=Math.max(old,game.score);if(game.mode==='campaign'&&game.missionFailure!=='transmission'&&(victory||!(game.coreMission||game.ruptureMission)))data.checkpoint=null;if(victory)achievement('Sinal cortado');save();
   const newAwards=data.achievements.slice(-3);
  const e=game.earthPassage,defense=e?`<div class="stat"><span>PROTEÇÃO DA TERRA</span><strong>${Math.max(0,EARTH_PROTECTION-e.breaches)} / ${EARTH_PROTECTION}</strong></div><div class="stat"><span>INTERCEPTAÇÕES / PILOTO · ALA</span><strong>${e.pilotInterceptions} · ${e.wingInterceptions}</strong></div>`:'';
@@ -337,10 +383,11 @@ if(v9HangarImage){
  v9HangarImage.decode().then(()=>{v9AssetReady=true;}).catch(()=>{});
 }
 function hangarV9(feedback='',id=data.selectedShip,open=false,focus=null){
- const current=FLEET.some(o=>o.id===id)||id===SHOWCASE?id:data.selectedShip;
+ const access=v9Access(), equipped=access?v9Ship():data.selectedShip;
+ const current=FLEET.some(o=>o.id===id)||id===SHOWCASE?id:equipped;
  v9Curtain=open;
- const ship=FLEET.find(o=>o.id===current);
- showModal('hangar-v9','HANGAR XF',v9HangarPresentation({id:current,selected:data.selectedShip,open,feedback,cores:data.cores,installed:data.fleet[current],upgrades}));
+ const stock=FLEET.find(o=>o.id===current), ship=stock||(current===SHOWCASE&&access?.tier==='premium'?V9_PREMIUM_SHIP:null);
+ showModal('hangar-v9','HANGAR XF',v9HangarPresentation({id:current,selected:equipped,open,feedback,cores:data.cores,installed:data.fleet[current],upgrades,access}));
  const panel=$('modal-content'),dock=$('hv9-carousel');
  function browse(next,action){menuTone('uiBrowse');hangarV9('',next,open,action);}
  $('hv9-prev').onclick=()=>browse(carousel(current,-1),'hv9-prev');
@@ -352,6 +399,17 @@ function hangarV9(feedback='',id=data.selectedShip,open=false,focus=null){
  dock.addEventListener('pointerup',e=>{if(!start)return;const dx=e.clientX-start[0],dy=e.clientY-start[1];start=null;if(Math.abs(dx)>34&&Math.abs(dx)>Math.abs(dy)*1.35){v9IgnoreClick=Date.now()+280;browse(carousel(current,dx>0?-1:1),'active-ship');}},{passive:true});
  dock.addEventListener('pointercancel',()=>{start=null;},{passive:true});
  dock.addEventListener('click',e=>{if(Date.now()<v9IgnoreClick){e.preventDefault();e.stopImmediatePropagation();}},true);
+ const toggle=$('hv9-access'),module=$('hv9-module');
+ if(toggle)toggle.onclick=()=>{
+  const tier=access.tier==='premium'?'free':'premium';
+  const ok=updateAccess(getReformStorage(),whichPilot(),{tier});
+  hangarV9(ok?(tier==='premium'?'Acesso completo simulado · sem cobrança.':'Prévia grátis · trecho de '+DEMO_SECONDS+' segundos.'):'Não foi possível salvar a opção de teste.',current,open,'hv9-access');
+ };
+ if(module)module.onclick=()=>{
+  if(v9Access()?.tier!=='premium')return;
+  const ok=updateAccess(getReformStorage(),whichPilot(),{module:!access.module});
+  hangarV9(ok?(!access.module?'Defletor equipado · +30 de escudo no próximo voo.':'Defletor removido.'):'Não foi possível salvar o defletor.',current,true,'hv9-module');
+ };
  $('hv9-improve').onclick=()=>hangarV9('',current,!open,open?'hv9-improve':'hv9-curtain-close');
  $('hv9-curtain-close').onclick=()=>hangarV9('',current,false,'hv9-improve');
  const choice=$('hv9-upgrade-choice'), apply=$('hv9-upgrade-apply');
@@ -362,10 +420,13 @@ function hangarV9(feedback='',id=data.selectedShip,open=false,focus=null){
  };
  function equip(launchAfter){
   if(!ship)return;
-  const same=ship.id===data.selectedShip;
+  const same=ship.id===equipped;
   if(!same){
-   const persisted=storeEquip(getReformStorage(),memory.current.id,ship.id);
-   data.selectedShip=ship.id;data.upgrades={...data.fleet[ship.id]};save();updateMenu();menuTone('uiConfirm');
+   if(ship.id===SHOWCASE&&v9Access()?.tier!=='premium')return;
+   let persisted=ship.id===SHOWCASE?updateAccess(getReformStorage(),whichPilot(),{hull:SHOWCASE}):storeEquip(getReformStorage(),whichPilot(),ship.id);
+   if(access?.tier==='premium'&&ship.id!==SHOWCASE&&persisted)persisted=updateAccess(getReformStorage(),whichPilot(),{hull:null});
+   if(ship.id!==SHOWCASE){data.selectedShip=ship.id;data.upgrades={...data.fleet[ship.id]};save();}
+   updateMenu();menuTone('uiConfirm');
    if(!launchAfter){hangarV9(persisted?'Nave equipada e salva.':'Nave equipada nesta sessão. Não foi possível salvar.',ship.id,open,'hv9-launch');return;}
    if(!persisted){hangarV9('Nave equipada nesta sessão. Não foi possível salvar.',ship.id,open,'hv9-launch');return;}
   }
@@ -373,20 +434,27 @@ function hangarV9(feedback='',id=data.selectedShip,open=false,focus=null){
  }
  $('hv9-equip').onclick=()=>equip(false);
  $('hv9-launch').onclick=()=>equip(true);
- for(const b of panel.querySelectorAll('[data-hv9-upgrade]'))b.onclick=()=>{
-  if(!ship)return;const k=b.dataset.hv9Upgrade,entry=upgrades[k],loadout=data.fleet[ship.id];
+ for(const b of panel.querySelectorAll('[data-hv9-upgrade]'))b.onclick=async()=>{
+  if(!stock)return;const k=b.dataset.hv9Upgrade,entry=upgrades[k],loadout=data.fleet[ship.id];
   const l=loadout[k],cost=entry?.cost[l];if(cost==null||data.cores<cost)return;
+  if(access){
+   b.disabled=true;const pilot=whichPilot();
+   try{const r=await transactReward(await v9DB(),pilot,{type:'wallet:upgrade',ship:ship.id,key:k,expectedLevel:l});useV9Rewards(pilot,r);
+    if(pilot===whichPilot()&&modalKind==='hangar-v9')hangarV9(r.changed?entry.name+' instalada na '+ship.name+'.':'O saldo ou nível mudou. Confira e tente novamente.',ship.id,true,'hv9-curtain-close');
+   }catch{if(pilot===whichPilot()&&modalKind==='hangar-v9')hangarV9('O ajuste não foi gravado.',ship.id,true,'hv9-curtain-close');}
+   return;
+  }
   data.cores-=cost;loadout[k]=l+1;data.upgrades={...data.fleet[data.selectedShip]};save();updateMenu();
   hangarV9(entry.name+' instalada na '+ship.name+'.',ship.id,true,'hv9-curtain-close');
  };
  if(focus==='active-ship')dock.querySelector('[aria-current=true]')?.focus({preventScroll:true});
  else if(focus)$(focus)?.focus({preventScroll:true});
 }
-function hangar(feedback='',shipId=data.selectedShip,loaded=false){
+function hangar(feedback='',shipId=v9AccessEnabled?v9Ship():data.selectedShip,loaded=false){
   if(reformPreview){
    const id=++v9HangarRequest,kind=modalKind;
-   if(v9AssetReady){hangarV9(feedback,shipId);return;}
-   v9HangarImage.decode().then(()=>{v9AssetReady=true;if(id===v9HangarRequest&&modalKind===kind&&!$('menu').classList.contains('hidden'))hangarV9(feedback,shipId);}).catch(()=>banner('Naves ainda indisponíveis. Recarregue e tente novamente.'));
+   if(v9AssetReady){hangarV9(feedback,shipId??v9Ship());return;}
+   v9HangarImage.decode().then(()=>{v9AssetReady=true;if(id===v9HangarRequest&&modalKind===kind&&!$('menu').classList.contains('hidden'))hangarV9(feedback,shipId??v9Ship());}).catch(()=>banner('Naves ainda indisponíveis. Recarregue e tente novamente.'));
    return;
   }
   if(!loaded&&canStoreRewards()){const profile=whichPilot();getRewardState().then(async()=>{let pending;try{pending=JSON.parse(profileStorage.getItem(outboxKey(profile))||'null');}catch{}if(pending)await captureBlackBox(profile,pending);}).then(()=>{if(modalKind==='hangar'&&whichPilot()===profile&&hangarPreview?.id===shipId)hangar(feedback,shipId,true);}).catch(()=>{});}
@@ -626,7 +694,7 @@ function updateHUD(){if(!game)return;
  if(game.reform){
   const a=arenaTelemetry(game);hudDataset($('hud'),'v9Mode',game.mode);
   hudText($('arena-mode-name-v9'),a.mode);
-  if(arenaRecordGame!==game){arenaRecordGame=game;arenaBest=game.mode==='endless'?recordSurvival(getReformStorage(),whichPilot(),game.difficulty):0;}
+  if(arenaRecordGame!==game){arenaRecordGame=game;arenaBest=game.mode==='endless'?recordSurvival(v9RecordStorage(),whichPilot(),game.difficulty):0;}
   hudProperty($('arena-survival-best-v9'),'hidden',game.mode!=='endless');
   if(game.mode==='endless')hudText($('arena-survival-best-v9'),'RECORDE '+clock(arenaBest));
   hudText($('arena-mode-value-v9'),game.mode==='endless'?clock(a.seconds):game.mode==='duel'?'1 × 1':'ONDA '+a.wave);
@@ -649,7 +717,7 @@ updateKeyboardReadout(game);updateBattleReadout(game);const engage=$('flight-eng
 function processEvents(){
   const events=game.drain(),fatal=events.some(e=>e.type==='dead');
   if(game.escalation&&events.length){
-   if(fatal||events.some(e=>e.type==='victory'||e.type==='earthDefeat'))clearReformCampaign(getReformStorage());
+   if(fatal||events.some(e=>e.type==='victory'||e.type==='earthDefeat'))if(!v9AccessEnabled||game.v9AccessTier==='premium')clearReformCampaign(v9CampaignStorage());
    else if(events.some(e=>['reformAdvance','reformRank','boss','kill','earthImpact'].includes(e.type)))checkpoint();
   }
   if(fatal)audio.effect('implosion');
@@ -756,7 +824,7 @@ function input(){
  if(stick){game.setSteer(stick.x<innerWidth/2?-1:1);return;}
  const turn=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);game.setSteer(turn);
 }
-function frame(now){const elapsed=Math.max(0,now-last),dt=Math.min(.12,elapsed/1000),probing=frameProbe.enabled&&!document.hidden,simStart=probing?performance.now():0;last=now;if(deathPresentation){if(deathPresentation.game!==game)deathPresentation=null;else{deathPresentation.age+=dt;game.implosionAge=deathPresentation.age;if(deathPresentation.age>=deathPresentation.end){deathPresentation=null;results(false);}}}if(game&&game.state==='playing'){input();accumulator=Math.min(accumulator+dt,.15);while(accumulator>=1/60&&game.state==='playing'){game.update(1/60);renderer.capturePlayerWake(game);accumulator-=1/60;}processEvents();audio.music(game);}else{accumulator=0;audio.music(game,document.hidden?'':modalKind==='hangar'?'hangar':'menu');}const simCost=probing?performance.now()-simStart:0;if(shieldAlertUntil&&now>shieldAlertUntil){$('shield-alert').classList.remove('show');shieldAlertUntil=0;}if(game&&game.cores>paidCores&&now-walletSaveAt>=1500){credit();walletSaveAt=now;}updateMissionNotice(dt);renderer.observeFrame?.(elapsed,game?.state==='playing'&&!document.hidden);const drawStart=probing?performance.now():0;if((modalKind!=='hangar'||hangarBackdropDirty)&&retainedFrame.shouldDraw(game,renderer)){
+function frame(now){const elapsed=Math.max(0,now-last),dt=Math.min(.12,elapsed/1000),probing=frameProbe.enabled&&!document.hidden,simStart=probing?performance.now():0;last=now;if(deathPresentation){if(deathPresentation.game!==game)deathPresentation=null;else{deathPresentation.age+=dt;game.implosionAge=deathPresentation.age;if(deathPresentation.age>=deathPresentation.end){deathPresentation=null;results(false);}}}if(game&&game.state==='playing'){input();accumulator=Math.min(accumulator+dt,.15);while(accumulator>=1/60&&game.state==='playing'){game.update(1/60);if(demoEnded(game.v9AccessTier,game.time)){toMenu();showModal('v9-preview-ended','ACESSO DE TESTE','<h2 id="modal-title">Prévia concluída</h2><p class="body-copy">O trecho gratuito terminou. Use o Hangar para simular o acesso completo, sem cobrança.</p><button class="primary" id="v9-go-hangar" type="button">ABRIR HANGAR</button>');$('v9-go-hangar').onclick=()=>hangar();requestAnimationFrame(frame);return;}renderer.capturePlayerWake(game);accumulator-=1/60;}processEvents();audio.music(game);}else{accumulator=0;audio.music(game,document.hidden?'':modalKind==='hangar'?'hangar':'menu');}const simCost=probing?performance.now()-simStart:0;if(shieldAlertUntil&&now>shieldAlertUntil){$('shield-alert').classList.remove('show');shieldAlertUntil=0;}if(game&&game.cores>paidCores&&now-walletSaveAt>=1500){credit();walletSaveAt=now;}updateMissionNotice(dt);renderer.observeFrame?.(elapsed,game?.state==='playing'&&!document.hidden);const drawStart=probing?performance.now():0;if((modalKind!=='hangar'||hangarBackdropDirty)&&retainedFrame.shouldDraw(game,renderer)){
  renderer.draw(game,modalKind==='hangar'||game?.state==='paused'?0:dt);
  retainedFrame.painted(game,renderer);hangarBackdropDirty=false;
 }{const r=$('rupture-alert');if(r&&(!game||game.state!=='playing'||game.time>=(game.ruptureDisplayUntil||0)))r.hidden=true;}if(guideDemo)guideDemo.draw(dt);if(modalKind==='hangar'&&hangarPreview)renderer.hangar($('hangar-preview'),hangarPreview,dt,$('hangar-deck'));if(probing&&framePanel&&game?.state!=='paused'){const scene=modalKind==='hangar'?'Hangar':game?.state==='playing'?({flight:'Voo Livre',campaign:'Campanha',duel:'Duelo',endless:'Infinito'})[game.mode]:'Menu';frameProbe.observe(scene,elapsed,simCost,performance.now()-drawStart);const stats=frameProbe.text(now,{w:innerWidth,h:innerHeight,sky:renderer.skyBackend||'2D'});if(stats)framePanel.textContent=stats;}if(evolutionUntil&&game&&game.time>=evolutionUntil){$('evolution-toast').classList.add('hidden');evolutionUntil=0;activeEvolution=null;}showEvolution();if(game&&now-hudTime>75){updateHUD();hudTime=now;}if(bannerUntil&&now>bannerUntil){$('banner').classList.remove('show');bannerUntil=0;}requestAnimationFrame(frame);}
@@ -782,7 +850,7 @@ function syncOrbitButton(){for(const id of ['orbital-view','minimap-expand']){co
 for(const id of ['orbital-view','minimap-expand'])$(id)?.addEventListener('click',toggleOrbitalView);
 function cyclePower(){if(game?.state==='playing'&&powerCount(game)){game.powerSlot=(game.powerSlot+1)%powerCount(game);updateHUD();}}
 $('power').onclick=()=>{if(game&&game.flightAwaiting!=='launch')activatePower(game);};$('power-next').onclick=cyclePower;
-$('pilot-profile').onchange=e=>{save();if(memory.select(e.target.value)){Object.assign(data,memory.inventory());rewardState=null;normalizeFleet(data);if(reformPreview){restoreV9Equip();restoreV9Controls();}save();updateMenu();if(canStoreRewards())getRewardState().catch(()=>{});}};$('campaign-mode').onclick=()=>chooseMode('campaign');$('endless-mode').onclick=()=>chooseMode('endless');$('flight-mode').onclick=()=>chooseMode('flight');$('duel-mode').onclick=()=>chooseMode('duel');$('difficulty').onchange=e=>{data.difficulty=e.target.value;save();updateMenu();};$('survival-mode').onchange=e=>{data.reserveEnabled=e.target.value==='reserve';save();updateMenu();};$('start').onclick=launch;$('hangar').onclick=()=>{menuTone('hangarOpen');hangar();};$('help').onclick=()=>tutorial(false);$('settings').onclick=()=>{menuTone('uiBrowse');settings();};$('sound').onclick=()=>{data.sound=!data.sound;audio.init();save();updateMenu();if(data.sound)audio.effect('uiConfirm');};$('pause').onclick=pause;$('field-manual').onclick=()=>openManual();$('pulse').onclick=()=>{audio.init();game?.pulse();};$('dash').onclick=()=>{audio.init();game?.dash();};$('modal-close').onclick=()=>{if(!game)menuTone('uiBack');if(['manual','manual-detail'].includes(modalKind))closeManual();else if(modalKind==='pause'){resume();showNextLesson();}else if(modalKind==='result')toMenu();else hideModal();};
+$('pilot-profile').onchange=e=>{save();if(memory.select(e.target.value)){Object.assign(data,memory.inventory());rewardState=null;normalizeFleet(data);if(reformPreview){restoreV9Equip();restoreV9Controls();}save();updateMenu();if(v9AccessEnabled)prepareV9Wallet().catch(()=>{});if(canStoreRewards())getRewardState().catch(()=>{});}};$('campaign-mode').onclick=()=>chooseMode('campaign');$('endless-mode').onclick=()=>chooseMode('endless');$('flight-mode').onclick=()=>chooseMode('flight');$('duel-mode').onclick=()=>chooseMode('duel');$('difficulty').onchange=e=>{data.difficulty=e.target.value;save();updateMenu();};$('survival-mode').onchange=e=>{data.reserveEnabled=e.target.value==='reserve';save();updateMenu();};$('start').onclick=launch;$('hangar').onclick=()=>{menuTone('hangarOpen');hangar();};$('help').onclick=()=>tutorial(false);$('settings').onclick=()=>{menuTone('uiBrowse');settings();};$('sound').onclick=()=>{data.sound=!data.sound;audio.init();save();updateMenu();if(data.sound)audio.effect('uiConfirm');};$('pause').onclick=pause;$('field-manual').onclick=()=>openManual();$('pulse').onclick=()=>{audio.init();game?.pulse();};$('dash').onclick=()=>{audio.init();game?.dash();};$('modal-close').onclick=()=>{if(!game)menuTone('uiBack');if(['manual','manual-detail'].includes(modalKind))closeManual();else if(modalKind==='pause'){resume();showNextLesson();}else if(modalKind==='result')toMenu();else hideModal();};
 function engageFlight(){
  if(game?.startFlight()){audio.init();audio.effect('launchCue');updateHUD();}
 }
@@ -820,7 +888,7 @@ for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('space').ad
 window.addEventListener('pagehide',()=>{if(game?.escalation)checkpoint();});
 window.addEventListener('keydown',e=>{if(spotlight.key(e))return;const k=e.key.toLowerCase();if(modalKind){if(e.key==='Tab'){const elements=[...$('modal').querySelectorAll('button:not(:disabled):not(.hidden),select')].filter(el=>!el.closest('[hidden]')),first=elements[0],lastEl=elements[elements.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();lastEl?.focus();}else if(!e.shiftKey&&document.activeElement===lastEl){e.preventDefault();first?.focus();}}if(e.key==='Escape'){if(modalKind==='hangar-v9'&&v9Curtain){$('hv9-curtain-close').click();e.preventDefault();return;}if(['manual','manual-detail'].includes(modalKind))closeManual();else if(modalKind==='pause'){resume();showNextLesson();}else if(!['intermission','result','onboarding','lesson'].includes(modalKind))hideModal();}return;}if(!game)return;if(e.target?.id==='wing-balance'&&['arrowup','arrowdown','arrowleft','arrowright','home','end','pageup','pagedown',' '].includes(k))return;if(e.target?.id==='wing-recall'&&[' ','enter'].includes(k))return;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys.add(k);if(e.repeat)return;if(k==='arrowup')engageFlight();if(k==='f'&&game.flightAwaiting!=='launch')activatePower(game);if(k==='q')cyclePower();if(k==='p'||k==='escape')pause();if(k===' ')game.dash();if(k==='e')game.pulse();if(k==='g'&&game.flightAwaiting!=='launch')game.cable.press(game);if(k==='o')toggleOrbitalView();if(k==='r')recallWing();if(k==='j')nudgeWing(-10);if(k==='k')nudgeWing(10);});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>{clearInput();if(game?.state==='playing')pause();});document.addEventListener('visibilitychange',()=>{retainedFrame.reset();last=performance.now();if(document.hidden){clearInput();if(game?.state==='playing')pause();}});window.addEventListener('resize',resize);window.addEventListener('pagehide',()=>{credit();if(game&&!game.maestro.finished)game.maestro.memoria.update(game,game.maestro.observador.update(game),game.maestro.inventor.snapshot(),game.maestro.estrategista.snapshot());});
 if(globalThis.location?.hostname!=='defcon.invalid'&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
-updateMenu();resize();document.documentElement.dataset.v9Engine='ready';document.dispatchEvent(new Event('defcon:v9-engine-ready'));if(globalThis.location?.hash==='#combate'){if(document.documentElement.classList.contains('v9-preparing'))document.addEventListener('defcon:v9-opening-ready',launch,{once:true});else launch();}requestAnimationFrame(frame);
+updateMenu();if(v9AccessEnabled)prepareV9Wallet().catch(()=>{});resize();document.documentElement.dataset.v9Engine='ready';document.dispatchEvent(new Event('defcon:v9-engine-ready'));if(globalThis.location?.hash==='#combate'){if(document.documentElement.classList.contains('v9-preparing'))document.addEventListener('defcon:v9-opening-ready',launch,{once:true});else launch();}requestAnimationFrame(frame);
 if(globalThis.location?.hostname!=='defcon.invalid')watchWebRevision({revision: document.querySelector?.('meta[name=defcon-revision]')?.content || '', canReload: () => game === null && !modalKind});
 
 const cableControl=$('cable-kit');if(cableControl)cableControl.onclick=()=>{if(game&&game.flightAwaiting!=='launch')game.cable.press(game);};

@@ -54,3 +54,7 @@
  .hv9-curtain header button,.hv9-row button{min-height:31px}
  .hv9-row{min-height:30px;padding:3px 9px}
 }
+/* A narrow test control, separate from the visual hierarchy approved in V9. */
+.hv9-test{display:flex;align-items:center;justify-content:center;gap:.5rem;flex-wrap:wrap;color:#cbdced;font-size:.67rem;letter-spacing:.03em}
+.hv9-test button,#hv9-module{min-height:2.25rem;border:1px solid #526a82;border-radius:3px;background:#111d30;color:#edf7ff;padding:.15rem .65rem}
+.hv9-test button:focus-visible,#hv9-module:focus-visible{outline:2px solid #a8eaff;outline-offset:2px}
