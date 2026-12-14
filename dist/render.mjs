@@ -2,6 +2,7 @@ import {arenaEarthArt,drawArenaPortal} from './arena-v9.mjs';
 import {activeEarthRaider,earthPassageGate,passageDepth} from './earth-passage.mjs';
 import {stationPose,stationCameraZoom} from './orbital-station-3d.mjs';
 import {earthBackdropLayout,drawReformHull} from './reform-fleet-art.mjs';
+import {v9PlayerBank} from './flight-visual-v9.mjs';
 import {drawPremiumMark} from './premium-preview.mjs';
 import {tunnelRings} from './rupture-entry.mjs';
 import {placeRewardBeacons} from './beacon-layout.mjs';
@@ -966,7 +967,7 @@ export class Renderer{
     c.save();const descent=passageDepth(p,this.earthGateView);c.scale(1-descent*.29,(game.reform?1:1-Math.abs(p.turnRate)*.022)*(1-descent*.29));drawPilotReadability(c,14,game.ship?.kind||'player',this.camera.zoom,this.hullShape);if(game.reform){
       const size=Math.min(22,Math.max(16,17/this.camera.zoom));
       c.save();if(!reduced){c.shadowColor='#071220';c.shadowBlur=5;}
-      drawReformHull(c,size,0,{pilot:true,kind:game.ship?.kind,shape:this.hullShape,roll:0,tilt:0,hit:p.invul>0?p.flash:0});c.restore();
+      drawReformHull(c,size,0,{pilot:true,kind:game.ship?.kind,shape:this.hullShape,roll:v9PlayerBank(p.turnRate),tilt:0,hit:p.invul>0?p.flash:0});c.restore();
     }else this.ship(c,14,game.ship?.kind||'player');drawPremiumMark(c,14,game.premiumVisual);drawHullAvaria(c,14,game.ship?.kind||'player',p,this.hullShape);this.reactionJets(14,p,game.ship?.kind||'player');c.restore();this.barrelLight(game,p);c.restore();c.save();c.globalAlpha=.45;c.strokeStyle='#a4eaff';c.lineWidth=.8;const fx=Math.cos(p.angle),fy=Math.sin(p.angle);c.beginPath();c.moveTo(s.x+fx*45-fy*3,s.y+fy*45+fx*3);c.lineTo(s.x+fx*49,s.y+fy*49);c.lineTo(s.x+fx*45+fy*3,s.y+fy*45-fx*3);c.stroke();c.restore();}
   this.drawChainLinks(game);
   if(game.state==='dead'&&Number.isFinite(game.implosionAge))drawImplosion(this,game,game.implosionAge,reduced);

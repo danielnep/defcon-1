@@ -274,7 +274,12 @@ function launchReady(){audio.init();if(reformPreview&&mode==='campaign'){
  const resume=!v9AccessEnabled||v9Access()?.tier==='premium'?readReformCampaign(v9CampaignStorage()):null;
  if(!resume){startGame();return;}
  const label=resume.phase==='mother'?'Nêmesis':HOSTILE_RANKS[resume.rank].name+' · '+resume.count+'/'+HOSTILE_RANKS[resume.rank].quota;
- showModal('continue','CAMPANHA DE TESTE',`<h2 id="modal-title">Retomar campanha?</h2><p class="body-copy">Ponto de retorno: <strong>${label}</strong>. O combate recomeça neste escalão, com a nave e o casco salvos.</p><button class="primary" id="resume-run">RETOMAR MISSÃO</button><button class="outline" id="new-run">COMEÇAR DO ZERO</button>`);
+ const access=v9Access(),equipped=v9Ship();
+ const resumeId=access?flightLoadout(access,resume.ship,data.fleet).ship:resume.ship;
+ const equippedId=access?flightLoadout(access,equipped,data.fleet).ship:equipped;
+ const hullName=id=>id===V9_PREMIUM_SHIP.id?V9_PREMIUM_SHIP.name:shipSpec(id).name;
+ const savedName=hullName(resumeId),newName=hullName(equippedId);
+ showModal('continue','CAMPANHA DE TESTE',`<h2 id="modal-title">Retomar campanha?</h2><p class="body-copy">Ponto de retorno: <strong>${label}</strong>. Retomar usa <strong>${savedName}</strong> e o casco salvos. Começar do zero usa a nave equipada: <strong>${newName}</strong>.</p><button class="primary" id="resume-run">RETOMAR MISSÃO</button><button class="outline" id="new-run">COMEÇAR DO ZERO</button>`);
  $('resume-run').onclick=()=>startGame(null,resume);$('new-run').onclick=()=>{clearReformCampaign(v9CampaignStorage());startGame();};return;
  }if(mode==='campaign'&&data.checkpoint&&(data.checkpoint.stage>0||data.checkpoint.stage===0&&data.checkpoint.dock)&&data.checkpoint.stage<=4){const cp=data.checkpoint;showModal('continue','SINAL RECUPERADO',`<h2 id="modal-title">Sua missão continua.</h2><p class="body-copy">Último ponto seguro: <span class="focus-detail">DEFCON ${5-cp.stage} / ${SECTORS[cp.stage].name}</span>.<br>Continue com ${shipSpec(cp.ship).name}, a dificuldade e as melhorias daquela missão.<br>Regra de sobrevivência: ${cp.reserveEnabled!==false?'Reserva de emergência':'Jogar normal'}.</p><button class="primary" id="resume-run"><span>RETOMAR MISSÃO</span><span>↗</span></button><button class="outline" id="new-run">COMEÇAR DO ZERO</button>`);$('resume-run').onclick=()=>startGame(cp);$('new-run').onclick=()=>startGame();}else startGame();}
 function lessonHTML(key,{name,copy,level=1,button='ENTENDIDO. CONTINUAR.',buttonId='lesson-go',kicker=''}={}){
