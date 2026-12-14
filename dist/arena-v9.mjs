@@ -35,6 +35,26 @@ export function arenaContacts(game){
  add('pilot',p,'#f6fcff');
  return all;
 }
+export function placeRadarGlyphs(contacts,p,w,h){
+ const order={pilot:0,base:1,earth:2,portal:3,carrier:4,courier:5,hostile:6,ally:7,asteroid:8};
+ const arranged=[];
+ for(const t of [...contacts].sort((a,b)=>order[a.type]-order[b.type])){
+  const [x,y,out]=radarProject(t,p,w,h);
+  const size=t.type==='pilot'?12:t.type==='carrier'?11:t.type==='base'?9:t.type==='asteroid'?4.4:7;
+  let gx=x,gy=y,ok=false;
+  const free=(u,v)=>u>=size+3&&u<=w-size-3&&v>=size+3&&v<=h-size-3&&!(u>w-32&&v<18+size)
+    &&arranged.every(a=>Math.hypot(a.gx-u,a.gy-v)>=a.size+size+2);
+  if(t.type==='pilot'||free(x,y))ok=true;
+  for(const step of [10,16,22,29]){
+   if(ok)break;
+   for(const a of [0,Math.PI,Math.PI/2,-Math.PI/2,Math.PI/4,-Math.PI/4,Math.PI*3/4,-Math.PI*3/4]){
+    const u=x+Math.cos(a)*step,v=y+Math.sin(a)*step;if(free(u,v)){gx=u;gy=v;ok=true;break;}
+   }
+  }
+  if(ok)arranged.push({t,x,y,gx,gy,out,size});
+ }
+ return arranged;
+}
 export function drawArenaRadar(c,w,h,game){
  c.clearRect(0,0,w,h);const cx=w/2,cy=h/2,p=game.player;if(!p)return;
  c.save();c.strokeStyle='#9cb5c43b';c.lineWidth=1;
@@ -42,10 +62,10 @@ export function drawArenaRadar(c,w,h,game){
  for(let i=1;i<5;i++){c.beginPath();c.moveTo(0,h*i/5);c.lineTo(w,h*i/5);c.stroke();}
  c.beginPath();c.moveTo(cx,2);c.lineTo(cx,h-2);c.moveTo(3,cy);c.lineTo(w-3,cy);c.stroke();
  c.font='bold 14px monospace';c.fillStyle='#ceecff';c.textAlign='right';c.fillText('N ↑',w-7,15);
- for(const t of arenaContacts(game)){
-  const [x,y,out]=radarProject(t,p,w,h),mark=radarMark(t.type);
-  const s=t.type==='pilot'?12:t.type==='carrier'?11:t.type==='base'?9:t.type==='asteroid'?4.4:7;
-  c.save();c.translate(x,y);c.lineWidth=t.type==='pilot'?2.3:1.7;c.strokeStyle=t.color;c.fillStyle=t.color;c.globalAlpha=out?.54:1;c.beginPath();
+ for(const {t,x,y,gx,gy,out,size:s} of placeRadarGlyphs(arenaContacts(game),p,w,h)){
+  const mark=radarMark(t.type);
+  if(Math.hypot(gx-x,gy-y)>2){c.save();c.strokeStyle=t.color+'71';c.lineWidth=.9;c.beginPath();c.moveTo(x,y);c.lineTo(gx,gy);c.stroke();c.restore();}
+  c.save();c.translate(gx,gy);c.lineWidth=t.type==='pilot'?2.3:1.7;c.strokeStyle=t.color;c.fillStyle=t.color;c.globalAlpha=out?.54:1;c.beginPath();
   if(mark==='arrow'){c.rotate(Number.isFinite(t.angle)?t.angle:-Math.PI*.5);c.moveTo(s,0);c.lineTo(-s*.64,-s*.62);c.lineTo(-s*.36,0);c.lineTo(-s*.64,s*.62);c.closePath();if(t.type==='pilot')c.fill();else c.stroke();}
   else if(mark==='base'){BASE_OUTLINE.forEach(([u,v],i)=>i?c.lineTo(u*s/95,v*s/95):c.moveTo(u*s/95,v*s/95));c.closePath();c.stroke();c.beginPath();c.moveTo(0,-s*.66);c.lineTo(0,s*.57);c.stroke();}
   else if(mark==='portal'){c.arc(0,0,s,.42,TAU-.35);c.stroke();c.beginPath();c.arc(0,0,s*.53,1.0,4.65);c.stroke();}

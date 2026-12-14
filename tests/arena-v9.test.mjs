@@ -77,3 +77,11 @@ test('V9: campanha mantém Base real; sobrevivência e duelo não repõem objeti
  }
  assert.ok(new Game({mode:'endless',reform:false}).orbitalDock);
 });
+test('radar separa Base e portal próximos sem girar nem falsear o norte; mantém referência original',async()=>{
+ const {placeRadarGlyphs}=await import('../dist/arena-v9.mjs');
+ const p={x:0,y:0,angle:1},base={type:'base',x:-750,y:330},portal={type:'portal',x:-608,y:294};
+ const marks=placeRadarGlyphs([portal,base,{...p,type:'pilot'}],p,352,190);
+ const b=marks.find(a=>a.t.type==='base'),v=marks.find(a=>a.t.type==='portal');
+ assert.equal(b.gx,b.x);assert.ok(Math.hypot(b.gx-v.gx,b.gy-v.gy)>b.size+v.size);
+ assert.deepEqual(marks.map(a=>[a.gx,a.gy]),placeRadarGlyphs([portal,base,{...p,angle:3,type:'pilot'}],{...p,angle:3},352,190).map(a=>[a.gx,a.gy]));
+});
