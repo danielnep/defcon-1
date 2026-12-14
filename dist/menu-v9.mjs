@@ -20,8 +20,10 @@ if(browser){
  const make=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
  const atlas=new Image(),luna=new Image(); atlas.src=new URL('./menu-v9-earth.webp',import.meta.url).href; luna.src=new URL('./menu-v9-orbit.webp',import.meta.url).href;
  const fallback=earthTexture(make), stars=seeds(), reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const approvedOpening=new Image(), approvedHangar=new Image(), earthPaint=make(320,320);
- const ec=earthPaint.getContext('2d');let lastPaint=-1;
+ const approvedOpening=new Image(), approvedHangar=new Image(), earthPaint=make(240,240), earthSource=make(240,240);
+ const ec=earthPaint.getContext('2d'),ep=earthSource.getContext('2d',{willReadFrequently:true});
+ let lastPaint=-1,earthPixels=null;const srcImage=ec.createImageData(240,240),coords=[];
+ for(let row=0;row<240;row++)for(let col=0;col<240;col++){const x=(col+.5)/120-1,y=(row+.5)/120-1,q=1-x*x-y*y;if(q>=0)coords.push([row*240+col,row,Math.atan2(x,Math.sqrt(q)),Math.sqrt(1-y*y)]);} 
  for(const asset of [approvedOpening,approvedHangar])asset.addEventListener('load',refresh);
  fetch(new URL('./menu-v9.json',import.meta.url)).then(r=>{if(!r.ok)throw Error('asset V9');return r.json()}).then(r=>{
   approvedOpening.src=r.opening;approvedHangar.src=r.hangar;
@@ -63,19 +65,25 @@ if(browser){
   if(approvedOpening.complete&&approvedOpening.naturalWidth){
    // Use the approved painted hemisphere. As it turns, previously unseen longitudes
    // are drawn from the geographic atlas below it. The lighting overlay stays put.
-   const paintFrame=Math.floor(t*20);
+   if(!earthPixels){
+    ep.drawImage(approvedOpening,849,75,315,306,0,0,240,240);
+    earthPixels=ep.getImageData(0,0,240,240).data;
+   }
+   const paintFrame=Math.floor(t*16);
    if(lastPaint!==paintFrame){
-    lastPaint=paintFrame;ec.clearRect(0,0,320,320);
-    const a=paintFrame/20*tau/62;
-    for(let j=0;j<80;j++){
-     const x0=(j+.5)/40-1, local=Math.asin(x0), src=local+a;
-     const angle=Math.atan2(Math.sin(src),Math.cos(src));
-     const z=Math.cos(angle);if(z<=0)continue;
-     const half=Math.sqrt(1-x0*x0), ydst=(1-half)*160;
-     const sx=1007+Math.sin(angle)*156, hsrc=Math.max(5,z*151);
-     ec.globalAlpha=Math.min(1,z*3.4);
-     ec.drawImage(approvedOpening,sx-1.35,226-hsrc,2.7,2*hsrc,j*4,ydst,4.2,half*320);
-    }ec.globalAlpha=1;
+    lastPaint=paintFrame;const dst=srcImage.data,a=(paintFrame/16*tau/62)%tau;
+    for(const [idx,row,longitude,ring] of coords){
+     const phi=longitude+a,z=Math.cos(phi),i=idx*4;
+     // Blend the original visible surface continuously into the rotating globe;
+     // do not paint a hard seam or spin the directional light with the geography.
+     const feather=Math.max(0,Math.min(1,(z-.19)/.66));
+     dst[i+3]=Math.round(255*feather*feather*(3-2*feather));
+     if(!feather)continue;
+     const sx=Math.max(0,Math.min(239,(Math.sin(phi)*ring+1)*119.5)), col=Math.floor(sx), mix=sx-col;
+     const offset=(row*240+col)*4,n=(row*240+Math.min(239,col+1))*4;
+     for(let channel=0;channel<3;channel++)dst[i+channel]=earthPixels[offset+channel]*(1-mix)+earthPixels[n+channel]*mix;
+    }
+    ec.putImageData(srcImage,0,0);
    }
    ctx.save();ctx.beginPath();ctx.arc(x,y,r*.997,0,tau);ctx.clip();
    ctx.drawImage(earthPaint,x-r,y-r,r*2,r*2);ctx.restore();
