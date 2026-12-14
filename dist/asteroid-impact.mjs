@@ -10,9 +10,10 @@ export function rockState(game,rock){
 export function isBrokenRock(game,rock){return rock.shower?rock.hp===0:game.rockDamage?.get(rockKey(rock))?.hp===0;}
 // Shared HP ledger and event contract, used by contact and mining equipment.
 export function damageRock(game,rock,amount,detail={}){
+ if(game.reform&&detail.source==='shot')return false;
  if(rock.collidable===false||isBrokenRock(game,rock)||!game.asteroids.includes(rock)||!(amount>0))return false;
  const ledger=game.rockDamage??=new Map(),id=rockKey(rock),state=rockState(game,rock);
- const collision=detail.source==='collision',floor=collision&&rock.r>=30?1:0;
+ const collision=detail.source==='collision',floor=collision&&rock.r>=30&&!detail.shatterOnSecond?1:0;
  const loss=Math.min(Math.max(0,state.hp-floor),Math.max(1,Math.round(amount)));
  rock.hp=state.hp-loss;rock.maxHp=state.maxHp;
  const previous=ledger.get(id);
@@ -40,11 +41,17 @@ function hullRockContacts(game,p,cruise,owner='player'){
   const closing=-((vx-(rock.vx||0))*nx+(vy-(rock.vy||0))*ny);
   if(closing>1e-7){
    const state=rockState(game,rock);
-   const large=rock.r>=30,damage=large?Math.min(Math.max(1,Math.round(state.maxHp*.45)),Math.max(1,Math.round(closing*1.2))):state.hp;
+   const large=rock.r>=30, v9Heavy=!!game.reform&&large&&owner==='player';
+   const distinct=game.v9HeavyContacts??=(new Map());
+   const hits=distinct.get(rockKey(rock))||0;
+   const credible=closing>=Math.max(16,cruise*.15);
+   const damage=v9Heavy?(hits>=1?state.hp:Math.min(state.hp-1,Math.round(state.maxHp*.51))):large?Math.min(Math.max(1,Math.round(state.maxHp*.45)),Math.max(1,Math.round(closing*1.2))):state.hp;
    const lastImpact=rock.shower?rock.lastImpact:game.rockDamage?.get(rockKey(rock))?.lastImpact;
    const fresh=!large||lastImpact===undefined||game.time-lastImpact>=ROCK_IMPACT.contactCooldown;
-   const broken=fresh&&damageRock(game,rock,damage,{source:'collision',owner,closingSpeed:closing,nx,ny,hullX:p.x,hullY:p.y,hullR,hullVx:vx,hullVy:vy});
-   if(broken)removed=true;
+   const counted=fresh&&(!v9Heavy||credible);
+   const broken=counted&&damageRock(game,rock,damage,{source:'collision',owner,shatterOnSecond:v9Heavy&&hits>=1,closingSpeed:closing,nx,ny,hullX:p.x,hullY:p.y,hullR,hullVx:vx,hullVy:vy});
+   if(v9Heavy&&counted&&!broken&&damage>0)distinct.set(rockKey(rock),hits+1);
+   if(broken){removed=true;distinct.delete(rockKey(rock));}
    // Normal impulse changes trajectory; no snapping of heading or steering input.
    const impulse=closing*(broken?(1-ROCK_IMPACT.breakRetention):1.08);
    p.vx+=nx*impulse;p.vy+=ny*impulse;

@@ -40,3 +40,40 @@ test('recorde usa segundos inteiros por piloto e dificuldade, sem substituir pla
  assert.equal(recordSurvival(storage,'pilot-2','pilot'),0);
  assert.equal(m.get('records'),'original');
 });
+test('V9: disparos comuns não trincam rocha; dois impactos distintos quebram e não suspendem voo',async()=>{
+ const {Game}=await import('../dist/engine.mjs');
+ const {damageRock,rockState,playerRockContacts}=await import('../dist/asteroid-impact.mjs');
+ const r={x:0,y:0,r:40};const g=new Game({reform:true,mode:'campaign',manualFlight:true});
+ g.startFlight();g.asteroids=[r];const original=rockState(g,r).hp;
+ assert.equal(damageRock(g,r,45,{source:'shot',owner:'player'}),false);
+ assert.equal(rockState(g,r).hp,original);
+ const contact=t=>{g.time=t;Object.assign(g.player,{x:-51,y:0,vx:215,vy:0,hp:78});playerRockContacts(g);};
+ contact(1);const after=rockState(g,r).hp;
+ assert.ok(after<original&&after>0);assert.equal(g.flightAwaiting,null);
+ contact(1.1);assert.equal(rockState(g,r).hp,after);
+ contact(2);assert.ok(!g.asteroids.includes(r));assert.equal(g.flightAwaiting,null);
+});
+test('V9: ré 40% acima da de referência, decolagem ainda exige comando',async()=>{
+ const { flightThrust }=await import('../dist/navigation.mjs');
+ const { Game }=await import('../dist/engine.mjs');
+ const std={x:0,y:0,vx:0,vy:0},v9={...std};
+ for(let i=0;i<90;i++){
+  flightThrust(std,0,215,false,.02,1,true,true,1);
+  flightThrust(v9,0,215,false,.02,1,true,true,1.4);
+ }
+ assert.ok(Math.abs(v9.vx/std.vx-1.4)<1e-10);
+ flightThrust(v9,0,215,false,.02,1,false,true,1.4);
+ assert.ok(v9.vx>std.vx*1.4);
+ const g=new Game({mode:'campaign',reform:true,manualFlight:true});
+ assert.equal(g.flightAwaiting,'launch');assert.ok(g.startFlight());assert.equal(g.flightAwaiting,null);
+});
+test('V9: campanha mantém Base real; sobrevivência e duelo não repõem objetivos ou reforços de Base',async()=>{
+ const {Game}=await import('../dist/engine.mjs');
+ assert.ok(new Game({mode:'campaign',reform:true}).orbitalDock);
+ for(const mode of ['endless','duel']){
+  const g=new Game({mode,reform:true,manualFlight:true});
+  assert.equal(g.orbitalDock,null);g.startFlight();
+  for(let i=0;i<280;i++)g.update(.02);assert.equal(g.orbitalDock,null);
+ }
+ assert.ok(new Game({mode:'endless',reform:false}).orbitalDock);
+});

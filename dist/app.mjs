@@ -58,7 +58,7 @@ const layoutChoice=new URLSearchParams(globalThis.location?.search||'').get('lay
 const touchLayout=()=>layoutChoice==='mobile'||(layoutChoice!=='desktop'&&typeof matchMedia==='function'&&matchMedia('(pointer: coarse), (max-width: 700px)').matches);
 function syncLayout(){if(document.documentElement?.dataset)document.documentElement.dataset.layout=touchLayout()?'mobile':'desktop';}
 syncLayout();
-const defaults={cores:0,upgrades:{hull:0,cannon:0,pulse:0,magnet:0},records:{},achievements:[],sound:true,musicVolume:80,fxVolume:90,effects:true,tutorial:false,controls:'joystick',controlsVersion:0,difficulty:'pilot',checkpoint:null,reserveEnabled:false,seenLessons:[],flightModule:'standard',anomaly:false,mapAnomalies:true};
+const defaults={cores:0,upgrades:{hull:0,cannon:0,pulse:0,magnet:0},records:{},achievements:[],sound:true,musicVolume:80,fxVolume:90,effects:true,tutorial:false,controls:reformPreview?'sides':'joystick',controlsVersion:0,difficulty:'pilot',checkpoint:null,reserveEnabled:false,seenLessons:[],flightModule:'standard',anomaly:false,mapAnomalies:true};
 let data;try{data={...defaults,...JSON.parse(profileStorage.getItem(STORAGE)||'{}')};}catch{data={...defaults};}
 data.upgrades={...defaults.upgrades,...data.upgrades};for(const key of Object.keys(defaults.upgrades))data.upgrades[key]=clamp(Number(data.upgrades[key])||0,0,3)|0;data.cores=clamp(Number(data.cores)||0,0,1000000)|0;if(!data.records||typeof data.records!=='object')data.records={};if(!Array.isArray(data.achievements))data.achievements=[];if(!['cadet','pilot','ace'].includes(data.difficulty))data.difficulty='pilot';
 if(!Array.isArray(data.seenLessons))data.seenLessons=[];

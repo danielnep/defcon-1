@@ -3,7 +3,7 @@ import {hash,seeded} from './agents/shared/index.mjs';
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export function avoidance(ship,game,{includePlayer=true}={}){let x=0,y=0;const obstacles=[...game.asteroids,...game.enemies.filter(e=>!e.dead),...game.escorts.filter(e=>e.role==='assault'&&e.hp>0)];if(includePlayer)obstacles.push(game.player);if(game.boss)obstacles.push(game.boss);for(const o of obstacles){if(o===ship)continue;const dx=ship.x-o.x,dy=ship.y-o.y,d=Math.hypot(dx,dy),safe=(ship.r||9)+(o.r||12)+34;if(d<safe){const force=(1-d/safe)*3.4,a=d>.01?Math.atan2(dy,dx):((ship.id||1)*2.4);x+=Math.cos(a)*force;y+=Math.sin(a)*force;}}return {x,y};}
 
-export function flightThrust(body,heading,speed,dashing,dt,grip=1,braking=false,assist=false){
+export function flightThrust(body,heading,speed,dashing,dt,grip=1,braking=false,assist=false,reverseScale=1){
  const cx=Math.cos(heading),sy=Math.sin(heading),vx=body.vx||0,vy=body.vy||0;
  const forward=vx*cx+vy*sy,lateral=-vx*sy+vy*cx;
  const limit=(value,max)=>Math.max(-max,Math.min(max,value));
@@ -14,7 +14,7 @@ export function flightThrust(body,heading,speed,dashing,dt,grip=1,braking=false,
  }else if(braking){
   const slip=Math.abs(lateral)/Math.max(1,speed);
   const trim=clamp01((slip-.41)/.39),reverse=clamp01((.62-slip)/.30);
-  axial=limit(-speed*.32*reverse-forward,320*dt);
+  axial=limit(-speed*.32*reverse*Math.max(1,Math.min(1.4,reverseScale))-forward,320*dt);
   side=-limit(lateral,(69+128*trim)*grip*dt);
  }else{
   // Vacuum has no automatic trim. Limit engine power, not inherited velocity.
