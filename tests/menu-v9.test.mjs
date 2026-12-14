@@ -2,10 +2,29 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {orbitAt,starBrightness} from '../dist/menu-v9.mjs';
-test('orbit closes around Earth without crossing its limb',()=>{
- const a=orbitAt(0,100),b=orbitAt(55,100);
- assert.ok(Math.hypot(a.dx-b.dx,a.dy-b.dy)<1e-7);
- for(let t=0;t<55;t+=.12) assert.ok(Math.hypot(orbitAt(t,100).dx,orbitAt(t,100).dy)>130);
+test('Lua e nave cruzam a projeção do globo pela frente e por trás',()=>{
+ for(const [name,period] of [['ship',55],['moon',83]]){
+  const a=orbitAt(0,100,name),b=orbitAt(period,100,name);
+  assert.ok(Math.hypot(a.dx-b.dx,a.dy-b.dy)<1e-7);
+  const positions=Array.from({length:1000},(_,i)=>orbitAt(i*period/1000,100,name));
+  for(const front of [true,false]){
+   assert.ok(positions.some(p=>(p.depth>=0)===front&&Math.hypot(p.dx,p.dy)<98));
+   assert.ok(positions.some(p=>(p.depth>=0)===front&&Math.hypot(p.dx,p.dy)>102));
+  }
+ }
+ assert.ok(Math.max(...Array.from({length:83},(_,t)=>orbitAt(t,100,'moon').scale))>Math.max(...Array.from({length:55},(_,t)=>orbitAt(t,100).scale)));
+});
+test('mesmo atlas fecha o ciclo e terminador não depende do tempo',async()=>{
+ const {longitudeAt,surfaceLight,EARTH_PERIOD}=await import('../dist/menu-v9.mjs');
+ for(const lon of [-2.1,-.1,.44,2.71]){
+  assert.ok(Math.abs(longitudeAt(lon,0)-longitudeAt(lon,2*EARTH_PERIOD))<1e-10);
+  assert.ok(Math.abs(longitudeAt(lon,0)-longitudeAt(lon,EARTH_PERIOD/2))>.49);
+ }
+ assert.ok(surfaceLight(.75,.1,.65)>surfaceLight(-.75,.1,.65)*4);
+ const m=await readFile(new URL('../dist/menu-v9.mjs',import.meta.url),'utf8');
+ assert.match(m,/atlas,luna,clouds,approvedOpening,approvedHangar/);
+ assert.match(m,/surface=pixels\(atlas,1536,768\);cloud=pixels/);
+ assert.doesNotMatch(m,/painted\*mix|rotate\(t\*\.32\)/);
 });
 test('starlight remains bounded and phases differ',()=>{
  for(let t=0;t<30;t+=.25)assert.ok(starBrightness(t,1,7)>=.149 && starBrightness(t,1,7)<=.911);
