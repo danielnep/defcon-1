@@ -125,3 +125,15 @@ export function arenaEarthArt(surface){
   c.restore();return true;
  }};
 }
+function timeRecordKey(pilot,difficulty){
+ return /^pilot-\d{1,6}$/.test(pilot)&&['cadet','pilot','ace'].includes(difficulty)?'arena-v9:recorde:'+pilot+':'+difficulty:null;
+}
+export function recordSurvival(storage,pilot,difficulty,seconds=null){
+ const key=timeRecordKey(pilot,difficulty);if(!key)return 0;
+ let previous=0;
+ try{const v=Number(storage?.getItem(key));if(Number.isFinite(v)&&v>=0)previous=v;}catch{}
+ const candidate=Number.isFinite(seconds)&&seconds>=0?Math.floor(seconds):0;
+ if(candidate<=previous)return previous;
+ try{storage?.setItem(key,String(candidate));}catch{}
+ return candidate;
+}

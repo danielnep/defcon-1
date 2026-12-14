@@ -1,4 +1,4 @@
-import { arenaTelemetry, drawArenaRadar } from './arena-v9.mjs';
+import { arenaTelemetry, drawArenaRadar, recordSurvival } from './arena-v9.mjs';
 import { SHOWCASE, readEquip, storeEquip, carousel, presentation as v9HangarPresentation } from './hangar-v9.mjs';
 import {activeEarthRaider,EARTH_PROTECTION} from './earth-passage.mjs';
 import {readReformCampaign,storeReformCampaign,clearReformCampaign,restoreReformCampaign} from './reform-save.mjs';
@@ -285,6 +285,7 @@ function sectorReward(event){
 }
 
 function results(victory){recordKills();
+  if(game?.reform&&game.mode==='endless'&&!summaryDone)arenaBest=recordSurvival(getReformStorage(),whichPilot(),game.difficulty,game.time);
   if(summaryDone)return;lessonQueue=[];nextLessonAt=0;evolutionQueue=[];evolutionUntil=0;activeEvolution=null;summaryDone=true;credit();renderer.resetTransientEffects();game.particles.length=0;game.rings.length=0;game.chainLinks.length=0;const key=`${game.mode}:${game.difficulty}`,old=Number(data.records[key])||0,newRecord=game.score>old;data.records[key]=Math.max(old,game.score);if(game.mode==='campaign'&&game.missionFailure!=='transmission'&&(victory||!(game.coreMission||game.ruptureMission)))data.checkpoint=null;if(victory)achievement('Sinal cortado');save();
   const newAwards=data.achievements.slice(-3);
  const e=game.earthPassage,defense=e?`<div class="stat"><span>PROTEÇÃO DA TERRA</span><strong>${Math.max(0,EARTH_PROTECTION-e.breaches)} / ${EARTH_PROTECTION}</strong></div><div class="stat"><span>INTERCEPTAÇÕES / PILOTO · ALA</span><strong>${e.pilotInterceptions} · ${e.wingInterceptions}</strong></div>`:'';
@@ -603,11 +604,15 @@ function refreshObjectiveHud(){
  renderer.objectiveHudRects=ids.map(id=>$(id)?.getBoundingClientRect?.()).filter(r=>r&&r.width>0&&r.height>0)
   .map(r=>({left:r.left-4,right:r.right+4,top:r.top-4,bottom:r.bottom+4}));
 }
+let arenaRecordGame=null,arenaBest=0;
 function updateHUD(){if(!game)return;
  document.documentElement.dataset.v9Arena=game.reform?'yes':'no';
  if(game.reform){
   const a=arenaTelemetry(game);hudDataset($('hud'),'v9Mode',game.mode);
   hudText($('arena-mode-name-v9'),a.mode);
+  if(arenaRecordGame!==game){arenaRecordGame=game;arenaBest=game.mode==='endless'?recordSurvival(getReformStorage(),whichPilot(),game.difficulty):0;}
+  hudProperty($('arena-survival-best-v9'),'hidden',game.mode!=='endless');
+  if(game.mode==='endless')hudText($('arena-survival-best-v9'),'RECORDE '+clock(arenaBest));
   hudText($('arena-mode-value-v9'),game.mode==='endless'?clock(a.seconds):game.mode==='duel'?'1 × 1':'ONDA '+a.wave);
   hudProperty($('arena-earth-wrap-v9'),'hidden',a.earth===null);
   if(a.earth!==null){hudText($('arena-earth-v9'),a.earth+' / 3');hudStyle($('arena-earth-bar-v9'),'width',(a.earth/3*100)+'%');}

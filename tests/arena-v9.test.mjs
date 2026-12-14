@@ -30,3 +30,13 @@ test('redemoinho evolui sem alterar alcance ou centro',()=>{
  assert.notDeepEqual(a,b);assert.ok(Math.abs(Math.hypot(...a[17])-Math.hypot(...b[17]))<1e-12);
  assert.notDeepEqual(a,portalCurve(.25,1));
 });
+test('recorde usa segundos inteiros por piloto e dificuldade, sem substituir placar original',async()=>{
+ const {recordSurvival}=await import('../dist/arena-v9.mjs');
+ const m=new Map([['records','original']]);const storage={getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v)};
+ assert.equal(recordSurvival(storage,'pilot-1','pilot',142.8),142);
+ assert.equal(recordSurvival(storage,'pilot-1','pilot',87),142);
+ assert.equal(recordSurvival(storage,'pilot-1','pilot'),142);
+ assert.equal(recordSurvival(storage,'pilot-1','ace'),0);
+ assert.equal(recordSurvival(storage,'pilot-2','pilot'),0);
+ assert.equal(m.get('records'),'original');
+});
