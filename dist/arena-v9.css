@@ -1,0 +1,49 @@
+html[data-v9-arena="yes"] #hud #orbital-minimap:not([hidden]){
+ position:absolute;z-index:5;left:auto;right:max(9px,env(safe-area-inset-right));top:calc(var(--safe-top) + 51px);
+ width:clamp(128px,21vw,225px);max-width:none;padding:5px 6px 4px;
+ transform:none; background:linear-gradient(145deg,#16191c9c,#08090b5e);
+ border:1px solid #b5dcf34a;border-radius:4px;box-shadow:0 0 12px #070c1352;
+}
+html[data-v9-arena="yes"] #hud #orbital-minimap #wing-map{
+ width:100%;height:auto;aspect-ratio:352/190;max-height:none;min-height:0;background:transparent;transform:none;
+}
+html[data-v9-arena="yes"] #hud #orbital-minimap .wing-caption{font-size:9px;letter-spacing:.08em}
+html[data-v9-arena="yes"] #hud #orbital-minimap .scope-key{display:none}
+#arena-mode-v9,#arena-status-v9{display:none}
+html[data-v9-arena="yes"] #arena-mode-v9{display:grid;position:absolute;z-index:6;pointer-events:none;top:calc(var(--safe-top) + 8px);left:50%;width:max-content;max-width:39vw;transform:translateX(-50%);text-align:center;color:#e9f8ff;gap:2px;font:700 clamp(10px,1.38vw,17px)/1.14 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 2px 5px #000,0 0 8px #091525}
+#arena-mode-v9 strong{font-size:1.13em;color:#f1fcff}
+html[data-v9-arena="yes"] #hud[data-v9-mode="endless"] #arena-mode-v9 strong{font-size:1.52em}
+html[data-v9-arena="yes"] #hud #reform-rank:not([hidden]){top:calc(var(--safe-top) + 44px);max-width:36vw;z-index:5}
+html[data-v9-arena="yes"] #hud #arena-status-v9{display:grid;gap:5px;pointer-events:none;font:700 9px/1.1 ui-monospace,monospace;letter-spacing:.045em;color:#effaff}
+#arena-status-v9 .v9-meter-row{display:grid;grid-template-columns:1fr auto;gap:3px;align-items:center}
+#arena-status-v9 .v9-meter-row[hidden]{display:none}
+#arena-status-v9 .v9-track{grid-column:1/-1;height:3px;background:#4d66987c}
+#arena-status-v9 .v9-track>i{height:100%;display:block;background:#73d8f7}
+#arena-status-v9 .earth>i{background:#b4e5a8}
+html[data-v9-arena="yes"] #hud #wing-console:not([hidden]){
+ display:grid!important;position:absolute;right:max(7px,env(safe-area-inset-right));left:auto;top:51%;bottom:auto;transform:translateY(-31%);z-index:7;
+ width:59px;box-sizing:border-box;padding:3px 4px;background:linear-gradient(90deg,#080c1491,#131d2a44);border:0;border-radius:3px;pointer-events:auto;
+}
+html[data-v9-arena="yes"] #hud #wing-console .wing-caption{display:none}
+html[data-v9-arena="yes"] #hud #wing-console .wing-order{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:0}
+html[data-v9-arena="yes"] #hud #wing-console .wing-caption-row{display:flex;flex-direction:column-reverse;align-items:center;gap:2px;margin:0;color:#e2f7ff;font-size:8px}
+html[data-v9-arena="yes"] #hud #wing-console .wing-caption-row #wing-split-readout{order:-2;text-align:center;font-size:9px}
+html[data-v9-arena="yes"] #hud #wing-console .wing-line{display:flex;align-items:center;justify-content:center;padding:0;gap:1px;grid-template-columns:none}
+html[data-v9-arena="yes"] #hud #wing-console #wing-balance{
+ position:static;min-width:36px;width:36px;max-width:36px;height:clamp(56px,19vh,170px);min-height:56px;
+ writing-mode:vertical-lr;direction:rtl;accent-color:#85e9ee;transform:none;touch-action:none;
+}
+html[data-v9-arena="yes"] #hud #wing-console :is(#wing-guard,#wing-strike){min-width:9px;width:9px;min-height:34px;padding:0;opacity:.65;font-size:10px}
+html[data-v9-arena="yes"] #hud #wing-console .wing-foot{display:none}
+html[data-v9-arena="yes"] #hud #wing-console #wing-recall{min-height:24px;font-size:8px;padding:0;min-width:0;width:100%}
+html[data-v9-arena="yes"] #hud #wing-console #wing-recall kbd{display:none}
+@media(max-width:530px){
+ html[data-v9-arena="yes"] #hud #orbital-minimap:not([hidden]){top:calc(var(--safe-top) + 49px);width:124px}
+ html[data-v9-arena="yes"] #arena-mode-v9{top:calc(var(--safe-top) + 59px);left:48%;max-width:34vw;font-size:9px;}
+ html[data-v9-arena="yes"] #hud #reform-rank:not([hidden]){top:calc(var(--safe-top) + 81px)}
+}
+@media(max-height:425px){
+ html[data-v9-arena="yes"] #hud #orbital-minimap:not([hidden]){top:calc(var(--safe-top) + 42px);width:143px}
+ html[data-v9-arena="yes"] #hud #wing-console:not([hidden]){top:49%}
+}
+

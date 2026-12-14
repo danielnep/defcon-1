@@ -1,0 +1,87 @@
+import {earthPassageGate,EARTH_PROTECTION} from './earth-passage.mjs';
+import {orbitalEye} from './orbital-view.mjs';
+
+const TAU=Math.PI*2, RANGE=1500;
+export const BASE_OUTLINE=[[-25,-99],[25,-99],[45,-79],[52,-56],[80,-32],[87,-20],[87,27],[73,46],[60,71],[38,94],[25,94],[25,84],[-25,84],[-25,94],[-38,94],[-60,71],[-73,46],[-87,27],[-87,-20],[-80,-32],[-52,-56],[-45,-79]];
+export const COMBAT_MODES={campaign:'Campanha',endless:'Sobrevivência',duel:'Duelo'};
+export function radarProject(contact,pilot,w,h){
+ const x=contact.x-pilot.x,y=contact.y-pilot.y;
+ const scale=Math.min(w*.5-14,h*.5-14)/RANGE;
+ const edge=Math.max(1,Math.abs(x)*scale/(w*.5-14),Math.abs(y)*scale/(h*.5-14));
+ return [w*.5+x*scale/edge,h*.5+y*scale/edge,edge>1];
+}
+export function radarMark(type){
+ return type==='pilot'||type==='hostile'||type==='ally'||type==='courier'||type==='carrier'?'arrow':type;
+}
+export function arenaContacts(game){
+ const {player:p,orbitalDock:base}=game, here=([x,y])=>Math.hypot(x-p.x,y-p.y)<RANGE*1.15;
+ if(!p)return [];
+ const all=[];
+ const add=(type,o,color)=>{if(o&&!o.dead&&Number.isFinite(o.x)&&Number.isFinite(o.y))all.push({...o,type,color});};
+ add('earth',orbitalEye,'#8abafa');
+ if(game.mode==='campaign'&&base){
+  add('base',base,base.hp>0?'#7af1ea':'#8198a9');
+  add('portal',earthPassageGate(game),'#70dbff');
+  for(const w of base.wings||[])if(w.hp!==0)add('ally',w,'#6de3dd');
+ }
+ for(const e of (game.enemies||[]))if(!e.dead&&e.hp>0&&here([e.x,e.y])){
+  if(e.warning>0)add('portal',e,'#dfa5f2');
+  else add(e.interceptCourier?'courier':'hostile',e,e.interceptCourier?'#ffd09d':'#efa8dc');
+ }
+ for(const e of (game.escorts||[]))if(e.hp>0&&!e.dead&&here([e.x,e.y]))add('ally',e,'#82d9ef');
+ add('carrier',game.hostileCarrier,'#ffb8e6');
+ if(game.boss?.hp>0)add('carrier',game.boss,'#ffc1f1');
+ for(const e of (game.asteroids||[]).filter(a=>a.collidable!==false&&here([a.x,a.y])).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,12))add('asteroid',e,'#9aaabd');
+ add('pilot',p,'#f6fcff');
+ return all;
+}
+export function drawArenaRadar(c,w,h,game){
+ c.clearRect(0,0,w,h);const cx=w/2,cy=h/2,p=game.player;if(!p)return;
+ c.save();c.strokeStyle='#9cb5c43b';c.lineWidth=1;
+ for(let i=1;i<7;i++){c.beginPath();c.moveTo(w*i/7,0);c.lineTo(w*i/7,h);c.stroke();}
+ for(let i=1;i<5;i++){c.beginPath();c.moveTo(0,h*i/5);c.lineTo(w,h*i/5);c.stroke();}
+ c.beginPath();c.moveTo(cx,2);c.lineTo(cx,h-2);c.moveTo(3,cy);c.lineTo(w-3,cy);c.stroke();
+ c.font='bold 14px monospace';c.fillStyle='#ceecff';c.textAlign='right';c.fillText('N ↑',w-7,15);
+ for(const t of arenaContacts(game)){
+  const [x,y,out]=radarProject(t,p,w,h),mark=radarMark(t.type);
+  const s=t.type==='pilot'?12:t.type==='carrier'?11:t.type==='base'?9:t.type==='asteroid'?4.4:7;
+  c.save();c.translate(x,y);c.lineWidth=t.type==='pilot'?2.3:1.7;c.strokeStyle=t.color;c.fillStyle=t.color;c.globalAlpha=out?.54:1;c.beginPath();
+  if(mark==='arrow'){c.rotate(Number.isFinite(t.angle)?t.angle:-Math.PI*.5);c.moveTo(s,0);c.lineTo(-s*.64,-s*.62);c.lineTo(-s*.36,0);c.lineTo(-s*.64,s*.62);c.closePath();if(t.type==='pilot')c.fill();else c.stroke();}
+  else if(mark==='base'){BASE_OUTLINE.forEach(([u,v],i)=>i?c.lineTo(u*s/95,v*s/95):c.moveTo(u*s/95,v*s/95));c.closePath();c.stroke();c.beginPath();c.moveTo(0,-s*.66);c.lineTo(0,s*.57);c.stroke();}
+  else if(mark==='portal'){c.arc(0,0,s,.42,TAU-.35);c.stroke();c.beginPath();c.arc(0,0,s*.53,1.0,4.65);c.stroke();}
+  else if(mark==='asteroid'){for(let k=0;k<6;k++){const a=(k+.33)*TAU/6,r=s*(k%3===1?.74:1.13);if(k)c.lineTo(Math.cos(a)*r,Math.sin(a)*r);else c.moveTo(Math.cos(a)*r,Math.sin(a)*r);}c.closePath();c.stroke();}
+  else{c.arc(0,0,s,0,TAU);c.stroke();c.beginPath();c.ellipse(0,0,s*.38,s,0,0,TAU);c.stroke();}
+  c.restore();
+ }
+ c.restore();
+}
+export function arenaTelemetry(g){
+ const stage=g.escalation,earth=g.mode==='campaign'&&g.earthPassage?Math.max(0,EARTH_PROTECTION-g.earthPassage.breaches):null;
+ return {mode:COMBAT_MODES[g.mode]??'',seconds:Math.max(0,g.time||0),earth,
+  wave:g.mode==='campaign'?(stage?Math.min(stage.rank+1,6)+' / 6':String((g.stage??0)+1)):'',reserve:g.reserveEnabled&&!g.player.reserveUsed,
+  boost:Math.round(Math.max(0,Math.min(1,1-(g.player.dashCd??0)/(g.dashMax||1)))*100)};
+}
+export function portalCurve(t,arm,steps=28){
+ return Array.from({length:steps+1},(_,i)=>{const f=i/steps,r=.16+f*.91,a=arm*TAU/4+f*4.5-t*1.9;return [Math.cos(a)*r,Math.sin(a)*r];});
+}
+export function drawArenaPortal(c,x,y,r,t,style='earth',fx=true,opacity=1){
+ if(!(r>1))return;
+ c.save();c.translate(x,y);c.globalAlpha=opacity;
+ const earth=style==='earth',outer=earth?'#3cedf6':'#e491ff',inner=earth?'#d3ffff':'#ffdaee';
+ if(fx){
+  const glow=c.createRadialGradient(0,0,r*.12,0,0,r*1.27);
+  glow.addColorStop(0,earth?'#08161cc7':'#150e1bcc');glow.addColorStop(.43,outer+'38');glow.addColorStop(.70,outer+'40');glow.addColorStop(1,outer+'00');
+  c.fillStyle=glow;c.beginPath();c.arc(0,0,r*1.27,0,TAU);c.fill();
+ }
+ c.lineCap='round';
+ for(let i=0;i<4;i++){
+  const pts=portalCurve(t,i,fx?24:14),a=pts[0],b=pts.at(-1);
+  const fade=c.createLinearGradient(a[0]*r,a[1]*r,b[0]*r,b[1]*r);
+  fade.addColorStop(0,outer+'21');fade.addColorStop(.38,inner+'e9');fade.addColorStop(.73,outer+'ca');fade.addColorStop(1,outer+'12');
+  c.beginPath();for(const [n,pt] of pts.entries())if(n)c.lineTo(pt[0]*r,pt[1]*r);else c.moveTo(pt[0]*r,pt[1]*r);
+  if(fx){c.lineWidth=Math.max(2,r*.17);c.strokeStyle=outer+'36';c.stroke();}
+  c.strokeStyle=fade;c.lineWidth=Math.max(1,r*.056);c.stroke();
+ }
+ c.restore();
+}
+
