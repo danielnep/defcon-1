@@ -107,3 +107,12 @@
  #menu.command-deck .command-prep #survival-choice small{padding:0;line-height:1.15}
  #menu.command-deck .command-modes .mode{min-height:40px}
 }
+/* Do not expose a partly loaded menu, even when reduced motion is configured. */
+html.v9-preparing #splash{display:grid!important;visibility:visible;opacity:1;pointer-events:auto;animation:none;background:radial-gradient(ellipse at 50% 39%,#11263c,#050a13 72%);color:#ebf6ff}
+html.v9-preparing #menu{visibility:hidden!important}
+html:not(.v9-preparing) #splash[hidden]{display:none!important}
+#menu.command-deck>*{animation:none!important}
+#v9-load-progress{width:min(66vw,245px);height:7px;accent-color:#87e2f2}
+#v9-load-status{font:500 .88rem system-ui;color:#c5dce7}
+#v9-load-retry{padding:.7rem 1.1rem;min-height:44px;background:#a2e7f7;color:#091722;border:0;font-weight:750}
+#v9-load-retry[hidden]{display:none!important}

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="v9-preparing">
 <head>
   <meta charset="utf-8">
   <meta name="defcon-revision" content="__DEFCON_BUILD_REVISION__"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
@@ -12,10 +12,10 @@
 <script type="module" src="./menu-v9.mjs"></script>
 </head>
 <body>
-  <div id="splash" aria-hidden="true"><div class="splash-orbit"><i></i><i></i><i></i></div><div class="splash-lockup"><span class="splash-kicker">BACKSTAGE PLAY / COMANDO ORBITAL</span><strong>DEFCON<span>-1</span></strong><span class="splash-sub">ÚLTIMA LINHA DE DEFESA</span><div class="splash-line"></div></div></div>
+  <div id="splash" aria-label="Carregamento da abertura"><div class="splash-orbit"><i></i><i></i><i></i></div><div class="splash-lockup"><span class="splash-kicker">BACKSTAGE PLAY / COMANDO ORBITAL</span><strong>DEFCON<span>-1</span></strong><span class="splash-sub">ÚLTIMA LINHA DE DEFESA</span><progress id="v9-load-progress" max="4" value="0" aria-label="Preparação do jogo"></progress><span id="v9-load-status" role="status">Preparando o jogo…</span><button id="v9-load-retry" type="button" hidden onclick="location.reload()">TENTAR NOVAMENTE</button></div></div>
   <div id="hangar-backdrop">
   <canvas id="gpu-sky" aria-hidden="true" hidden></canvas><canvas id="sky-2d" aria-hidden="true" hidden></canvas><canvas id="space" aria-label="Campo de combate espacial"></canvas><div class="noise" aria-hidden="true"></div>
-  <main id="menu" class="screen menu command-deck"><canvas id="v9-orbital-art" aria-hidden="true"></canvas>
+  <main id="menu" class="screen menu command-deck" inert aria-busy="true"><canvas id="v9-orbital-art" aria-hidden="true"></canvas>
     <header class="command-top">
       <a class="command-brand" href="./" aria-label="Início do DEFCON-1"><i aria-hidden="true"></i> DEXTPLAY <span> / COMANDO ORBITAL</span></a>
       <span class="command-telemetry" aria-hidden="true">FROTA XF / TERRA</span>
@@ -79,6 +79,6 @@
       <div class="spotlight-actions"><button id="spotlight-prev" type="button">VOLTAR</button><button id="spotlight-next" type="button">PRÓXIMO</button></div>
     </section>
   </div>
-  <script type="module" src="./app.mjs"></script>
+  <script>setTimeout(()=>{if(document.documentElement.classList.contains('v9-preparing')){document.documentElement.dataset.v9Boot='error';const status=document.getElementById('v9-load-status'), retry=document.getElementById('v9-load-retry');if(status)status.textContent='O jogo não terminou de carregar.';if(retry)retry.hidden=false;}},18000);</script><script type="module" src="./app.mjs"></script>
 <script type="module" src="./install.mjs"></script>
 </body></html>

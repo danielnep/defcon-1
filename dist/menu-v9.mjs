@@ -7,6 +7,7 @@ export function orbitAt(seconds,r){
  const dx=1.47*r*Math.cos(a),dy=1.33*r*Math.sin(a);
  return {dx,dy,heading:Math.atan2(-1.33*Math.cos(a),1.47*Math.sin(a))};
 }
+export const openingCanReveal=({decoded,engine,painted,failed})=>!!(decoded&&engine&&painted&&!failed);
 export const starBrightness=(seconds,phase,period)=>.53+.38*Math.sin(tau*seconds/period+phase);
 function seeds(){
  let s=982451653;
@@ -23,11 +24,19 @@ if(browser){
  const globe=make(240,240),paint=globe.getContext('2d'),source=make(256,256),src=source.getContext('2d',{willReadFrequently:true});
  let original=null, back=null, lastGlobe=-1; const texture=paint.createImageData(240,240), samples=[];
  for(let row=0;row<240;row++)for(let col=0;col<240;col++){const x=(col+.5)/120-1,y=1-(row+.5)/120,q=1-x*x-y*y;if(q>0){const z=Math.sqrt(q);samples.push([row*240+col,x,y,z,Math.atan2(x,z),Math.asin(y)]);}}
- const approvedOpening=new Image(), approvedHangar=new Image();
- for(const asset of [approvedOpening,approvedHangar])asset.addEventListener('load',refresh);
+ const approvedOpening=new Image(), approvedHangar=new Image(), root=document.documentElement;
+ let decoded=false, firstPaint=false;
+ function progress(step,message){const p=document.getElementById('v9-load-progress'), n=document.getElementById('v9-load-status');if(p&&p.value<step)p.value=step;if(n&&message)n.textContent=message;}
+ function loadFailed(){root.dataset.v9Boot='error';progress(0,'Não consegui carregar a arte da abertura.');const retry=document.getElementById('v9-load-retry');if(retry)retry.hidden=false;}
+ function reveal(){
+  if(!root.classList.contains('v9-preparing')||!openingCanReveal({decoded,engine:root.dataset.v9Engine==='ready',painted:firstPaint,failed:root.dataset.v9Boot==='error'}))return;
+  progress(4,'Jogo pronto.');root.dataset.v9Boot='revealed';root.classList.remove('v9-preparing');menu.inert=false;menu.setAttribute('aria-busy','false');document.getElementById('splash').hidden=true;
+ }
+ document.addEventListener('defcon:v9-engine-ready',()=>{if(decoded)progress(3,'Preparando a primeira cena…');refresh();reveal();});
  fetch(new URL('./menu-v9.json',import.meta.url)).then(r=>{if(!r.ok)throw Error('asset V9');return r.json()}).then(r=>{
-  approvedOpening.src=r.opening;approvedHangar.src=r.hangar;
- }).catch(()=>{menu.dataset.orbitalAssets='unavailable';});
+  progress(1,'Decodificando as texturas…');approvedOpening.src=r.opening;approvedHangar.src=r.hangar;
+  return Promise.all([atlas,luna,approvedOpening,approvedHangar].map(img=>img.decode()));
+ }).then(()=>{decoded=true;progress(2,'Texturas prontas; preparando a cena…');refresh();}).catch(loadFailed);
  const outline=[[124,2],[134,7],[145,25],[153,47],[161,68],[165,86],[181,96],[211,114],[246,137],[247,190],[223,211],[205,226],[200,243],[173,244],[169,228],[153,237],[94,237],[85,226],[77,243],[52,243],[46,225],[25,213],[2,190],[2,139],[13,130],[48,111],[80,93],[85,68],[94,48],[107,21],[116,7]];
  function approvedShip(size){
   if(!approvedHangar.complete||!approvedHangar.naturalWidth){drawCraft(ctx,size,'player',0,'rail','arco');return;}
@@ -75,30 +84,43 @@ if(browser){
   else if(approvedOpening.complete&&approvedOpening.naturalWidth){ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.clip();ctx.drawImage(approvedOpening,849,74,315,307,x-r,y-r,2*r,2*r);ctx.restore();}
  }
  function draw(){
+  if(!decoded)return;
   const w=menu.clientWidth,h=menu.clientHeight;if(!w||!h)return;
   const ratio=Math.min(1.75,devicePixelRatio||1),cw=Math.round(w*ratio),ch=Math.round(h*ratio);
   if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}
   ctx.setTransform(ratio,0,0,ratio,0,0);
   const narrow=w<620&&h>w, x=w*(narrow?.59:.678),y=h*(narrow?.239:.49),r=Math.min(w*(narrow?.205:.112),h*(narrow?.126:.337));
-  const t=reduced.matches?0:elapsed, u=reduced.matches?0:fontMotion;
+  const t=reduced.matches||!firstPaint?0:elapsed, u=reduced.matches||!firstPaint?0:fontMotion;
   ctx.fillStyle='#050a13';ctx.fillRect(0,0,w,h);
   for(const star of stars){
    ctx.globalAlpha=starBrightness(t,star.phase,star.period);
    ctx.fillStyle='#e1efff';ctx.fillRect(star.x*w,star.y*h,star.size*1.50,star.size*1.50);
   }
   ctx.globalAlpha=1;
-  // Shared illumination vector points from upper-right to Earth. Feather a band across
-  // the sky; never paint a stationary amber dot inside the planet.
-  ctx.save();ctx.translate(x+r*.65,y-r*.60);ctx.rotate(-.41);ctx.scale(1,.20);
-  const ray=ctx.createRadialGradient(r*1.97,-r*.21,r*.04,r*1.97,-r*.21,Math.max(w,h)*.53);
-  ray.addColorStop(0,'#ffd096a4');ray.addColorStop(.24,'#dfa05b58');ray.addColorStop(.53,'#ac713324');ray.addColorStop(1,'#5e301800');
-  ctx.fillStyle=ray;ctx.fillRect(-w,-h*4,w*3,h*8);ctx.restore();
+  // A warm bloom opens from beyond the top-right of the frame. It is a field of
+  // light, not a ray: an open soft lobe plus a large corner glow, both stationary.
+  const sx=w+r*.23,sy=-r*.52,fall=Math.max(w*.51,h*.65);
+  ctx.save();ctx.translate(sx,sy);ctx.rotate(-.47);ctx.scale(1,.63);
+  const wide=ctx.createRadialGradient(0,0,0,0,0,fall);
+  wide.addColorStop(0,'#ffe1adbb');wide.addColorStop(.25,'#df9a5b66');wide.addColorStop(.58,'#ad6a382b');wide.addColorStop(1,'#6b3b1700');
+  ctx.fillStyle=wide;ctx.fillRect(-w,-h*3,w*2,h*7);ctx.restore();
+  const soft=ctx.createRadialGradient(w*.98,-h*.08,0,w*.98,-h*.08,Math.min(w*.51,h*.92));
+  soft.addColorStop(0,'#ffd3a157');soft.addColorStop(.48,'#cf8c4935');soft.addColorStop(1,'#87491e00');
+  ctx.fillStyle=soft;ctx.fillRect(w*.50,0,w*.5,h);
   earthSurface(t,x,y,r);
   ctx.save();ctx.lineWidth=Math.max(1,r*.014);
   const atmosphere=ctx.createLinearGradient(x-r,y+r,x+r,y-r);
   atmosphere.addColorStop(0,'#2068a700');atmosphere.addColorStop(.43,'#31b7f47f');atmosphere.addColorStop(.74,'#8de8ffbd');atmosphere.addColorStop(1,'#ffdc91b0');
   ctx.strokeStyle=atmosphere;ctx.shadowColor='#34aaf2';ctx.shadowBlur=r*.12;
   ctx.beginPath();ctx.arc(x,y,r*.997,0,tau);ctx.stroke();ctx.restore();
+  // The sunlit rim is a separate reflection. It stays on the incoming side while
+  // continent imagery rotates and never creates a hotspot on the night side.
+  ctx.save();ctx.lineCap='round';
+  const warm=ctx.createLinearGradient(x-r*.32,y-r,x+r,y+r*.40);
+  warm.addColorStop(0,'#ffd4a300');warm.addColorStop(.45,'#ffd5a376');warm.addColorStop(.71,'#fff0c4e0');warm.addColorStop(1,'#e7a96300');
+  ctx.strokeStyle=warm;ctx.lineWidth=Math.max(1.5,r*.024);ctx.shadowColor='#ffbc78';ctx.shadowBlur=r*.185;
+  ctx.beginPath();ctx.arc(x,y,r*.997,-1.63,.39);ctx.stroke();ctx.restore();
+
   ctx.save();ctx.translate(x+r*1.46,y-r*.94);ctx.rotate(t*.32);
   const mr=Math.max(5,r*.165);
   if(approvedOpening.complete&&approvedOpening.naturalWidth){ctx.beginPath();ctx.arc(0,0,mr,0,tau);ctx.clip();ctx.drawImage(approvedOpening,1225,86,55,55,-mr,-mr,mr*2,mr*2);}
@@ -117,11 +139,14 @@ if(browser){
   }
   ctx.save();ctx.translate(x+px.dx,y+px.dy);ctx.rotate(px.heading);
   approvedShip(size);ctx.restore();
-  menu.dataset.orbitalAssets=original&&back&&approvedHangar.complete&&approvedHangar.naturalWidth?'approved-v9':'loading';
+  const painted=!!(original&&back&&approvedHangar.complete&&approvedHangar.naturalWidth);
+  menu.dataset.orbitalAssets=painted?'approved-v9':'loading';
+  if(painted&&!firstPaint){firstPaint=true;elapsed=0;fontMotion=0;}
+  reveal();
  }
- function tick(ts){frame=0;if(!visible())return;if(last!==null){
+ function tick(ts){frame=0;if(!visible())return;if(last!==null&&firstPaint){
  const delta=Math.min(.067,(ts-last)/1000);elapsed+=delta;fontMotion+=delta;
- }last=ts;draw();if(!reduced.matches)frame=requestAnimationFrame(tick);}
+ }last=ts;draw();if(!reduced.matches||decoded&&!firstPaint)frame=requestAnimationFrame(tick);}
  function refresh(){if(frame)cancelAnimationFrame(frame);frame=0;last=null;if(visible())frame=requestAnimationFrame(tick);}
  new MutationObserver(refresh).observe(menu,{attributes:true,attributeFilter:['class']});
  document.addEventListener('visibilitychange',refresh);addEventListener('resize',refresh);

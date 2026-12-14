@@ -22,3 +22,11 @@ test('pilot profile and configuration are visible without opening a disclosure',
  assert.match(h,/<section class="command-prep" aria-label="Perfil, dificuldade e reserva">[\s\S]*?id="pilot-profile"/);
  assert.doesNotMatch(h,/<(?:details[^>]*command-prep|summary>Perfil, dificuldade e reserva)/);
 });
+test('opening is revealed only after decoding, engine ready and a valid canvas frame',async()=>{
+ const {openingCanReveal}=await import('../dist/menu-v9.mjs');
+ assert.equal(openingCanReveal({decoded:true,engine:true,painted:true,failed:false}),true);
+ for(const key of ['decoded','engine','painted'])assert.equal(openingCanReveal({decoded:true,engine:true,painted:true,failed:false,[key]:false}),false);
+ assert.equal(openingCanReveal({decoded:true,engine:true,painted:true,failed:true}),false);
+ const doc=await readFile(new URL('../dist/index.html',import.meta.url),'utf8');
+ assert.match(doc,/class="v9-preparing"/);assert.match(doc,/id="v9-load-retry"/);assert.match(doc,/id="menu"[^>]*inert aria-busy="true"/);
+});
