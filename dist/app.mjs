@@ -336,6 +336,12 @@ function hangarV9(feedback='',id=data.selectedShip,open=false,focus=null){
  dock.addEventListener('click',e=>{if(Date.now()<v9IgnoreClick){e.preventDefault();e.stopImmediatePropagation();}},true);
  $('hv9-improve').onclick=()=>hangarV9('',current,!open,open?'hv9-improve':'hv9-curtain-close');
  $('hv9-curtain-close').onclick=()=>hangarV9('',current,false,'hv9-improve');
+ const choice=$('hv9-upgrade-choice'), apply=$('hv9-upgrade-apply');
+ if(choice&&apply&&ship)choice.onchange=()=>{
+  const k=choice.value,m=upgrades[k],cost=m.cost[data.fleet[ship.id][k]],ready=cost!=null&&cost<=data.cores;
+  apply.dataset.hv9Upgrade=k;apply.disabled=!ready;apply.textContent=cost==null?'Máximo':ready?'Instalar · '+cost+' cristais':'Faltam '+(cost-data.cores)+' cristais';
+  $('hv9-upgrade-help').textContent=m.description;
+ };
  function equip(launchAfter){
   if(!ship)return;
   const same=ship.id===data.selectedShip;

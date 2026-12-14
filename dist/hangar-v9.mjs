@@ -21,12 +21,14 @@ const shipArt=id=>`<i class="hv9-ship hv9-${id}" aria-hidden="true"></i>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function presentation({id,selected,open,feedback,cores,installed,upgrades}){
  const ship=FLEET.find(x=>x.id===id),locked=!ship;
- const rows=ship?Object.entries(upgrades).map(([k,u])=>{
-  const level=installed[k]||0,cost=u.cost[level],ready=cost!=null&&cores>=cost;
-  const state=cost==null?'Máximo':ready?'Instalar por '+cost+' cristais':'Faltam '+(cost-cores)+' cristais';
-  return `<div class="hv9-row"><span class="hv9-state ${ready||cost==null?'available':'progress'}">${ready||cost==null?'Disponível':'Progressão'}</span><span><strong>${u.name}</strong><small>${u.description}</small></span><button type="button" data-hv9-upgrade="${k}" ${ready?'':'disabled'}>${state}</button></div>`;
- }).join(''):`<div class="hv9-row"><span class="hv9-state progress">Progressão</span><span>Melhorias disponíveis depois de obter a nave.</span><span>Indisponível</span></div>`;
- return `<section class="hv9" aria-labelledby="modal-title">
+ const upgradesList=ship?Object.entries(upgrades).map(([k,u])=>{
+  const level=installed[k]||0,cost=u.cost[level];
+  return {k,name:u.name,detail:u.description,cost,canBuy:cost!=null&&cores>=cost};
+ }):[];
+ const first=upgradesList.find(u=>u.cost!=null)||upgradesList[0];
+ const progress=first?'<select id="hv9-upgrade-choice" aria-label="Melhoria de progressão">'+upgradesList.map(u=>'<option value="'+u.k+'" '+(u===first?'selected':'')+'>'+u.name+'</option>').join('')+'</select><span class="hv9-help" id="hv9-upgrade-help">'+first.detail+'</span>':'Melhorias depois de obter a nave.';
+ const action=first?'<button type="button" id="hv9-upgrade-apply" data-hv9-upgrade="'+first.k+'" '+(first.canBuy?'':'disabled')+'>'+(first.cost==null?'Máximo':first.canBuy?'Instalar · '+first.cost+' cristais':'Faltam '+(first.cost-cores)+' cristais')+'</button>':'<span>Bloqueada</span>';
+ return `<section class="hv9${open?" hv9-open":""}" aria-labelledby="modal-title">
  <header class="hv9-header"><span>DEXTPLAY / COMANDO DE LANÇAMENTO</span><h2 id="modal-title">Hangar orbital</h2><span>FROTA XF</span></header>
  <div class="hv9-dock" id="hv9-carousel" role="group" aria-label="Carrossel de naves">
   <button class="hv9-arrow hv9-prev" id="hv9-prev" type="button" aria-label="Nave anterior">‹</button>
@@ -45,7 +47,7 @@ export function presentation({id,selected,open,feedback,cores,installed,upgrades
   <header><h3>Melhorias / ${names[id]}</h3><button type="button" id="hv9-curtain-close">Fechar</button></header>
   <div class="hv9-items">
    <div class="hv9-row"><span class="hv9-state available">Disponível</span><span>Acabamento original</span><span>Em uso</span></div>
-   ${rows}
+   <div class="hv9-row"><span class="hv9-state progress">Progressão</span><span>${progress}</span>${action}</div>
    <div class="hv9-row"><span class="hv9-state premium">Premium</span><span>Conteúdo premium da frota</span><span>Prévia · sem cobrança</span></div>
   </div>
  </section></section>`;
