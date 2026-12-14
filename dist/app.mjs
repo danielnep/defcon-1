@@ -1,3 +1,4 @@
+import { SHOWCASE, readEquip, storeEquip, carousel, presentation as v9HangarPresentation } from './hangar-v9.mjs';
 import {activeEarthRaider,EARTH_PROTECTION} from './earth-passage.mjs';
 import {readReformCampaign,storeReformCampaign,clearReformCampaign,restoreReformCampaign} from './reform-save.mjs';
 import {HOSTILE_RANKS} from './reform-escalation.mjs';
@@ -64,7 +65,7 @@ if(!['joystick','sides'].includes(data.controls))data.controls='joystick';
 if(!Object.hasOwn(FLIGHT_MODULES,data.flightModule))data.flightModule='standard';
 data.musicVolume=Number.isFinite(data.musicVolume)?clamp(data.musicVolume,0,100):80;data.fxVolume=Number.isFinite(data.fxVolume)?clamp(data.fxVolume,0,100):90;
 data.anomaly=data.anomaly===true;data.reserveEnabled=data.reserveEnabled===true;
-const inventoryKeys=['cores','upgrades','fleet','selectedShip','killRecords','records','achievements','checkpoint','seenLessons'];const inventory=()=>Object.fromEntries(inventoryKeys.map(k=>[k,data[k]]));const memory=new Memoria({storage:profileStorage,legacy:inventory()});Object.assign(data,memory.inventory());normalizeFleet(data);
+const inventoryKeys=['cores','upgrades','fleet','selectedShip','killRecords','records','achievements','checkpoint','seenLessons'];const inventory=()=>Object.fromEntries(inventoryKeys.map(k=>[k,data[k]]));const memory=new Memoria({storage:profileStorage,legacy:inventory()});Object.assign(data,memory.inventory());normalizeFleet(data);if(reformPreview)restoreV9Equip();
 if(data.controlsVersion===3&&data.checkpoint?.progression)data.checkpoint.progression=migrateLegacySnapshot(data.checkpoint.progression);
 let cloudSave=null,storageOK=true;const save=()=>{try{profileStorage.setItem(STORAGE,JSON.stringify(data));memory.inventory(inventory());storageOK=memory.flush();if(storageOK)cloudSave?.schedule();}catch{storageOK=false;}};
 const escapeText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -307,7 +308,53 @@ const BAYS={
  bastion:'M52 8 43 3 18 3 8 8 5 17 8 26 18 31 43 31 52 26 55 17Z'
 };
 const bayIcon=o=>`<svg viewBox="0 0 60 34" aria-hidden="true" focusable="false"><path fill="currentColor" fill-opacity=".34" stroke="currentColor" stroke-width="1.5" d="${BAYS[o.id]}"/><path fill="none" stroke="currentColor" stroke-width="2" d="M15 13v8m6-8v8m10-4h13"/></svg>`;
+function restoreV9Equip(){
+ const choice=readEquip(getReformStorage(),memory.current.id);
+ if(choice){data.selectedShip=choice;data.upgrades={...data.fleet[choice]};}
+}
+let v9Curtain=false,v9IgnoreClick=0;
+function hangarV9(feedback='',id=data.selectedShip,open=false,focus=null){
+ const current=FLEET.some(o=>o.id===id)||id===SHOWCASE?id:data.selectedShip;
+ v9Curtain=open;
+ const ship=FLEET.find(o=>o.id===current);
+ showModal('hangar-v9','HANGAR XF',v9HangarPresentation({id:current,selected:data.selectedShip,open,feedback,cores:data.cores,installed:data.fleet[current],upgrades}));
+ const panel=$('modal-content'),dock=$('hv9-carousel');
+ function browse(next,action){menuTone('uiBrowse');hangarV9('',next,open,action);}
+ $('hv9-prev').onclick=()=>browse(carousel(current,-1),'hv9-prev');
+ $('hv9-next').onclick=()=>browse(carousel(current,1),'hv9-next');
+ for(const b of dock.querySelectorAll('[data-offset]'))b.onclick=()=>browse(carousel(current,Number(b.dataset.offset)),'active-ship');
+ dock.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();browse(carousel(current,e.key==='ArrowLeft'?-1:1),e.key==='ArrowLeft'?'hv9-prev':'hv9-next');}};
+ let start=null;
+ dock.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')start=[e.clientX,e.clientY];},{passive:true});
+ dock.addEventListener('pointerup',e=>{if(!start)return;const dx=e.clientX-start[0],dy=e.clientY-start[1];start=null;if(Math.abs(dx)>34&&Math.abs(dx)>Math.abs(dy)*1.35){v9IgnoreClick=Date.now()+280;browse(carousel(current,dx>0?-1:1),'active-ship');}},{passive:true});
+ dock.addEventListener('pointercancel',()=>{start=null;},{passive:true});
+ dock.addEventListener('click',e=>{if(Date.now()<v9IgnoreClick){e.preventDefault();e.stopImmediatePropagation();}},true);
+ $('hv9-improve').onclick=()=>hangarV9('',current,!open,open?'hv9-improve':'hv9-curtain-close');
+ $('hv9-curtain-close').onclick=()=>hangarV9('',current,false,'hv9-improve');
+ function equip(launchAfter){
+  if(!ship)return;
+  const same=ship.id===data.selectedShip;
+  if(!same){
+   const persisted=storeEquip(getReformStorage(),memory.current.id,ship.id);
+   data.selectedShip=ship.id;data.upgrades={...data.fleet[ship.id]};save();updateMenu();menuTone('uiConfirm');
+   if(!launchAfter){hangarV9(persisted?'Nave equipada e salva.':'Nave equipada nesta sessão. Não foi possível salvar.',ship.id,open,'hv9-launch');return;}
+   if(!persisted){hangarV9('Nave equipada nesta sessão. Não foi possível salvar.',ship.id,open,'hv9-launch');return;}
+  }
+  if(launchAfter){hideModal();launch();}
+ }
+ $('hv9-equip').onclick=()=>equip(false);
+ $('hv9-launch').onclick=()=>equip(true);
+ for(const b of panel.querySelectorAll('[data-hv9-upgrade]'))b.onclick=()=>{
+  if(!ship)return;const k=b.dataset.hv9Upgrade,entry=upgrades[k],loadout=data.fleet[ship.id];
+  const l=loadout[k],cost=entry?.cost[l];if(cost==null||data.cores<cost)return;
+  data.cores-=cost;loadout[k]=l+1;data.upgrades={...data.fleet[data.selectedShip]};save();updateMenu();
+  hangarV9(entry.name+' instalada na '+ship.name+'.',ship.id,true,'hv9-curtain-close');
+ };
+ if(focus==='active-ship')dock.querySelector('[aria-current=true]')?.focus({preventScroll:true});
+ else if(focus)$(focus)?.focus({preventScroll:true});
+}
 function hangar(feedback='',shipId=data.selectedShip,loaded=false){
+  if(reformPreview){hangarV9(feedback,shipId);return;}
   if(!loaded&&canStoreRewards()){const profile=whichPilot();getRewardState().then(async()=>{let pending;try{pending=JSON.parse(profileStorage.getItem(outboxKey(profile))||'null');}catch{}if(pending)await captureBlackBox(profile,pending);}).then(()=>{if(modalKind==='hangar'&&whichPilot()===profile&&hangarPreview?.id===shipId)hangar(feedback,shipId,true);}).catch(()=>{});}
   const demo=simulatedBundleParts();
   const showcase='<section class="premium-preview" aria-label="Vitrine premium"><header><h3>Vitrine premium</h3><small>DEMONSTRAÇÃO / SEM COBRANÇA</small></header><p>Teste o visual na nave. Nenhuma opção muda dano, alcance ou cadência.</p>'+Object.entries(PREMIUM_CATALOG).map(([id,look])=>'<article><div class="premium-dot" style="--swatch:'+(look.hull||look.bolt||'#a5b7df')+'" aria-hidden="true"></div><div><b>'+look.name+'</b><p>'+look.description+'</p><div class="premium-actions"><button type="button" data-premium="'+id+'" aria-pressed="'+(premiumTrial===id)+'">'+(premiumTrial===id?'Em teste':'Experimentar')+'</button>'+'</div></div></article>').join('')+'<aside class="premium-simulation"><b>Simulação de pacote · '+demo.percent+'%</b><span><strong>'+brMoney(demo.price)+'</strong> · economia de '+brMoney(demo.saving)+'</span><small>Avulsos na simulação: '+brMoney(demo.base)+'. Exemplo; não é uma oferta.</small></aside></section>';
@@ -676,7 +723,7 @@ function syncOrbitButton(){for(const id of ['orbital-view','minimap-expand']){co
 for(const id of ['orbital-view','minimap-expand'])$(id)?.addEventListener('click',toggleOrbitalView);
 function cyclePower(){if(game?.state==='playing'&&powerCount(game)){game.powerSlot=(game.powerSlot+1)%powerCount(game);updateHUD();}}
 $('power').onclick=()=>{if(game&&game.flightAwaiting!=='launch')activatePower(game);};$('power-next').onclick=cyclePower;
-$('pilot-profile').onchange=e=>{save();if(memory.select(e.target.value)){Object.assign(data,memory.inventory());rewardState=null;normalizeFleet(data);save();updateMenu();if(canStoreRewards())getRewardState().catch(()=>{});}};$('campaign-mode').onclick=()=>chooseMode('campaign');$('endless-mode').onclick=()=>chooseMode('endless');$('flight-mode').onclick=()=>chooseMode('flight');$('duel-mode').onclick=()=>chooseMode('duel');$('difficulty').onchange=e=>{data.difficulty=e.target.value;save();updateMenu();};$('survival-mode').onchange=e=>{data.reserveEnabled=e.target.value==='reserve';save();updateMenu();};$('start').onclick=launch;$('hangar').onclick=()=>{menuTone('hangarOpen');hangar();};$('help').onclick=()=>tutorial(false);$('settings').onclick=()=>{menuTone('uiBrowse');settings();};$('sound').onclick=()=>{data.sound=!data.sound;audio.init();save();updateMenu();if(data.sound)audio.effect('uiConfirm');};$('pause').onclick=pause;$('field-manual').onclick=()=>openManual();$('pulse').onclick=()=>{audio.init();game?.pulse();};$('dash').onclick=()=>{audio.init();game?.dash();};$('modal-close').onclick=()=>{if(!game)menuTone('uiBack');if(['manual','manual-detail'].includes(modalKind))closeManual();else if(modalKind==='pause'){resume();showNextLesson();}else if(modalKind==='result')toMenu();else hideModal();};
+$('pilot-profile').onchange=e=>{save();if(memory.select(e.target.value)){Object.assign(data,memory.inventory());rewardState=null;normalizeFleet(data);if(reformPreview)restoreV9Equip();save();updateMenu();if(canStoreRewards())getRewardState().catch(()=>{});}};$('campaign-mode').onclick=()=>chooseMode('campaign');$('endless-mode').onclick=()=>chooseMode('endless');$('flight-mode').onclick=()=>chooseMode('flight');$('duel-mode').onclick=()=>chooseMode('duel');$('difficulty').onchange=e=>{data.difficulty=e.target.value;save();updateMenu();};$('survival-mode').onchange=e=>{data.reserveEnabled=e.target.value==='reserve';save();updateMenu();};$('start').onclick=launch;$('hangar').onclick=()=>{menuTone('hangarOpen');hangar();};$('help').onclick=()=>tutorial(false);$('settings').onclick=()=>{menuTone('uiBrowse');settings();};$('sound').onclick=()=>{data.sound=!data.sound;audio.init();save();updateMenu();if(data.sound)audio.effect('uiConfirm');};$('pause').onclick=pause;$('field-manual').onclick=()=>openManual();$('pulse').onclick=()=>{audio.init();game?.pulse();};$('dash').onclick=()=>{audio.init();game?.dash();};$('modal-close').onclick=()=>{if(!game)menuTone('uiBack');if(['manual','manual-detail'].includes(modalKind))closeManual();else if(modalKind==='pause'){resume();showNextLesson();}else if(modalKind==='result')toMenu();else hideModal();};
 function engageFlight(){
  if(game?.startFlight()){audio.init();audio.effect('launchCue');updateHUD();}
 }
@@ -712,7 +759,7 @@ for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('space').ad
  stick=null;$('joystick').style.display='none';game?.setInput(0,0);
 });
 window.addEventListener('pagehide',()=>{if(game?.escalation)checkpoint();});
-window.addEventListener('keydown',e=>{if(spotlight.key(e))return;const k=e.key.toLowerCase();if(modalKind){if(e.key==='Tab'){const elements=[...$('modal').querySelectorAll('button:not(:disabled):not(.hidden),select')],first=elements[0],lastEl=elements[elements.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();lastEl?.focus();}else if(!e.shiftKey&&document.activeElement===lastEl){e.preventDefault();first?.focus();}}if(e.key==='Escape'){if(['manual','manual-detail'].includes(modalKind))closeManual();else if(modalKind==='pause'){resume();showNextLesson();}else if(!['intermission','result','onboarding','lesson'].includes(modalKind))hideModal();}return;}if(!game)return;if(e.target?.id==='wing-balance'&&['arrowup','arrowdown','arrowleft','arrowright','home','end','pageup','pagedown',' '].includes(k))return;if(e.target?.id==='wing-recall'&&[' ','enter'].includes(k))return;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys.add(k);if(e.repeat)return;if(k==='arrowup')engageFlight();if(k==='f'&&game.flightAwaiting!=='launch')activatePower(game);if(k==='q')cyclePower();if(k==='p'||k==='escape')pause();if(k===' ')game.dash();if(k==='e')game.pulse();if(k==='g'&&game.flightAwaiting!=='launch')game.cable.press(game);if(k==='o')toggleOrbitalView();if(k==='r')recallWing();if(k==='j')nudgeWing(-10);if(k==='k')nudgeWing(10);});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>{clearInput();if(game?.state==='playing')pause();});document.addEventListener('visibilitychange',()=>{retainedFrame.reset();last=performance.now();if(document.hidden){clearInput();if(game?.state==='playing')pause();}});window.addEventListener('resize',resize);window.addEventListener('pagehide',()=>{credit();if(game&&!game.maestro.finished)game.maestro.memoria.update(game,game.maestro.observador.update(game),game.maestro.inventor.snapshot(),game.maestro.estrategista.snapshot());});
+window.addEventListener('keydown',e=>{if(spotlight.key(e))return;const k=e.key.toLowerCase();if(modalKind){if(e.key==='Tab'){const elements=[...$('modal').querySelectorAll('button:not(:disabled):not(.hidden),select')],first=elements[0],lastEl=elements[elements.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();lastEl?.focus();}else if(!e.shiftKey&&document.activeElement===lastEl){e.preventDefault();first?.focus();}}if(e.key==='Escape'){if(modalKind==='hangar-v9'&&v9Curtain){$('hv9-curtain-close').click();e.preventDefault();return;}if(['manual','manual-detail'].includes(modalKind))closeManual();else if(modalKind==='pause'){resume();showNextLesson();}else if(!['intermission','result','onboarding','lesson'].includes(modalKind))hideModal();}return;}if(!game)return;if(e.target?.id==='wing-balance'&&['arrowup','arrowdown','arrowleft','arrowright','home','end','pageup','pagedown',' '].includes(k))return;if(e.target?.id==='wing-recall'&&[' ','enter'].includes(k))return;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys.add(k);if(e.repeat)return;if(k==='arrowup')engageFlight();if(k==='f'&&game.flightAwaiting!=='launch')activatePower(game);if(k==='q')cyclePower();if(k==='p'||k==='escape')pause();if(k===' ')game.dash();if(k==='e')game.pulse();if(k==='g'&&game.flightAwaiting!=='launch')game.cable.press(game);if(k==='o')toggleOrbitalView();if(k==='r')recallWing();if(k==='j')nudgeWing(-10);if(k==='k')nudgeWing(10);});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>{clearInput();if(game?.state==='playing')pause();});document.addEventListener('visibilitychange',()=>{retainedFrame.reset();last=performance.now();if(document.hidden){clearInput();if(game?.state==='playing')pause();}});window.addEventListener('resize',resize);window.addEventListener('pagehide',()=>{credit();if(game&&!game.maestro.finished)game.maestro.memoria.update(game,game.maestro.observador.update(game),game.maestro.inventor.snapshot(),game.maestro.estrategista.snapshot());});
 if(globalThis.location?.hostname!=='defcon.invalid'&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 updateMenu();resize();document.documentElement.dataset.v9Engine='ready';document.dispatchEvent(new Event('defcon:v9-engine-ready'));if(globalThis.location?.hash==='#combate'){if(document.documentElement.classList.contains('v9-preparing'))document.addEventListener('defcon:v9-opening-ready',launch,{once:true});else launch();}requestAnimationFrame(frame);
 if(globalThis.location?.hostname!=='defcon.invalid')watchWebRevision({revision: document.querySelector?.('meta[name=defcon-revision]')?.content || '', canReload: () => game === null && !modalKind});
