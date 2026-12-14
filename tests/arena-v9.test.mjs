@@ -85,3 +85,17 @@ test('radar separa Base e portal próximos sem girar nem falsear o norte; manté
  assert.equal(b.gx,b.x);assert.ok(Math.hypot(b.gx-v.gx,b.gy-v.gy)>b.size+v.size);
  assert.deepEqual(marks.map(a=>[a.gx,a.gy]),placeRadarGlyphs([portal,base,{...p,angle:3,type:'pilot'}],{...p,angle:3},352,190).map(a=>[a.gx,a.gy]));
 });
+
+test('a separação da pausa é exclusiva do V9 desktop, sem empilhar sobre o radar compacto',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const css=await readFile(new URL('../dist/arena-v9.css',import.meta.url),'utf8');
+ const matches=[...css.matchAll(/([^{}\n]*#pause)\{([^}]+)\}/g)];
+ assert.equal(matches.length,2);
+ for (const [,selector] of matches) {
+  assert.match(selector,/\[data-v9-arena="yes"\]\[data-layout="desktop"\]/);
+  assert.match(selector,/#hud\[data-reform="yes"\]/);
+ }
+ assert.match(matches[0][2],/top:calc\(var\(--safe-top\) \+ 4px\)/);
+ assert.match(matches[0][2],/bottom:auto/);
+ assert.match(matches[1][2],/\+ 151px/);
+});
