@@ -19,10 +19,12 @@ const build=(outline,height)=>({
 });
 const hulls=[...ART.map((x,i)=>build(x,.18+i*.018)),build(capitalOutline,.33)];
 const pilotArcs={
+ // V9 p.2/p.4: uma proa central, asas chanfradas e dois bocais na popa.
+ v9:build([[1.3,0],[1.14,.11],[.38,.20],[-.03,.66],[-.39,.75],[-.98,.71],[-1.13,.54],[-1.13,.26],[-.91,.22],[-.91,-.22],[-1.13,-.26],[-1.13,-.54],[-.98,-.71],[-.39,-.75],[-.03,-.66],[.38,-.20],[1.14,-.11]],.29),
  arco:build([[.29,0],[.82,.16],[1.04,.44],[.68,.67],[.05,.71],[-.55,.54],[-.86,.30],[-.91,.14],[-.91,-.14],[-.86,-.30],[-.55,-.54],[.05,-.71],[.68,-.67],[1.04,-.44],[.82,-.16]],.26),
  delta:build([[.93,.15],[.66,.33],[.25,.59],[-.32,.66],[-.87,.48],[-.98,.22],[-.90,0],[-.98,-.22],[-.87,-.48],[-.32,-.66],[.25,-.59],[.66,-.33],[.93,-.15]],.255)
 };
-export const pilotHullMesh=(shape='arco')=>shape==='delta'?pilotArcs.delta:pilotArcs.arco;
+export const pilotHullMesh=(shape='arco')=>shape==='v9'?pilotArcs.v9:shape==='delta'?pilotArcs.delta:pilotArcs.arco;
 export function hullMesh(rank){return hulls[rank]??hulls[0];}
 export function projectHullPoint([x,y,z=0],tilt,bank){
  const cb=Math.cos(bank),sb=Math.sin(bank),ct=Math.cos(tilt),st=Math.sin(tilt);
@@ -36,7 +38,7 @@ export function drawReformHull(c,size,rank=0,{ally=false,pilot=false,kind='playe
  const mesh=(pilot||ally)&&kind==='player'?pilotHullMesh(shape):hullMesh(rank),{deck,base}=mesh;
  const [shadow,rim,light]=ally?colors.ally:pilot?(kind==='premium'?['#423347','#bf9b73','#fff5ca']:colors.pilot):rank===6?colors.capital:palettes[rank]??palettes[0];
  const map=v=>{const [x,y,z]=projectHullPoint(v,tilt,Math.max(-.8,Math.min(.8,roll)));return [x*size,y*size,z];};
- const d=deck.map(map),b=base.map(map);
+ const d=deck.map(map),b=base.map(map),v9=pilot&&kind==='player'&&shape==='v9';
  const hullPath=pts=>{
   const mid=(a,b)=>[(a[0]+b[0])*.5,(a[1]+b[1])*.5];
   c.beginPath();c.moveTo(...mid(pts.at(-1),pts[0]));
@@ -55,7 +57,15 @@ export function drawReformHull(c,size,rank=0,{ally=false,pilot=false,kind='playe
  }
  c.fillStyle=panel([0,-size*.53],[0,size*.57],[[0,rim],[.52,shadow],[1,'#090e19']]);c.fill();
  hullPath(d);c.fillStyle=panel([-size*.17,-size*.71],[size*.21,size*.63],[[0,light],[.23,rim],[.49,shadow],[.66,rim],[.86,shadow],[1,'#151c2b']]);c.fill();c.strokeStyle=rim;c.stroke();
- const canopy=[[-.32,0,.15],[-.10,-.17,.18],[.39,-.13,.18],[.58,0,.22],[.39,.13,.18],[-.10,.17,.18]].map(map);
+ if(v9){
+  for(const sign of [-1,1]){
+   hullPath([[-.98,sign*.30,.072],[-.96,sign*.53,.072],[-.43,sign*.49,.12],[-.32,sign*.34,.12]].map(map));
+   c.fillStyle=panel([-size*.95,0],[-size*.32,0],[[0,'#15394f'],[.49,'#102235'],[1,'#557d98']]);c.fill();
+   const [a,b]=[[-1.02,sign*.31,.073],[-1.02,sign*.49,.073]].map(map);
+   c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.strokeStyle='#93f4ff';c.lineWidth=Math.max(.85,size*.078);c.stroke();
+  }
+ }
+ const canopy=(v9?[[-.49,0,.16],[-.26,-.18,.21],[.52,-.13,.25],[.89,0,.31],[.52,.13,.25],[-.26,.18,.21]]:[[-.32,0,.15],[-.10,-.17,.18],[.39,-.13,.18],[.58,0,.22],[.39,.13,.18],[-.10,.17,.18]]).map(map);
  hullPath(canopy);c.fillStyle=panel([-size*.25,-size*.15],[size*.34,size*.17],[[0,'#3a5d73'],[.44,'#101e2a'],[.68,'#2f5368'],[1,'#111825']]);c.fill();
  c.strokeStyle=hit>0?'#f4f2ff':light+'a6';c.stroke();
  if(rank===6){hullPath([[-.22,-.25,.24],[.14,-.23,.25],[.29,0,.27],[.14,.23,.25],[-.22,.25,.24],[-.44,0,.31]].map(map));c.fillStyle='#823251';c.fill();c.strokeStyle=light;c.stroke();}

@@ -59,7 +59,8 @@ function hullRockContacts(game,p,cruise,owner='player'){
    if(!broken){const offset=Math.max(0,sum-d+.02);p.x+=nx*offset;p.y+=ny*offset;}
    if(rock.shower&&!broken){const massRatio=Math.min(.65,(hullR/rock.r)**2);rock.vx-=nx*impulse*massRatio;rock.vy-=ny*impulse*massRatio;}
    {
-    const incoming=Math.min(3,Math.max(0,Math.ceil(closing/Math.max(1,cruise)-ROCK_IMPACT.damageThreshold)));
+    const legacyDamage=Math.ceil(closing/Math.max(1,cruise)-ROCK_IMPACT.damageThreshold);
+    const incoming=Math.min(3,Math.max(v9Heavy&&counted?1:0,legacyDamage));
     if(fresh&&incoming>0){
      if(owner==='player')game.hurt(incoming,'asteroid',{x:rock.x,y:rock.y});
      else if(p===game.boss)game.damageBoss(incoming);
