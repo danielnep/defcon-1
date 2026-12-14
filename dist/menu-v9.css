@@ -43,3 +43,19 @@
  #menu.command-deck{grid-template-rows:auto minmax(0,1fr) auto minmax(70px,.48fr) auto}
  #menu.command-deck>.command-foot{grid-row:5}
 }
+#menu.command-deck::before{content:none!important}
+#menu.command-deck .command-modes{display:flex!important;align-items:center!important;column-gap:12px!important;row-gap:0!important;flex-wrap:nowrap!important}
+#menu.command-deck .command-modes .mode{position:static!important;inset:auto!important;transform:none!important;width:auto!important;min-width:max-content!important;flex:0 0 auto!important;letter-spacing:normal!important;font-size:clamp(.69rem,1.45vw,.92rem)!important;padding:0 2px!important}
+#menu.command-deck .command-modes .mode[hidden]{display:none!important}
+#menu.command-deck .command-play{position:static!important;inset:auto!important;transform:none!important;margin:4px 0!important}
+@media(max-height:455px) and (orientation:landscape){
+ #menu.command-deck{grid-template-columns:minmax(285px,44%) minmax(0,1fr)!important;grid-template-rows:auto auto auto auto;align-content:center}
+ #menu.command-deck>.command-top{padding-bottom:3px}
+ #menu.command-deck>.command-hero{align-self:center}
+ #menu.command-deck .command-story,#menu.command-deck .command-ship{margin:3px 0}
+ #menu.command-deck .command-brief{max-width:360px;margin:1px 0;font-size:.7rem}
+ #menu.command-deck .command-play{min-height:44px}
+ #menu.command-deck .command-secondary{margin-top:2px!important}
+ #menu.command-deck .command-secondary button,#menu.command-deck .command-tools button{min-height:42px}
+ #menu.command-deck .command-prep summary{min-height:20px;padding:2px 0}
+}

@@ -47,6 +47,11 @@ if(browser){
    ctx.globalAlpha=mix;ctx.drawImage(atlas,(j%6)*320,Math.floor(j/6)*320,320,320,x-z/2,y-z/2,z,z);
    ctx.restore();
   }else drawEarthAndMoon(ctx,fallback,x,y,r,24+t*.80,null,null,false);
+  ctx.save();ctx.lineWidth=Math.max(1,r*.014);
+  const atmosphere=ctx.createLinearGradient(x-r,y+r,x+r,y-r);
+  atmosphere.addColorStop(0,'#2068a700');atmosphere.addColorStop(.43,'#31b7f47f');atmosphere.addColorStop(.74,'#8de8ffbd');atmosphere.addColorStop(1,'#ffdc91b0');
+  ctx.strokeStyle=atmosphere;ctx.shadowColor='#34aaf2';ctx.shadowBlur=r*.12;
+  ctx.beginPath();ctx.arc(x,y,r*.997,0,tau);ctx.stroke();ctx.restore();
   const hx=x+r*.53,hy=y-r*.79,amber=ctx.createRadialGradient(hx,hy,0,hx,hy,r*.52);
   amber.addColorStop(0,'#ffe2a7a0');amber.addColorStop(.32,'#e3a55044');amber.addColorStop(1,'#e3a55000');
   ctx.fillStyle=amber;ctx.fillRect(hx-r,hy-r,r*2,r*2);
