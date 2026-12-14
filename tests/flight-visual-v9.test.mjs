@@ -1,10 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import * as art from '../dist/flight-visual-v9.mjs';
-import {projectHullPoint} from '../dist/reform-fleet-art.mjs';
+import {projectHullPoint,v9PlayerBank} from '../dist/reform-fleet-art.mjs';
 test('o casco V9 inclina em sentidos opostos e retorna ao neutro',()=>{
- const bank=art.v9PlayerBank;
+ const bank=v9PlayerBank;
  assert.equal(bank(0),0);
  assert.equal(bank(.1),0);
  assert.equal(bank(-.1),0);
