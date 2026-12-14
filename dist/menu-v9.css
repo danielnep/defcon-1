@@ -59,3 +59,35 @@
  #menu.command-deck .command-secondary button,#menu.command-deck .command-tools button{min-height:42px}
  #menu.command-deck .command-prep summary{min-height:20px;padding:2px 0}
 }
+/* Configuração aberta na própria cena: sem indicador de expansão. */
+#menu .command-prep .command-fields{display:flex;flex-wrap:wrap;gap:6px 12px;padding:6px 0}
+#menu .command-prep .command-fields label{gap:5px;justify-content:flex-start;min-height:32px}
+#menu .command-prep .command-fields select{max-width:none;min-height:35px}
+#menu .command-prep #survival-choice{margin:0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#menu .command-prep #survival-choice.hidden{display:none}
+#menu .command-prep #survival-choice small{padding-top:0}
+/* Left column follows V9: studio, title, modes, launch/Hangar, settings details last. */
+#menu.command-deck .command-top{border:0}
+#menu.command-deck .command-brand i,#menu.command-deck .command-kicker b,#menu.command-deck .command-telemetry,#menu.command-deck .command-ship{display:none}
+#menu.command-deck .command-brand{font-size:clamp(.72rem,1.4vw,1.1rem);letter-spacing:.09em}
+#menu.command-deck .command-brand span{color:#bfcfdb;font-size:.72em}
+#menu.command-deck .command-caption{display:none}
+#menu.command-deck .command-launch{display:grid;grid-template-columns:auto 1fr;column-gap:14px}
+#menu.command-deck .command-modes,#menu.command-deck .command-brief,#menu.command-deck .command-prep{grid-column:1/-1}
+#menu.command-deck .command-play,#menu.command-deck .command-secondary{align-self:center;margin-top:3px!important}
+#menu.command-deck .command-secondary button{white-space:nowrap;font-weight:700}
+#menu.command-deck .command-secondary small{display:none}
+#menu.command-deck .command-prep{max-width:620px}
+#menu.command-deck .command-foot{opacity:.75}
+@media(orientation:landscape) and (min-width:620px){
+ #menu.command-deck{padding-left:max(6.2vw,21px);padding-right:max(5vw,19px);grid-template-columns:minmax(290px,42%) minmax(0,1fr)!important}
+ #menu.command-deck .command-hero{padding:4px 0}
+ #menu.command-deck h1{font-size:clamp(2.5rem,min(7.6vw,14vh),7.2rem)}
+}
+@media(orientation:landscape) and (max-height:455px){
+ #menu.command-deck .command-prep #survival-choice label{min-height:24px}
+ #menu.command-deck .command-prep .command-fields select{min-height:27px}
+ #menu.command-deck .command-tools #sound{min-height:34px}
+ #menu.command-deck .command-secondary{gap:7px}
+ #menu.command-deck .command-secondary button{padding-inline:4px}
+}

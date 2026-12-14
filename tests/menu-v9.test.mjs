@@ -17,3 +17,8 @@ test('new presentation does not replace menu handlers or ship controls',async()=
   assert.equal(h.split('id="'+key+'"').length,2);
  assert.match(h,/id="flight-mode" class="mode" hidden/);
 });
+test('pilot profile and configuration are visible without opening a disclosure',async()=>{
+ const h=await readFile(new URL('../dist/index.html',import.meta.url),'utf8');
+ assert.match(h,/<section class="command-prep" aria-label="Perfil, dificuldade e reserva">[\s\S]*?id="pilot-profile"/);
+ assert.doesNotMatch(h,/<(?:details[^>]*command-prep|summary>Perfil, dificuldade e reserva)/);
+});

@@ -17,9 +17,9 @@
   <canvas id="gpu-sky" aria-hidden="true" hidden></canvas><canvas id="sky-2d" aria-hidden="true" hidden></canvas><canvas id="space" aria-label="Campo de combate espacial"></canvas><div class="noise" aria-hidden="true"></div>
   <main id="menu" class="screen menu command-deck"><canvas id="v9-orbital-art" aria-hidden="true"></canvas>
     <header class="command-top">
-      <a class="command-brand" href="./" aria-label="Início do DEFCON-1"><i aria-hidden="true"></i> BACKSTAGE <span>PLAY</span></a>
+      <a class="command-brand" href="./" aria-label="Início do DEFCON-1"><i aria-hidden="true"></i> DEXTPLAY <span> / COMANDO ORBITAL</span></a>
       <span class="command-telemetry" aria-hidden="true">FROTA XF / TERRA</span>
-      <div class="command-tools"><button id="sound" aria-label="Ativar som" title="Som">♪ <span id="sound-label">OFF</span></button><button id="install-game" type="button" hidden aria-label="Instalar DEFCON1">↓</button><button id="settings" aria-label="Configurações">⚙</button></div>
+      <div class="command-tools"><button id="sound" aria-label="Ativar som" title="Som">♪ <span id="sound-label">OFF</span></button><button id="install-game" type="button" hidden aria-label="Instalar DEFCON1">↓</button><button id="settings" aria-label="Configurações">AJUSTES</button></div>
     </header>
     <section class="command-hero" aria-label="DEFCON-1">
       <p class="command-kicker"><b></b> DEFESA TERRESTRE / XF</p><h1>DEFCON<span>-1</span></h1>
@@ -36,14 +36,14 @@
       </div>
       <p id="mode-brief" class="command-brief" aria-live="polite">A frota caiu. Seu caça decola primeiro.</p>
       <button id="start" class="primary command-play"><span>DECOLAR</span><span aria-hidden="true">↗</span></button>
-      <div class="command-secondary"><button id="hangar">Hangar <small id="core-count">0 cristais de plasma</small></button><button id="help">Como jogar <b aria-hidden="true">?</b></button></div>
-      <details class="command-prep"><summary>Perfil, dificuldade e reserva</summary><div class="command-fields">
+      <div class="command-secondary"><button id="hangar">HANGAR XF <small id="core-count">0 cristais de plasma</small></button><button id="help">Como jogar <b aria-hidden="true">?</b></button></div>
+      <section class="command-prep" aria-label="Perfil, dificuldade e reserva"><div class="command-fields">
         <label for="pilot-profile">Piloto <select id="pilot-profile" aria-label="Perfil local do piloto"></select></label>
         <label for="difficulty">Dificuldade <select id="difficulty"><option value="cadet">Cadete</option><option value="pilot" selected>Piloto</option><option value="ace">Ás</option></select></label>
         <div id="survival-choice"><label for="survival-mode">Sobrevivência <select id="survival-mode"><option value="normal" selected>Normal</option><option value="reserve">Reserva de emergência</option></select></label><small>Reserva: um resgate por partida.</small></div>
-      </div></details>
+      </div></section>
     </section>
-    <footer class="command-foot"><span>CRIADO POR DANIEL XAVIER</span><span>DEFCON-1 / FROTA XF</span></footer>
+    <footer class="command-foot"><span>CRIADO POR DANIEL XAVIER · BACKSTAGE <span>PLAY</span></span><span>DEFCON-1 / FROTA XF</span></footer>
   </main>
   <pre id="frame-diagnostics" hidden aria-label="Diagnóstico de quadros"></pre>
   <section id="hud" class="hidden"><button id="tactical-toggle" type="button" aria-pressed="false" aria-controls="wing-console flight-mission evolution-hud battle-readout" aria-label="Abrir instrumentos da missão" title="Instrumentos"><span aria-hidden="true">⌾</span><small>MISSÃO</small></button><output id="reform-rank" hidden aria-label="Nível da ameaça"></output><output id="rupture-alert" role="status" aria-live="polite" hidden></output><div id="mobile-wave-indicator" hidden aria-live="off" aria-label="Etapa atual da campanha"><span id="mobile-wave-phase">RESGATE</span><strong id="mobile-wave-value">0 / 1</strong></div><div class="hud-top"><div id="flight-telemetry" class="hud-left"><div id="hull-field"><span class="label">CASCO</span><div class="hp-track"><div id="hp-bar"></div></div><span id="hp-num">78 / 78</span></div><div id="shield-field"><span class="label">ESCUDO</span><div class="shield-track"><i id="shield-bar"></i></div><span id="shield-num">110 / 110</span></div></div><div id="score-tile" class="hud-score"><span class="label">PONTUAÇÃO</span><strong id="score">000000</strong><small id="combo"></small></div><button id="orbital-view" class="pause-btn orbital-view" type="button" aria-pressed="false" aria-label="Mostrar visão orbital" title="Visão orbital · O">◎</button><button id="field-manual" class="pause-btn manual-btn" aria-label="Abrir manual visual" title="Manual visual">?</button><button id="pause" class="pause-btn" aria-label="Pausar">Ⅱ</button></div><aside id="orbital-minimap" hidden aria-label="Minimapa orbital permanente">
