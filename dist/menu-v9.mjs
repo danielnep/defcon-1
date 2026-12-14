@@ -126,7 +126,8 @@ if(browser){
   const soft=ctx.createRadialGradient(w*.98,-h*.08,0,w*.98,-h*.08,Math.min(w*.51,h*.92));
   soft.addColorStop(0,'#ffd3a157');soft.addColorStop(.48,'#cf8c4935');soft.addColorStop(1,'#87491e00');
   ctx.fillStyle=soft;ctx.fillRect(0,0,w,h);
-  const px=orbitAt(u,r),mp=orbitAt(u,r,'moon'),size=Math.max(13,Math.min(30,r*.201));
+  const moonOrbit=Math.min(r,Math.min(x,w-x)/2.24);
+  const px=orbitAt(u,r),mp=orbitAt(u,moonOrbit,'moon'),size=Math.max(13,Math.min(30,r*.201));
   if(mp.depth<0)drawMoonAt(mp,x,y,r);
   trails(u,r,x,y,size,false);if(px.depth<0)drawShipAt(px,x,y,size);
   earthSurface(t,x,y,r);
