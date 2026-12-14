@@ -18,7 +18,7 @@ if(browser){
  const menu=document.querySelector('#menu'),canvas=document.querySelector('#v9-orbital-art'),ctx=canvas?.getContext('2d');
  if(menu&&ctx){
  const make=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
- const atlas=new Image();atlas.src=new URL('./earth-rotation.webp',import.meta.url).href;
+ const atlas=new Image(),luna=new Image(); atlas.src=new URL('./menu-v9-earth.webp',import.meta.url).href; luna.src=new URL('./menu-v9-orbit.webp',import.meta.url).href;
  const fallback=earthTexture(make), stars=seeds(), reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let frame=0,last=null,elapsed=0,fontMotion=0;
  const visible=()=>!menu.classList.contains('hidden')&&!document.hidden;
@@ -32,7 +32,7 @@ if(browser){
   ctx.fillStyle='#050a13';ctx.fillRect(0,0,w,h);
   for(const star of stars){
    ctx.globalAlpha=starBrightness(t,star.phase,star.period);
-   ctx.fillStyle='#e1efff';ctx.fillRect(star.x*w,star.y*h,star.size,star.size);
+   ctx.fillStyle='#e1efff';ctx.fillRect(star.x*w,star.y*h,star.size*1.35,star.size*1.35);
   }
   ctx.globalAlpha=1;
   // The distant light enters from outside the frame and keeps its direction while the surface turns.
@@ -40,12 +40,18 @@ if(browser){
   const a=ctx.createRadialGradient(0,0,0,0,0,Math.max(w,h)*.66);
   a.addColorStop(0,'#efaa6590');a.addColorStop(.30,'#b46b4438');a.addColorStop(1,'#81511b00');
   ctx.fillStyle=a;ctx.fillRect(-w,-h*4,w*2,h*8);ctx.restore();
-  drawEarthAndMoon(ctx,fallback,x,y,r,24+t*.80,null,atlas.complete&&atlas.naturalWidth?atlas:null,false);
+  if(atlas.complete&&atlas.naturalWidth){
+   const i=Math.floor(t*.60)%24, j=(i+1)%24, mix=t*.60%1, z=r/.446;
+   ctx.save();ctx.translate(2*x,0);ctx.scale(-1,1);
+   ctx.drawImage(atlas,(i%6)*320,Math.floor(i/6)*320,320,320,x-z/2,y-z/2,z,z);
+   ctx.globalAlpha=mix;ctx.drawImage(atlas,(j%6)*320,Math.floor(j/6)*320,320,320,x-z/2,y-z/2,z,z);
+   ctx.restore();
+  }else drawEarthAndMoon(ctx,fallback,x,y,r,24+t*.80,null,null,false);
   const hx=x+r*.53,hy=y-r*.79,amber=ctx.createRadialGradient(hx,hy,0,hx,hy,r*.52);
   amber.addColorStop(0,'#ffe2a7a0');amber.addColorStop(.32,'#e3a55044');amber.addColorStop(1,'#e3a55000');
   ctx.fillStyle=amber;ctx.fillRect(hx-r,hy-r,r*2,r*2);
   ctx.save();ctx.translate(x+r*1.46,y-r*.94);ctx.rotate(t*.042);
-  drawMoon(ctx,0,0,Math.max(5,r*.165));ctx.restore();
+  const mr=Math.max(5,r*.165);if(luna.complete&&luna.naturalWidth)ctx.drawImage(luna,-mr,-mr,mr*2,mr*2);else drawMoon(ctx,0,0,mr);ctx.restore();
   const px=orbitAt(u,r), size=Math.max(8,Math.min(20,r*.17));
   for(let i=17;i>=1;i--){
    const back=orbitAt(u-i*.15,r);ctx.globalAlpha=(1-i/18)*.56;ctx.fillStyle='#79dcfb';
@@ -60,6 +66,6 @@ if(browser){
  function refresh(){if(frame)cancelAnimationFrame(frame);frame=0;last=null;if(visible())frame=requestAnimationFrame(tick);}
  new MutationObserver(refresh).observe(menu,{attributes:true,attributeFilter:['class']});
  document.addEventListener('visibilitychange',refresh);addEventListener('resize',refresh);
- reduced.addEventListener('change',refresh);atlas.addEventListener('load',refresh);refresh();
+ reduced.addEventListener('change',refresh);atlas.addEventListener('load',refresh);luna.addEventListener('load',refresh);refresh();
  }
 }

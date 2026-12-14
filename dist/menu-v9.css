@@ -38,3 +38,8 @@
  #menu.command-deck h1{font-size:clamp(3.1rem,13vw,5rem)}
  #menu.command-deck::after{background:linear-gradient(0deg,#050911f5,#050911be 35%,transparent 61%)}
 }
+#menu.command-deck .command-modes .mode.selected{background:none!important;box-shadow:none!important;border:0!important;border-bottom:2px solid #78e2f4!important}
+@media(min-width:620px) and (min-height:456px){
+ #menu.command-deck{grid-template-rows:auto minmax(0,1fr) auto minmax(70px,.48fr) auto}
+ #menu.command-deck>.command-foot{grid-row:5}
+}
