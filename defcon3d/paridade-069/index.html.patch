@@ -13,7 +13,7 @@
          <p class="command-prep-label">PREPARO DE VOO</p>
          <div class="command-fields">
          <label for="pilot-profile">Piloto <select id="pilot-profile" aria-label="Perfil local do piloto"></select></label>
-+        <label for="flight-controls">Controle <select id="flight-controls"><option value="joystick">Joystick</option><option value="sides">Toque nos lados</option></select></label>
++        <label for="flight-controls">Controle <select id="flight-controls"><option value="joystick">Joystick</option><option value="sides" selected>Toque nos lados</option></select></label>
          <label for="difficulty">Dificuldade <select id="difficulty"><option value="cadet">Cadete</option><option value="pilot" selected>Piloto</option><option value="ace">Ás</option></select></label>
          <div id="survival-choice"><label for="survival-mode">Sobrevivência <select id="survival-mode" aria-describedby="reserve-hint"><option value="normal" selected>Normal</option><option value="reserve">Reserva</option></select></label><small id="reserve-hint" class="command-reserve-hint">Reserva: um resgate por partida.</small></div>
          </div>

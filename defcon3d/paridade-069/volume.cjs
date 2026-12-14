@@ -12,6 +12,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  assert(vol.supported);assert.equal(new Set(vol.hashes).size,12);assert(vol.counts.every(x=>x.opaque>700));
  if(v.width===800){const fs=require('node:fs');for(let i=0;i<3;i++)fs.writeFileSync(process.env.QA_DIR+'/malha-'+i+'.png',Buffer.from(vol.shot[i].split(',')[1],'base64'));}
  delete vol.shot;
+ if(await p.locator('#flight-controls').count())await p.locator('#flight-controls').selectOption('joystick');
  await p.locator('#settings').tap();await p.locator('#toggle-frame-probe').tap();await p.locator('#modal-close').tap();
  await p.locator('#campaign-mode').tap();await p.locator('#start').tap();if(await p.locator('#flight-engage').isVisible())await p.locator('#flight-engage').tap();
  await p.waitForFunction(()=>readCockpitQA().time>2);

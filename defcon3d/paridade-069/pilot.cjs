@@ -7,7 +7,11 @@ for(const v of [{width:800,height:360},{width:390,height:720}]){
  assert.equal(await p.locator('meta[name=defcon-revision]').getAttribute('content'),process.env.QA_REV);
  const menu=await p.evaluate(()=>Object.fromEntries(['pilot-profile','difficulty','survival-mode','start','hangar','help','flight-controls','settings'].map(id=>{const e=document.getElementById(id);if(!e)return [id,false];const q=e.getBoundingClientRect();return [id,q.width>0&&q.height>0&&q.bottom<=innerHeight&&q.right<=innerWidth]})));
  await p.screenshot({path:process.env.QA_DIR+'/menu-'+v.width+'.png'});
- if(await p.locator('#flight-controls').count())await p.locator('#flight-controls').selectOption('sides');
+ if(await p.locator('#flight-controls').count()){
+   const fc=p.locator('#flight-controls');assert.equal(await fc.inputValue(),'sides');
+   await fc.selectOption('joystick');await p.reload();await p.locator('#splash').waitFor({state:'hidden'});assert.equal(await fc.inputValue(),'joystick');
+   await fc.selectOption('sides');
+  }
  else{await p.locator('#settings').tap();if((await p.locator('#toggle-control').innerText()).includes('JOYSTICK'))await p.locator('#toggle-control').tap();await p.locator('#modal-close').tap();}
  await p.locator('#flight-mode').tap();await p.locator('#start').tap();if(await p.locator('#flight-engage').isVisible())await p.locator('#flight-engage').tap();
  const q=()=>p.evaluate(()=>readCockpitQA()),cdp=await c.newCDPSession(p),data=[];

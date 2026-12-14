@@ -1,5 +1,19 @@
 --- a/app.mjs
 +++ b/app.mjs
+@@ -61,11 +61,11 @@
+ const touchLayout=()=>layoutChoice==='mobile'||(layoutChoice!=='desktop'&&typeof matchMedia==='function'&&matchMedia('(pointer: coarse), (max-width: 700px)').matches);
+ function syncLayout(){if(document.documentElement?.dataset)document.documentElement.dataset.layout=touchLayout()?'mobile':'desktop';}
+ syncLayout();
+-const defaults={cores:0,upgrades:{hull:0,cannon:0,pulse:0,magnet:0},records:{},achievements:[],sound:true,musicVolume:80,fxVolume:90,effects:true,tutorial:false,controls:'joystick',controlsVersion:0,difficulty:'pilot',checkpoint:null,reserveEnabled:false,seenLessons:[],flightModule:'standard',anomaly:false,mapAnomalies:true};
++const defaults={cores:0,upgrades:{hull:0,cannon:0,pulse:0,magnet:0},records:{},achievements:[],sound:true,musicVolume:80,fxVolume:90,effects:true,tutorial:false,controls:'sides',controlsVersion:0,difficulty:'pilot',checkpoint:null,reserveEnabled:false,seenLessons:[],flightModule:'standard',anomaly:false,mapAnomalies:true};
+ let data;try{data={...defaults,...JSON.parse(profileStorage.getItem(STORAGE)||'{}')};}catch{data={...defaults};}
+ data.upgrades={...defaults.upgrades,...data.upgrades};for(const key of Object.keys(defaults.upgrades))data.upgrades[key]=clamp(Number(data.upgrades[key])||0,0,3)|0;data.cores=clamp(Number(data.cores)||0,0,1000000)|0;if(!data.records||typeof data.records!=='object')data.records={};if(!Array.isArray(data.achievements))data.achievements=[];if(!['cadet','pilot','ace'].includes(data.difficulty))data.difficulty='pilot';
+ if(!Array.isArray(data.seenLessons))data.seenLessons=[];
+-if(!['joystick','sides'].includes(data.controls))data.controls='joystick';
++if(!['joystick','sides'].includes(data.controls))data.controls='sides';
+ if(!Object.hasOwn(FLIGHT_MODULES,data.flightModule))data.flightModule='standard';
+ data.musicVolume=Number.isFinite(data.musicVolume)?clamp(data.musicVolume,0,100):80;data.fxVolume=Number.isFinite(data.fxVolume)?clamp(data.fxVolume,0,100):90;
+ data.anomaly=data.anomaly===true;data.reserveEnabled=data.reserveEnabled===true;
 @@ -123,7 +123,7 @@
   flight:'Voe com a Terra ao fundo e pratique a pilotagem. Sem inimigos e sem pressão de combate.',
   duel:'Um duelo contra piloto da IA. Use a inércia para virar a mira sem perder velocidade.'
