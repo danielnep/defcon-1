@@ -20,10 +20,7 @@ if(browser){
  const make=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
  const atlas=new Image(),luna=new Image(); atlas.src=new URL('./menu-v9-earth.webp',import.meta.url).href; luna.src=new URL('./menu-v9-orbit.webp',import.meta.url).href;
  const fallback=earthTexture(make), stars=seeds(), reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const approvedOpening=new Image(), approvedHangar=new Image(), earthPaint=make(240,240), earthSource=make(240,240);
- const ec=earthPaint.getContext('2d'),ep=earthSource.getContext('2d',{willReadFrequently:true});
- let lastPaint=-1,earthPixels=null;const srcImage=ec.createImageData(240,240),coords=[];
- for(let row=0;row<240;row++)for(let col=0;col<240;col++){const x=(col+.5)/120-1,y=(row+.5)/120-1,q=1-x*x-y*y;if(q>=0)coords.push([row*240+col,row,Math.atan2(x,Math.sqrt(q)),Math.sqrt(1-y*y)]);} 
+ const approvedOpening=new Image(), approvedHangar=new Image();
  for(const asset of [approvedOpening,approvedHangar])asset.addEventListener('load',refresh);
  fetch(new URL('./menu-v9.json',import.meta.url)).then(r=>{if(!r.ok)throw Error('asset V9');return r.json()}).then(r=>{
   approvedOpening.src=r.opening;approvedHangar.src=r.hangar;
@@ -56,38 +53,12 @@ if(browser){
   a.addColorStop(0,'#efaa6590');a.addColorStop(.30,'#b46b4438');a.addColorStop(1,'#81511b00');
   ctx.fillStyle=a;ctx.fillRect(-w,-h*4,w*2,h*8);ctx.restore();
   if(atlas.complete&&atlas.naturalWidth){
-   const i=Math.floor(t*.88)%24, j=(i+1)%24, mix=t*.88%1, z=r/.446;
-   ctx.save();ctx.translate(2*x,0);ctx.scale(-1,1);
-   ctx.drawImage(atlas,(i%6)*320,Math.floor(i/6)*320,320,320,x-z/2,y-z/2,z,z);
-   ctx.globalAlpha=mix;ctx.drawImage(atlas,(j%6)*320,Math.floor(j/6)*320,320,320,x-z/2,y-z/2,z,z);
+   const i=Math.floor(t*.80)%48, j=(i+1)%48, mix=t*.80%1, z=r/.446;
+   ctx.save();
+   ctx.drawImage(atlas,(i%8)*320,Math.floor(i/8)*320,320,320,x-z/2,y-z/2,z,z);
+   ctx.globalAlpha=mix;ctx.drawImage(atlas,(j%8)*320,Math.floor(j/8)*320,320,320,x-z/2,y-z/2,z,z);
    ctx.restore();
   }else drawEarthAndMoon(ctx,fallback,x,y,r,24+t*.80,null,null,false);
-  if(approvedOpening.complete&&approvedOpening.naturalWidth){
-   // Use the approved painted hemisphere. As it turns, previously unseen longitudes
-   // are drawn from the geographic atlas below it. The lighting overlay stays put.
-   if(!earthPixels){
-    ep.drawImage(approvedOpening,849,75,315,306,0,0,240,240);
-    earthPixels=ep.getImageData(0,0,240,240).data;
-   }
-   const paintFrame=Math.floor(t*16);
-   if(lastPaint!==paintFrame){
-    lastPaint=paintFrame;const dst=srcImage.data,a=(paintFrame/16*tau/62)%tau;
-    for(const [idx,row,longitude,ring] of coords){
-     const phi=longitude+a,z=Math.cos(phi),i=idx*4;
-     // Blend the original visible surface continuously into the rotating globe;
-     // do not paint a hard seam or spin the directional light with the geography.
-     const feather=Math.max(0,Math.min(1,(z-.19)/.66));
-     dst[i+3]=Math.round(255*feather*feather*(3-2*feather));
-     if(!feather)continue;
-     const sx=Math.max(0,Math.min(239,(Math.sin(phi)*ring+1)*119.5)), col=Math.floor(sx), mix=sx-col;
-     const offset=(row*240+col)*4,n=(row*240+Math.min(239,col+1))*4;
-     for(let channel=0;channel<3;channel++)dst[i+channel]=earthPixels[offset+channel]*(1-mix)+earthPixels[n+channel]*mix;
-    }
-    ec.putImageData(srcImage,0,0);
-   }
-   ctx.save();ctx.beginPath();ctx.arc(x,y,r*.997,0,tau);ctx.clip();
-   ctx.drawImage(earthPaint,x-r,y-r,r*2,r*2);ctx.restore();
-  }
   ctx.save();ctx.lineWidth=Math.max(1,r*.014);
   const atmosphere=ctx.createLinearGradient(x-r,y+r,x+r,y-r);
   atmosphere.addColorStop(0,'#2068a700');atmosphere.addColorStop(.43,'#31b7f47f');atmosphere.addColorStop(.74,'#8de8ffbd');atmosphere.addColorStop(1,'#ffdc91b0');
@@ -96,10 +67,11 @@ if(browser){
   const hx=x+r*.53,hy=y-r*.79,amber=ctx.createRadialGradient(hx,hy,0,hx,hy,r*.52);
   amber.addColorStop(0,'#ffe2a7a0');amber.addColorStop(.32,'#e3a55044');amber.addColorStop(1,'#e3a55000');
   ctx.fillStyle=amber;ctx.fillRect(hx-r,hy-r,r*2,r*2);
-  ctx.save();ctx.translate(x+r*1.46,y-r*.94);ctx.rotate(t*.23);
+  ctx.save();ctx.translate(x+r*1.46,y-r*.94);ctx.rotate(t*.18);
   const mr=Math.max(5,r*.165);
   if(approvedOpening.complete&&approvedOpening.naturalWidth){ctx.beginPath();ctx.arc(0,0,mr,0,tau);ctx.clip();ctx.drawImage(approvedOpening,1225,86,55,55,-mr,-mr,mr*2,mr*2);}
   else if(luna.complete&&luna.naturalWidth)ctx.drawImage(luna,-mr,-mr,mr*2,mr*2);else drawMoon(ctx,0,0,mr);ctx.restore();
+  ctx.save();const mx=x+r*1.46,my=y-r*.94;ctx.beginPath();ctx.arc(mx,my,mr,0,tau);ctx.clip();const night=ctx.createLinearGradient(mx-mr,my+mr,mx+mr,my-mr);night.addColorStop(0,'#050b1b9e');night.addColorStop(.62,'#060d1900');ctx.fillStyle=night;ctx.fillRect(mx-mr,my-mr,mr*2,mr*2);ctx.restore();
   const px=orbitAt(u,r), size=Math.max(13,Math.min(30,r*.201));
   for(const side of [-1,1]){
    const glow=ctx.createLinearGradient(x+px.dx,y+px.dy,x+orbitAt(u-2.2,r).dx,y+orbitAt(u-2.2,r).dy);
