@@ -30,7 +30,7 @@ if(browser){
  function loadFailed(){root.dataset.v9Boot='error';progress(0,'Não consegui carregar a arte da abertura.');const retry=document.getElementById('v9-load-retry');if(retry)retry.hidden=false;}
  function reveal(){
   if(!root.classList.contains('v9-preparing')||!openingCanReveal({decoded,engine:root.dataset.v9Engine==='ready',painted:firstPaint,failed:root.dataset.v9Boot==='error'}))return;
-  progress(4,'Jogo pronto.');root.dataset.v9Boot='revealed';root.classList.remove('v9-preparing');menu.inert=false;menu.setAttribute('aria-busy','false');document.getElementById('splash').hidden=true;
+  progress(4,'Jogo pronto.');root.dataset.v9Boot='revealed';root.classList.remove('v9-preparing');menu.inert=false;menu.setAttribute('aria-busy','false');document.getElementById('splash').hidden=true;document.dispatchEvent(new Event('defcon:v9-opening-ready'));
  }
  document.addEventListener('defcon:v9-engine-ready',()=>{if(decoded)progress(3,'Preparando a primeira cena…');refresh();reveal();});
  fetch(new URL('./menu-v9.json',import.meta.url)).then(r=>{if(!r.ok)throw Error('asset V9');return r.json()}).then(r=>{
