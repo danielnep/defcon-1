@@ -206,14 +206,15 @@ function controlBriefCount(){
 function showControlBrief(){
  const hint=$('hint');
  hint.style.opacity='1';
- if(!touchLayout()){$('hud').classList.remove('control-brief-live');hint.classList.remove('control-brief');hint.textContent='↑: iniciar / retomar · A / D ou ← / →: curvar · ↓: freio · Espaço: impulso';game.controlBriefUntil=game.time+4;return;}
+ if(!touchLayout()){$('hud').classList.remove('control-brief-live');hint.classList.remove('control-brief');hint.textContent='↑: iniciar · A / D ou ← / →: curvar · ↓: '+(game.reform?'ré':'freio')+' · Espaço: impulso';game.controlBriefUntil=game.time+4;return;}
  const count=controlBriefCount(),cue=mobileBriefing(data.controls,count);
  try{profileStorage.setItem('defcon1-mobile-brief-'+memory.current.id,String(Math.min(3,count+1)));}catch{}
  game.controlBriefUntil=game.time+cue.seconds;$('hud').classList.add('control-brief-live');
- hint.classList.add('control-brief');hint.setAttribute('aria-label',cue.description);
+ const described=game.reform?cue.description.replace('Segure no centro para corrigir a deriva.','Segure no centro para dar ré.'):cue.description;
+ hint.classList.add('control-brief');hint.setAttribute('aria-label',described);
  const turn=cue.mode==='joystick'?'<span><i>⟷</i> Joystick</span>':'<span><i>‹</i> Esquerda</span><span><i>›</i> Direita</span>';
- hint.innerHTML='<div class="control-trace">'+turn+'<span><i>⊙</i> '+(cue.training?'Centro · freio':'Freio')+'</span><span><i>↑</i> Impulso</span></div>'+
- (cue.training?'<small>'+cue.description+'</small>':'');
+ hint.innerHTML='<div class="control-trace">'+turn+'<span><i>⊙</i> '+(game.reform?(cue.training?'Centro · ré':'Ré'):(cue.training?'Centro · freio':'Freio'))+'</span><span><i>↑</i> Impulso</span></div>'+
+ (cue.training?'<small>'+described+'</small>':'');
 }
 function touchLesson(key){
  if(!touchLayout())return null;

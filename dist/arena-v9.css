@@ -59,3 +59,11 @@ html[data-v9-arena="yes"] #hud #wing-console .wing-line{grid-row:2}
  html[data-v9-arena="yes"] #hud #flight-telemetry #arena-status-v9{max-width:130px}
 }
 #arena-survival-best-v9{font-size:.76em;color:#d7bdfd}#arena-survival-best-v9[hidden]{display:none}
+html[data-v9-arena="yes"] #hud:not(.tactical-open) #mission-card:not([hidden]){
+ top:calc(var(--safe-top) + 114px);max-width:min(34vw,250px);left:max(9px,env(safe-area-inset-left));z-index:4;
+}
+@media (max-width:530px){
+ html[data-v9-arena="yes"][data-layout="mobile"] #hud:not(.tactical-open) #mission-card:not([hidden]){
+  top:calc(var(--safe-top) + 118px);max-width:42vw;
+ }
+}

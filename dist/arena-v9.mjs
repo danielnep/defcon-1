@@ -91,7 +91,7 @@ export function arenaEarthArt(surface){
  const atlases=['menu-v9-earth.webp','menu-v9-cloud.webp'].map(file=>{
   const img=new Image();img.src=new URL('./'+file,import.meta.url).href;return img;
  });
- let maps=null,failed=false,last=-1;
+ let maps=null,failed=false,last=-1; const moon=new Image();moon.src=new URL('./menu-v9-orbit.webp',import.meta.url).href;
  function pixels(img,w,h){const b=surface(w,h),q=b.getContext('2d',{willReadFrequently:true});q.drawImage(img,0,0,w,h);return q.getImageData(0,0,w,h).data;}
  Promise.all(atlases.map(img=>img.decode())).then(()=>{maps=[pixels(atlases[0],768,384),pixels(atlases[1],512,256)];}).catch(()=>{failed=true;});
  const frame=g.createImageData(160,160),out=frame.data,rows=[];
@@ -121,7 +121,8 @@ export function arenaEarthArt(surface){
   c.save();c.lineWidth=Math.max(1,r*.013);const h=c.createLinearGradient(x-r,y+r,x+r,y-r);
   h.addColorStop(0,'#2669a400');h.addColorStop(.80,'#79e9ffa8');h.addColorStop(1,'#ffe6a9dd');
   c.strokeStyle=h;c.beginPath();c.arc(x,y,r,0,TAU);c.stroke();
-  c.globalAlpha*=.85;c.fillStyle='#aeb8ca';c.beginPath();c.arc(x+r*1.78,y+r*.10,r*.14,0,TAU);c.fill();
+  c.globalAlpha*=.85;const mr=r*.14,mx=x+r*1.78,my=y+r*.10;
+  if(moon.complete&&moon.naturalWidth){c.beginPath();c.arc(mx,my,mr,0,TAU);c.clip();c.drawImage(moon,mx-mr,my-mr,mr*2,mr*2);}else{c.fillStyle='#aeb8ca';c.beginPath();c.arc(mx,my,mr,0,TAU);c.fill();}
   c.restore();return true;
  }};
 }
