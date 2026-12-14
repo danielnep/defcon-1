@@ -56,3 +56,15 @@ test('impacto pesado V9 crível em cruzeiro reduz escudo sem destruir a pedra de
  playerRockContacts(g);
  assert.ok(p.shield<before);assert.ok(rockState(g,rock).hp>0);
 });
+
+test('cada casco V9 tem malha, acabamento e abertura de motor próprios da frota',async()=>{
+ const {v9PilotHull,pilotHullMesh}=await import('../dist/reform-fleet-art.mjs');
+ const kinds=['player','lancer','cyclone','bastion','premium'];
+ const models=kinds.map(v9PilotHull);
+ assert.equal(new Set(models.map(x=>JSON.stringify(x.mesh.outline))).size,5);
+ assert.equal(new Set(models.map(x=>JSON.stringify(x.finish))).size,5);
+ assert.equal(models[0].mesh,pilotHullMesh('v9'));
+ assert.equal(models[4].finish.at(-1),'#56d8ed');
+ assert.ok(models[4].mesh.outline[0][0]>models[0].mesh.outline[0][0]);
+ for(const {mesh,motor} of models){assert.ok(motor>0&&mesh.deck.length===mesh.base.length);}
+});
