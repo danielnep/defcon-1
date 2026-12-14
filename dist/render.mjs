@@ -1,4 +1,4 @@
-import {drawArenaPortal} from './arena-v9.mjs';
+import {arenaEarthArt,drawArenaPortal} from './arena-v9.mjs';
 import {activeEarthRaider,earthPassageGate,passageDepth} from './earth-passage.mjs';
 import {stationPose,stationCameraZoom} from './orbital-station-3d.mjs';
 import {earthBackdropLayout,drawReformHull} from './reform-fleet-art.mjs';
@@ -308,8 +308,10 @@ export class Renderer{
   const {x:px,y:py,r}=earth;
   this.earthChannelSource=earth;
   c.save();c.globalAlpha=menu?1:.68;
-  if(this.earthAtlas)drawEarthAndMoon(c,null,px,py,r,this.effects?this.time:Math.floor(this.time*2)/2,null,this.earthAtlas,false);
-  else {
+  if(reformMode&&!menu&&this.arenaEarth===undefined)this.arenaEarth=arenaEarthArt((w,h)=>this.surface(w,h));
+  const painted=reformMode&&!menu&&this.arenaEarth?.draw(c,px,py,r,orbitalSeconds);
+  if(!painted&&this.earthAtlas)drawEarthAndMoon(c,null,px,py,r,this.effects?this.time:Math.floor(this.time*2)/2,null,this.earthAtlas,false);
+  else if(!painted){
    if(this.planet===null)this.planet=earthTexture(this.surface)||false;
    if(this.planet){const key=Math.floor(this.time*(this.effects?6:2));if(this.earthTick!==key){this.earthTick=key;this.earthDisc=earthDisc(this.surface,this.planet,this.time,this.earthDisc,null,false);}drawEarthAndMoon(c,this.planet,px,py,r,this.time,this.earthDisc,null,false);}
   }
@@ -739,6 +741,18 @@ export class Renderer{
   const alarm=openingAlarmFrame(game,reduced);
   c.save();c.translate(q.x+(alarm?.dx||0),q.y+(alarm?.dy||0));c.rotate(game.reform?0:alarm?.roll||0);c.scale(capitalDockScale(d),capitalDockScale(d));
   drawEarthDispenser(c,{active,hit:d.hit>0,integrity:d.hp/d.maxHp,time:game.time,damaged:d.hp<d.maxHp,reduced,repair:d.repair,stationView:game.reform?{yaw:0,elevation:Math.PI/2}:stationPose(player,d)});
+  if(game.reform){
+   c.save();c.lineWidth=1.3;c.lineJoin='round';c.strokeStyle='#233948';
+   for(const side of [-1,1]){
+    c.beginPath();c.moveTo(side*48,-63);c.lineTo(side*46,-40);c.lineTo(side*70,-18);c.lineTo(side*70,21);c.lineTo(side*47,45);c.stroke();
+    c.beginPath();c.moveTo(side*57,24);c.lineTo(side*49,32);c.lineTo(side*45,32);c.stroke();
+    c.fillStyle='#152833';c.fillRect(side*51-4,-17,8,12);
+    c.fillStyle=active?'#a6edff':'#46555d';c.fillRect(side*51-2,-14,4,5);
+    c.strokeStyle='#517482';c.lineWidth=.85;for(let i=0;i<4;i++){c.beginPath();c.moveTo(side*49,5+i*4);c.lineTo(side*62,5+i*4);c.stroke();}
+   }
+   if(active){c.fillStyle='#7bedffcc';c.fillRect(-7,47,14,3);c.fillRect(-7,56,14,2);}
+   c.restore();
+  }
   c.restore();
   c.save();c.translate(q.x,q.y);drawDockField(c,d);c.restore();
   c.save();c.fillStyle='#0e203d';c.fillRect(q.x-38,q.y+d.r+18,76,5);

@@ -85,3 +85,43 @@ export function drawArenaPortal(c,x,y,r,t,style='earth',fx=true,opacity=1){
  c.restore();
 }
 
+export function arenaEarthArt(surface){
+ const canvas=surface(160,160), g=canvas?.getContext('2d');
+ if(!g||typeof Image!=='function')return null;
+ const atlases=['menu-v9-earth.webp','menu-v9-cloud.webp'].map(file=>{
+  const img=new Image();img.src=new URL('./'+file,import.meta.url).href;return img;
+ });
+ let maps=null,failed=false,last=-1;
+ function pixels(img,w,h){const b=surface(w,h),q=b.getContext('2d',{willReadFrequently:true});q.drawImage(img,0,0,w,h);return q.getImageData(0,0,w,h).data;}
+ Promise.all(atlases.map(img=>img.decode())).then(()=>{maps=[pixels(atlases[0],768,384),pixels(atlases[1],512,256)];}).catch(()=>{failed=true;});
+ const frame=g.createImageData(160,160),out=frame.data,rows=[];
+ for(let y=0;y<160;y++)for(let x=0;x<160;x++){
+  const u=(x+.5)/80-1,v=1-(y+.5)/80,l=u*u+v*v;if(l>=1)continue;
+  const z=Math.sqrt(1-l),light=.09+.91*Math.pow(Math.max(0,u*.78+v*.30+z*.27),.76);
+  rows.push([(y*160+x)*4,Math.atan2(u,z)/TAU+.44,.5-Math.asin(v)/Math.PI,light,Math.min(255,(1-Math.sqrt(l))*80*255)]);
+ }
+ return {draw(c,x,y,r,t){
+  if(failed||!maps)return false;
+  const tick=Math.floor(t*9);
+  if(last!==tick){
+   last=tick;
+   const spin=tick/(9*92),drift=tick/(9*2700);
+   for(const [i,lon,lat,light,a] of rows){
+    const u=lon+spin,l=u-Math.floor(u),du=u+drift,cx=du-Math.floor(du);
+    const m=(Math.floor(lat*384)*768+Math.floor(l*768))*4;
+    const c=(Math.floor(lat*256)*512+Math.floor(cx*512))*4;
+    const f=Math.max(0,(maps[1][c]-36)/219)*.69;
+    out[i]=(maps[0][m]*(1-f)+224*f)*light;
+    out[i+1]=(maps[0][m+1]*(1-f)+233*f)*light;
+    out[i+2]=(maps[0][m+2]*(1-f)+253*f)*light;out[i+3]=a;
+   }
+   g.putImageData(frame,0,0);
+  }
+  c.drawImage(canvas,x-r,y-r,r*2,r*2);
+  c.save();c.lineWidth=Math.max(1,r*.013);const h=c.createLinearGradient(x-r,y+r,x+r,y-r);
+  h.addColorStop(0,'#2669a400');h.addColorStop(.80,'#79e9ffa8');h.addColorStop(1,'#ffe6a9dd');
+  c.strokeStyle=h;c.beginPath();c.arc(x,y,r,0,TAU);c.stroke();
+  c.globalAlpha*=.85;c.fillStyle='#aeb8ca';c.beginPath();c.arc(x+r*1.78,y+r*.10,r*.14,0,TAU);c.fill();
+  c.restore();return true;
+ }};
+}
