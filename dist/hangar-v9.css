@@ -1,7 +1,7 @@
-#modal[data-kind="hangar-v9"] .panel{width:min(1050px,96vw);max-width:min(1050px,96vw);max-height:96dvh;border:1px solid #376b7c;background:#091723;overflow:auto}
+#modal[data-kind="hangar-v9"] .panel{width:min(1050px,96vw);max-width:min(1050px,96vw);max-height:96dvh;border:0;background:#061018;overflow:auto;padding:0;position:relative}
 #modal[data-kind="hangar-v9"] #modal-content{padding:0}
-#modal[data-kind="hangar-v9"] #modal-kicker{display:none}
-#modal[data-kind="hangar-v9"] #modal-close{z-index:3}
+#modal[data-kind="hangar-v9"] .panel-head{position:absolute;z-index:3;right:8px;top:8px;border:none;margin:0;padding:0} #modal[data-kind="hangar-v9"] #modal-kicker{display:none}
+#modal[data-kind="hangar-v9"] #modal-close{z-index:3;background:#102537cc;border:1px solid #5c7b8b;color:#d8f8ff}
 #modal[data-kind="hangar-v9"] button:focus-visible{outline:2px solid #9ffafa;outline-offset:2px}
 .hv9{isolation:isolate;position:relative;text-align:center;color:#e7f3fc;min-height:min(585px,92dvh);display:flex;flex-direction:column;justify-content:center;padding:clamp(10px,3vw,34px);background:linear-gradient(0deg,#06121cf5 2%,#08182631 68%,#030c16c9 100%),url('./hangar-v9.webp') center top/100% 200% no-repeat}
 .hv9-header{display:flex;align-items:center;justify-content:space-around;gap:1em;margin:0 0 clamp(12px,3vh,34px);letter-spacing:.13em;text-transform:uppercase}
@@ -15,7 +15,7 @@
 .hv9-bay[aria-current="true"]::before{background:#56eff1;filter:brightness(1.25)}
 .hv9-bay[aria-current="true"]::after{background:radial-gradient(ellipse at center,#164c5c,#0c2836)}
 .hv9-bay[aria-current="true"]{filter:drop-shadow(0 0 8px #04bec480)}
-.hv9-ship{display:block;position:absolute;inset:4% 1%;background-image:url('./hangar-v9.webp');background-size:500% 200%;background-position:var(--atlas) 100%;mix-blend-mode:screen;pointer-events:none}
+.hv9-ship{display:block;position:absolute;inset:4% 1%;background-image:url('./hangar-v9.webp');background-size:500% 200%;background-position:var(--atlas) 100%;pointer-events:none}
 .hv9-bastion{--atlas:0%}.hv9-lancer{--atlas:25%}.hv9-vanguard{--atlas:50%}.hv9-cyclone{--atlas:75%}.hv9-premium-preview{--atlas:100%}
 .hv9-arrow,.hv9-actions button,.hv9-curtain button{min-height:42px;color:#d9f7ff;border:1px solid #426978;background:linear-gradient(180deg,#183945,#0a1827);padding:.48rem .9rem;cursor:pointer;font-size:clamp(10px,1.15vw,14px);font-weight:750}
 .hv9-arrow{padding:0;color:#a9f3ff;font-size:25px;clip-path:polygon(22% 0,78% 0,100% 30%,100% 70%,78% 100%,22% 100%,0 70%,0 30%)}
