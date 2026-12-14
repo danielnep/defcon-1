@@ -101,3 +101,9 @@
  #menu.command-deck .command-prep #survival-choice small{font-size:9px}
  #menu.command-deck .command-foot{padding-top:4px;margin-top:3px}
 }
+@media(orientation:landscape) and (max-height:455px){
+ #menu.command-deck .command-brief{max-width:none;font-size:.69rem;line-height:1.18}
+ #menu.command-deck .command-foot{font-size:8px;padding-top:2px}
+ #menu.command-deck .command-prep #survival-choice small{padding:0;line-height:1.15}
+ #menu.command-deck .command-modes .mode{min-height:40px}
+}
