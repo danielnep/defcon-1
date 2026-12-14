@@ -38,8 +38,16 @@ if(browser){
  let frame=0,last=null,elapsed=0,fontMotion=0;
  const visible=()=>!menu.classList.contains('hidden')&&!document.hidden;
  function earthSurface(t,x,y,r){
-  if(!original&&approvedOpening.naturalWidth){src.clearRect(0,0,256,256);src.drawImage(approvedOpening,849,74,315,307,0,0,256,256);original=src.getImageData(0,0,256,256).data;}
-  if(!back&&atlas.naturalWidth){const s=make(1024,512),c=s.getContext('2d');c.drawImage(atlas,0,0,1024,512);back=c.getImageData(0,0,1024,512).data;}
+  if(!original&&approvedOpening.complete&&approvedOpening.naturalWidth){
+   src.clearRect(0,0,256,256);src.drawImage(approvedOpening,849,74,315,307,0,0,256,256);
+   const read=src.getImageData(0,0,256,256).data;
+   if(read[(124*256+147)*4+3]===255&&read[(124*256+147)*4+2]>4)original=read;
+  }
+  if(!back&&atlas.complete&&atlas.naturalWidth){
+   const s=make(1024,512),c=s.getContext('2d',{willReadFrequently:true});c.drawImage(atlas,0,0,1024,512);
+   const read=c.getImageData(0,0,1024,512).data;
+   if(read[(240*1024+700)*4+3]===255&&read[(240*1024+700)*4+2]>8)back=read;
+  }
   const frame=Math.floor(t*20);
   if(original&&back&&frame!==lastGlobe){
    lastGlobe=frame;const spin=frame/20*tau/92, dst=texture.data;
@@ -64,13 +72,14 @@ if(browser){
    paint.putImageData(texture,0,0);
   }
   if(original&&back)ctx.drawImage(globe,x-r,y-r,2*r,2*r);
+  else if(approvedOpening.complete&&approvedOpening.naturalWidth){ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.clip();ctx.drawImage(approvedOpening,849,74,315,307,x-r,y-r,2*r,2*r);ctx.restore();}
  }
  function draw(){
   const w=menu.clientWidth,h=menu.clientHeight;if(!w||!h)return;
   const ratio=Math.min(1.75,devicePixelRatio||1),cw=Math.round(w*ratio),ch=Math.round(h*ratio);
   if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}
   ctx.setTransform(ratio,0,0,ratio,0,0);
-  const narrow=w<620&&h>w, x=w*(narrow?.59:.678),y=h*(narrow?.29:.49),r=Math.min(w*(narrow?.205:.112),h*(narrow?.126:.337));
+  const narrow=w<620&&h>w, x=w*(narrow?.59:.678),y=h*(narrow?.239:.49),r=Math.min(w*(narrow?.205:.112),h*(narrow?.126:.337));
   const t=reduced.matches?0:elapsed, u=reduced.matches?0:fontMotion;
   ctx.fillStyle='#050a13';ctx.fillRect(0,0,w,h);
   for(const star of stars){
