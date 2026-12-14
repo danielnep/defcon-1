@@ -1,0 +1,11 @@
+--- a/engine.mjs
++++ b/engine.mjs
+@@ -401,7 +401,7 @@
+     p.invul=Math.max(0,p.invul-dt);p.dashCd=Math.max(0,p.dashCd-dt);p.boostCharge=Math.min(100,p.boostCharge+4.2*dt);p.pulseCd=Math.max(0,p.pulseCd-dt);p.dashTime=Math.max(0,p.dashTime-dt);this.shake*=Math.exp(-dt*13);this.flash=Math.max(0,this.flash-dt);this.comboTimer-=dt;if(this.comboTimer<=0){this.combo=0;this.multiplier=1;}
+     if(this.anomalyMap){this.playerAnomalies=this.anomalyMap.near(p.x,p.y);const signal=this.anomalyMap.discover(p.x,p.y);if(signal)this.emit('gravity:survey',{kind:signal.kind});}
+     const gravity=this.playerAnomalies.length?beforePlayerGravity(this,dt):null;
+-    const maxTurn=5.8*this.flight.turn,control=Math.hypot(this.input.x,this.input.y);let turn=0;
++    const maxTurn=(this.reform?3.15:5.8)*this.flight.turn,control=Math.hypot(this.input.x,this.input.y);let turn=0;
+     if(this.steering){
+      const requested=this.steering*maxTurn;
+      turn=(p.digitalTurn||0)+(requested-(p.digitalTurn||0))*(1-Math.exp(-dt*12));

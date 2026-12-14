@@ -1,0 +1,19 @@
+--- a/index.html
++++ b/index.html
+@@ -17,7 +17,7 @@
+     <header class="command-top">
+       <a class="command-brand" href="./" aria-label="Início do DEFCON-1"><i aria-hidden="true"></i> DextPlay</a>
+       <span class="command-telemetry" aria-hidden="true">FROTA XF / TERRA</span>
+-      <div class="command-tools"><button id="sound" aria-label="Ativar som" title="Som">♪ <span id="sound-label">OFF</span></button><button id="install-game" type="button" hidden aria-label="Instalar DEFCON-1">↓</button><button id="settings" aria-label="Configurações">⚙</button></div>
++      <div class="command-tools"><button id="sound" aria-label="Ativar som" title="Som">♪ <span id="sound-label">OFF</span></button><button id="install-game" type="button" hidden aria-label="Instalar DEFCON-1">↓</button><button id="settings" aria-label="Configurações"><span aria-hidden="true">⚙</span> Ajustes</button></div>
+     </header>
+     <section class="command-hero" aria-label="DEFCON-1">
+       <p class="command-kicker"><b></b> COMANDO ORBITAL · SINAL ATIVO</p><h1>DEFCON-<span>1</span></h1>
+@@ -27,6 +27,7 @@
+         <p class="command-prep-label">PREPARO DE VOO</p>
+         <div class="command-fields">
+         <label for="pilot-profile">Piloto <select id="pilot-profile" aria-label="Perfil local do piloto"></select></label>
++        <label for="flight-controls">Controle <select id="flight-controls"><option value="joystick">Joystick</option><option value="sides">Toque nos lados</option></select></label>
+         <label for="difficulty">Dificuldade <select id="difficulty"><option value="cadet">Cadete</option><option value="pilot" selected>Piloto</option><option value="ace">Ás</option></select></label>
+         <div id="survival-choice"><label for="survival-mode">Sobrevivência <select id="survival-mode" aria-describedby="reserve-hint"><option value="normal" selected>Normal</option><option value="reserve">Reserva</option></select></label><small id="reserve-hint" class="command-reserve-hint">Reserva: um resgate por partida.</small></div>
+         </div>

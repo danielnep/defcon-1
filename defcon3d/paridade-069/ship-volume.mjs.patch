@@ -1,0 +1,68 @@
+--- a/ship-volume.mjs
++++ b/ship-volume.mjs
+@@ -12107,16 +12107,27 @@
+  const design=e==='player'&&!t?webglHullParts(n):null;
+  if(design){
+   const {body,wingL,wingR,canopy,width,length}=design;
+-  const hullMetal=a(0xbac8cf,.57,.31),wingMetal=a(0x405467,.51,.46),glass=a(0x14618a,.35,.19);
++  const hullMetal=a(0xd3e4eb,.40,.26),wingMetal=a(0x4b6175,.38,.36),glass=a(0x197caa,.24,.16);
+   f(body.map(([x,z])=>[x*.93,z*.91]),.12,-.09,c,.035);
+   f(wingL,.075,-.02,wingMetal,.038);f(wingR,.075,-.02,wingMetal,.038);
+   f(body,.17,.063,hullMetal,.043);
+   f(canopy,.104,.25,glass,.028);
+-  const trim=a(0x9bb7c7,.48,.36);
++  const trim=a(0x8cabbc,.42,.28), dark=a(0x233a50,.3,.41);
++  const light=new Sn({color:0x7edbf8});
++  const glassRail=a(0x759fc3,.25,.17);
+   for(const side of [-1,1]){
+-   const rib=[[-.10,side*.33],[-.23,side*.55],[-.45,side*.63],[-.40,side*.40]];
+-   f(rib,.012,.073,trim,.008);
+-   p(-.30,.240,side*.138,.29,.023,.027,l);
++   const wing=Math.sign(wingL[0][1])===side?wingL:wingR;
++   const zMean=wing.reduce((sum,v)=>sum+v[1],0)/wing.length;
++   const zMax=wing.reduce((max,v)=>Math.max(max,Math.abs(v[1])),0);
++   // Conformal raised inset: same vertices and center as the selected wing.
++   const xMean=wing.reduce((sum,v)=>sum+v[0],0)/wing.length;
++   const inset=wing.map(([x,z])=>[xMean+(x-xMean)*.73,zMean+(z-zMean)*.60]);
++   f(inset,.020,.058,dark,.009);
++   f(inset.map(([x,z])=>[xMean+(x-xMean)*.90,zMean+(z-zMean)*.72]),.010,.077,trim,.007);
++   const railZ=side*zMax*.69;
++   p(xMean,.106,railZ,.27,.021,.017,light).rotation.y=-side*.17;
++   p(-.30,.241,side*.138,.29,.023,.027,l);
++   p(-.09,.307,side*.147,.17,.009,.014,glassRail);
+   }
+   for(const side of [-1,1]){
+    p(-length*.34,.095,side*width*.205,length*.30,.12,.13,l);
+@@ -12160,9 +12171,9 @@
+ 			preserveDrawingBuffer: !0,
+ 			powerPreference: "low-power"
+ 		});
+-		e.setClearColor(0, 0), e.toneMapping = 4, e.toneMappingExposure = 1.14, e.setPixelRatio(1);
++		e.setClearColor(0, 0), e.toneMapping = 4, e.toneMappingExposure = 1.19, e.setPixelRatio(1);
+ 		let t = new ht(), n = new oa(-1.4, 1.4, 1.4, -1.4, .1, 35);
+-		n.position.set(.16, 6.5, 2.3), n.lookAt(0, .12, 0), t.add(new qi(0xc5dfff, 2306635, 1.22));
++		n.position.set(-1.25, 6.8, 0), n.lookAt(0, .12, 0), t.add(new qi(0xc5dfff, 2306635, 1.22));
+ 		for (let [e, n, r] of [[
+ 			[
+ 				-2,
+@@ -12183,6 +12194,11 @@
+ 			let i = new ca(n, r);
+ 			i.position.set(...e), t.add(i);
+ 		}
++        for (const side of [-1,1]) {
++            const rim = new ca(side<0 ? 0x99dbff : 0xcab4ff, 1.15);
++            rim.position.set(-2.5, 3.1, side*5);
++            t.add(rim);
++        }
+ 		Vc = {
+ 			r: e,
+ 			s: t,
+@@ -12197,7 +12213,7 @@
+ 	if (!Object.hasOwn(Rc, n)) return !1;
+ 	let c = Wc();
+ 	if (!c || c.r.getContext().isContextLost()) return !1;
+-	let l = (e, t, n) => Math.abs(e) < t * .5 ? 0 : Math.sign(e) * Math.min(n, Math.round(Math.abs(e) / t)), u = l(r, .087, 4), d = l(s, .09, 2), f = t > 60 ? 320 : 120, p = [
++	let l = (e, t, n) => Math.abs(e) < t * .5 ? 0 : Math.sign(e) * Math.min(n, Math.round(Math.abs(e) / t)), u = l(r, .087, 5), d = l(s, .09, 2), f = t > 60 ? 320 : 120, p = [
+ 		n,
+ 		+!!i,
+ 		o

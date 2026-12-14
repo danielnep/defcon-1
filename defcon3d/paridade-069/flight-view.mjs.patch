@@ -1,0 +1,21 @@
+--- a/flight-view.mjs
++++ b/flight-view.mjs
+@@ -3,14 +3,13 @@
+ export function spin(x,y,r){const c=Math.cos(r),s=Math.sin(r);return {x:x*c-y*s,y:x*s+y*c};}
+ const ease=(a,b,t,rate)=>a+(b-a)*(1-Math.exp(-Math.min(.055,Math.max(0,t))*rate));
+ export function followFlightView(prev,p,dt,{brake=false,reduced=false}={}){
+- const target=wrapViewAngle(-Math.PI/2-p.angle);
+- const d=wrapViewAngle(target-(prev?.yaw??target)),follow=reduced?1:1-Math.exp(-Math.max(0,Math.min(.055,dt))*23);
+- const yaw=prev?wrapViewAngle(target-clamp(d*(1-follow),-.16,.16)):target;
++ // North-up. Position and zoom still follow the pilot; only the ship banks.
++ const yaw=0;
+  const rate=p.turnRate||0;
+- const wantBank=reduced||Math.abs(rate)<.07?0:clamp(-rate*.075,-.42,.42);
++ const wantBank=reduced||Math.abs(rate)<.07?0:clamp(-rate*.16,-.46,.46);
+  const wantPitch=reduced?0:brake?-.21:p.dashTime>0?.19:0;
+  const previous=prev?.bank??0,reverse=wantBank!==0&&previous*wantBank<0;
+- const bank=ease(previous,wantBank,dt,reverse?26:wantBank?20:16),pitch=ease(prev?.pitch??0,wantPitch,dt,wantPitch?19:14);
++ const bank=ease(previous,wantBank,dt,reverse?26:wantBank?22:20),pitch=ease(prev?.pitch??0,wantPitch,dt,wantPitch?19:14);
+  return {yaw,bank:wantBank===0&&Math.abs(bank)<.008?0:bank,pitch:wantPitch===0&&Math.abs(pitch)<.006?0:pitch};
+ }
+ export function fromScene(p,w,h,zoom,yaw){const a=spin(p.x-w*.5,p.y-h*.5,yaw);return {x:w*.5+a.x*zoom,y:h*.5+a.y*zoom};}
