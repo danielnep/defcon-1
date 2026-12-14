@@ -1,0 +1,11 @@
+--- a/ship-volume.mjs
++++ b/ship-volume.mjs
+@@ -12173,7 +12173,7 @@
+ 		});
+ 		e.setClearColor(0, 0), e.toneMapping = 4, e.toneMappingExposure = 1.19, e.setPixelRatio(1);
+ 		let t = new ht(), n = new oa(-1.4, 1.4, 1.4, -1.4, .1, 35);
+-		n.position.set(-1.25, 6.8, 0), n.lookAt(0, .12, 0), t.add(new qi(0xc5dfff, 2306635, 1.22));
++		n.position.set(-1.25, 6.8, 0), n.up.set(0, 0, -1), n.lookAt(0, .12, 0), t.add(new qi(0xc5dfff, 2306635, 1.22));
+ 		for (let [e, n, r] of [[
+ 			[
+ 				-2,

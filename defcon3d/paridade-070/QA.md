@@ -1,0 +1,2 @@
+# Corrigir eixo visual da nave
+A posição da câmera local do atlas WebGL mudou no lote anterior. Com up padrão +Y, o nariz +X projetava na vertical, mas a camada Canvas ainda esperava o nariz à direita antes de aplicar o rumo. Corrigir o up do atlas para -Z. Mantém ângulo, física, impulso, câmera fixa de voo e controles. O teste de eixo reprova 90° na revisão 069; a tarefa exige comparar também o nariz e a propulsão em movimento no navegador próprio. 
