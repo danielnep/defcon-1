@@ -91,3 +91,13 @@
  #menu.command-deck .command-secondary{gap:7px}
  #menu.command-deck .command-secondary button{padding-inline:4px}
 }
+#menu .command-prep .command-fields select{appearance:none;background-image:none;padding-inline:6px;outline-offset:2px}
+#menu .command-prep .command-fields select:focus-visible{outline:1px solid #83deef}
+@media(orientation:landscape) and (max-height:455px){
+ #menu.command-deck{align-content:start!important;gap:0!important;padding-block:7px}
+ #menu.command-deck>.command-top{min-height:36px}
+ #menu.command-deck .command-prep .command-fields{gap:2px 10px;padding:2px 0}
+ #menu.command-deck .command-prep .command-fields label{min-height:26px}
+ #menu.command-deck .command-prep #survival-choice small{font-size:9px}
+ #menu.command-deck .command-foot{padding-top:4px;margin-top:3px}
+}

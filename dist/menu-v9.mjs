@@ -20,7 +20,8 @@ if(browser){
  const make=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
  const atlas=new Image(),luna=new Image(); atlas.src=new URL('./menu-v9-earth.webp',import.meta.url).href; luna.src=new URL('./menu-v9-orbit.webp',import.meta.url).href;
  const fallback=earthTexture(make), stars=seeds(), reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const approvedOpening=new Image(), approvedHangar=new Image();
+ const approvedOpening=new Image(), approvedHangar=new Image(), earthPaint=make(320,320);
+ const ec=earthPaint.getContext('2d');let lastPaint=-1;
  for(const asset of [approvedOpening,approvedHangar])asset.addEventListener('load',refresh);
  fetch(new URL('./menu-v9.json',import.meta.url)).then(r=>{if(!r.ok)throw Error('asset V9');return r.json()}).then(r=>{
   approvedOpening.src=r.opening;approvedHangar.src=r.hangar;
@@ -60,10 +61,24 @@ if(browser){
    ctx.restore();
   }else drawEarthAndMoon(ctx,fallback,x,y,r,24+t*.80,null,null,false);
   if(approvedOpening.complete&&approvedOpening.naturalWidth){
-   // Layer only the approved painted highs under a moving, geographic surface; the position of the sun never rotates.
-   ctx.save();ctx.beginPath();ctx.arc(x,y,r*.997,0,tau);ctx.clip();ctx.globalAlpha=.30;
-   ctx.globalCompositeOperation='soft-light';
-   ctx.drawImage(approvedOpening,848,74,319,310,x-r,y-r,r*2,r*2);ctx.restore();
+   // Use the approved painted hemisphere. As it turns, previously unseen longitudes
+   // are drawn from the geographic atlas below it. The lighting overlay stays put.
+   const paintFrame=Math.floor(t*20);
+   if(lastPaint!==paintFrame){
+    lastPaint=paintFrame;ec.clearRect(0,0,320,320);
+    const a=paintFrame/20*tau/62;
+    for(let j=0;j<80;j++){
+     const x0=(j+.5)/40-1, local=Math.asin(x0), src=local+a;
+     const angle=Math.atan2(Math.sin(src),Math.cos(src));
+     const z=Math.cos(angle);if(z<=0)continue;
+     const half=Math.sqrt(1-x0*x0), ydst=(1-half)*160;
+     const sx=1007+Math.sin(angle)*156, hsrc=Math.max(5,z*151);
+     ec.globalAlpha=Math.min(1,z*3.4);
+     ec.drawImage(approvedOpening,sx-1.35,226-hsrc,2.7,2*hsrc,j*4,ydst,4.2,half*320);
+    }ec.globalAlpha=1;
+   }
+   ctx.save();ctx.beginPath();ctx.arc(x,y,r*.997,0,tau);ctx.clip();
+   ctx.drawImage(earthPaint,x-r,y-r,r*2,r*2);ctx.restore();
   }
   ctx.save();ctx.lineWidth=Math.max(1,r*.014);
   const atmosphere=ctx.createLinearGradient(x-r,y+r,x+r,y-r);
