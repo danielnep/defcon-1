@@ -1,4 +1,4 @@
-import {drawEarthAndMoon,earthTexture,drawMoon} from './earth.mjs';
+import {drawMoon} from './earth.mjs';
 import {drawCraft} from './craft.mjs';
 
 const tau=Math.PI*2, START=0.66;
@@ -7,11 +7,11 @@ export function orbitAt(seconds,r){
  const dx=1.47*r*Math.cos(a),dy=1.33*r*Math.sin(a);
  return {dx,dy,heading:Math.atan2(-1.33*Math.cos(a),1.47*Math.sin(a))};
 }
-export const starBrightness=(seconds,phase,period)=>.4+.18*Math.sin(tau*seconds/period+phase);
+export const starBrightness=(seconds,phase,period)=>.53+.38*Math.sin(tau*seconds/period+phase);
 function seeds(){
  let s=982451653;
  const random=()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296);
- return Array.from({length:145},()=>({x:random(),y:random(),size:.38+random()*.72,phase:random()*tau,period:4.5+random()*10}));
+ return Array.from({length:156},()=>({x:random(),y:random(),size:.46+random()*.99,phase:random()*tau,period:2.7+random()*4.3}));
 }
 const browser=typeof document!=='undefined';
 if(browser){
@@ -19,7 +19,10 @@ if(browser){
  if(menu&&ctx){
  const make=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
  const atlas=new Image(),luna=new Image(); atlas.src=new URL('./menu-v9-earth.webp',import.meta.url).href; luna.src=new URL('./menu-v9-orbit.webp',import.meta.url).href;
- const fallback=earthTexture(make), stars=seeds(), reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const stars=seeds(), reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const globe=make(240,240),paint=globe.getContext('2d'),source=make(256,256),src=source.getContext('2d',{willReadFrequently:true});
+ let original=null, back=null, lastGlobe=-1; const texture=paint.createImageData(240,240), samples=[];
+ for(let row=0;row<240;row++)for(let col=0;col<240;col++){const x=(col+.5)/120-1,y=1-(row+.5)/120,q=1-x*x-y*y;if(q>0){const z=Math.sqrt(q);samples.push([row*240+col,x,y,z,Math.atan2(x,z),Math.asin(y)]);}}
  const approvedOpening=new Image(), approvedHangar=new Image();
  for(const asset of [approvedOpening,approvedHangar])asset.addEventListener('load',refresh);
  fetch(new URL('./menu-v9.json',import.meta.url)).then(r=>{if(!r.ok)throw Error('asset V9');return r.json()}).then(r=>{
@@ -34,6 +37,32 @@ if(browser){
  }
  let frame=0,last=null,elapsed=0,fontMotion=0;
  const visible=()=>!menu.classList.contains('hidden')&&!document.hidden;
+ function earthSurface(t,x,y,r){
+  if(!original&&approvedOpening.naturalWidth){src.clearRect(0,0,256,256);src.drawImage(approvedOpening,849,74,315,307,0,0,256,256);original=src.getImageData(0,0,256,256).data;}
+  if(!back&&atlas.naturalWidth){const s=make(1024,512),c=s.getContext('2d');c.drawImage(atlas,0,0,1024,512);back=c.getImageData(0,0,1024,512).data;}
+  const frame=Math.floor(t*20);
+  if(original&&back&&frame!==lastGlobe){
+   lastGlobe=frame;const spin=frame/20*tau/92, dst=texture.data;
+   for(const [index,xn,yn,z,lambda,lat] of samples){
+    const i=index*4, phi=lambda+spin, cs=Math.cos(phi), sx=Math.sin(phi)*Math.sqrt(1-yn*yn);
+    const qx=Math.min(255,Math.max(0,Math.round((sx+1)*127.5))),qy=Math.min(255,Math.max(0,Math.round((1-yn)*127.5)));
+    const si=(qy*256+qx)*4;
+    const bx=Math.floor(((phi-Math.PI/6+Math.PI)%tau+tau)%tau/tau*1024), by=Math.min(511,Math.max(0,Math.round((.5-lat/Math.PI)*511))), bi=(by*1024+bx)*4;
+    const smooth=Math.max(0,Math.min(1,cs/.50)), mix=smooth*smooth*(3-2*smooth);
+    const n=Math.max(0,xn*.72+yn*.28+z*.48), illum=.14+.86*Math.pow(n,.77);
+    const origN=Math.max(0,sx*.72+yn*.28+Math.max(0,cs)*Math.sqrt(1-yn*yn)*.48);
+    const ratio=illum/(.18+.82*Math.pow(origN,.77));
+    const startBlend=Math.min(1,t*.95);
+    for(let channel=0;channel<3;channel++){
+     const painted=original[si+channel]*(1-startBlend+startBlend*ratio);
+     dst[i+channel]=painted*mix+back[bi+channel]*illum*(1-mix);
+    }
+    dst[i+3]=Math.min(255,z*1850);
+   }
+   paint.putImageData(texture,0,0);
+  }
+  if(original&&back)ctx.drawImage(globe,x-r,y-r,2*r,2*r);
+ }
  function draw(){
   const w=menu.clientWidth,h=menu.clientHeight;if(!w||!h)return;
   const ratio=Math.min(1.75,devicePixelRatio||1),cw=Math.round(w*ratio),ch=Math.round(h*ratio);
@@ -44,30 +73,22 @@ if(browser){
   ctx.fillStyle='#050a13';ctx.fillRect(0,0,w,h);
   for(const star of stars){
    ctx.globalAlpha=starBrightness(t,star.phase,star.period);
-   ctx.fillStyle='#e1efff';ctx.fillRect(star.x*w,star.y*h,star.size*1.35,star.size*1.35);
+   ctx.fillStyle='#e1efff';ctx.fillRect(star.x*w,star.y*h,star.size*1.50,star.size*1.50);
   }
   ctx.globalAlpha=1;
-  // The distant light enters from outside the frame and keeps its direction while the surface turns.
-  ctx.save();ctx.translate(w*.88,0);ctx.rotate(.87);ctx.scale(1,.21);
-  const a=ctx.createRadialGradient(0,0,0,0,0,Math.max(w,h)*.66);
-  a.addColorStop(0,'#efaa6590');a.addColorStop(.30,'#b46b4438');a.addColorStop(1,'#81511b00');
-  ctx.fillStyle=a;ctx.fillRect(-w,-h*4,w*2,h*8);ctx.restore();
-  if(atlas.complete&&atlas.naturalWidth){
-   const i=Math.floor(t*.80)%48, j=(i+1)%48, mix=t*.80%1, z=r/.446;
-   ctx.save();
-   ctx.drawImage(atlas,(i%8)*320,Math.floor(i/8)*320,320,320,x-z/2,y-z/2,z,z);
-   ctx.globalAlpha=mix;ctx.drawImage(atlas,(j%8)*320,Math.floor(j/8)*320,320,320,x-z/2,y-z/2,z,z);
-   ctx.restore();
-  }else drawEarthAndMoon(ctx,fallback,x,y,r,24+t*.80,null,null,false);
+  // Shared illumination vector points from upper-right to Earth. Feather a band across
+  // the sky; never paint a stationary amber dot inside the planet.
+  ctx.save();ctx.translate(x+r*.65,y-r*.60);ctx.rotate(-.41);ctx.scale(1,.20);
+  const ray=ctx.createRadialGradient(r*1.97,-r*.21,r*.04,r*1.97,-r*.21,Math.max(w,h)*.53);
+  ray.addColorStop(0,'#ffd096a4');ray.addColorStop(.24,'#dfa05b58');ray.addColorStop(.53,'#ac713324');ray.addColorStop(1,'#5e301800');
+  ctx.fillStyle=ray;ctx.fillRect(-w,-h*4,w*3,h*8);ctx.restore();
+  earthSurface(t,x,y,r);
   ctx.save();ctx.lineWidth=Math.max(1,r*.014);
   const atmosphere=ctx.createLinearGradient(x-r,y+r,x+r,y-r);
   atmosphere.addColorStop(0,'#2068a700');atmosphere.addColorStop(.43,'#31b7f47f');atmosphere.addColorStop(.74,'#8de8ffbd');atmosphere.addColorStop(1,'#ffdc91b0');
   ctx.strokeStyle=atmosphere;ctx.shadowColor='#34aaf2';ctx.shadowBlur=r*.12;
   ctx.beginPath();ctx.arc(x,y,r*.997,0,tau);ctx.stroke();ctx.restore();
-  const hx=x+r*.53,hy=y-r*.79,amber=ctx.createRadialGradient(hx,hy,0,hx,hy,r*.52);
-  amber.addColorStop(0,'#ffe2a7a0');amber.addColorStop(.32,'#e3a55044');amber.addColorStop(1,'#e3a55000');
-  ctx.fillStyle=amber;ctx.fillRect(hx-r,hy-r,r*2,r*2);
-  ctx.save();ctx.translate(x+r*1.46,y-r*.94);ctx.rotate(t*.18);
+  ctx.save();ctx.translate(x+r*1.46,y-r*.94);ctx.rotate(t*.32);
   const mr=Math.max(5,r*.165);
   if(approvedOpening.complete&&approvedOpening.naturalWidth){ctx.beginPath();ctx.arc(0,0,mr,0,tau);ctx.clip();ctx.drawImage(approvedOpening,1225,86,55,55,-mr,-mr,mr*2,mr*2);}
   else if(luna.complete&&luna.naturalWidth)ctx.drawImage(luna,-mr,-mr,mr*2,mr*2);else drawMoon(ctx,0,0,mr);ctx.restore();
@@ -85,7 +106,7 @@ if(browser){
   }
   ctx.save();ctx.translate(x+px.dx,y+px.dy);ctx.rotate(px.heading);
   approvedShip(size);ctx.restore();
-  menu.dataset.orbitalAssets=approvedOpening.complete&&approvedOpening.naturalWidth&&approvedHangar.complete&&approvedHangar.naturalWidth?'approved-v9':'loading';
+  menu.dataset.orbitalAssets=original&&back&&approvedHangar.complete&&approvedHangar.naturalWidth?'approved-v9':'loading';
  }
  function tick(ts){frame=0;if(!visible())return;if(last!==null){
  const delta=Math.min(.067,(ts-last)/1000);elapsed+=delta;fontMotion+=delta;

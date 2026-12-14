@@ -8,7 +8,7 @@ test('orbit closes around Earth without crossing its limb',()=>{
  for(let t=0;t<55;t+=.12) assert.ok(Math.hypot(orbitAt(t,100).dx,orbitAt(t,100).dy)>130);
 });
 test('starlight remains bounded and phases differ',()=>{
- for(let t=0;t<30;t+=.25)assert.ok(starBrightness(t,1,7)>=.22 && starBrightness(t,1,7)<=.59);
+ for(let t=0;t<30;t+=.25)assert.ok(starBrightness(t,1,7)>=.149 && starBrightness(t,1,7)<=.911);
  assert.notEqual(starBrightness(1,.7,6),starBrightness(1,3,11));
 });
 test('new presentation does not replace menu handlers or ship controls',async()=>{
